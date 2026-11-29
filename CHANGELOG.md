@@ -2,6 +2,21 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.2.1] – 2026-11-29
+
+Passwort vergessen bei noch nicht fertigen Konten (AP-22 Nachtrag, E-83).
+
+### Geändert
+
+- **Passwort vergessen** schickt jetzt auch bei einer offenen Team-Einladung eine Mail: die Einladung mit frischem Einrichtungslink (der alte verfällt). Ein Teilnehmenden-Konto, dessen Adresse nie bestätigt wurde, bekommt den Bestätigungslink neu. Vorher kam in beiden Fällen nichts. Gesperrte Konten bekommen weiter nichts.
+- Die Meldung auf der Seite nennt alle Fälle und bleibt für jede Adresse gleich (R-03).
+- Aufräumen löscht ein unbestätigtes Teilnehmenden-Konto erst, wenn auch ein neu geschickter Bestätigungslink abgelaufen ist (betraf auch erneutes Registrieren).
+
+### Doku
+
+- Konzept E-83, AP-22 (Nachtrag 22d, Status nach Staging); betrieb.md (Passwort vergessen, auch veralteter Satz „nur für Teilnehmende“ korrigiert); Prüfprotokoll T-357 (Staging bestanden), T-358.
+- Tests `lauf/24_passwort_vergessen.php`, HTTP-Bereich `mailings` erweitert.
+
 ## [1.2.0] – 2026-11-29
 
 Team-Konten löschen, Name im Protokoll (AP-22, E-82).

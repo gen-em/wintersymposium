@@ -47,7 +47,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-20 | Release 1.0 (E-76): Suchmaschinen-Schalter, Login-Sperre mit bekannten IPs (O-47), Adresse eines Team-Kontos ändern (O-48) | umgesetzt, Produktion online (1.0.0) | lokal T-343 bis T-346 | T-347 bestanden; offen: Login-Sperre-Stichprobe, Prüfungen auf echten Geräten, Checkliste Anmeldestart (siehe unten) |
 | E-77 | README, Bilder, Lizenz, SECURITY.md | umgesetzt | T-348, T-349 | Private Meldung auf GitHub einschalten (Admin); README auf GitHub ansehen |
 | AP-21 | Linkvorschau, Suchmaschinen, Icon je Veranstaltung, Logo kompakt | umgesetzt, PR offen | lokal T-350, T-351; Browser Stufe 3 T-352 | T-352 Lighthouse; T-353 Staging/Produktion und echte Messenger (Admin) |
-| AP-22 | Team-Konten löschen, Name im Protokoll (E-82) | umgesetzt, PR offen | lokal T-354, T-355; Browser T-356 | Staging T-357 (Claude nach dem Merge) |
+| AP-22 | Team-Konten löschen, Name im Protokoll (E-82); Nachtrag Passwort vergessen (E-83) | 1.2.0 auf Staging geprüft; Nachtrag PR offen | lokal T-354, T-355, T-358; Browser T-356; Staging T-357 | T-358 auf Staging (Claude nach dem Merge) |
 
 ## Wie geprüft wird
 
@@ -1095,7 +1095,8 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 - {id: T-354, ap: AP-22, was: "Name im Protokoll", wie: "lauf.php Bereich team_konten: Name wird beim Schreiben gespeichert, ohne Konto keiner, Migration 26 trägt Altdaten nach, Anzeige mit „(gelöscht)“ für Team-Konten und Teilnehmende"}
 - {id: T-355, ap: AP-22, was: "Team-Konto und Einladung löschen", wie: "lauf.php Bereich team_konten: eigenes Konto und letzte aktive BetreiberIn geschützt, Teilnehmenden-Konten nicht hier, Einladung mit Link weg, Anmeldung behalten bzw. storniert (Plätze weg), Passkeys/Links/Rechte gehen mit, keine Mail; HTTP-Bereich release: Menüpunkte und Dialoge, eingerichtetes Konto nur mit eigenem Code, Einladung mit Bestätigung, Protokoll zeigt „Olaf Orga (gelöscht)“"}
 - {id: T-356, ap: AP-22, was: "Browser", wie: "Stufe 3 (neue Version mit zweiter Stelle): node tools/browser/durchlauf.js; Lösch-Dialoge auf Handy und breitem Desktop (mit Code, ohne Code mit Wahl für die Anmeldung), Einladung wirklich löschen; Fotos ansehen"}
-- {id: T-357, ap: AP-22, was: "Staging", wie: "Claude nach dem Merge mit dem Testkonto der BetreiberIn: Einladung anlegen (Keine Mail) und löschen; Protokoll zeigt Löschen und Namen; Migration 26 angewendet (Status-Seite)"}
+- {id: T-357, ap: AP-22, was: "Staging", wie: "Claude nach dem Merge mit dem Testkonto der BetreiberIn: Einladung anlegen (Keine Mail) und löschen; Protokoll zeigt Löschen und Namen"}
+- {id: T-358, ap: AP-22, was: "Passwort vergessen bei noch nicht fertigen Konten (E-83)", wie: "lauf.php Bereich passwort_vergessen: offene Einladung bekommt Einladung neu (alter Link verfällt), gesperrte nichts, unbestätigtes Konto bekommt Bestätigungslink neu und bleibt beim Aufräumen bis zu dessen Ablauf, fertige Konten unverändert; HTTP mailings: Meldung und Mail; Browser Stufe 2 für die Seite; Staging: über die Seite mit einer offenen Einladung, Mail kommt umgeleitet beim Admin an – Claude prüft Seite und Meldung, Zustellung sieht der Admin nur, wenn er mag"}
 ```
 
 ### Ergebnisse
@@ -1105,8 +1106,10 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 | T-354 | 2026-11-29 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1327 ok, 0 Fehler (vorher 1290); Bereich team_konten 145 ok | erster Lauf: „Rechte gehen mit“ rot (konto_veranstaltung ohne Fremdschlüssel) – behoben mit Migration 26; ein Lauf zeigte „Version in der Fußzeile“ rot, weil VERSION während des Laufs geändert wurde – Wiederholung grün |
 | T-355 | 2026-11-29 | claude-dev | bestanden | in `lauf.php` enthalten (Bereich team_konten, HTTP release „Team-Konto und Einladung löschen“) | – |
 | T-356 | 2026-11-29 | claude-dev | bestanden | Stufe 3: `node tools/browser/durchlauf.js` → 9400 ok, 0 Fehler (Chromium 3136, Firefox 3128, WebKit 3136); Fotos angesehen: Dialog „Konto löschen?“ mit Code (Desktop, WebKit), „Einladung löschen?“ mit Wahl für die Anmeldung (Handy, Chromium) | – |
+| T-357 | 2026-11-29 | claude-dev | bestanden | Staging 1.2.0 mit dem Testkonto der BetreiberIn (Zugangsdaten aus `SYMPOSIUM_BETREIBERIN_*`), Skript über HTTP: eingeloggt mit zweitem Faktor; Einladung „Keine Mail“ angelegt, Menüpunkt „Einladung löschen …“, Dialog ohne Code; gelöscht (303), Meldung da, Zeile weg; Protokoll „Konto N: Einladung (nie eingerichtet) gelöscht“, Wer = Name der Test-BetreiberIn | – |
+T358_PLATZHALTER
 
 ### Noch zu prüfen
 
-1. **Staging** (T-357): Claude nach dem Merge und der Auslieferung auf Staging mit dem Testkonto der BetreiberIn (siehe oben); für den Admin bleibt nichts zu prüfen.
+1. **Staging** (T-358): Claude nach dem Merge – offene Einladung anlegen (Keine Mail), „Passwort vergessen“ mit ihrer Adresse, Meldung prüfen, Einladung danach löschen. Die Mail selbst geht per Umleitung an den Admin; nachsehen ist freiwillig.
 

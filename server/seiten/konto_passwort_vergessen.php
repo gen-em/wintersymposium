@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* Passwort vergessen (AP-4b): gleiche Antwort und Dauer für jede Adresse (R-03). */
+/* Passwort vergessen (AP-4b): gleiche Antwort und Dauer für jede Adresse (R-03); auch für noch nicht fertige Konten (E-83). */
 
 anm_sitzung();
 $beginn = microtime(true);
@@ -21,7 +21,7 @@ if (ist_post()) {
             tk_passwort_vergessen($email);
         }
         rate_gleiche_dauer($beginn, 0.6);
-        fertig('ok', 'Wenn es zu der Adresse ein Konto gibt, ist ein Link unterwegs. Er gilt einmal und ' . dauer_text(TK_LINK_GUELTIG_S) . ' (Team-Konten: ' . dauer_text(KONTO_LINK_GUELTIG_S) . '). Schau auch im Spam-Ordner.', '/konto/passwort-vergessen');
+        fertig('ok', 'Wenn es zu der Adresse ein Konto gibt, ist eine Mail unterwegs – je nach Stand mit einem Link zum Passwort, zum Bestätigen oder zum Einrichten. Er gilt einmal und ' . dauer_text(TK_LINK_GUELTIG_S) . ' (Team-Konten: ' . dauer_text(KONTO_LINK_GUELTIG_S) . '). Schau auch im Spam-Ordner.', '/konto/passwort-vergessen');
     }
 }
 seite_kopf('Passwort vergessen', ['aktiv' => '/deine-anmeldung']);
