@@ -1165,6 +1165,14 @@ function http_bereich_mailings(array $u): void
     $pm = http_mail_an($tmp, TEST_BETREIBER, 20, 'zweiter Faktor bleibt');
     pruefe(preg_match('#/einrichten\?t=[A-Za-z0-9_-]{40,}#', $pm) === 1, 'Team: Passwort vergessen schickt einen Link per Mail (zweiter Faktor bleibt)');
     pruefe(!str_contains(http_anfrage($basis, 'GET', '/einloggen', $h, [], null, $k)['text'], 'ein Betreiber schickt dir'), 'Hinweis „Betreiber schickt Link“ entfernt');
+    // E-83: offene Einladung bekommt die Einladung neu; gleiche Meldung wie für alle Adressen (R-03)
+    beispieldaten_einladung_offen();
+    $r = http_anfrage($basis, 'GET', '/konto/passwort-vergessen', $h, [], null, $k);
+    http_anfrage($basis, 'POST', '/konto/passwort-vergessen', $h, [], ['csrf' => http_csrf($r['text']), 'email' => 'iris.offen@example.org'], $k);
+    $r = http_anfrage($basis, 'GET', '/konto/passwort-vergessen', $h, [], null, $k);
+    pruefe(str_contains($r['text'], 'je nach Stand mit einem Link zum Passwort, zum Bestätigen oder zum Einrichten'), 'Meldung nennt alle Fälle, verrät nichts über die Adresse');
+    $em = http_mail_an($tmp, 'iris.offen@example.org', 20, 'Einladung in den Team-Bereich');
+    pruefe(preg_match('#/einrichten\?t=[A-Za-z0-9_-]{40,}#', $em) === 1, 'offene Einladung: Einladung mit Einrichtungslink neu per Mail (E-83)');
 }
 
 /** Rückmeldung 2026-10-30: Navigation, Einstieg, Sperre der Einstellungen, Texte mit Bild, Login mit Mail-Code (Anna), Protokoll, Dialog. */

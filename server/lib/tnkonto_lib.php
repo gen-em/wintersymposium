@@ -197,6 +197,9 @@ function tk_registrieren(string $name, string $email): void
  * Passwort vergessen (gleiche Antwort für alle): bestätigte Teilnehmenden-Konten
  * bekommen einen Konto-Link; aktive Team-Konten mit Passwort einen Link über
  * /einrichten (AP-6, E-50) – der zweite Faktor bleibt dabei bestehen.
+ * Noch nicht fertige Konten (E-83): eine offene Team-Einladung (ohne Passwort)
+ * bekommt die Einladung mit frischem Einrichtungslink neu, ein unbestätigtes
+ * Teilnehmenden-Konto den Bestätigungslink neu; der alte Link verfällt.
  */
 function tk_passwort_vergessen(string $email): void
 {
@@ -208,10 +211,18 @@ function tk_passwort_vergessen(string $email): void
         if ($k['passwort_hash'] !== null) {
             $token = konto_link_erzeugen((int)$k['id'], 'passwort');
             mail_vorlage_einreihen($k['email'], 'team_passwort', ['vorname' => tk_namen($k)['vorname'], 'link' => konto_link_url($token)]);
+        } else {
+            $token = konto_link_erzeugen((int)$k['id'], 'einrichten');
+            mail_vorlage_einreihen($k['email'], 'team_einladung', ['vorname' => tk_namen($k)['vorname'], 'link' => konto_link_url($token), 'rolle' => ROLLEN[$k['rolle']] ?? $k['rolle']]);
         }
         return;
     }
-    if ($k['rolle'] !== 'teilnehmend' || $k['email_bestaetigt_am'] === null) {
+    if ($k['rolle'] !== 'teilnehmend') {
+        return;
+    }
+    if ($k['email_bestaetigt_am'] === null) {
+        $l = tk_link((int)$k['id'], 'bestaetigen');
+        mail_vorlage_einreihen($k['email'], 'konto_bestaetigen', ['vorname' => tk_namen($k)['vorname'], 'link' => $l['url'], 'gueltig' => $l['gueltig']]);
         return;
     }
     $l = tk_link((int)$k['id'], 'passwort');
@@ -374,12 +385,17 @@ function tk_loeschen(int $kontoId, bool $anmeldungAuch): ?string
     return null;
 }
 
-/** Unbestätigte Konten nach Ablauf des Links löschen (Job 'anmeldung'). */
+/**
+ * Unbestätigte Konten nach Ablauf des Links löschen (Job 'anmeldung'). Ein neu
+ * geschickter Bestätigungslink (erneut registrieren, Passwort vergessen, E-83)
+ * hält das Konto, bis auch er abgelaufen ist.
+ */
 function tk_aufraeumen(int $jetzt): int
 {
     return db_ausfuehren(
-        "DELETE FROM konto WHERE rolle = 'teilnehmend' AND email_bestaetigt_am IS NULL AND erstellt_am < ?",
-        [db_zeit($jetzt - TK_LINK_GUELTIG_S)]
+        "DELETE FROM konto WHERE rolle = 'teilnehmend' AND email_bestaetigt_am IS NULL AND erstellt_am < ?
+            AND NOT EXISTS (SELECT 1 FROM link l WHERE l.konto_id = konto.id AND l.zweck = 'bestaetigen' AND l.gueltig_bis > ?)",
+        [db_zeit($jetzt - TK_LINK_GUELTIG_S), db_zeit($jetzt)]
     )->rowCount();
 }
 
