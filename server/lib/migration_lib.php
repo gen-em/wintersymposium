@@ -714,6 +714,16 @@ function migration_katalog(): array
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
             ],
         ],
+        26 => [
+            'beschreibung' => 'Name der handelnden Person im Protokolleintrag (E-82): bleibt lesbar, wenn das Konto gelöscht wird; Rechte je Veranstaltung gehen mit dem Konto',
+            'sql' => [
+                "ALTER TABLE audit ADD COLUMN wer VARCHAR(120) NULL AFTER konto_id",
+                "UPDATE audit a JOIN konto k ON k.id = a.konto_id SET a.wer = k.name WHERE a.wer IS NULL",
+                // Rechte gehen mit dem Konto (Löschen von Team-Konten, E-82); vorher fehlte der Fremdschlüssel
+                "DELETE kv FROM konto_veranstaltung kv LEFT JOIN konto k ON k.id = kv.konto_id WHERE k.id IS NULL",
+                "ALTER TABLE konto_veranstaltung ADD CONSTRAINT fk_konto_veranstaltung_konto FOREIGN KEY (konto_id) REFERENCES konto (id) ON DELETE CASCADE",
+            ],
+        ],
     ];
 }
 

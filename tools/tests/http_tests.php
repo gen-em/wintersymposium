@@ -1960,6 +1960,27 @@ function http_bereich_release(array $u): void
     pruefe(str_contains($r['text'], 'An die alte Adresse ging ein Hinweis') && str_contains($r['text'], 'olaf.neu@example.org'), 'Meldung und neue Adresse in der Liste');
     $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $c, 'aktion' => 'adresse', 'id' => $f['betreiber'], 'email' => 'bea.neu@example.org'], $b);
     pruefe(konto_laden($f['betreiber'])['email'] === TEST_BETREIBER && str_contains($r['text'], 'Mein Konto'), 'das eigene Konto nicht über Team-Konten');
+
+    abschnitt('HTTP: Team-Konto und Einladung löschen (E-82)');
+    $iris = beispieldaten_einladung_offen();
+    konto_passwort_setzen($kid, 'olafs-langes-passwort'); // Olaf hat sein Konto jetzt eingerichtet
+    $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
+    $c = http_csrf($r['text']);
+    pruefe(str_contains($r['text'], 'id="m-loeschen-' . $iris . '">Einladung löschen …') && !str_contains($r['text'], 'id="totp-lo-' . $iris . '"'), 'Einladung: Menüpunkt „Einladung löschen …“, Dialog ohne Code');
+    pruefe(str_contains($r['text'], 'id="m-loeschen-' . $kid . '">Konto löschen …') && str_contains($r['text'], 'id="totp-lo-' . $kid . '"') && str_contains($r['text'], 'name="anmeldung" value="stornieren"'), 'Konto: Dialog mit Code und Wahl für die Anmeldung');
+    pruefe(!str_contains($r['text'], 'id="m-loeschen-' . $f['betreiber'] . '"'), 'eigenes Konto ohne Löschen');
+    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $c, 'aktion' => 'loeschen', 'id' => $iris], $b);
+    pruefe($r['status'] === 303 && konto_laden($iris) === null, 'Einladung mit Bestätigung gelöscht');
+    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $c, 'aktion' => 'loeschen', 'id' => $kid, 'anmeldung' => 'behalten', 'totp' => '000000'], $b);
+    pruefe(konto_laden($kid) !== null && str_contains($r['text'], 'Nichts gelöscht'), 'eingerichtetes Konto ohne gültigen Code: nichts gelöscht');
+    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $c, 'aktion' => 'loeschen', 'id' => $kid, 'anmeldung' => 'behalten', 'totp' => $login['codes'][1]], $b);
+    pruefe($r['status'] === 303 && konto_laden($kid) === null && anm_laden($olaf['anmeldung'])['konto_id'] === null, 'mit Code gelöscht, Anmeldung bleibt ohne Konto');
+    $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'Olaf Orga gelöscht.') && !str_contains($r['text'], 'olaf.neu@example.org'), 'Meldung, Konto nicht mehr in der Liste');
+    $r = http_anfrage($basis, 'GET', '/team/protokoll?v=alle', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'Olaf Orga (gelöscht)'), 'Protokoll zeigt den Namen mit „(gelöscht)“');
+    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $c, 'aktion' => 'loeschen', 'id' => $f['betreiber'], 'totp' => $login['codes'][2]], $b);
+    pruefe(konto_laden($f['betreiber']) !== null && str_contains($r['text'], 'Mein Konto'), 'eigenes Konto nicht löschbar');
 }
 
 /** Linkvorschau, Suchmaschinen und Icon je Veranstaltung (AP-21, E-78 bis E-80; T-350 bis T-352). */

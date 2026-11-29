@@ -155,6 +155,38 @@ function konto_adresse_aendern(int $id, string $neu, ?int $durch): ?string
     return null;
 }
 
+/**
+ * Team-Konto löschen (E-82, Admin 2026-11-29): nur BetreiberInnen unter
+ * Team-Konten; den zweiten Faktor prüft die Seite (bei nie eingerichteten
+ * Einladungen genügt die Bestätigung). Nicht das eigene Konto, und es bleibt
+ * mindestens eine aktive BetreiberIn. Zweiter Faktor, Passkeys, Links und
+ * Rechte gehen mit (Fremdschlüssel); Anmeldungen bleiben ohne Konto, mit
+ * $anmeldungAuch wird die Anmeldung der aktuellen Veranstaltung ohne Mail
+ * storniert (das Team darf auch nach dem Stichtag). Keine Mail an die Person.
+ * Gibt null oder einen Fehlertext zurück (K-a).
+ */
+function konto_team_loeschen(int $id, bool $anmeldungAuch, ?int $durch): ?string
+{
+    $k = konto_laden($id);
+    if (!konto_ist_team($k)) {
+        return 'Dieses Konto gibt es nicht.';
+    }
+    if ($durch === $id) {
+        return 'Dein eigenes Konto kannst du hier nicht löschen.';
+    }
+    if ($k['rolle'] === 'betreiber' && (int)$k['aktiv'] === 1 && konto_aktive_betreiber() < 2) {
+        return 'Es muss mindestens eine aktive BetreiberIn bleiben.';
+    }
+    $a = tk_anmeldung($id);
+    if ($anmeldungAuch && $a !== null) {
+        anm_stornieren((int)$a['id'], null, false);
+    }
+    db_ausfuehren("DELETE FROM konto WHERE id = ? AND rolle IN ('admin','betreiber')", [$id]);
+    $offen = $k['passwort_hash'] === null ? 'Einladung (nie eingerichtet)' : 'Team-Konto';
+    audit_schreiben('konto', audit_text('konto', $id, $offen . ' gelöscht' . ($a !== null ? ($anmeldungAuch ? ' (Anmeldung storniert)' : ' (Anmeldung bleibt)') : '')), $durch, ['konto' => $id]);
+    return null;
+}
+
 /** Zahl aktiver Betreiber (es muss immer mindestens einer bleiben). */
 function konto_aktive_betreiber(): int
 {

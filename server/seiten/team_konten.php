@@ -4,11 +4,12 @@ declare(strict_types=1);
 /*
  * Team-Konten (nur Betreiber, E-11): anlegen, Einrichtungs-/Passwortlink
  * (per Mail oder angezeigt, AP-6),
- * zweiten Faktor zurücksetzen, sperren, Rolle und Adresse ändern (O-48). Rolle
- * und Adresse ändern, zweiten Faktor zurücksetzen und Sperren verlangen den
+ * zweiten Faktor zurücksetzen, sperren, löschen (E-82), Rolle und Adresse ändern (O-48). Rolle
+ * und Adresse ändern, zweiten Faktor zurücksetzen, Sperren und Löschen verlangen den
  * eigenen zweiten Faktor (E-41,
- * Review B-7: Code aus App oder Mail, Wiederherstellungscode oder Passkey). Das eigene Konto lässt sich
- * hier nicht sperren oder herabstufen, und es bleibt immer mindestens ein
+ * Review B-7: Code aus App oder Mail, Wiederherstellungscode oder Passkey); eine nie
+ * eingerichtete Einladung löscht schon die Bestätigung. Das eigene Konto lässt sich
+ * hier nicht sperren, löschen oder herabstufen, und es bleibt immer mindestens ein
  * aktiver Betreiber. Admins sind für alle Veranstaltungen (auch künftige) oder
  * nur für ausgewählte freigeschaltet (AP-12, E-60).
  */
@@ -89,6 +90,17 @@ if (ist_post()) {
                     fertig('ok', $ziel['name'] . ' ist jetzt ' . ROLLEN[$rolle] . '.', '/team/konten');
                 }
                 break;
+            case 'loeschen':
+                // E-82: eingerichtete Konten mit eigenem zweitem Faktor, nie eingerichtete Einladungen nur mit Bestätigung
+                if ($ziel['passwort_hash'] !== null && ($f = zweitfaktor_aus_formular($ich)) !== null) {
+                    $fehler[] = $f . ' Nichts gelöscht.';
+                    break;
+                }
+                if (($f = konto_team_loeschen((int)$ziel['id'], post_text('anmeldung') === 'stornieren', $ich)) !== null) {
+                    $fehler[] = $f;
+                    break;
+                }
+                fertig('ok', $ziel['name'] . ' gelöscht.', '/team/konten');
             default:
                 $fehler[] = 'Unbekannte Aktion.';
         }
@@ -132,6 +144,7 @@ if (is_array($link)): ?>
                         <?php if (zweitfaktor_da($k)): ?><button type="button" hidden class="menue-punkt" role="menuitem" id="m-zf-<?= $kid ?>">Zweiten Schritt zurücksetzen …</button><?php endif; ?>
                         <hr>
                         <button type="button" hidden class="menue-punkt<?= (int)$k['aktiv'] === 1 ? ' rot' : '' ?>" role="menuitem" id="m-sperren-<?= $kid ?>"><?= (int)$k['aktiv'] === 1 ? 'Konto sperren …' : 'Konto entsperren …' ?></button>
+                        <button type="button" hidden class="menue-punkt rot" role="menuitem" id="m-loeschen-<?= $kid ?>"><?= $k['hat_passwort'] ? 'Konto löschen …' : 'Einladung löschen …' ?></button>
                     </div>
                 </details>
                 <?php if ($k['rolle'] === 'admin'): ?>
@@ -174,6 +187,15 @@ if (is_array($link)): ?>
                 <?php $aktiv = (int)$k['aktiv'] === 1; ?>
                 <?= bestaetigung_html($aktiv ? 'Sperren' : 'Entsperren', $aktiv ? $k['name'] . ' kann sich danach nicht mehr einloggen; eine laufende Sitzung endet.' : $k['name'] . ' kann sich wieder einloggen.', $aktiv ? 'Ja, sperren' : 'Ja, entsperren', ['id' => $kid, 'aktion' => 'sperren'],
                     ['ziel' => '/team/konten', 'art' => $aktiv ? 'rot' : 'gruen', 'ausloeser' => 'm-sperren-' . $kid, 'titel' => $aktiv ? 'Konto sperren?' : 'Konto entsperren?', 'knopfklasse' => 'klein-link', 'inhalt_html' => zweitfaktor_feld_html($konto, 'totp-sp-' . $kid)]) ?>
+                <?php // Löschen (E-82): Wahl nur mit Anmeldung zur aktuellen Veranstaltung; Auswahl von Hand wie unter Personen
+                $mitAnm = tk_anmeldung($kid) !== null;
+                $wahl = $mitAnm ? '<fieldset class="feld"><legend>Und die Anmeldung zur aktuellen Veranstaltung?</legend><div class="wahl">'
+                    . '<label><input type="radio" name="anmeldung" value="behalten" checked><span>Anmeldung behalten – sie bleibt ohne Konto bestehen</span></label>'
+                    . '<label><input type="radio" name="anmeldung" value="stornieren"><span>Anmeldung auch stornieren – die Plätze gehen an die Warteliste</span></label>'
+                    . '</div></fieldset>' : ''; ?>
+                <?= bestaetigung_html('Löschen', $k['hat_passwort'] ? 'Das Konto von ' . $k['name'] . ' wird endgültig gelöscht, mit zweitem Faktor und Passkeys. Das Protokoll behält den Namen. Es geht keine Mail an die Person.' : 'Die Einladung an ' . $k['name'] . ' wird gelöscht; der Einladungslink gilt dann nicht mehr. Es geht keine Mail an die Person.', 'Ja, löschen', ['id' => $kid, 'aktion' => 'loeschen'],
+                    ['ziel' => '/team/konten', 'ausloeser' => 'm-loeschen-' . $kid, 'titel' => $k['hat_passwort'] ? 'Konto löschen?' : 'Einladung löschen?', 'knopfklasse' => 'klein-link',
+                        'inhalt_html' => $wahl . ($k['hat_passwort'] ? zweitfaktor_feld_html($konto, 'totp-lo-' . $kid) : '')]) ?>
             <?php endif; ?>
             </div></td>
         </tr>
