@@ -1107,7 +1107,7 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 | T-355 | 2026-11-29 | claude-dev | bestanden | in `lauf.php` enthalten (Bereich team_konten, HTTP release „Team-Konto und Einladung löschen“) | – |
 | T-356 | 2026-11-29 | claude-dev | bestanden | Stufe 3: `node tools/browser/durchlauf.js` → 9400 ok, 0 Fehler (Chromium 3136, Firefox 3128, WebKit 3136); Fotos angesehen: Dialog „Konto löschen?“ mit Code (Desktop, WebKit), „Einladung löschen?“ mit Wahl für die Anmeldung (Handy, Chromium) | – |
 | T-357 | 2026-11-29 | claude-dev | bestanden | Staging 1.2.0 mit dem Testkonto der BetreiberIn (Zugangsdaten aus `SYMPOSIUM_BETREIBERIN_*`), Skript über HTTP: eingeloggt mit zweitem Faktor; Einladung „Keine Mail“ angelegt, Menüpunkt „Einladung löschen …“, Dialog ohne Code; gelöscht (303), Meldung da, Zeile weg; Protokoll „Konto N: Einladung (nie eingerichtet) gelöscht“, Wer = Name der Test-BetreiberIn | – |
-T358_PLATZHALTER
+| T-358 | 2026-11-29 | claude-dev | bestanden (lokal) | `php tools/tests/lauf.php` → 1342 ok, 0 Fehler (vorher 1327; ein Lauf zeigte „Version in der Fußzeile“ rot, weil VERSION während des Laufs geändert wurde – Bereich daten wiederholt grün); Bereich passwort_vergessen 130 ok; Browser Stufe 2 `WS_STUFE=2 WS_SEITEN=konto-passwort-vergessen` → 250 ok, 0 Fehler, Fotos angesehen (Handy, Desktop) | Aufräumen löschte unbestätigte Konten trotz neuem Link – behoben (Konzept AP-22 probleme) |
 
 ### Noch zu prüfen
 
