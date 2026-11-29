@@ -1102,8 +1102,9 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
-T354_PLATZHALTER
-T356_PLATZHALTER
+| T-354 | 2026-11-29 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1327 ok, 0 Fehler (vorher 1290); Bereich team_konten 145 ok | erster Lauf: „Rechte gehen mit“ rot (konto_veranstaltung ohne Fremdschlüssel) – behoben mit Migration 26; ein Lauf zeigte „Version in der Fußzeile“ rot, weil VERSION während des Laufs geändert wurde – Wiederholung grün |
+| T-355 | 2026-11-29 | claude-dev | bestanden | in `lauf.php` enthalten (Bereich team_konten, HTTP release „Team-Konto und Einladung löschen“) | – |
+| T-356 | 2026-11-29 | claude-dev | bestanden | Stufe 3: `node tools/browser/durchlauf.js` → 9400 ok, 0 Fehler (Chromium 3136, Firefox 3128, WebKit 3136); Fotos angesehen: Dialog „Konto löschen?“ mit Code (Desktop, WebKit), „Einladung löschen?“ mit Wahl für die Anmeldung (Handy, Chromium) | – |
 
 ### Noch zu prüfen
 

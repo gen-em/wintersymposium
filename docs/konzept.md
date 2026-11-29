@@ -793,8 +793,8 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
       loesung:
         - "lauf.php: neuer Bereich team_konten (Regeln, Einladung, Anmeldung behalten/stornieren, Name bleibt, Migration der Altdaten), HTTP-Bereich release (Dialoge, Code nötig, Bestätigung genügt, Protokoll-Anzeige); Beispieldaten beispieldaten_einladung_offen(); Browser-Durchlauf mit Lösch-Dialogen und echtem Löschen einer Einladung"
         - "betrieb.md, README, CHANGELOG, Prüfprotokoll T-354 bis T-356"
-  status: "umgesetzt, Staging offen"
-  ergebnis: "ERGEBNIS_PLATZHALTER"
+  status: "umgesetzt, PR offen; Staging (T-357) prüft Claude nach dem Merge"
+  ergebnis: "22a bis 22c in einem Branch. Migration 26 (audit.wer, Fremdschlüssel konto_veranstaltung); konto_team_loeschen(); Menüpunkt und Dialog unter Team-Konten; Protokoll und Personen zeigen gespeicherte Namen mit „(gelöscht)“. lauf.php 1327 ok (vorher 1290), Browser Stufe 3 9400 ok (Chromium 3136, Firefox 3128, WebKit 3136)"
   probleme:
     - {problem: "konto_veranstaltung (Rechte je Veranstaltung) hatte keinen Fremdschlüssel aufs Konto: beim Löschen wären die Rechte stehen geblieben (Test „Rechte gehen mit“ rot)", loesung: "Migration 26 entfernt verwaiste Zeilen und legt den Fremdschlüssel mit ON DELETE CASCADE an"}
     - {problem: "Das Protokoll holte den Namen erst beim Anzeigen aus dem Konto – nach dem Löschen stünde nur noch „Konto N“", loesung: "Name beim Schreiben speichern (E-82 (4)), Migration trägt ihn für alte Einträge nach"}
