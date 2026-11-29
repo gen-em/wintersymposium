@@ -592,6 +592,20 @@ function beispieldaten_team_anmeldung(): array
 }
 
 /**
+ * Offene Einladung ins Team (E-82): Iris Offen ist als Admin eingeladen, hat
+ * den Einrichtungslink aber nie benutzt (kein Passwort, kein zweiter Faktor).
+ * Zum Prüfen von „Einladung löschen“. Nicht Teil von beispieldaten_laden().
+ * Es geht keine Mail raus. Gibt die Konto-ID zurück.
+ */
+function beispieldaten_einladung_offen(): int
+{
+    $id = konto_anlegen('Iris Offen', 'iris.offen@example.org', 'admin');
+    konto_link_erzeugen($id, 'einrichten');
+    db_ausfuehren('DELETE FROM mail_ausgang');
+    return $id;
+}
+
+/**
  * Konto nur mit früherer Anmeldung (AP-16, Review B-4): Kai (beim
  * Fortbildungsabend dabei) legt nachträglich ein Teilnehmenden-Konto an. In
  * der aktuellen Veranstaltung hat er keine Anmeldung. Braucht die IDs aus

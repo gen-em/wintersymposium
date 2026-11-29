@@ -2,6 +2,24 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.2.0] – 2026-11-29
+
+Team-Konten löschen, Name im Protokoll (AP-22, E-82).
+
+### Neu
+
+- **Team-Konto oder Einladung löschen:** Team-Konten → „Bearbeiten“ → „Konto löschen …“ bzw. „Einladung löschen …“ (nur BetreiberInnen). Eingerichtete Konten mit dem eigenen zweiten Faktor, nie eingerichtete Einladungen nur mit „Ja, löschen“; vorher sperren ist nicht nötig. Hat das Konto eine Anmeldung zur aktuellen Veranstaltung, wählt man: behalten (ohne Konto) oder stornieren. Keine Mail an die Person. Das eigene Konto und die letzte aktive BetreiberIn sind geschützt.
+- `konto_team_loeschen()` in `konto_lib`; Tests `lauf/23_team_konten.php` und im HTTP-Bereich `release`; Beispieldaten `beispieldaten_einladung_offen()`; Browser-Durchlauf mit den Lösch-Dialogen.
+
+### Geändert
+
+- **Protokoll speichert den Namen** der handelnden Person in jedem Eintrag (Migration 26, Spalte `audit.wer`, ältere Einträge nachgetragen). Nach dem Löschen eines Kontos – Team oder Teilnehmende – zeigt das Protokoll (und „Letzte Änderung durch …“ unter Personen) den Namen mit „(gelöscht)“ statt „Konto N“.
+- Rechte je Veranstaltung (`konto_veranstaltung`) haben jetzt einen Fremdschlüssel aufs Konto und gehen beim Löschen mit (Migration 26).
+
+### Doku
+
+- Konzept E-82, AP-22, E-24 ergänzt; betrieb.md (Team-Konten), README (Funktionen); Prüfprotokoll T-354 bis T-357.
+
 ## [1.1.1] – 2026-11-02
 
 Nur Doku: Claude prüft selbst (E-81).

@@ -2,10 +2,14 @@
 declare(strict_types=1);
 
 /*
- * Audit-Protokoll: Tabelle audit(zeit, konto_id, art, text, veranstaltung_id,
+ * Audit-Protokoll: Tabelle audit(zeit, konto_id, wer, art, text, veranstaltung_id,
  * objekt_art, objekt_id) (Muster aus NAdoku protokoll_lib.php). Keine Namen
  * und Adressen in den Text, nur Nummern (R-02). Protokolliert wird nur in
  * Libs, nicht in Seiten (Konzept 5a K-d).
+ *
+ * Handelnde Person (E-82): Der Name des Kontos $durch wird beim Schreiben in
+ * der Spalte wer festgehalten, damit das Protokoll lesbar bleibt, wenn das
+ * Konto später gelöscht wird (Team-Konten und Teilnehmende gleich).
  *
  * Objektbezug (AP-17 Unterpunkt 9, V-8): Ein Eintrag hat höchstens einen
  * Hauptbezug, z. B. ['anmeldung' => 12]; weitere Nummern stehen im Text.
@@ -43,9 +47,11 @@ function audit_schreiben(string $art, string $text, ?int $durch = null, array $b
             $vaId = in_array($art, AUDIT_ARTEN_VA, true) && va_tabellen_da() ? va_id() : 0;
         }
         $mitObjekt = db_spalte_da('audit', 'objekt_art');
+        $mitWer = db_spalte_da('audit', 'wer');
+        $wer = $mitWer && $durch !== null ? db_wert('SELECT name FROM konto WHERE id = ?', [$durch]) : null;
         db_ausfuehren(
-            'INSERT INTO audit (zeit, konto_id, art, text, veranstaltung_id' . ($mitObjekt ? ', objekt_art, objekt_id' : '') . ') VALUES (?, ?, ?, ?, ?' . ($mitObjekt ? ', ?, ?' : '') . ')',
-            array_merge([db_jetzt(), $durch, mb_substr($art, 0, 64), $text, $vaId > 0 ? $vaId : null], $mitObjekt ? [$objektArt, $objektId] : [])
+            'INSERT INTO audit (zeit, konto_id, art, text, veranstaltung_id' . ($mitObjekt ? ', objekt_art, objekt_id' : '') . ($mitWer ? ', wer' : '') . ') VALUES (?, ?, ?, ?, ?' . ($mitObjekt ? ', ?, ?' : '') . ($mitWer ? ', ?' : '') . ')',
+            array_merge([db_jetzt(), $durch, mb_substr($art, 0, 64), $text, $vaId > 0 ? $vaId : null], $mitObjekt ? [$objektArt, $objektId] : [], $mitWer ? [$wer !== null ? mb_substr((string)$wer, 0, 120) : null] : [])
         );
         return;
     }
@@ -112,10 +118,26 @@ function audit_ausblenden(int $id, bool $aus, int $kontoId): bool
     return $n === 1;
 }
 
-/** Letzter Protokolleintrag zu einem Objekt (z. B. Anmeldung): ['zeit', 'text', 'name'] oder null (über objekt_art/objekt_id statt LIKE, V-8). */
+/*
+ * Spalten für „Wer“ (E-82): gespeicherter Name, sonst der aktuelle des Kontos;
+ * konto_weg = 1, wenn das Konto inzwischen gelöscht ist.
+ */
+const AUDIT_WER_SQL = 'COALESCE(a.wer, k.name) AS name, (a.konto_id IS NOT NULL AND k.id IS NULL) AS konto_weg';
+
+/** Anzeige „Wer“ eines Eintrags: Name, bei gelöschtem Konto mit „(gelöscht)“; null ohne Konto (System oder Teilnehmende ohne Konto). */
+function audit_wer_text(array $z): ?string
+{
+    if ($z['konto_id'] === null) {
+        return null;
+    }
+    $name = $z['name'] ?? ('Konto ' . $z['konto_id']);
+    return (int)($z['konto_weg'] ?? 0) === 1 ? $name . ' (gelöscht)' : $name;
+}
+
+/** Letzter Protokolleintrag zu einem Objekt (z. B. Anmeldung): ['zeit', 'text', 'konto_id', 'name', 'konto_weg'] oder null (über objekt_art/objekt_id statt LIKE, V-8). */
 function audit_letzter(string $objekt, int $id): ?array
 {
-    return db_zeile('SELECT a.zeit, a.text, k.name FROM audit a LEFT JOIN konto k ON k.id = a.konto_id WHERE a.objekt_art = ? AND a.objekt_id = ? ORDER BY a.id DESC LIMIT 1',
+    return db_zeile('SELECT a.zeit, a.text, a.konto_id, ' . AUDIT_WER_SQL . ' FROM audit a LEFT JOIN konto k ON k.id = a.konto_id WHERE a.objekt_art = ? AND a.objekt_id = ? ORDER BY a.id DESC LIMIT 1',
         [$objekt, $id]);
 }
 
@@ -155,6 +177,6 @@ function audit_suchen(array $konto, string $vf, string $q, string $art, int $sei
     }
     $sqlWo = ' WHERE ' . implode(' AND ', $wo);
     $gesamt = db_zahl('SELECT COUNT(*) FROM audit a' . $sqlWo, $par);
-    $zeilen = db_zeilen('SELECT a.*, k.name FROM audit a LEFT JOIN konto k ON k.id = a.konto_id' . $sqlWo . ' ORDER BY a.id DESC LIMIT ' . $proSeite . ' OFFSET ' . (($seite - 1) * $proSeite), $par);
+    $zeilen = db_zeilen('SELECT a.*, ' . AUDIT_WER_SQL . ' FROM audit a LEFT JOIN konto k ON k.id = a.konto_id' . $sqlWo . ' ORDER BY a.id DESC LIMIT ' . $proSeite . ' OFFSET ' . (($seite - 1) * $proSeite), $par);
     return ['zahlen' => $zahlen, 'gesamt' => $gesamt, 'zeilen' => $zeilen];
 }

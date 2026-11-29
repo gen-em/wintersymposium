@@ -2,7 +2,7 @@
 dokument: pruefprotokoll
 projekt: wintersymposium
 repo: gen-em/wintersymposium
-stand: 2026-11-02
+stand: 2026-11-29
 ---
 
 # Prüfprotokoll: Webseite Wintersymposium
@@ -47,6 +47,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-20 | Release 1.0 (E-76): Suchmaschinen-Schalter, Login-Sperre mit bekannten IPs (O-47), Adresse eines Team-Kontos ändern (O-48) | umgesetzt, Produktion online (1.0.0) | lokal T-343 bis T-346 | T-347 bestanden; offen: Login-Sperre-Stichprobe, Prüfungen auf echten Geräten, Checkliste Anmeldestart (siehe unten) |
 | E-77 | README, Bilder, Lizenz, SECURITY.md | umgesetzt | T-348, T-349 | Private Meldung auf GitHub einschalten (Admin); README auf GitHub ansehen |
 | AP-21 | Linkvorschau, Suchmaschinen, Icon je Veranstaltung, Logo kompakt | umgesetzt, PR offen | lokal T-350, T-351; Browser Stufe 3 T-352 | T-352 Lighthouse; T-353 Staging/Produktion und echte Messenger (Admin) |
+| AP-22 | Team-Konten löschen, Name im Protokoll (E-82) | umgesetzt, PR offen | lokal T-354, T-355; Browser T-356 | Staging T-357 (Claude nach dem Merge) |
 
 ## Wie geprüft wird
 
@@ -1085,3 +1086,26 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 1. **Lighthouse** (T-352): in einer Sitzung, in der `npx lighthouse` erlaubt ist (Claude); der Ersatz-Check oben deckt die SEO-Punkte und Ladezeiten ab.
 2. **Admin, nur in den Apps** (freiwillig): Startseite mit `?v=1` in WhatsApp und Signal einfügen – was die Apps abrufen, ist oben geprüft.
 3. **Zum Anmeldestart** (Checkliste): Schalter einschalten (Admin); danach prüft Claude `/robots.txt` und `/sitemap.xml` auf Produktion; Search Console meldet der Admin an.
+
+## AP-22 Team-Konten löschen, Name im Protokoll (E-82)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-354, ap: AP-22, was: "Name im Protokoll", wie: "lauf.php Bereich team_konten: Name wird beim Schreiben gespeichert, ohne Konto keiner, Migration 26 trägt Altdaten nach, Anzeige mit „(gelöscht)“ für Team-Konten und Teilnehmende"}
+- {id: T-355, ap: AP-22, was: "Team-Konto und Einladung löschen", wie: "lauf.php Bereich team_konten: eigenes Konto und letzte aktive BetreiberIn geschützt, Teilnehmenden-Konten nicht hier, Einladung mit Link weg, Anmeldung behalten bzw. storniert (Plätze weg), Passkeys/Links/Rechte gehen mit, keine Mail; HTTP-Bereich release: Menüpunkte und Dialoge, eingerichtetes Konto nur mit eigenem Code, Einladung mit Bestätigung, Protokoll zeigt „Olaf Orga (gelöscht)“"}
+- {id: T-356, ap: AP-22, was: "Browser", wie: "Stufe 3 (neue Version mit zweiter Stelle): node tools/browser/durchlauf.js; Lösch-Dialoge auf Handy und breitem Desktop (mit Code, ohne Code mit Wahl für die Anmeldung), Einladung wirklich löschen; Fotos ansehen"}
+- {id: T-357, ap: AP-22, was: "Staging", wie: "Claude nach dem Merge mit dem Testkonto der BetreiberIn: Einladung anlegen (Keine Mail) und löschen; Protokoll zeigt Löschen und Namen; Migration 26 angewendet (Status-Seite)"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+T354_PLATZHALTER
+T356_PLATZHALTER
+
+### Noch zu prüfen
+
+1. **Staging** (T-357): Claude nach dem Merge und der Auslieferung auf Staging mit dem Testkonto der BetreiberIn (siehe oben); für den Admin bleibt nichts zu prüfen.
+

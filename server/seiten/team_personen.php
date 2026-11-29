@@ -294,7 +294,7 @@ team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.j
             </div>
             <?php $letzte = $a !== null ? audit_letzter('anmeldung', (int)$a['id']) : null;
             if ($letzte !== null): ?>
-            <p class="meta klein">Letzte Änderung <?= e(datum_zeit_text($letzte['zeit'])) ?> durch <?= e($letzte['name'] ?? 'die Person selbst oder das System') ?> (<?= e($letzte['text']) ?>) · <a href="/team/protokoll?o=anmeldung-<?= (int)$a['id'] ?>">Protokoll ansehen</a></p>
+            <p class="meta klein">Letzte Änderung <?= e(datum_zeit_text($letzte['zeit'])) ?> durch <?= e(audit_wer_text($letzte) ?? 'die Person selbst oder das System') ?> (<?= e($letzte['text']) ?>) · <a href="/team/protokoll?o=anmeldung-<?= (int)$a['id'] ?>">Protokoll ansehen</a></p>
             <?php endif; ?>
         </div>
 <?php endif; ?>

@@ -57,6 +57,7 @@ $admin = konto_anlegen('Anna Admin', 'anna@example.org', 'admin');
 require dirname(__DIR__, 2) . '/server/testdaten/beispieldaten.php';
 $bd = beispieldaten_laden();
 $bd['warteliste'] = beispieldaten_warteliste(); // AP-14: nicht in beispieldaten_laden(), siehe dort
+beispieldaten_team_anmeldung(); // E-82: Olaf, eingeladen mit Anmeldung – Dialog „Einladung löschen“ mit Wahl
 // Je Engine ein Zugangslink für Paula (offenes Nachrück-Angebot mit Tausch)
 $paula = [];
 for ($i = 0; $i < 3; $i++) {

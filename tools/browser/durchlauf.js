@@ -1149,7 +1149,31 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         notiere(engine, breite, 'team-konten', 'Adresse ändern im Dialog: Feld und Code', await p.isVisible('dialog[open] input[type=email][name=email]') && await p.isVisible('dialog[open] input[name=totp]') && await p.isVisible('dialog[open] button:has-text("Adresse ändern")'));
         await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-team-konten-adresse.png`) });
         await p.keyboard.press('Escape');
+        // E-82: eingerichtetes Konto löschen – Dialog mit eigenem Code (nicht ausgeführt)
+        await zeile.locator('.zeilen-menue > summary').click();
+        await zeile.locator('.menue-punkt', { hasText: 'Konto löschen' }).click();
+        await p.waitForTimeout(250);
+        notiere(engine, breite, 'team-konten', 'Konto löschen im Dialog: Code und „Ja, löschen“', await p.isVisible('dialog[open] input[name=totp]') && await p.isVisible('dialog[open] button:has-text("Ja, löschen")'));
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-team-konten-loeschen.png`) });
+        await p.keyboard.press('Escape');
+        // E-82: Olaf (Einladung mit Anmeldung) – Dialog ohne Code, mit Wahl für die Anmeldung
+        const olaf = p.locator('tr', { hasText: 'olaf.orga@example.org' });
+        await olaf.locator('.zeilen-menue > summary').click();
+        await olaf.locator('.menue-punkt', { hasText: 'Einladung löschen' }).click();
+        await p.waitForTimeout(250);
+        notiere(engine, breite, 'team-konten', 'Einladung löschen: ohne Code, Wahl für die Anmeldung', !(await p.isVisible('dialog[open] input[name=totp]')) && await p.isVisible('dialog[open] input[name=anmeldung][value=stornieren]') && await p.isVisible('dialog[open] button:has-text("Ja, löschen")'));
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-team-konten-einladung-loeschen.png`) });
+        await p.keyboard.press('Escape');
       }
+      // E-82: die Einladung „Mail <engine>“ wirklich löschen
+      await p.setViewportSize({ width: 390, height: 844 });
+      await p.goto(basis + '/team/konten');
+      const einl = p.locator('tr', { hasText: `mail-${engine}@example.org` });
+      await einl.locator('.zeilen-menue > summary').click();
+      await einl.locator('.menue-punkt', { hasText: 'Einladung löschen' }).click();
+      await p.waitForTimeout(250);
+      await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, löschen")')]);
+      notiere(engine, 'handy', 'team-konten', 'Einladung gelöscht: Meldung, Zeile weg', (await p.textContent('.meldung')).includes('Mail ' + engine + ' gelöscht') && await p.locator('tr', { hasText: `mail-${engine}@example.org` }).count() === 0);
       // Release 1.0: Kasten Suchmaschinen unter Betrieb (in der Entwicklung ohne Schalter)
       await p.goto(basis + '/team/daten');
       notiere(engine, 'handy', 'team-daten', 'Kasten Suchmaschinen: gesperrt, Schalter nur auf Produktion', await p.isVisible('#suchmaschinen') && (await p.textContent('#suchmaschinen')).includes('nur auf Produktion'));

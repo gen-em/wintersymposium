@@ -139,6 +139,7 @@ const KONV_TEST_ANLEGEN_ERLAUBT = [
     'lauf/16_review1.php' => ['INSERT mail_ausgang' => 'Mail ohne Mailing', 'rm_speichern' => 'Versand und Sichtbarkeit von Mailings'],
     'lauf/17_review2.php' => ['anm_anlegen' => 'anm_anlegen ohne aktuelle Veranstaltung', 'team_anlegen' => 'Anmeldung mitten im Ablauf', 'rm_speichern' => 'Abbruch eines laufenden Versands'],
     'lauf/22_vorschau.php' => ['va_anlegen' => 'Kopie einer Veranstaltung übernimmt das Icon (AP-21, E-79)'],
+    'lauf/23_team_konten.php' => ['INSERT passkey' => 'Passkey, der mit dem Team-Konto gelöscht wird (E-82); echte Passkeys entstehen nur im Browser'],
     'http_tests.php' => ['va_anlegen' => 'neue Veranstaltung einer freigeschalteten Reihe ohne neue Freigabe (AP-19, T-320)'],
     'lauf/20_reihen.php' => ['va_anlegen' => 'Reihe beim Anlegen und Kopieren, neue Veranstaltung einer Reihe (AP-19)', 'nl_person_anlegen' => 'Abonnierende einer Reihe, die mit ihr gelöscht werden (O-51)',
         'nl_liste_speichern' => 'Name einer Reihen-Liste bleibt bei der Reihe (AP-19)'],
