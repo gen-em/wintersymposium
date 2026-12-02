@@ -181,6 +181,8 @@ async function pruefeBedienung(p, engine, breite, name) {
     const d = details.nth(i);
     const sum = d.locator(':scope > summary');
     if (!await sum.isVisible()) continue;
+    // Unter einer offenen Schublade (Personen, AP-24) ist die Liste verdeckt und nicht bedienbar
+    if (await d.evaluate(e => document.querySelector('.schublade') !== null && !e.closest('.schublade'))) continue;
     // Aufklapper in einem geschlossenen Aufklapper (Zweige im Handy-Menü des Team-Bereichs, E-85): WebKit meldet sie
     // nach dem Zuklappen weiter als sichtbar; sie werden mit ihrem Menü eigens geprüft
     if (await d.evaluate(e => { const a = e.parentElement.closest('details'); return a !== null && !a.open; })) continue;
@@ -204,6 +206,7 @@ async function pruefeBedienung(p, engine, breite, name) {
   for (let i = 0; i < await ausloeser.count(); i++) {
     const a = ausloeser.nth(i);
     if (!await a.isVisible()) continue;
+    if (await a.evaluate(e => document.querySelector('.schublade') !== null && !e.closest('.schublade'))) continue;
     const label = ((await a.textContent()) || '').trim().slice(0, 30);
     await a.click();
     const auf = await p.locator('dialog[open]').count() === 1 && await p.isVisible('dialog[open]');
@@ -778,6 +781,15 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       for (const [breite, w, h] of BREITEN) {
         await p.setViewportSize({ width: w, height: h });
         await pruefeSeite(p, fehler, engine, breite, 'team-person', basis + '/team/personen?a=' + vor.lea_id);
+        // AP-24: Schublade rechts über der Liste, auf dem Handy über die ganze Breite
+        const sb = await p.locator('.schublade').boundingBox();
+        notiere(engine, breite, 'team-person', 'Schublade rechts, Liste dahinter', sb !== null && Math.abs(sb.x + sb.width - w) <= 2 && (w < 760 ? sb.width >= w - 2 : sb.width <= 602 && sb.x > 0) && await p.isVisible('.schublade-grund'),
+          sb ? `${Math.round(sb.x)} + ${Math.round(sb.width)} / ${w}` : 'fehlt');
+        // AP-24: gruppiert nach Workshop-Termin, Spalten je Breite
+        await pruefeSeite(p, fehler, engine, breite, 'team-personen-termin', basis + '/team/personen?g=termin&o=t' + vor.voll_termin);
+        const spalten = await p.locator('details[open] table.pz-tabelle thead th').evaluateAll(t => t.filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent));
+        const erwartet = w < 760 ? ['Name', 'Workshops', 'Status'] : w < 1000 ? ['Name', 'Institution', 'Berufsgruppe', 'Workshops', 'Status'] : ['Name', 'Adresse', 'Institution', 'Berufsgruppe', 'Essen', 'Workshops', 'Status'];
+        notiere(engine, breite, 'team-personen-termin', 'Spalten passend zur Breite, Gruppe offen', spalten.join() === erwartet.join(), spalten.join());
         await pruefeSeite(p, fehler, engine, breite, 'team-person-neu', basis + '/team/personen?neu=1');
         // AP-14 (B-2): Warte-Eintrag im Team-Modus als vorangekreuztes Kästchen
         wandaWartet(vor);
@@ -891,6 +903,20 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       notiere(engine, 'desktop-breit', 'team-personen', 'Suche findet Paula', (await p.locator('table.personen tbody tr').count()) === 1 && (await p.textContent('table.personen')).includes('Paula Probe'));
       await Promise.all([p.waitForNavigation(), p.click('table.personen a:has-text("Paula Probe")')]);
       notiere(engine, 'desktop-breit', 'team-personen', 'Auswahl zeigt Angebot und Aktionen', (await p.textContent('.detail')).includes('Platzangebot') && await p.isVisible('.detail button:has-text("Platz geben")'));
+      // AP-24: Escape schließt die Schublade, die Gruppe der Person bleibt offen
+      await Promise.all([p.waitForNavigation(), p.keyboard.press('Escape')]);
+      const nachZu = new URL(p.url());
+      notiere(engine, 'desktop-breit', 'team-personen', 'Escape schließt die Schublade, Gruppe offen', !nachZu.searchParams.has('a') && nachZu.searchParams.has('o') && nachZu.hash === '#p-anm-' + vor.paula_id
+        && await p.locator('.schublade').count() === 0 && await p.locator('details.pz-gruppe[open] tr#p-anm-' + vor.paula_id).count() === 1, p.url());
+      // AP-24: „Gruppieren nach“ schickt sofort ab; Kachel filtert
+      await p.goto(basis + '/team/personen');
+      notiere(engine, 'desktop-breit', 'team-personen', 'Gruppen anfangs zu', await p.locator('details.pz-gruppe').count() >= 2 && await p.locator('details.pz-gruppe[open]').count() === 0);
+      await Promise.all([p.waitForNavigation(), p.selectOption('#gruppe', 'beruf')]);
+      notiere(engine, 'desktop-breit', 'team-personen', 'Gruppieren nach Berufsgruppe ohne Knopf', new URL(p.url()).searchParams.get('g') === 'beruf' && (await p.textContent('.pz-gruppen')).includes('ÄrztIn'));
+      await Promise.all([p.waitForNavigation(), p.click('.kachel:has-text("Mail nicht bestätigt") a')]);
+      notiere(engine, 'desktop-breit', 'team-personen', 'Kachel „Mail nicht bestätigt“ filtert, Gruppen offen', new URL(p.url()).searchParams.get('f') === 'unbestaetigt' && new URL(p.url()).searchParams.get('g') === 'beruf'
+        && (await p.textContent('.pz-gruppen')).includes('Tom Test') && !(await p.textContent('.pz-gruppen')).includes('Lea Beispiel') && await p.locator('details.pz-gruppe:not([open])').count() === 0);
+      await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-team-personen-gefiltert.png`), fullPage: true });
 
       // Programm: Punkt bearbeiten (Formular, Termine), Dozierende, Vorschau in allen Breiten
       for (const [breite, w, h] of BREITEN) {

@@ -840,7 +840,7 @@ function http_bereich_konto(array $u): void
     $c5 = http_csrf($r['text']);
     http_anfrage($basis, 'POST', '/konto', $h, [], ['csrf' => $c5, 'aktion' => 'passwort_setzen', 'passwort' => 'hannas-passwort', 'passwort2' => 'hannas-passwort'], $k5);
     $r = http_anfrage($basis, 'GET', '/team/personen?f=konto', $h, [], null, $b);
-    pruefe(preg_match('~Hanna Haken.*?data-label="Konto">Konto<~s', $r['text']) === 1 && str_contains($r['text'], 'Lea Beispiel') && !str_contains($r['text'], 'Paula Probe'), 'Personen: Filter „Mit Konto“, Spalte Konto');
+    pruefe(str_contains($r['text'], 'Hanna Haken') && str_contains($r['text'], 'Nur: Mit Konto') && str_contains($r['text'], 'Lea Beispiel') && !str_contains($r['text'], 'Paula Probe'), 'Personen: Filter „Mit Konto“ (Link, AP-24)');
     $r = http_anfrage($basis, 'POST', '/konto', $h, [], ['csrf' => $c5, 'aktion' => 'loeschen', 'passwort' => 'falsch', 'anmeldung' => 'behalten'], $k5);
     pruefe(str_contains($r['text'], 'Das Passwort stimmt nicht') && konto_per_email('hanna@example.org') !== null, 'Löschen nur mit Passwort');
     $r = http_anfrage($basis, 'POST', '/konto', $h, [], ['csrf' => $c5, 'aktion' => 'loeschen', 'passwort' => 'hannas-passwort', 'anmeldung' => 'behalten'], $k5);
@@ -1011,6 +1011,19 @@ function http_bereich_team(array $u): void
     pruefe(http_mail_an($tmp, 'petra@example.org', 20, 'ist bestätigt') !== '', 'Mail an die angelegte Person');
     $r = http_anfrage($basis, 'GET', '/team/personen?a=' . $paula, $h, [], null, $b);
     pruefe(str_contains($r['text'], 'Anmeldung bearbeiten – auch nach den Stichtagen') && str_contains($r['text'], 'Gefahrenzone') && str_contains($r['text'], 'class="gewaehlt"') && str_contains($r['text'], 'value="Klinik am Probeberg"'), 'Person ausgewählt (Paula): Bearbeiten, Gefahrenzone');
+    pruefe(str_contains($r['text'], 'class="kasten detail schublade"') && str_contains($r['text'], 'class="schublade-grund"') && preg_match('~data-zu="/team/personen\?o=[a-z]+#p-anm-' . $paula . '"~', $r['text']) === 1
+        && preg_match('~<details class="pz-gruppe" id="gruppe-[a-z]+" open>~', $r['text']) === 1, 'Person in der Schublade; Schließen führt zur offenen Gruppe zurück (AP-24)');
+    // Gruppierte Liste (AP-24, E-86)
+    $r = http_anfrage($basis, 'GET', '/team/personen', $h, [], null, $b);
+    pruefe(str_contains($r['text'], '<details class="pz-gruppe" id="gruppe-angemeldet">') && str_contains($r['text'], 'Gruppieren: Workshop-Termin') && !str_contains($r['text'], 'class="schublade'), 'Personen: Gruppen zu, Auswahl „Gruppieren“, ohne Schublade');
+    $unb = (string)db_wert("SELECT email FROM anmeldung WHERE status = 'unbestaetigt' ORDER BY id LIMIT 1");
+    pruefe($unb !== '' && str_contains($r['text'], 'Erinnerung senden …') && str_contains($r['text'], '<div class="lbl">Mail nicht bestätigt</div>'), 'Kachel „Mail nicht bestätigt“ mit Erinnerung');
+    $r = http_anfrage($basis, 'GET', '/team/personen?g=termin', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'WS 01 Atemweg') && str_contains($r['text'], ' fest') && str_contains($r['text'], '<th>Status</th>') && str_contains($r['text'], 'value="termin" selected'), 'Personen nach Workshop-Termin: Auslastung, Spalte Status');
+    $r = http_anfrage($basis, 'GET', '/team/personen?g=beruf&q=Probe', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'Pflege/MFA') && str_contains($r['text'], ' open>') && !str_contains($r['text'], 'Lea Beispiel'), 'Suche klappt die Gruppen mit Treffern auf');
+    $r = http_anfrage($basis, 'POST', '/team/personen', $h, [], ['csrf' => $c, 'aktion' => 'erinnern'], $b);
+    pruefe($r['status'] === 303 && http_mail_an($tmp, $unb, 20, 'Anmeldung bestätigen') !== '', 'Erinnerung an Unbestätigte: Mail mit neuem Link (E-86 (5))');
     $form = ['csrf' => $c, 'aktion' => 'speichern', 'a' => $paula, 'vorname' => 'Paula', 'nachname' => 'Probe', 'email' => 'paula@example.org', 'berufsgruppe' => 'Pflege/MFA'];
     $vorher = http_mail_anzahl($tmp, 'paula@example.org');
     $r = http_anfrage($basis, 'POST', '/team/personen?a=' . $paula, $h, [], $form + ['institution' => 'Station 4', 'essen' => 'egal', 'ohne_mail' => '1'], $b);

@@ -26,7 +26,7 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
 ?>
 <p class="text">Jede Komponente einmal mit ihren Varianten, darunter der Aufruf. Neue Seiten bauen sich hieraus; neue CSS-Klassen kommen nur mit einem Eintrag hier dazu (E-64). Alle Knöpfe auf dieser Seite sind Beispiele und ändern nichts.</p>
 <nav aria-label="Abschnitte" class="filter">
-    <?php foreach (['typografie' => 'Typografie', 'knoepfe' => 'Knöpfe', 'felder' => 'Felder', 'kaesten' => 'Kästen', 'chips' => 'Chips', 'meldungen' => 'Meldungen', 'kacheln' => 'Kacheln', 'filter' => 'Filter', 'tabellen' => 'Tabellen', 'dialoge' => 'Dialoge', 'menues' => 'Menüs', 'navigation' => 'Team-Navigation', 'startseite' => 'Startseite'] as $id => $t): ?>
+    <?php foreach (['typografie' => 'Typografie', 'knoepfe' => 'Knöpfe', 'felder' => 'Felder', 'kaesten' => 'Kästen', 'chips' => 'Chips', 'meldungen' => 'Meldungen', 'kacheln' => 'Kacheln', 'filter' => 'Filter', 'tabellen' => 'Tabellen', 'gruppen' => 'Gruppen und Schublade', 'dialoge' => 'Dialoge', 'menues' => 'Menüs', 'navigation' => 'Team-Navigation', 'startseite' => 'Startseite'] as $id => $t): ?>
     <a class="knopf zweit klein" href="#<?= $id ?>"><?= e($t) ?></a>
     <?php endforeach; ?>
 </nav>
@@ -91,8 +91,9 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
     "meldung_html('Text', 'ok|hinweis|fehler')   // auch Liste oder Flash-Meldung; seite_kopf(…, ['meldung' => true])\nfehler_html(\$fehler)   // Liste, auch mit Feldnamen als Schlüssel\nmeldung_html(NICHT_GESPEICHERT_TEXT, 'fehler')\nleer_hinweis('Einträge', \$gefiltert)   // „Keine Einträge in dieser Auswahl.“\n<div class=\"entwurf-banner\">, <p class=\"nl-hinweis\">, <p class=\"va-archiv\">, <div class=\"pflicht-balken\">") ?>
 
 <?= $abschnitt('kacheln', 'Kacheln') ?>
-<?= $muster('<div class="kacheln">' . kachel('Anmeldungen', '42 / 120', '35 bestätigt · +3 seit gestern', ['#kacheln', 'Personen']) . kachel('Warteliste', 7, 'über 2 Termine') . kachel('Mails heute', '12 / 400') . '</div>',
-    "kachel('Label', \$zahl, 'Meta', ['/pfad', 'Linktext'])") ?>
+<?= $muster('<div class="kacheln">' . kachel('Anmeldungen', '42 / 120', '35 bestätigt · +3 seit gestern', ['#kacheln', 'Personen']) . kachel('Warteliste', 7, 'über 2 Termine') . kachel('Mails heute', '12 / 400') . '</div>'
+    . '<div class="kacheln kompakt abstand-oben-klein">' . kachel('Mail nicht bestätigt', 12, 'Link noch nicht geklickt.', ['#kacheln', 'Zeigen'], aktion_knopf($ziel, 'beispiel', [], 'Erinnerung senden …')) . kachel('Warteliste Symposium', 3, 'Wartet auf einen Platz.', ['#kacheln', 'Zeigen']) . '</div>',
+    "kachel('Label', \$zahl, 'Meta', ['/pfad', 'Linktext'], \$zusatzHtml)\n<div class=\"kacheln kompakt\">   // über einer Liste (Personen, AP-24): schmaler, Handy zwei nebeneinander ohne Meta") ?>
 
 <?= $abschnitt('filter', 'Filter und Suche') ?>
 <?= $muster(filter_leiste(['ziel' => $ziel, 'suche' => true, 'felder' => feld('kb_q', 'Suchen', ['typ' => 'search', 'sr' => true, 'ohne_rahmen' => true, 'wert' => '', 'attr' => ['placeholder' => 'Name, Adresse']]), 'nach_html' => '<a class="klein-link" href="#filter">Link daneben</a>'])
@@ -105,6 +106,20 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
     . '<tr class="gewaehlt"><td data-label="Name">Ben Beispiel</td><td data-label="Status">' . chip('wl', 'Warteliste') . '</td><td data-label="Workshops" class="mono klein">–</td></tr></tbody></table></div>'
     . '<dl class="liste-def abstand-oben-klein"><div><dt>Liste</dt><dd>Begriff und Wert</dd></div><div><dt>Status</dt><dd>' . chip('offen', 'offen') . '</dd></div></dl>',
     '<div class="tabelle-wrap"><table class="t karten [karten-immer]"> … <td data-label="Status"> …' . "\n" . '<tr class="gewaehlt">, <dl class="liste-def">') ?>
+
+<?= $abschnitt('gruppen', 'Gruppen und Schublade (AP-24)', 'Lange Listen (Personen) in aufklappbaren Gruppen mit Balken (eine Farbe) und Zahl; .pz-breit blendet eine Spalte unter 1000 px aus, .pz-tablet unter 760 px. Die gewählte Zeile öffnet die Schublade rechts über der Liste (nicht hier gezeigt, sie legt sich über die ganze Seite: /team/personen?a=…).') ?>
+<?= $muster('<div class="pz-gruppen"><details class="pz-gruppe" open><summary><span class="pz-titel">WS 01 Atemweg · 19:30–20:15</span>'
+    . '<svg class="balken-svg pz-balken" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="1" width="100" height="8" rx="1" class="balken-grund"/><rect x="0" y="1" width="75" height="8" rx="1" class="balken-wert"/></svg><span class="pz-zahl">9 / 12 fest · 2 Warteliste</span></summary>'
+    . '<div class="tabelle-wrap"><table class="t pz-tabelle"><thead><tr><th>Name</th><th class="pz-breit">Adresse</th><th class="pz-tablet">Berufsgruppe</th><th>Workshops</th><th>Status</th></tr></thead><tbody>'
+    . '<tr><td><a href="#gruppen">Erika Muster</a></td><td class="pz-breit pz-kurz meta">erika@example.org</td><td class="pz-tablet">ÄrztIn</td><td><span class="pz-ws">' . chip('ok', 'WS 01 19:30') . chip('wl', 'WS 02 (W)') . '</span></td><td>' . chip('ok', 'Angemeldet') . '</td></tr>'
+    . '<tr class="gewaehlt"><td><a href="#gruppen">Ben Beispiel</a> ' . chip('wl', 'Mail nicht zugestellt') . '</td><td class="pz-breit pz-kurz meta">ben.mit.einer.langen.adresse@example.org</td><td class="pz-tablet">Pflege/MFA</td><td>–</td><td>' . chip('offen', 'Mail nicht bestätigt') . '</td></tr></tbody></table></div>'
+    . '<p class="pz-mehr"><a class="knopf zweit klein" href="#gruppen">Alle 37 zeigen</a></p></details>'
+    . '<details class="pz-gruppe"><summary><span class="pz-titel">Zugeklappt</span><svg class="balken-svg pz-balken" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="1" width="100" height="8" rx="1" class="balken-grund"/><rect x="0" y="1" width="20" height="8" rx="1" class="balken-wert"/></svg><span class="pz-zahl">12 Personen</span></summary><p class="pz-mehr meta klein">Noch niemand.</p></details></div>',
+    "team_gruppen(\$personen, 'status|termin|beruf|institution')   // [['schluessel', 'titel', 'personen', 'termin']]\n"
+    . "<div class=\"pz-gruppen\"><details class=\"pz-gruppe\" id=\"gruppe-…\" [open]><summary><span class=\"pz-titel\">…</span><svg class=\"balken-svg pz-balken\">…</svg><span class=\"pz-zahl\">…</span></summary>\n"
+    . "<table class=\"t personen pz-tabelle\"> … <th class=\"pz-breit|pz-tablet\"> … <td class=\"pz-kurz\" title=\"…\"> (… statt Umbruch) … <span class=\"pz-ws\">chip(…)</span> … <p class=\"pz-mehr\">\n"
+    . "Schublade: <a class=\"schublade-grund\" href=\"\$zu\"></a><aside class=\"kasten detail schublade\" aria-labelledby=\"schublade-titel\" data-zu=\"\$zu\"><div class=\"schublade-kopf\">… Schließen</div><h2 id=\"schublade-titel\">\n"
+    . "<div class=\"kacheln kompakt\"> kachel('Label', \$zahl, 'Meta', [\$href, 'Zeigen'], \$zusatzHtml)   // Zu erledigen mit Knopf, auf dem Handy ohne Meta; <select data-auto-senden> schickt sein Formular gleich ab") ?>
 
 <?= $abschnitt('dialoge', 'Dialoge', 'bestaetigung_html(): ohne JavaScript aufklappbar, mit JavaScript der einheitliche Dialog (basis.js). Rot = löschen, grün = bestätigen, lila = Info.') ?>
 <?= $muster('<div class="aktionen">'

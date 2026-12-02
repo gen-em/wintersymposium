@@ -314,12 +314,12 @@ function bestaetigung_html(string $knopf, string $frage, string $jaText, array $
 
 /* ---- Bausteine ------------------------------------------------------------ */
 
-/** Kachel mit Zahl (V-22). $link: [href, text]. */
-function kachel(string $label, string|int $zahl, string $meta = '', ?array $link = null): string
+/** Kachel mit Zahl (V-22). $link: [href, text]; $zusatzHtml am Ende (z. B. ein Knopf, AP-24). */
+function kachel(string $label, string|int $zahl, string $meta = '', ?array $link = null, string $zusatzHtml = ''): string
 {
     return '<div class="kachel"><div class="lbl">' . e($label) . '</div><div class="zahl">' . e($zahl) . '</div>'
         . ($meta !== '' ? '<p class="meta klein">' . e($meta) . '</p>' : '')
-        . ($link !== null ? '<p><a href="' . e($link[0]) . '">' . e($link[1]) . '</a></p>' : '') . '</div>';
+        . ($link !== null ? '<p><a href="' . e($link[0]) . '">' . e($link[1]) . '</a></p>' : '') . $zusatzHtml . '</div>';
 }
 
 /** Ton der Chips je Status (V-23). */

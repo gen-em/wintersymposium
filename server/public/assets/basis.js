@@ -273,6 +273,26 @@
         pruefen();
     }());
 
+    // Auswahlfeld, das sein Formular gleich abschickt (Personen: „Gruppieren nach“, AP-24)
+    document.querySelectorAll("select[data-auto-senden]").forEach(function (s) {
+        s.addEventListener("change", function () { if (s.form) { s.form.submit(); } });
+    });
+
+    // Schublade (Personen, AP-24): Fokus auf den Titel, Escape schließt (außer ein Dialog ist offen)
+    var schublade = document.querySelector(".schublade[data-zu]");
+    if (schublade) {
+        var sTitel = schublade.querySelector("#schublade-titel");
+        if (sTitel && !schublade.querySelector(".meldung.fehler")) {
+            sTitel.setAttribute("tabindex", "-1");
+            sTitel.focus({ preventScroll: true });
+        }
+        document.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape" && !ev.defaultPrevented && !document.querySelector("dialog[open]") && !ev.target.closest("input, textarea, select")) {
+                window.location.href = schublade.getAttribute("data-zu");
+            }
+        });
+    }
+
     // Fehlermeldung nach dem Absenden sichtbar machen (AP-13): liegt sie außerhalb, dorthin scrollen
     var fehler = document.querySelector(".meldung.fehler");
     if (fehler) {

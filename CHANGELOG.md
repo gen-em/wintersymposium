@@ -2,6 +2,31 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.4.0] – 2026-12-02
+
+Personen übersichtlich bei vielen Anmeldungen (AP-24, E-86; Variante C nach drei Entwürfen).
+
+### Neu
+
+- **„Zu erledigen“ über der Personenliste:** Kacheln für „Mail nicht bestätigt“, „Warteliste Symposium“, „Workshop-Warteliste“ und „Mail nicht zugestellt“ (nur mit Zahl über 0). „Zeigen“ filtert die Liste, „Alle zeigen“ hebt den Filter auf. Auf dem Handy stehen je zwei Kacheln nebeneinander, ohne Erklärtext.
+- **„Erinnerung senden …“** (in der Kachel „Mail nicht bestätigt“, mit Bestätigung im Dialog): Alle unbestätigten Anmeldungen bekommen die Bestätigungs-Mail noch einmal. Der Link ist neu, die Frist zum Bestätigen läuft ab jetzt neu, der alte Link gilt nicht mehr. Ein Protokolleintrag je Anmeldung.
+- **Mail nicht zugestellt:** Personen, deren letzte Mail an die Adresse fehlschlug, sind in der Liste und in der Schublade markiert. Eine später zugestellte Mail nimmt die Markierung weg.
+- **Gruppieren nach** Status, Workshop-Termin, Berufsgruppe oder Institution. Die Gruppen sind aufklappbar und beim Öffnen zu. Sie zeigen die Zahl und einen Balken, nach Termin auch fest / Plätze, Warteliste und Angebote. Aufgeklappt stehen die ersten 15 Personen da, „Alle … zeigen“ holt den Rest. Eine Suche oder ein Filter klappt die Gruppen mit Treffern auf.
+- **Spalten:** Name, Adresse, Institution, Berufsgruppe, Essen und Workshops (Chips je Termin: grün fest, rot „(W)“ Warteliste, „(A)“ Angebot offen). Dazu Status, sobald nicht nach Status gruppiert wird. Unter 1000 px fallen Adresse und Essen weg, auf dem Handy bleiben Name, Workshops und Status.
+- **Schublade:** Eine gewählte Person öffnet sich rechts über der Liste, auf dem Handy über die ganze Breite. „Schließen“ oder Escape führt zur aufgeklappten Gruppe der Person zurück.
+- Beispieldatensatz: `beispieldaten_viele()` legt 240 erfundene Anmeldungen an (nicht Teil von „Testdaten laden“).
+- Komponentenblatt: Abschnitt „Gruppen und Schublade“ und kompakte Kacheln. `kachel()` nimmt zusätzliches HTML (z. B. einen Knopf). Ein Auswahlfeld mit `data-auto-senden` schickt sein Formular sofort ab (basis.js).
+
+### Geändert
+
+- **Personen:** Die Liste steht über die volle Breite statt in einer Spalte neben der gewählten Person. Die Zeile „Filter“ mit Knöpfen entfällt, die Filter laufen jetzt über die Kacheln. Per Adresse gehen sie weiter (`?f=…`, neu `ws_warte` und `mailfehler`).
+- Personen: Die Spalte „Konto / Rolle“ entfällt. Die Rolle von Team-Konten und „Konto gesperrt“ stehen jetzt beim Status.
+
+### Doku
+
+- Konzept E-86, AP-24; betrieb.md (Team-Bereich → Personen, Test-Beispieldatensatz); README (Funktionen); Prüfprotokoll T-367 bis T-370.
+- Tests: neuer Bereich `personen` (Gruppen, Filter, Mailfehler, Erinnerung, 240 Anmeldungen); HTTP-Prüfungen der Seite angepasst und erweitert. Browser-Durchlauf: Schublade je Breite, Spalten je Breite, Escape, Gruppieren, Kachel-Filter.
+
 ## [1.3.1] – 2026-12-02
 
 Team-Navigation auf Staging geprüft (AP-23, E-85). Nur Doku und Tests.

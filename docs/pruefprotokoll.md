@@ -50,6 +50,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-22 | Team-Konten löschen, Name im Protokoll (E-82); Nachtrag Passwort vergessen (E-83) | 1.2.0 auf Staging geprüft; Nachtrag PR offen | lokal T-354, T-355, T-358; Browser T-356; Staging T-357 | T-358 auf Staging (Claude nach dem Merge) |
 | E-84 | Veranstaltungen beim Anlegen eines Team-Kontos (ohne AP) | 1.2.2 auf Staging geprüft | lokal T-359, T-360; Browser T-361 (Stufe 3); Staging T-362 | – |
 | AP-23 | Team-Navigation übersichtlicher (E-85) | 1.3.0 auf Staging geprüft | lokal T-363; Browser Stufe 3 T-364; Staging T-365 | T-366 echtes Handy (Admin, freiwillig) |
+| AP-24 | Personen gruppiert für viele Anmeldungen (E-86) | umgesetzt, PR offen | lokal T-367; Browser Stufe 3 T-368 | T-369 Staging (Claude nach dem Merge); T-370 echte Mail an eine falsche Adresse (Admin, freiwillig) |
 
 ## Wie geprüft wird
 
@@ -1161,3 +1162,26 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 ### Noch zu prüfen
 
 1. **Admin, freiwillig** (T-366): das Handy-Menü einmal am echten Handy antippen (Menü auf, Zweig auf und zu, Seite wählen). Im Browser-Durchlauf ist es in Chromium, Firefox und WebKit bei 390 px geprüft, aber nicht mit dem Finger.
+
+## AP-24 Personen gruppiert für viele Anmeldungen (E-86)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-367, ap: AP-24, was: "Gruppen, Filter, Erinnerung, Mailfehler", wie: "lauf.php: Bereich personen (Gruppen nach Status, Termin, Berufsgruppe, Institution; Workshops kurz; Filter ws_warte und mailfehler, Markierung fällt nach zugestellter Mail weg; Erinnerung: Mail nur an Unbestätigte, alter Link ungültig, Frist neu, Protokoll mit Team-Konto, neuer Link bestätigt; 240 Anmeldungen: jede Person einmal je Gruppierung, Laufzeit unter 3 s); HTTP-Bereich team (Schublade, Rückweg zur offenen Gruppe, Gruppen zu, Gruppieren, Suche klappt auf, Erinnerung per POST mit Mail, Filter „Mit Konto“)"}
+- {id: T-368, ap: AP-24, was: "Browser", wie: "Stufe 3 (Ende eines Arbeitspakets, basis.js geändert): node tools/browser/durchlauf.js; je Breite Schublade (rechts, Handy ganze Breite) und Spalten nach Termin; Desktop: Escape schließt die Schublade und kehrt zur offenen Gruppe zurück, Gruppen anfangs zu, Gruppieren ohne Knopf, Kachel filtert; dazu Sichtprüfung mit 240 Beispielpersonen in 1440, 768 und 390 px"}
+- {id: T-369, ap: AP-24, was: "Staging", wie: "Claude nach dem Merge mit den Testkonten (nur lesend bzw. ohne Mails an echte Adressen): Kacheln, Gruppieren nach allen vier Merkmalen, Schublade öffnen und schließen in Handy- und Desktop-Breite, Escape; „Erinnerung senden“ nur, wenn ausschließlich Testadressen unbestätigt sind"}
+- {id: T-370, ap: AP-24, was: "Mail nicht zugestellt (echt)", wie: "Admin, freiwillig: eine Testanmeldung mit einer nicht existierenden Adresse anlegen; sobald der Mailserver ablehnt, steht die Person unter „Mail nicht zugestellt“"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-367 | 2026-12-02 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1396 ok, 0 Fehler (vorher 1361); Bereich `personen` allein 146 ok | erster Lauf des neuen Bereichs: 2 Prüfungen rot (Zählung der Anmeldungen und Adressen nahm den Beispieldatensatz nicht mit), `beispieldaten_viele()` scheiterte an Pflichtfeldern (Institution, „Sonstige“) – angepasst |
+| T-368 | 2026-12-02 | claude-dev | läuft | Stufe 3: `node tools/browser/durchlauf.js` | Sichtprüfung mit 240 Personen (Chromium, 1440/768/390 px): keine Konsolenfehler, kein seitliches Scrollen; danach Adresse und Institution einzeilig mit „…“, Spaltenköpfe ohne Umbruch, kompakte Kacheln auf dem Handy |
+
+### Noch zu prüfen
+
+1. **Claude nach dem Merge** (T-369): Staging mit den Testkonten wie oben.
+2. **Admin, freiwillig** (T-370): eine Anmeldung mit einer Adresse, die es nicht gibt, um die Markierung „Mail nicht zugestellt“ mit einer echten Ablehnung des Mailservers zu sehen. Lokal ist sie nur mit einem gesetzten Fehlerstatus geprüft.
