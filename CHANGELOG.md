@@ -31,6 +31,14 @@ Team-Navigation übersichtlicher (AP-23, E-85).
 
 - Konzept E-85, AP-23; betrieb.md (Menüpfade, Abschnitt 14 Navigation, Abschnitt 17 „Technik“); README (Funktionen, Bilder der Team-Seiten neu); Prüfprotokoll T-363 bis T-366.
 - Tests: HTTP-Prüfungen der Navigation angepasst und erweitert (Bereich `konto_alles`); Browser-Durchlauf mit Klickwegen je Breite.
+## [1.2.3] – 2026-12-02
+
+Nur Doku: Prüfung auf Staging für E-84.
+
+### Doku
+
+- Prüfprotokoll T-362 (Staging 1.2.2 mit dem Testkonto der BetreiberIn) bestanden.
+
 ## [1.2.2] – 2026-12-02
 
 Veranstaltungen gleich beim Anlegen eines Team-Kontos wählen (E-84).
