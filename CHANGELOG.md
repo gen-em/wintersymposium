@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.4.2] – 2026-12-02
+
+Nur Doku: Prüfung auf Staging für E-87.
+
+### Doku
+
+- Prüfprotokoll T-372 (Staging 1.4.1, offene Stationen in Lila) bestanden.
+
 ## [1.4.1] – 2026-12-02
 
 Offene Stationen im Programm in Lila (E-87, Variante C nach Mockup).

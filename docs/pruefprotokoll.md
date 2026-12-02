@@ -51,7 +51,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-84 | Veranstaltungen beim Anlegen eines Team-Kontos (ohne AP) | 1.2.2 auf Staging geprüft | lokal T-359, T-360; Browser T-361 (Stufe 3); Staging T-362 | – |
 | AP-23 | Team-Navigation übersichtlicher (E-85) | 1.3.0 auf Staging geprüft | lokal T-363; Browser Stufe 3 T-364; Staging T-365 | T-366 echtes Handy (Admin, freiwillig) |
 | AP-24 | Personen gruppiert für viele Anmeldungen (E-86); Menüs schließen bei Klick daneben | 1.4.0 auf Staging geprüft | lokal T-367; Browser Stufe 3 T-368; Staging T-369 | T-370 echte Mail an eine falsche Adresse (Admin, freiwillig) |
-| E-87 | Offene Stationen in Lila (ohne AP) | umgesetzt, PR offen | lokal T-371 | T-372 Staging (Claude nach dem Merge) |
+| E-87 | Offene Stationen in Lila (ohne AP) | 1.4.1 auf Staging geprüft | lokal T-371; Staging T-372 | – |
 
 ## Wie geprüft wird
 
@@ -1201,7 +1201,8 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
 | T-371 | 2026-12-02 | claude-dev | bestanden | Stufe 2: `WS_STUFE=2 WS_SEITEN=start,programm,team-programm,team-komponenten node tools/browser/durchlauf.js` → 497 ok, 0 Fehler (Chromium, Handy und breiter Desktop). Fotos angesehen: Station „Reanimation im Kreis“ im Zeitraster lila gestreift mit lila Rahmen, Etikett „OFFEN“ lila gefüllt; Handy-Liste mit Streifen und lila Kante; Text gut lesbar. `php tools/tests/lauf.php` → 1396 ok, 0 Fehler | – |
+| T-372 | 2026-12-02 | claude-dev | bestanden | Staging 1.4.1 ohne Anmeldung, Chromium 1440 und 390 px: Station „Reanimation im Kreis“ im Zeitraster lila gestreift mit lila Rahmen (Rahmenfarbe rgb(180, 140, 255)), in der Handy-Liste ebenso; Etikett „OFFEN“ lila gefüllt; kein seitliches Scrollen, keine Konsolenfehler; Foto angesehen | – |
 
 ### Noch zu prüfen
 
-1. **Claude nach dem Merge** (T-372): Staging ohne Anmeldung ansehen.
+Nichts.
