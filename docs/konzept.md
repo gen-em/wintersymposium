@@ -804,7 +804,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
       loesung:
         - "basis.js: Personen-Menü, Wechsler der Veranstaltung, Kopfmenü und Team-Menü auf dem Handy schließen bei Klick daneben und mit Escape (vorher nur die Zeilen-Menüs); durchlauf.js prüft Klick daneben und Escape"
   status: "umgesetzt, PR offen; Staging nach dem Merge (T-369)"
-  ergebnis: "24a bis 24c in einem Branch. lauf.php 1396 ok, 0 Fehler (vorher 1361). Sichtprüfung mit 240 Beispielpersonen in Chromium (1440, 768, 390 px): keine Konsolenfehler, kein seitliches Scrollen. Browser Stufe 3: siehe T-368"
+  ergebnis: "24a bis 24d in einem Branch. lauf.php 1396 ok, 0 Fehler (vorher 1361). Sichtprüfung mit 240 Beispielpersonen in Chromium (1440, 768, 390 px): keine Konsolenfehler, kein seitliches Scrollen. Browser Stufe 3: 10088 ok, 0 Fehler (Chromium 3368, Firefox 3352 in der Teilwiederholung, WebKit 3368)"
   probleme:
     - {problem: "Unbestätigte Anmeldungen verfallen nach der Bestätigungsfrist; eine Erinnerung kurz vor Ablauf hätte wenig gebracht", loesung: "beim Admin nachgefragt: neuer Link, Frist läuft ab der Erinnerung neu (24-F7)"}
     - {problem: "Mailfehler stehen im Mail-Ausgang je Adresse, nicht je Person; eine später zugestellte Mail sollte die Markierung aufheben", loesung: "mail_fehler_adressen() wertet je Adresse nur die letzte gesendete oder fehlgeschlagene Mail aus (Groß-/Kleinschreibung egal); nach der Aufbewahrungsfrist des Mail-Ausgangs fällt die Markierung weg"}

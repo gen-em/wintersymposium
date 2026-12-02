@@ -50,7 +50,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-22 | Team-Konten löschen, Name im Protokoll (E-82); Nachtrag Passwort vergessen (E-83) | 1.2.0 auf Staging geprüft; Nachtrag PR offen | lokal T-354, T-355, T-358; Browser T-356; Staging T-357 | T-358 auf Staging (Claude nach dem Merge) |
 | E-84 | Veranstaltungen beim Anlegen eines Team-Kontos (ohne AP) | 1.2.2 auf Staging geprüft | lokal T-359, T-360; Browser T-361 (Stufe 3); Staging T-362 | – |
 | AP-23 | Team-Navigation übersichtlicher (E-85) | 1.3.0 auf Staging geprüft | lokal T-363; Browser Stufe 3 T-364; Staging T-365 | T-366 echtes Handy (Admin, freiwillig) |
-| AP-24 | Personen gruppiert für viele Anmeldungen (E-86) | umgesetzt, PR offen | lokal T-367; Browser Stufe 3 T-368 | T-369 Staging (Claude nach dem Merge); T-370 echte Mail an eine falsche Adresse (Admin, freiwillig) |
+| AP-24 | Personen gruppiert für viele Anmeldungen (E-86); Menüs schließen bei Klick daneben | umgesetzt, PR offen | lokal T-367; Browser Stufe 3 T-368 | T-369 Staging (Claude nach dem Merge); T-370 echte Mail an eine falsche Adresse (Admin, freiwillig) |
 
 ## Wie geprüft wird
 
@@ -1178,8 +1178,8 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
-| T-367 | 2026-12-02 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1396 ok, 0 Fehler (vorher 1361); Bereich `personen` allein 146 ok | erster Lauf des neuen Bereichs: 2 Prüfungen rot (Zählung der Anmeldungen und Adressen nahm den Beispieldatensatz nicht mit), `beispieldaten_viele()` scheiterte an Pflichtfeldern (Institution, „Sonstige“) – angepasst |
-| T-368 | 2026-12-02 | claude-dev | läuft | Stufe 3: `node tools/browser/durchlauf.js` | Sichtprüfung mit 240 Personen (Chromium, 1440/768/390 px): keine Konsolenfehler, kein seitliches Scrollen; danach Adresse und Institution einzeilig mit „…“, Spaltenköpfe ohne Umbruch, kompakte Kacheln auf dem Handy |
+| T-367 | 2026-12-02 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1396 ok, 0 Fehler (vorher 1361); Bereich `personen` allein 146 ok; nach den Befunden aus dem Browser-Lauf wiederholt: 1396 ok, 0 Fehler | erster Lauf des neuen Bereichs: 2 Prüfungen rot (Zählung der Anmeldungen und Adressen nahm den Beispieldatensatz nicht mit), `beispieldaten_viele()` scheiterte an Pflichtfeldern (Institution, „Sonstige“) – angepasst |
+| T-368 | 2026-12-02 | claude-dev | bestanden | Stufe 3: `node tools/browser/durchlauf.js` → Chromium 3368 ok, WebKit 3368 ok, Firefox 3359 ok und 1 Fehler (Startseiten-Vorschau unter Verwaltung folgte dem Tippen nicht: Zeitproblem, Seite unverändert); Teilwiederholung nur Firefox mit `WS_WIEDERHOLEN=<alter Ordner>` (E-73), ohne Änderung am Code → **10088 ok, 0 Fehler** (Chromium 3368, Firefox 3352, WebKit 3368). Vorher gezielt Stufe 2 (`WS_SEITEN=team-person,team-komponenten,team-personen,person-menue,team,kopf-scroll`, Chromium): 1347 ok. Fotos angesehen (Personen nach Termin in drei Breiten, Schublade Desktop und Handy, Komponentenblatt) | erster voller Lauf abgebrochen: Auswahl-Prüfung stellte „Gruppieren“ um und verließ die Seite mit der Schublade; Komponentenblatt auf dem Handy 147 px zu breit (Etiketten ohne Umbruch). Behoben, siehe Konzept AP-24 Probleme. Die Menü-Behebung (24d) ist im vollen Lauf enthalten |
 
 ### Noch zu prüfen
 
