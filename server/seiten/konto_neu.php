@@ -64,7 +64,7 @@ echo seiten_kopfzeile('Konto anlegen', 'Konto', 'Ein Konto brauchst du nicht –
 ?>
 <div class="innen">
     <?= $fehler !== [] ? meldung_html('Noch kein Konto angelegt. Bitte prüf die markierten Angaben.', 'fehler') : '' ?>
-    <form class="form" method="post" action="/konto/neu" novalidate data-pow data-pow-bits="<?= SPAM_POW_BITS ?>" data-pow-worker="/assets/pow-worker.js">
+    <form class="form" method="post" action="/konto/neu" novalidate data-pow data-pow-bits="<?= SPAM_POW_BITS ?>" data-pow-worker="<?= e(seite_asset('pow-worker.js')) ?>">
         <?= csrf_feld() ?>
         <div class="paar">
             <?= feld('vorname', 'Vorname', ['wert' => wert($eingabe, [], 'vorname'), 'fehler' => $fehler['vorname'] ?? null, 'attr' => ['autocomplete' => 'given-name', 'maxlength' => 80]]) ?>

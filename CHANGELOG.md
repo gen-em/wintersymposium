@@ -2,6 +2,20 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.4.3] – 2026-12-02
+
+Browser laden nach einem Release die neue Gestaltung (E-88).
+
+### Behoben
+
+- **Alte Gestaltung nach einem Release:** Der Hoster lässt `site.css` bis 30 Tage und JavaScript bis 7 Tage im Browser zwischenspeichern. Wer die Seite vorher schon geöffnet hatte, sah deshalb nach dem Release 1.4.2 auf Produktion noch die alte Fassung – etwa eine ungestaltete Personen-Liste ohne Schublade oder blaue Stationen. Seit diesem Release hängen CSS, Skripte, der Spamschutz-Worker und das Logo die Version an die Adresse (`/assets/site.css?v=1.4.3`); jeder Browser holt nach einem Release die neue Fassung. Gefunden bei der Prüfung von Produktion nach dem Release 1.4.2.
+
+### Doku
+
+- Konzept E-88; betrieb.md Abschnitt 3; Prüfprotokoll T-373 bis T-375 (Produktion 1.4.2 geprüft).
+- Tests: HTTP-Prüfungen für die Versionsangabe an CSS, Skripten, Logo und Spamschutz-Worker.
+- Browser-Durchlauf: Die Prüfung „Vorschau folgt dem Tippen“ (Verwaltung → Startseite) wartet bis 30 s auf den getippten Titel statt fest 8 s. Tippen lädt die Vorschau mehrmals; der Testserver arbeitet Anfragen nacheinander ab und brauchte unter Last bis 14 s. Die Seite selbst war in Ordnung.
+
 ## [1.4.2] – 2026-12-02
 
 Nur Doku: Prüfung auf Staging für E-87.

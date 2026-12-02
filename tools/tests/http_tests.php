@@ -1208,6 +1208,13 @@ function http_bereich_rueckmeldung(array $u): void
     $r = http_anfrage($basis, 'GET', '/', $h, [], null, $gast);
     pruefe(str_contains($r['text'], 'class="nav-anmelden" href="/deine-anmeldung"') && !str_contains($r['text'], 'Meine Anmeldung') && !str_contains($r['text'], '>Team</a>'), 'Gäste: grüner Knopf „Anmelden“, kein Team-Link in der Fußzeile');
     pruefe(str_contains($r['text'], '/assets/basis.js') && !str_contains($r['text'], '/assets/dialog.js'), 'JS-Basis (mit Dialogen, AP-17) auf jeder Seite');
+    // E-88: Version an CSS, JavaScript und Logo, damit Browser nach einem Release neu laden (Hoster speichert CSS 30 Tage)
+    $v = rawurlencode(app_version());
+    pruefe(str_contains($r['text'], 'href="/assets/site.css?v=' . $v . '"') && str_contains($r['text'], 'src="/assets/basis.js?v=' . $v . '"') && str_contains($r['text'], 'negativ-lila.svg?v=' . $v . '"')
+        && preg_match('~(href|src)="/assets/[^"?]+"~', $r['text']) === 0, 'CSS, Skripte und Logo mit Version (?v=' . app_version() . '), keine Datei ohne');
+    $r2 = http_anfrage($basis, 'GET', '/assets/site.css?v=' . $v, $h);
+    pruefe($r2['status'] === 200 && str_contains($r2['text'], '.pz-gruppe'), 'CSS mit Versionsangabe wird ausgeliefert');
+    pruefe(str_contains(http_anfrage($basis, 'GET', '/anmelden', $h, [], null, $gast)['text'], 'data-pow-worker="/assets/pow-worker.js?v=' . $v . '"'), 'Spamschutz-Worker mit Version');
     pruefe(str_contains(http_anfrage($basis, 'GET', '/team', $h, [], null, $b)['text'], '<meta name="csrf" content="'), 'CSRF-Meta für Skripte, wenn eine Sitzung besteht');
     // Vor dem Anmeldestart: Hinweis statt „Link per Mail“
     $start = einstellung('anmeldung_start');
