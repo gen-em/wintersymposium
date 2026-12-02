@@ -14,6 +14,7 @@ Browser laden nach einem Release die neue Gestaltung (E-88).
 
 - Konzept E-88; betrieb.md Abschnitt 3; Prüfprotokoll T-373 bis T-375 (Produktion 1.4.2 geprüft).
 - Tests: HTTP-Prüfungen für die Versionsangabe an CSS, Skripten, Logo und Spamschutz-Worker.
+- Browser-Durchlauf: Die Prüfung „Vorschau folgt dem Tippen“ (Verwaltung → Startseite) wartet bis 30 s auf den getippten Titel statt fest 8 s. Tippen lädt die Vorschau mehrmals; der Testserver arbeitet Anfragen nacheinander ab und brauchte unter Last bis 14 s. Die Seite selbst war in Ordnung.
 
 ## [1.4.2] – 2026-12-02
 

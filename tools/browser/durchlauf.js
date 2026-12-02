@@ -1103,6 +1103,9 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         await p.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
         await p.keyboard.type('Kurzer Testtitel');
       });
+      // Tippen lädt die Vorschau mehrmals neu; der eingebaute PHP-Server arbeitet nacheinander und brauchte unter
+      // Last bis 14 s (Firefox, Messung 2026-12-02). Daher auf den getippten Titel warten statt fest 8 s zu lesen.
+      await vorschauH1().filter({ hasText: 'Kurzer Testtitel' }).waitFor({ timeout: 30000 }).catch(() => {});
       // Bei Abweichung festhalten, was das iframe zeigt (statt abzubrechen)
       const vorschauText = await vorschauH1().textContent({ timeout: 8000 }).catch(async () => 'kein Titel; iframe: ' + await p.evaluate(() => { const f = document.querySelector('iframe.vorschau-frame'); const d = f && f.contentDocument; return d ? (d.location.href + ' | ' + (d.body ? d.body.innerText.slice(0, 160) : 'ohne body')) : 'kein Dokument'; }));
       notiere(engine, 'desktop-breit', 'team-startseite', 'Vorschau folgt dem Tippen', vorschauText.trim() === 'Kurzer Testtitel', vorschauText.trim());
