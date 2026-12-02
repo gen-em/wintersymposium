@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.2.3] – 2026-12-02
+
+Nur Doku: Prüfung auf Staging für E-84.
+
+### Doku
+
+- Prüfprotokoll T-362 (Staging 1.2.2 mit dem Testkonto der BetreiberIn) bestanden.
+
 ## [1.2.2] – 2026-12-02
 
 Veranstaltungen gleich beim Anlegen eines Team-Kontos wählen (E-84).
