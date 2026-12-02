@@ -22,7 +22,7 @@ $muster = fn(string $html, string $code): string => '<div class="kb-muster">' . 
 $abschnitt = fn(string $id, string $titel, string $text = ''): string => '<h2 class="zwischen" id="' . e($id) . '">' . e($titel) . '</h2>'
     . ($text !== '' ? '<p class="meta klein">' . e($text) . '</p>' : '');
 
-team_seite_kopf($konto, 'Komponenten', '/team/komponenten');
+team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rechte.js']]);
 ?>
 <p class="text">Jede Komponente einmal mit ihren Varianten, darunter der Aufruf. Neue Seiten bauen sich hieraus; neue CSS-Klassen kommen nur mit einem Eintrag hier dazu (E-64). Alle Knöpfe auf dieser Seite sind Beispiele und ändern nichts.</p>
 <nav aria-label="Abschnitte" class="filter">
@@ -57,6 +57,11 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten');
     . "wert(\$eingabe, \$datensatz, 'name')   // Eingabe nach Fehler, sonst gespeicherter Wert\n"
     . "profil_felder_html(\$werte, \$fehler, ['email' => 'frei|fest|ohne', 'pflicht' => …, 'cme' => …, 'hinweise' => …])\n"
     . "nl_listen_html(\$gewaehlt, \$interessen, \$abos)   // Newsletter-Listen mit Interessen bei der Dachmarke: <fieldset class=\"feld nl-interessen\">") ?>
+
+<?= $muster('<form class="formular" method="post" action="' . e($ziel) . '">' . csrf_feld()
+    . feld_va_rechte('kb-rechte', ['alle' => false, 'reihen' => array_slice(array_column(va_reihen(), 'id'), 0, 1), 'va' => []]) . '<button class="knopf" type="submit">Speichern</button></form>',
+    "feld_va_rechte('rechte-neu', \$werte, \$fehler, ['rolle_feld' => 'rolle'])   // Team-Konten: Reihen mit Haken und Aufklapp-Knopf, darunter ihre Veranstaltungen (rechte.js)\n"
+    . "va_rechte_pruefen(\$_POST, \$kontoId)   // ['werte' => ['alle', 'va', 'reihen'], 'fehler' => ['umfang' => …]]") ?>
 
 <?= $abschnitt('kaesten', 'Kästen') ?>
 <?= $muster('<div class="team-raster"><div class="kasten"><h3 class="zwischen klein-titel">Kasten</h3><p>Standardfläche für Inhalte.</p></div>'

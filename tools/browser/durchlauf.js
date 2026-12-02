@@ -1120,13 +1120,31 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       await p.fill('#name', 'Neu ' + engine); await p.fill('#email', `neu-${engine}@example.org`);
       await p.selectOption('#rolle', 'betreiber');
       await p.check('input[name=nur_anzeigen]');
-      await p.click('form:has(input[value=anlegen]) button');
+      await p.click('form:has(input[value=anlegen]) button[type=submit]');
       await p.waitForLoadState('load');
       notiere(engine, 'handy', 'team-konten', 'Konto über Formular angelegt, Link angezeigt („keine Mail“)', (await p.textContent('body')).includes('/einrichten?t='));
+      // Veranstaltungen beim Anlegen (Variante C, Admin 2026-12-02): nichts vorgewählt, Absenden ohne Wahl gesperrt,
+      // Haken an der Reihe hakt ihre Veranstaltungen gesperrt mit an, BetreiberIn blendet das Feld aus
       await p.fill('#name', 'Mail ' + engine); await p.fill('#email', `mail-${engine}@example.org`);
-      await p.click('form:has(input[value=anlegen]) button');
+      const rechte = p.locator('#rechte-neu');
+      notiere(engine, 'handy', 'team-konten', 'Anlegen: Feld Veranstaltungen sichtbar, nichts vorgewählt, Reihen zugeklappt', await rechte.isVisible() && await rechte.locator('input:checked').count() === 0 && await rechte.locator('.va-rechte-innen:visible').count() === 0);
+      await p.click('form:has(input[value=anlegen]) button[type=submit]');
+      await p.waitForTimeout(200);
+      notiere(engine, 'handy', 'team-konten', 'Anlegen ohne Wahl: Hinweis am Feld, kein Absenden', await rechte.locator('.feldfehler').isVisible() && (await p.inputValue('#name')) === 'Mail ' + engine);
+      await p.selectOption('#rolle', 'betreiber');
+      notiere(engine, 'handy', 'team-konten', 'BetreiberIn: Feld ausgeblendet, Hinweis „sehen immer alle“', !(await rechte.isVisible()) && await p.isVisible('#rechte-neu-betreiber'));
+      await p.selectOption('#rolle', 'admin');
+      const winter = rechte.locator('.va-rechte-gruppe', { hasText: 'Reihe Wintersymposium' });
+      await winter.locator('.va-rechte-reihe input').check();
+      await winter.locator('.va-rechte-auf').click();
+      notiere(engine, 'handy', 'team-konten', 'Reihe angehakt: aufgeklappt, Veranstaltungen gesperrt angehakt, Stand „ganze Reihe“',
+        await winter.locator('.va-rechte-innen').isVisible() && await winter.locator('input[name="va[]"]:checked:disabled').count() === await winter.locator('input[name="va[]"]').count()
+        && (await winter.locator('.va-rechte-stand').textContent()) === 'ganze Reihe' && await rechte.locator('input[value=auswahl]').isChecked());
+      await p.screenshot({ path: path.join(AUS, `${engine}-handy-team-konten-anlegen-rechte.png`), fullPage: true });
+      await p.click('form:has(input[value=anlegen]) button[type=submit]');
       await p.waitForLoadState('load');
       notiere(engine, 'handy', 'team-konten', 'Einladung per Mail (AP-6)', (await p.textContent('.meldung')).includes(`Einladung an mail-${engine}@example.org geschickt`) && !(await p.textContent('body')).includes('/einrichten?t='));
+      notiere(engine, 'handy', 'team-konten', 'angelegt mit der gewählten Reihe', (await p.locator('tr', { hasText: `mail-${engine}@example.org` }).locator('td').nth(2).textContent()).includes('Reihe Wintersymposium'));
       notiere(engine, 'handy', 'team-konten', 'gewählte Rolle gespeichert', await p.locator('tr', { hasText: `neu-${engine}@example.org` }).locator('td').nth(1).textContent() === 'BetreiberIn');
       // AP-13: Aktionen je Zeile im Menü „Bearbeiten“, jede Aktion als Dialog
       for (const [breite, w, h] of [['handy', 390, 844], ['desktop-breit', 1440, 900]]) {
@@ -1140,6 +1158,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         await zeile.locator('.menue-punkt', { hasText: 'Veranstaltungen' }).click();
         await p.waitForTimeout(250);
         notiere(engine, breite, 'team-konten', 'Veranstaltungen im Dialog, Menü zu', await p.isVisible('dialog[open] input[name="umfang"][value="auswahl"]') && !(await zeile.locator('.zeilen-menue').evaluate(d => d.open)));
+        notiere(engine, breite, 'team-konten', 'Dialog Veranstaltungen: Reihen mit Haken und Aufklapp-Knopf, Stand', await p.locator('dialog[open] .va-rechte-gruppe').count() >= 2 && await p.isVisible('dialog[open] .va-rechte-reihe input') && await p.isVisible('dialog[open] .va-rechte-auf'));
         await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-team-konten-dialog.png`) });
         await p.keyboard.press('Escape');
         // Release 1.0 (O-48): Adresse ändern im Dialog, mit Feld und eigenem Code
