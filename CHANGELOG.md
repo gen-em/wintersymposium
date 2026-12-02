@@ -22,6 +22,10 @@ Personen übersichtlich bei vielen Anmeldungen (AP-24, E-86; Variante C nach dre
 - **Personen:** Die Liste steht über die volle Breite statt in einer Spalte neben der gewählten Person. Die Zeile „Filter“ mit Knöpfen entfällt, die Filter laufen jetzt über die Kacheln. Per Adresse gehen sie weiter (`?f=…`, neu `ws_warte` und `mailfehler`).
 - Personen: Die Spalte „Konto / Rolle“ entfällt. Die Rolle von Team-Konten und „Konto gesperrt“ stehen jetzt beim Status.
 
+### Behoben
+
+- **Personen-Menü oben rechts** (Rückmeldung 2026-12-02): Ein Klick daneben schloss das offene Menü nicht, nur ein zweiter Klick auf den eigenen Namen. Jetzt schließen ein Klick daneben und Escape das Menü. Dasselbe gilt für den Wechsler der Veranstaltung und die Handy-Menüs, wie bisher schon für die Zeilen-Menüs unter Team-Konten.
+
 ### Doku
 
 - Konzept E-86, AP-24; betrieb.md (Team-Bereich → Personen, Test-Beispieldatensatz); README (Funktionen); Prüfprotokoll T-367 bis T-370.

@@ -214,13 +214,24 @@
     alleDialoge();
     window.wsDialoge = alleDialoge;
 
-    // Zeilen-Menüs (Team-Konten, AP-13): nach der Wahl eines Punkts und bei Klick daneben schließen
+    // Aufklapp-Menüs schließen bei Klick daneben und mit Escape: Zeilen-Menüs (Team-Konten, AP-13, auch nach der
+    // Wahl eines Punkts), Personen-Menü, Wechsler der Veranstaltung, Handy-Menüs (Rückmeldung 2026-12-02)
+    var MENUES = "details.zeilen-menue[open], details.person-menue[open], details.va-wechsler[open], details.menue[open], details.team-menue[open]";
     document.addEventListener("click", function (ev) {
         var punkt = ev.target.closest ? ev.target.closest(".zeilen-menue .menue-punkt") : null;
-        document.querySelectorAll("details.zeilen-menue[open]").forEach(function (m) {
+        if (ev.target.closest && ev.target.closest(".kopf-menue-knopf")) { return; } // öffnet das Kopfmenü von außen
+        document.querySelectorAll(MENUES).forEach(function (m) {
             if (punkt ? m.contains(punkt) : !m.contains(ev.target)) {
                 m.open = false;
             }
+        });
+    });
+    document.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Escape" || document.querySelector("dialog[open]")) { return; }
+        document.querySelectorAll(MENUES).forEach(function (m) {
+            m.open = false;
+            if (m.contains(document.activeElement)) { m.querySelector("summary").focus(); }
+            ev.preventDefault();
         });
     });
 
@@ -286,10 +297,17 @@
             sTitel.setAttribute("tabindex", "-1");
             sTitel.focus({ preventScroll: true });
         }
+        // Schließt Escape gerade einen Dialog, feuert danach „cancel“; erst danach entscheiden
+        var dialogZu = 0;
+        document.addEventListener("cancel", function () { dialogZu = Date.now(); }, true);
+        document.addEventListener("close", function () { dialogZu = Date.now(); }, true);
         document.addEventListener("keydown", function (ev) {
-            if (ev.key === "Escape" && !ev.defaultPrevented && !document.querySelector("dialog[open]") && !ev.target.closest("input, textarea, select")) {
-                window.location.href = schublade.getAttribute("data-zu");
-            }
+            if (ev.key !== "Escape" || ev.defaultPrevented || document.querySelector("dialog[open]") || ev.target.closest("input, textarea, select, dialog")) { return; }
+            window.setTimeout(function () {
+                if (Date.now() - dialogZu > 300 && !document.querySelector("dialog[open]")) {
+                    window.location.href = schublade.getAttribute("data-zu");
+                }
+            }, 50);
         });
     }
 

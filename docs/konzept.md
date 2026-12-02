@@ -799,6 +799,10 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
         - "beispieldaten_viele($anzahl = 240): erfundene Personen (example.org), jede zehnte unbestätigt, Warteliste beim vollen Symposium, jede dritte mit Workshops, zwei Mailfehler; nicht Teil von beispieldaten_laden()"
         - "lauf/25_personen.php (Gruppen, Filter, Mailfehler, Erinnerung, 240 Anmeldungen); http_tests (Schublade, Gruppen, Gruppieren, Suche, Erinnerung, Filter „Mit Konto“); durchlauf.js (Schublade je Breite, Spalten je Breite nach Termin, Escape, Gruppieren, Kachel-Filter; Aufklapp- und Popup-Prüfung überspringt die Liste unter einer offenen Schublade)"
         - "README, betrieb.md, CHANGELOG, Prüfprotokoll T-367 bis T-370"
+    - nr: 24d
+      titel: "Nachtrag: Menüs schließen bei Klick daneben (Rückmeldung 2026-12-02)"
+      loesung:
+        - "basis.js: Personen-Menü, Wechsler der Veranstaltung, Kopfmenü und Team-Menü auf dem Handy schließen bei Klick daneben und mit Escape (vorher nur die Zeilen-Menüs); durchlauf.js prüft Klick daneben und Escape"
   status: "umgesetzt, PR offen; Staging nach dem Merge (T-369)"
   ergebnis: "24a bis 24c in einem Branch. lauf.php 1396 ok, 0 Fehler (vorher 1361). Sichtprüfung mit 240 Beispielpersonen in Chromium (1440, 768, 390 px): keine Konsolenfehler, kein seitliches Scrollen. Browser Stufe 3: siehe T-368"
   probleme:
@@ -809,6 +813,9 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {problem: "Sichtprüfung mit 240 Personen: Adressen brachen mitten im Wort um, Spaltenköpfe ebenso; auf dem Handy schoben vier große Kacheln die Liste weit nach unten", loesung: "Adresse und Institution einzeilig mit „…“ (title mit dem vollen Text), Spaltenköpfe ohne Umbruch; .kacheln.kompakt: zwei nebeneinander ohne Erklärtext auf dem Handy"}
     - {problem: "Gruppieren nach Workshop: Eine Person steht in mehreren Gruppen, die Zeilen-Anker wären doppelt", loesung: "Anker (id) nur beim ersten Vorkommen; „Schließen“ führt zur ersten Gruppe der Person"}
     - {problem: "beispieldaten_viele(): Institution ist Pflicht, „Sonstige“ verlangt eine Angabe (erster Testlauf rot)", loesung: "Liste ohne leere Institution, bei „Sonstige“ ein erfundener Beruf"}
+    - {problem: "Erster Stufe-3-Lauf: Chromium brach auf der Personen-Seite mit Schublade ab. Die Auswahl-Prüfung des Durchlaufs stellt jedes Auswahlfeld um; „Gruppieren“ schickt dabei sofort ab und verließ die Seite", loesung: "durchlauf.js überspringt Auswahlfelder mit data-auto-senden (eigens im Ablauf geprüft) und unter der Schublade. Escape der Schublade wartet zusätzlich ab, ob gerade ein Dialog geschlossen wurde (Ereignis cancel/close), damit Escape in einem Dialog nicht auch die Schublade schließt"}
+    - {problem: "Komponentenblatt auf dem Handy 147 px zu breit: Die Etiketten „Mail nicht zugestellt“ und „Mail nicht bestätigt“ brechen nicht um; mit beiden in einer Zeile wäre auch die echte Liste auf dem Handy zu breit geworden. Danach brachen „Vegetarisch“ und „NotfallsanitäterIn“ mitten im Wort um", loesung: "Etiketten in der Liste dürfen umbrechen, Zellen nur zwischen Wörtern (overflow-wrap: break-word); .pz-gruppen mit min-width: 0"}
+    - {problem: "Rückmeldung des Admins während der Umsetzung: Das Personen-Menü oben rechts schließt nur mit einem zweiten Klick auf den Namen, nicht mit einem Klick daneben", loesung: "basis.js schließt Personen-Menü, Wechsler und Handy-Menüs wie die Zeilen-Menüs bei Klick daneben und mit Escape (ausgenommen der Menü-Knopf auf dem Handy, der das Kopfmenü von außen öffnet); Prüfung im Durchlauf je Breite ab 760 px"}
 
 - id: AP-23
   titel: Team-Navigation übersichtlicher

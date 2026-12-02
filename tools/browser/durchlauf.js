@@ -160,6 +160,8 @@ async function pruefeAuswahl(bereich, engine, breite, name) {
     const sel = selects.nth(i);
     if (!await sel.isVisible()) continue; // in zugeklappten Bereichen: geprüft beim Aufklappen
     if (await sel.isDisabled()) continue; // gesperrt (Einstellungen): geprüft im entsperrten Zustand
+    // schickt beim Umstellen sofort ab (Personen „Gruppieren“, AP-24): eigens im Ablauf geprüft; unter der Schublade verdeckt
+    if (await sel.evaluate(e => e.hasAttribute('data-auto-senden') || (document.querySelector('.schublade') !== null && !e.closest('.schublade')))) continue;
     const id = (await sel.getAttribute('id')) || ('select-' + i);
     const werte = await sel.locator('option').evaluateAll(os => os.map(o => o.value));
     const vorher = await sel.inputValue();
@@ -751,6 +753,16 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
           await p.click('.nav-gross .person-menue > summary');
           notiere(engine, breite, 'person-menue', 'Personen-Menü: Kopf, Punkte mit Icons, Team-Bereich grün oben', await p.isVisible('.nav-gross .person-liste .person-kopf') && await p.locator('.nav-gross .person-liste a.person-punkt svg').count() >= 2 && await p.locator('.nav-gross .person-liste a.person-punkt.team[href="/team"]').count() === 1 && await p.evaluate(() => getComputedStyle(document.querySelector('.nav-gross .person-liste a.team .person-titel')).color) === 'rgb(181, 189, 0)');
           await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-person-menue-offen.png`) });
+          // Rückmeldung 2026-12-02: Klick daneben und Escape schließen das Menü (auch den Wechsler)
+          await p.mouse.click(20, h - 20);
+          const zuNachKlick = await p.evaluate(() => !document.querySelector('.nav-gross .person-menue').open);
+          await p.click('.nav-gross .person-menue > summary');
+          await p.keyboard.press('Escape');
+          const zuNachEscape = await p.evaluate(() => !document.querySelector('.nav-gross .person-menue').open);
+          await p.click('.va-wechsler > summary');
+          await p.mouse.click(20, h - 20);
+          notiere(engine, breite, 'person-menue', 'Klick daneben und Escape schließen Personen-Menü und Wechsler', zuNachKlick && zuNachEscape && await p.evaluate(() => !document.querySelector('.va-wechsler').open));
+          await p.click('.nav-gross .person-menue > summary');
           await p.click('.nav-gross .person-menue > summary');
           notiere(engine, breite, 'person-menue', 'Team-Bereich grün in der Leiste', await p.evaluate(() => getComputedStyle(document.querySelector('.nav-gross a.nav-team')).color) === 'rgb(181, 189, 0)');
         }
