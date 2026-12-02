@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.3.1] – 2026-12-02
+
+Team-Navigation auf Staging geprüft (AP-23, E-85). Nur Doku und Tests.
+
+### Doku
+
+- Prüfprotokoll: T-365 auf Staging bestanden (1.3.0, Testkonten BetreiberIn und Admin, Desktop, Tablet, Handy); T-364 um den gezielten Browser-Lauf nach dem Merge von `main` ergänzt. Konzept AP-23: Status.
+
+### Geändert
+
+- Browser-Durchlauf: Die Prüfung „Hover hebt den Bereich hervor“ liest erst nach dem Übergang und vergleicht die Deckkraft. Vorher konnte sie mitten im Übergang zwei Schreibweisen von „durchsichtig“ für einen Unterschied halten.
+
 ## [1.3.0] – 2026-12-02
 
 Team-Navigation übersichtlicher (AP-23, E-85).
