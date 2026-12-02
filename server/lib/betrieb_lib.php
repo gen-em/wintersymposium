@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
  * Status des Betriebs (AP-15, E-65): eine Quelle für die Seite
- * Betrieb → Status und für /health. Jede Zeile hat eine Ampel
+ * System → Status und für /health. Jede Zeile hat eine Ampel
  * (ok, warnung, fehler), einen kurzen Text und Details.
  *
  * Die Grenzwerte sind technische Werte (R-11, E-64 (3)), keine
@@ -423,7 +423,7 @@ function betrieb_token_angezeigt(?int $kontoId): void
 
 /**
  * Dürfen Suchmaschinen die öffentlichen Seiten aufnehmen? Nur auf Produktion
- * und nur, wenn eine BetreiberIn den Schalter unter Betrieb eingeschaltet hat
+ * und nur, wenn eine BetreiberIn den Schalter unter System → Technik eingeschaltet hat
  * (Admin 2026-11-01: am Anfang aus). Staging und Entwicklung bleiben gesperrt.
  */
 function betrieb_suchmaschinen_erlaubt(): bool
@@ -459,7 +459,7 @@ function betrieb_aufgaben(?int $jetzt = null): array
     $auf = [];
     foreach (betrieb_status($jetzt) as $z) {
         if ($z['ampel'] === 'fehler') {
-            $auf[] = ['art' => 'Betrieb', 'text' => 'Betrieb: ' . $z['titel'] . ' – ' . $z['text'], 'link' => '/team/status', 'knopf' => 'Status'];
+            $auf[] = ['art' => 'System', 'text' => 'System: ' . $z['titel'] . ' – ' . $z['text'], 'link' => '/team/status', 'knopf' => 'Status'];
         }
     }
     return $auf;

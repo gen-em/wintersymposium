@@ -21,7 +21,7 @@ function test_beispieldaten(): void
     $personenAda = va_mit((int)$ab['id'], fn() => team_personen($ada));
     $kontenAda = array_filter($personenAda, fn($p) => $p['art'] === 'konto' && $p['konto']['rolle'] === 'teilnehmend');
     pruefe(count(array_filter($personenAda, fn($p) => $p['art'] === 'anm')) === 3 && $kontenAda === [], 'Ada sieht im Abend dessen drei Anmeldungen, keine fremden Konten');
-    pruefe(va_rechte_liste($ada) === [va_von((int)$ab['id'], 'veranstaltung_name') . ' (' . tag_text(va_von((int)$ab['id'], 'veranstaltung_datum')) . ')'] && va_rechte_liste(['id' => 0, 'rolle' => 'betreiber']) === ['alle Veranstaltungen', 'Betrieb (Veranstaltungen, Team-Konten, Newsletter, Texte)'], 'Mein Konto: Liste „zuständig für“');
+    pruefe(va_rechte_liste($ada) === [va_von((int)$ab['id'], 'veranstaltung_name') . ' (' . tag_text(va_von((int)$ab['id'], 'veranstaltung_datum')) . ')'] && va_rechte_liste(['id' => 0, 'rolle' => 'betreiber']) === ['alle Veranstaltungen', 'System (Veranstaltungen, Team-Konten, Newsletter, Texte)'], 'Mein Konto: Liste „zuständig für“');
     $pv = programm_veroeffentlicht()['punkte'] ?? [];
     pruefe(count($pv) === count($bd['programm']['punkte']) && !programm_status(programm_arbeitsstand(), programm_veroeffentlicht())['offen'], 'Programm geladen und vollständig veröffentlicht');
     $bl = array_values(array_filter(programm_gliederung($pv), fn($x) => $x['art'] === 'block'));

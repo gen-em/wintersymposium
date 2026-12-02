@@ -1,5 +1,5 @@
 /*
- * Betrieb → Status (AP-15, E-65): Knöpfe „Kopieren“ für Cron-Befehl und URL.
+ * System → Status (AP-15, E-65): Knöpfe „Kopieren“ für Cron-Befehl und URL.
  * Ein Knopf mit data-kopieren="<id>" kopiert den Wert des Feldes mit dieser
  * id und meldet „Kopiert“ im Element mit data-kopiert="<id>". Ohne
  * Zwischenablage (alte Browser, kein HTTPS) wird das Feld markiert, damit es

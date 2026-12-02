@@ -66,7 +66,7 @@ return [
 
     // Nur Staging/Entwicklung: feste Testkonten (Rückmeldung nach AP-19), damit Prüfungen
     // im Browser ohne Einrichtung möglich sind. „Testdaten laden“ bzw. „Testkonten anlegen“
-    // unter Betrieb legt sie an oder setzt Passwort und zweiten Faktor zurück. Werte stehen
+    // unter System → Technik legt sie an oder setzt Passwort und zweiten Faktor zurück. Werte stehen
     // NUR hier, nie im Repo (R-10). totp = Geheimnis der Authenticator-App (Base32).
     // In Produktion wirkungslos.
     // 'testkonten' => [

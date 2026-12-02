@@ -181,6 +181,9 @@ async function pruefeBedienung(p, engine, breite, name) {
     const d = details.nth(i);
     const sum = d.locator(':scope > summary');
     if (!await sum.isVisible()) continue;
+    // Aufklapper in einem geschlossenen Aufklapper (Zweige im Handy-Menü des Team-Bereichs, E-85): WebKit meldet sie
+    // nach dem Zuklappen weiter als sichtbar; sie werden mit ihrem Menü eigens geprüft
+    if (await d.evaluate(e => { const a = e.parentElement.closest('details'); return a !== null && !a.open; })) continue;
     const label = ((await sum.textContent()) || '').trim().slice(0, 30);
     // Schon offen (z. B. für das Bildschirmfoto aufgeklappt): erst schließen, am Ende wieder öffnen
     const warOffen = await d.evaluate(e => e.open);
@@ -680,18 +683,49 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       for (const [breite, w, h] of BREITEN) {
         await p.setViewportSize({ width: w, height: h });
         await pruefeSeite(p, fehler, engine, breite, 'team', basis + '/team');
-        // Team-Navigation (Variante A): Bereiche und angehängte Unterseiten
-        for (const [wahl, ziel, name] of [['.team-nav a:has-text("Anmeldungen")', '/team/personen', 'team-personen'], ['.team-unter a:has-text("Workshops")', '/team/workshops', 'team-workshops'], ['.team-unter a:has-text("Teilnahme")', '/team/teilnahme', 'team-teilnahme'],
-          ['.team-nav a:has-text("Programm")', '/team/programm', 'team-programm'], ['.team-unter a:has-text("Dozierende")', '/team/dozierende', 'team-dozierende'],
-          ['.team-nav a:has-text("Mailings")', '/team/mailings', 'team-mailings'],
-          ['.team-nav a:has-text("Statistik")', '/team/statistik', 'team-statistik'],
-          ['.team-nav a:has-text("Verwaltung")', '/team/einstellungen', 'team-einstellungen'], ['.team-unter a:has-text("Startseite")', '/team/startseite', 'team-startseite'], ['.team-unter a:has-text("Protokoll")', '/team/protokoll', 'team-protokoll'],
-          // AP-12: Reiter Betrieb (nur BetreiberInnen)
-          ['.team-nav a:has-text("Betrieb")', '/team/status', 'team-status'], ['.team-unter a:has-text("Veranstaltungen")', '/team/veranstaltungen', 'team-veranstaltungen'], ['.team-unter a:has-text("Team-Konten")', '/team/konten', 'team-konten'], ['.team-unter a:has-text("Newsletter")', '/team/newsletter', 'team-newsletter'], ['.team-unter a:has-text("Texte")', '/team/texte', 'team-texte'], ['.team-unter a:has-text("Betrieb")', '/team/daten', 'team-daten']]) {
-          await p.click(wahl);
+        // Team-Navigation (E-85): ab 760 px Reiter und Unterzeile, auf dem Handy der Menü-Knopf mit zwei Gruppen
+        const handyMenue = await p.isVisible('.team-menue > summary');
+        notiere(engine, breite, 'team', breite === 'handy' ? 'Handy: Menü-Knopf statt Reiter' : 'Reiter statt Menü-Knopf', handyMenue === (breite === 'handy') && await p.isVisible('.team-nav') === (breite !== 'handy'));
+        if (handyMenue) {
+          await p.click('.team-menue > summary');
+          const gruppen = await p.locator('.team-menue-liste .team-gruppe').allTextContents();
+          notiere(engine, breite, 'team', 'Handy-Menü: Gruppe der Veranstaltung und „Alle Veranstaltungen“', gruppen.length === 2 && gruppen[1] === 'Alle Veranstaltungen' && await p.isVisible('.team-menue-liste a:has-text("Technik")'), gruppen.join(' | '));
+          await p.click('.team-zweig > summary:has-text("Anmeldungen")');
+          await p.click('.team-zweig > summary:has-text("Programm")');
+          notiere(engine, breite, 'team', 'Handy-Menü: immer nur ein Zweig offen', await p.locator('.team-zweig[open]').count() === 1 && await p.isVisible('.team-kinder a:has-text("Dozierende")') && !await p.isVisible('.team-kinder a:has-text("Workshops")'));
+          await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-team-menue-offen.png`), fullPage: true });
+          await p.click('.team-menue > summary');
+        } else {
+          await p.hover('.team-nav a:has-text("Programm")');
+          const farben = await p.evaluate(() => [getComputedStyle(document.querySelector('.team-nav a:hover')).backgroundColor, getComputedStyle(document.querySelector('.team-nav a:not(:hover):not(.an)')).backgroundColor]);
+          notiere(engine, breite, 'team', 'Reiter: Hover hebt den Bereich hervor', farben[0] !== farben[1], farben.join(' / '));
+          await p.mouse.move(0, 0);
+        }
+        // [Bereich, Unterseite oder null, Ziel, Name]: auf dem Handy über das Menü, sonst Reiter und Unterzeile
+        const teamGehe = async (bereich, seite, ziel) => {
+          if (handyMenue) {
+            await p.click('.team-menue > summary');
+            const link = p.locator(`.team-menue-liste a[href="${ziel}"]`);
+            if (!await link.isVisible()) await p.click(`.team-zweig > summary:has-text("${bereich}")`);
+            await link.click();
+          } else {
+            await p.click(seite ? `.team-unter a:has-text("${seite}")` : `.team-nav a:has-text("${bereich}")`);
+          }
           await p.waitForLoadState('load');
-          notiere(engine, breite, name, 'Reiter führt zur Seite', new URL(p.url()).pathname === ziel, p.url());
+        };
+        for (const [bereich, seite, ziel, name] of [['Anmeldungen', null, '/team/personen', 'team-personen'], ['Anmeldungen', 'Workshops', '/team/workshops', 'team-workshops'], ['Anmeldungen', 'Teilnahme', '/team/teilnahme', 'team-teilnahme'],
+          ['Programm', null, '/team/programm', 'team-programm'], ['Programm', 'Dozierende', '/team/dozierende', 'team-dozierende'],
+          ['Mailings', null, '/team/mailings', 'team-mailings'],
+          ['Statistik', null, '/team/statistik', 'team-statistik'],
+          ['Verwaltung', null, '/team/einstellungen', 'team-einstellungen'], ['Verwaltung', 'Startseite', '/team/startseite', 'team-startseite'], ['Verwaltung', 'Protokoll', '/team/protokoll', 'team-protokoll'],
+          // Bereich System (nur BetreiberInnen; bis E-85 „Betrieb“)
+          ['System', null, '/team/status', 'team-status'], ['System', 'Veranstaltungen', '/team/veranstaltungen', 'team-veranstaltungen'], ['System', 'Team-Konten', '/team/konten', 'team-konten'], ['System', 'Newsletter', '/team/newsletter', 'team-newsletter'], ['System', 'Texte', '/team/texte', 'team-texte'], ['System', 'Technik', '/team/daten', 'team-daten']]) {
+          await teamGehe(bereich, seite, ziel);
+          notiere(engine, breite, name, 'Navigation führt zur Seite', new URL(p.url()).pathname === ziel, p.url());
           await pruefeSeite(p, fehler, engine, breite, name, null);
+        }
+        if (!handyMenue) {
+          notiere(engine, breite, 'team-daten', 'Unterzeile: „Gilt für alle Veranstaltungen“ unter System', ((await p.textContent('.team-gilt')) || '') === 'Gilt für alle Veranstaltungen' && await p.isVisible('.team-gilt'));
         }
         // AP-17 Unterpunkt 6: Komponentenblatt (Regressionstest für das CSS); seit der Rückmeldung nach AP-19 nur über die Adresse
         await pruefeSeite(p, fehler, engine, breite, 'team-komponenten', basis + '/team/komponenten');
@@ -938,7 +972,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       await p.click('.entwurf-banner button:has-text("Verwerfen")');
       await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, verwerfen")')]);
 
-      // Betrieb → Status (AP-15): Zeile aufklappen, Befehl kopieren, Token erst nach Klick
+      // System → Status (AP-15): Zeile aufklappen, Befehl kopieren, Token erst nach Klick
       for (const [breite, w, h] of BREITEN) {
         await p.setViewportSize({ width: w, height: h });
         await pruefeSeite(p, fehler, engine, breite, 'team-status', basis + '/team/status');
@@ -1193,7 +1227,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       await p.waitForTimeout(250);
       await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, löschen")')]);
       notiere(engine, 'handy', 'team-konten', 'Einladung gelöscht: Meldung, Zeile weg', (await p.textContent('.meldung')).includes('Mail ' + engine + ' gelöscht') && await p.locator('tr', { hasText: `mail-${engine}@example.org` }).count() === 0);
-      // Release 1.0: Kasten Suchmaschinen unter Betrieb (in der Entwicklung ohne Schalter)
+      // Release 1.0: Kasten Suchmaschinen unter System → Technik (in der Entwicklung ohne Schalter)
       await p.goto(basis + '/team/daten');
       notiere(engine, 'handy', 'team-daten', 'Kasten Suchmaschinen: gesperrt, Schalter nur auf Produktion', await p.isVisible('#suchmaschinen') && (await p.textContent('#suchmaschinen')).includes('nur auf Produktion'));
       await p.setViewportSize({ width: 390, height: 844 });
@@ -1290,7 +1324,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         }
         await pruefeSeite(p, fehler, engine, breite, 'admin-team', basis + '/team');
         await p.click('.va-wechsler > summary');
-        notiere(engine, breite, 'admin-team', 'Admin: nur der Fortbildungsabend, kein Betrieb', await p.locator('.va-menue .va-eintrag').count() === 1 && (await p.textContent('.va-menue')).includes('Fortbildungsabend') && await p.locator('.team-nav a:has-text("Betrieb")').count() === 0 && await p.locator('.va-aktionen').count() === 0);
+        notiere(engine, breite, 'admin-team', 'Admin: nur der Fortbildungsabend, kein System', await p.locator('.va-menue .va-eintrag').count() === 1 && (await p.textContent('.va-menue')).includes('Fortbildungsabend') && await p.locator('.team-nav a:has-text("System")').count() === 0 && await p.locator('.team-menue-liste .team-gruppe.alle').count() === 0 && await p.locator('.va-aktionen').count() === 0);
         await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-admin-wechsler-offen.png`) });
         await p.click('.va-wechsler > summary');
         await pruefeSeite(p, fehler, engine, breite, 'admin-konto', basis + '/konto');

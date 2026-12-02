@@ -91,7 +91,7 @@ $formular = function (string $g, string $hilfe) use ($eingabe, $fehler, $konto):
         $h .= feld('reihe_id', 'Reihe', ['typ' => 'auswahl', 'wert' => (string)($aktuell['id'] ?? 0), 'fehler' => $fehler['reihe_id'] ?? null,
             'optionen' => ['0' => 'einzeln (keine Reihe)'] + array_column(va_reihen(), 'name', 'id'),
             'attr' => ['disabled' => $konto['rolle'] !== 'betreiber'],
-            'hilfe' => $konto['rolle'] === 'betreiber' ? 'Reihen verwaltest du unter Betrieb → Veranstaltungen.' : 'Die Reihe ändern BetreiberInnen.']);
+            'hilfe' => $konto['rolle'] === 'betreiber' ? 'Reihen verwaltest du unter System → Veranstaltungen.' : 'Die Reihe ändern BetreiberInnen.']);
     }
     foreach (VA_KATALOG as $k => $d) {
         if ($d['gruppe'] !== $g) {

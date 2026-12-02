@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
  * Texte (AP-5, E-49; pflegbare Texte aus AP-2): /team/texte – Impressum und
- * Datenschutz, gemeinsam für alle Veranstaltungen (Betrieb, nur Betreiber).
+ * Datenschutz, gemeinsam für alle Veranstaltungen (System, nur Betreiber).
  * Die Texte der Startseite stehen je Veranstaltung unter Verwaltung →
  * Startseite (team_startseite.php, START_TEXTE). Derselbe Editor wie bei
  * den Mailings (E-54), gespeichert als bereinigtes HTML (inhalt_lib.php).

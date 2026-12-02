@@ -49,6 +49,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-21 | Linkvorschau, Suchmaschinen, Icon je Veranstaltung, Logo kompakt | umgesetzt, PR offen | lokal T-350, T-351; Browser Stufe 3 T-352 | T-352 Lighthouse; T-353 Staging/Produktion und echte Messenger (Admin) |
 | AP-22 | Team-Konten löschen, Name im Protokoll (E-82); Nachtrag Passwort vergessen (E-83) | 1.2.0 auf Staging geprüft; Nachtrag PR offen | lokal T-354, T-355, T-358; Browser T-356; Staging T-357 | T-358 auf Staging (Claude nach dem Merge) |
 | E-84 | Veranstaltungen beim Anlegen eines Team-Kontos (ohne AP) | 1.2.2 auf Staging geprüft | lokal T-359, T-360; Browser T-361 (Stufe 3); Staging T-362 | – |
+| AP-23 | Team-Navigation übersichtlicher (E-85) | umgesetzt, PR offen | lokal T-363; Browser Stufe 3 T-364 | T-365 Staging (Claude nach dem Merge); T-366 echtes Handy (Admin) |
 
 ## Wie geprüft wird
 
@@ -1137,3 +1138,26 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 ### Noch zu prüfen
 
 1. **Admin (optional):** Auf dem eigenen Handy ein Konto anlegen und die Reihen auf- und zuklappen.
+
+## AP-23 Team-Navigation übersichtlicher (E-85)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-363, ap: AP-23, was: "Navigation und Umbenennung", wie: "lauf.php: HTTP-Bereich konto_alles (Reiter „System“ mit Zahnrad, Unterzeile mit „Gilt für <Veranstaltung>“ bzw. „Gilt für alle Veranstaltungen“, Handy-Menü mit aktueller Stelle, zwei Gruppen, aktiver Seite und genau einem offenen Zweig, Admin ohne Gruppe „Alle Veranstaltungen“, Seite „Technik“, Protokoll-Art „System“, Icons), Bereich status (Aufgabe „System“), Beispieldaten (Rechte-Liste), Grep-Test Klassen in CSS und Markup"}
+- {id: T-364, ap: AP-23, was: "Browser", wie: "Stufe 3 (gemeinsames Teil Navigation, zweite Stelle der Version): node tools/browser/durchlauf.js; je Breite der passende Klickweg zu allen 16 Team-Seiten, Menü-Knopf nur auf dem Handy, zwei Gruppen, nur ein Zweig offen, Hover am Reiter, Hinweis unter System; Fotos ansehen (Reiter, Unterzeile, offenes Handy-Menü, Komponentenblatt)"}
+- {id: T-365, ap: AP-23, was: "Staging", wie: "Claude nach dem Merge mit den Testkonten: als BetreiberIn Reiter „System“, Unterseite „Technik“, Hinweis „Gilt für …“; als Admin kein „System“; in Handy-Breite Menü-Knopf und Gruppen; Übersicht und Protokoll zeigen „System“"}
+- {id: T-366, ap: AP-23, was: "Echtes Handy", wie: "Admin, freiwillig: Team-Bereich am Handy öffnen, Menü antippen, einen Zweig auf- und zuklappen, eine Seite wählen"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-363 | 2026-12-02 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1347 ok, 0 Fehler (vorher 1342); mit Version 1.3.0 wiederholt, gleiches Ergebnis; nach dem Merge von `main` mit PR 62 (Feld für Veranstaltungen unter Team-Konten): 1361 ok, 0 Fehler. PR 63 danach brachte nur Doku | erster Lauf nach dem Umbau: 7 Prüfungen rot (5 nannten noch „Betrieb“ oder das alte Markup, 2 zählten jedes „ open>“ der Seite und damit den offenen Zweig des Handy-Menüs) – angepasst; danach 2 neue Prüfungen rot, weil Gruppenüberschrift und „Gilt für …“ leer blieben (Name der Veranstaltung fehlte) – in `team_reiter()` behoben |
+| T-364 | 2026-12-02 | claude-dev | bestanden | Stufe 3: `node tools/browser/durchlauf.js` → Chromium 3218 ok, Firefox 3210 ok, WebKit abgebrochen; nach der Korrektur `WS_WIEDERHOLEN=<alter Ordner>` nur für WebKit (E-73) → **9630 ok, 0 Fehler** (Chromium 3218, Firefox 3210, WebKit 3202). Seit dem ersten Lauf geändert: die Aufklapp-Prüfung in `durchlauf.js`, eine Zeile in `startseite.js`, VERSION und Doku; die Seite „Startseite“ deshalb zusätzlich in Chromium und Firefox: `WS_STUFE=2 WS_ENGINES=chromium,firefox WS_SEITEN=team-startseite` → 512 ok, 0 Fehler. Fotos angesehen: Reiter und Unterzeile (Chromium 1440 px, WebKit 1024 px, Firefox und Chromium 768 px), offenes Handy-Menü (Chromium, Firefox, WebKit), Komponentenblatt, README-Bild der Übersicht | WebKit-Abbruch: Die allgemeine Aufklapp-Prüfung klickte einen Zweig im geschlossenen Handy-Menü an (WebKit meldet ihn als sichtbar) – Prüfung überspringt jetzt Aufklapper in geschlossenen Aufklappern. Danach 5 Fehler in WebKit auf dem Handy bei Verwaltung → Startseite (Vorschau 26 px breiter als ihr Rahmen): vorhandener Fehler, mit einem eigenen Skript auch am Stand vor dem Umbau in gut der Hälfte von 48 Aufrufen nachgewiesen; WebKit führt `startseite.js` manchmal vor dem Laden des Stylesheets aus. Behoben (nach dem Laden noch einmal einpassen), danach 60 von 60 Aufrufen in Ordnung. Stufe 2 vorab (`WS_STUFE=2 WS_BREITEN=handy,tablet,desktop-breit WS_SEITEN=team`): erster Lauf abgebrochen, weil der neue Klickweg im Handy-Menü einen Link mit dem Bereichsnamen suchte – im Testskript behoben, danach 1755 ok, 0 Fehler |
+
+### Noch zu prüfen
+
+1. **Staging** (T-365): Claude nach dem Merge mit den Testkonten (BetreiberIn und Admin), auch in Handy-Breite.
+2. **Admin, freiwillig** (T-366): das Handy-Menü einmal am echten Handy antippen (Menü auf, Zweig auf und zu, Seite wählen). Im Browser-Durchlauf ist es in Chromium, Firefox und WebKit bei 390 px geprüft, aber nicht mit dem Finger.

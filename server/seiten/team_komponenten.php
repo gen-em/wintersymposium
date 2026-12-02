@@ -26,7 +26,7 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
 ?>
 <p class="text">Jede Komponente einmal mit ihren Varianten, darunter der Aufruf. Neue Seiten bauen sich hieraus; neue CSS-Klassen kommen nur mit einem Eintrag hier dazu (E-64). Alle Knöpfe auf dieser Seite sind Beispiele und ändern nichts.</p>
 <nav aria-label="Abschnitte" class="filter">
-    <?php foreach (['typografie' => 'Typografie', 'knoepfe' => 'Knöpfe', 'felder' => 'Felder', 'kaesten' => 'Kästen', 'chips' => 'Chips', 'meldungen' => 'Meldungen', 'kacheln' => 'Kacheln', 'filter' => 'Filter', 'tabellen' => 'Tabellen', 'dialoge' => 'Dialoge', 'menues' => 'Menüs', 'startseite' => 'Startseite'] as $id => $t): ?>
+    <?php foreach (['typografie' => 'Typografie', 'knoepfe' => 'Knöpfe', 'felder' => 'Felder', 'kaesten' => 'Kästen', 'chips' => 'Chips', 'meldungen' => 'Meldungen', 'kacheln' => 'Kacheln', 'filter' => 'Filter', 'tabellen' => 'Tabellen', 'dialoge' => 'Dialoge', 'menues' => 'Menüs', 'navigation' => 'Team-Navigation', 'startseite' => 'Startseite'] as $id => $t): ?>
     <a class="knopf zweit klein" href="#<?= $id ?>"><?= e($t) ?></a>
     <?php endforeach; ?>
 </nav>
@@ -118,6 +118,9 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
 <?= $muster('<details class="zeilen-menue"><summary class="knopf zweit klein">Bearbeiten ' . icon('caret-down', 14) . '</summary><div class="menue-karte zeilen-liste" role="menu"><button class="menue-punkt" type="button" role="menuitem">Punkt</button><button class="menue-punkt" type="button" role="menuitem">Noch ein Punkt</button><hr><button class="menue-punkt rot" type="button" role="menuitem">Sperren …</button></div></details>'
     . ' <details class="schlicht tabelle-details"><summary>Aufklapper ohne Dreieck (details.schlicht)</summary><p class="meta klein">Inhalt</p></details>',
     '<details class="zeilen-menue"><summary class="knopf zweit klein">…</summary><div class="menue-karte zeilen-liste" role="menu"><button class="menue-punkt [rot]">' . "\n" . '<details class="schlicht">') ?>
+<?= $abschnitt('navigation', 'Team-Navigation (E-85)', 'Ab 760 px Reiter: der aktive lila gefüllt, darunter als dunkel-lila Streifen seine Unterseiten und rechts, wofür der Bereich gilt; „System“ steht rechts abgesetzt. Darunter (Handy) ein Menü-Knopf mit der aktuellen Stelle, aufgeklappt alle Seiten in zwei Gruppen. Beide Formen stehen im Markup, das Fenster zeigt je Breite eine.') ?>
+<?= $muster(team_reiter($konto, '/team/startseite') . team_reiter($konto, '/team/daten') . team_reiter($konto, '/team/mailings'),
+    "team_seite_kopf(\$konto, 'Titel', '/team/pfad')   // gibt die Navigation mit aus: team_reiter(\$konto, \$aktiv)\nTEAM_BEREICHE in html_lib.php: Bereich => [[Pfad, Name, nur BetreiberInnen]]; TEAM_BEREICH_ALLE = Bereich für alle Veranstaltungen\n<div class=\"team-navi\"><details class=\"team-menue\"> … <nav class=\"team-menue-liste\"> mit <p class=\"team-gruppe [alle]\">, <details class=\"team-zweig\"><div class=\"team-kinder\">\n<nav class=\"team-nav\"><a class=\"[an] [alle]\"> … <svg class=\"icon team-pfeil\">, <nav class=\"team-unter\"><svg class=\"icon team-winkel\"> … <span class=\"team-gilt\">") ?>
 <?= $abschnitt('startseite', 'Startseite und Einstellungen (AP-18)', 'Titel der Startseite in Größenstufen nach dem längsten unteilbaren Teil (start_titel_stufe()): XL bis 12 Zeichen, L bis 16, M bis 21, S darüber; Mindestgröße 2rem. Über 21 Zeichen passt ein Teil auch so nicht auf das Handy (390 px): titel-notfall, der Browser trennt.') ?>
 <?= $muster('<div class="held"><h1 class="titel titel-xl">Klein <em>Groß</em></h1></div>'
     . '<div class="held"><h1 class="titel titel-l">Allgäuer <em>Winter-Notfallsymposium</em></h1></div>'

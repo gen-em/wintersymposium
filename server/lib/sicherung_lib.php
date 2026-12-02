@@ -323,7 +323,7 @@ function testdaten_laden(?int $kontoId): string
  * Installation, ohne Beispieldaten und ohne Testkonten. Es bleiben die
  * Team-Konten, die nicht zu den Testdaten gehören (Adresse nicht bei
  * example.org und nicht unter testkonten in der config.php), samt zweitem
- * Faktor, Wiederherstellungscodes und Passkeys; dazu die Betriebs-Einstellungen
+ * Faktor, Wiederherstellungscodes und Passkeys; dazu die Einstellungen unter Technik
  * (Tabelle einstellung), die Hostnamen sowie Impressum und Datenschutz
  * (gemeinsame Texte mit ihren Bildern). Alles andere wird neu aufgebaut: alle
  * Tabellen weg, Migrationen von vorn – also eine Veranstaltung, die Reihe

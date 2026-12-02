@@ -92,7 +92,7 @@ function mail_limit(string $postfach): array
 function mail_absender(array $c): string
 {
     $nl = ($c['postfach'] ?? 'system') === 'newsletter';
-    // Einstellung im Team-Bereich (Betrieb, E-27/AP-5) vor config.php
+    // Einstellung im Team-Bereich (System → Technik, E-27/AP-5) vor config.php
     $a = trim((string)(einstellung($nl ? 'mail_absender_newsletter' : 'mail_absender') ?? ''));
     if ($a !== '') {
         return $a;
@@ -542,7 +542,7 @@ function mail_gruss(bool $allgemein = false): string
 /**
  * Dachmarke (E-67; Begriff E-71, Einstellung reihe_name): steht in Mails, die für alle Veranstaltungen gelten
  * (Team, Konto, Newsletter), als Absender, im Betreff und im Gruß. Einstellung
- * unter Betrieb → Absender.
+ * unter System → Technik → Absender.
  */
 function reihe_name(): string
 {
@@ -693,7 +693,7 @@ function mail_vorlage_roh(string $name, array $d): array
 }
 
 /**
- * Absender je Postfach speichern (Betrieb, E-27, E-50, E-67): System
+ * Absender je Postfach speichern (System → Technik, E-27, E-50, E-67): System
  * (anmeldung@, mit der Dachmarke) oder Newsletter (newsletter@, mit eigenem
  * Namen). Gibt null oder eine Fehlermeldung zurück; protokolliert.
  */

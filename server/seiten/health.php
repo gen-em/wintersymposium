@@ -6,7 +6,7 @@ declare(strict_types=1);
  * X-Health-Token oder ?token=); ohne oder mit falschem Token 404, damit der
  * Endpunkt nach außen nicht auffällt. Fehlversuche zählen im Ratenschutz.
  *
- * Die Zeilen kommen aus betrieb_status() wie auf der Seite Betrieb → Status
+ * Die Zeilen kommen aus betrieb_status() wie auf der Seite System → Status
  * (AP-15, E-65), ohne Logzeilen, Token und Pfade. status ist „fehler“, sobald
  * eine Zeile rot ist; HTTP bleibt 200, damit das Monitoring den Text liest.
  */

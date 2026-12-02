@@ -60,11 +60,11 @@ if (ist_post()) {
             $reiheEingabe = $_POST;
             break;
         case 'reihe_loeschen':
-            fertig_oder_fehler(va_reihe_loeschen(post_zahl('reihe_id'), $ich), 'Reihe gelöscht, mit ihrer Newsletter-Liste. Der Stand davor liegt als Sicherung unter Betrieb.', '/team/veranstaltungen#reihen');
+            fertig_oder_fehler(va_reihe_loeschen(post_zahl('reihe_id'), $ich), 'Reihe gelöscht, mit ihrer Newsletter-Liste. Der Stand davor liegt als Sicherung unter System → Technik.', '/team/veranstaltungen#reihen');
         case 'loeschen':
             $f = va_loeschen($id, $ich, post_text('kuerzel'));
             unset($_SESSION[SITZUNG_SCHLUESSEL_TEAM_VA]);
-            fertig_oder_fehler($f, 'Veranstaltung gelöscht. Der Stand davor liegt als Sicherung unter Betrieb.', '/team/veranstaltungen');
+            fertig_oder_fehler($f, 'Veranstaltung gelöscht. Der Stand davor liegt als Sicherung unter System → Technik.', '/team/veranstaltungen');
     }
 }
 

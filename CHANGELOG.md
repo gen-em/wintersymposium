@@ -2,6 +2,35 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.3.0] – 2026-12-02
+
+Team-Navigation übersichtlicher (AP-23, E-85).
+
+### Neu
+
+- **Handy-Menü im Team-Bereich:** Unter 760 px steht statt der Reiterzeilen ein Menü-Knopf mit der aktuellen Stelle (z. B. „Verwaltung › Einstellungen“). Aufgeklappt zeigt er alle Seiten in zwei Gruppen: die gewählte Veranstaltung und „Alle Veranstaltungen“. Bereiche mit Unterseiten klappen als Zweige auf, immer nur einer. Funktioniert ohne JavaScript.
+- **Hinweis, wofür ein Bereich gilt:** Die Unterzeile nennt rechts „Gilt für <Veranstaltung>“ bzw. „Gilt für alle Veranstaltungen“.
+- Komponentenblatt: Abschnitt „Team-Navigation“. Icons Zahnrad, Menü und Winkel (Phosphor, wie die übrigen).
+
+### Geändert
+
+- **Reiter ab 760 px:** hellere Leiste (Markenblau) mit lila Abschlusslinie, der aktive Reiter lila gefüllt, Hover im Hauptmenü, ab 1000 px ein Pfeil an Bereichen mit Unterseiten.
+- **Unterzeile** als dunkel-lila Streifen direkt am aktiven Reiter; die aktive Unterseite ist eine helle Fläche. Das Etikett „Bereich ›“ davor entfällt.
+- **„Betrieb“ heißt „System“** und steht rechts abgesetzt mit Zahnrad. Die Unterseite „Betrieb“ heißt **„Technik“** (Adresse `/team/daten` bleibt). Alle Verweise in der Oberfläche heißen jetzt „System → …“ bzw. „System → Technik“.
+- Aufgaben auf der Übersicht: Etikett und Text „System“ statt „Betrieb“. Protokoll: Die Art „Betrieb“ wird als „System“ angezeigt; gespeicherte Einträge bleiben unverändert.
+
+### Behoben
+
+- **Vorschau unter Verwaltung → Startseite** war in Safari (WebKit) bei schmalem Fenster manchmal 26 px breiter als ihr Rahmen, wenn das Skript vor dem Stylesheet lief. Sie passt sich jetzt nach dem vollständigen Laden noch einmal ein. Der Fehler bestand schon vorher und fiel bei der Browser-Prüfung dieser Änderung auf.
+
+### Entfernt
+
+- Reiterzeilen der Team-Navigation auf dem Handy; CSS-Klasse `team-unter-kopf`.
+
+### Doku
+
+- Konzept E-85, AP-23; betrieb.md (Menüpfade, Abschnitt 14 Navigation, Abschnitt 17 „Technik“); README (Funktionen, Bilder der Team-Seiten neu); Prüfprotokoll T-363 bis T-366.
+- Tests: HTTP-Prüfungen der Navigation angepasst und erweitert (Bereich `konto_alles`); Browser-Durchlauf mit Klickwegen je Breite.
 ## [1.2.3] – 2026-12-02
 
 Nur Doku: Prüfung auf Staging für E-84.

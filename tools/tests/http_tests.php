@@ -915,7 +915,7 @@ function http_bereich_daten(array $u): void
     pruefe(http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b)['status'] === 303, 'alte Sitzung gilt nicht mehr');
 }
 
-/** Betrieb mit den Beispieldaten: Status-Seite, Komponentenblatt und alle Seiten aus ROUTEN (V-52). */
+/** System mit den Beispieldaten: Status-Seite, Komponentenblatt und alle Seiten aus ROUTEN (V-52). */
 function http_bereich_betrieb(array $u): void
 {
     http_frisch($u);
@@ -945,12 +945,12 @@ function seiten_http_tests(string $basis, string $h, string $b): void
     pruefe(count($offen) >= 8 && $schlecht === [], 'Gäste: alle ' . count($offen) . ' öffentlichen Seiten ohne Fehler (/konto leitet zum Einloggen)' . ($schlecht === [] ? '' : ': ' . json_encode($schlecht)));
 }
 
-/** Betrieb → Komponenten (AP-17 Unterpunkt 6, E-64 (1)): alle Abschnitte, Beispiele ändern nichts. */
+/** System → Komponenten (AP-17 Unterpunkt 6, E-64 (1)): alle Abschnitte, Beispiele ändern nichts. */
 function komponenten_http_tests(string $basis, string $h, string $b): void
 {
     abschnitt('HTTP: Komponentenblatt (AP-17 Unterpunkt 6)');
     $r = http_anfrage($basis, 'GET', '/team/komponenten', $h, [], null, $b);
-    $abschnitte = ['typografie', 'knoepfe', 'felder', 'kaesten', 'chips', 'meldungen', 'kacheln', 'filter', 'tabellen', 'dialoge', 'menues'];
+    $abschnitte = ['typografie', 'knoepfe', 'felder', 'kaesten', 'chips', 'meldungen', 'kacheln', 'filter', 'tabellen', 'dialoge', 'menues', 'navigation'];
     $da = array_filter($abschnitte, fn($a) => str_contains($r['text'], 'id="' . $a . '"'));
     pruefe($r['status'] === 200 && count($da) === count($abschnitte), 'Betreiber: Komponentenblatt mit allen ' . count($abschnitte) . ' Abschnitten');
     pruefe(substr_count($r['text'], 'class="kb-code"') >= count($abschnitte) && str_contains($r['text'], 'class="bestaetigen"') && str_contains($r['text'], 'class="kachel"'), 'je Abschnitt der Aufruf als Text, Helfer erzeugen das Markup');
@@ -961,7 +961,7 @@ function komponenten_http_tests(string $basis, string $h, string $b): void
     pruefe($r['status'] === 303 && (int)db_wert('SELECT COUNT(*) FROM audit') === $a0, 'Beispiel-Aktion ändert nichts (nur Hinweis)');
 }
 
-/** Betrieb → Status (AP-15, E-65): Seite, Cron-Anleitung, Token nach Klick, Fehlerprotokoll. */
+/** System → Status (AP-15, E-65): Seite, Cron-Anleitung, Token nach Klick, Fehlerprotokoll. */
 function status_http_tests(string $basis, string $h, string $b): void
 {
     abschnitt('HTTP: Status-Seite (AP-15, T-283 bis T-285)');
@@ -969,10 +969,10 @@ function status_http_tests(string $basis, string $h, string $b): void
     $r = http_anfrage($basis, 'GET', '/team/status', $h, [], null, $b);
     $zeilen = preg_match_all('/<div id="zeile-[a-z]+"><dt>/', $r['text']);
     pruefe($r['status'] === 200 && $zeilen === 7 && str_contains($r['text'], 'href="/team/status" aria-current') && str_contains($r['text'], 'Jetzt prüfen'), 'Betreiber: Status mit allen sieben Zeilen, Reiter aktiv');
-    $unter = substr($r['text'], (int)strpos($r['text'], 'aria-label="Unterseiten von Betrieb"'));
-    pruefe(str_contains($r['text'], 'href="/team/status" class="an"') && strpos($unter, 'href="/team/status"') < strpos($unter, 'href="/team/veranstaltungen"'), 'Status ist die erste Seite unter Betrieb');
+    $unter = substr($r['text'], (int)strpos($r['text'], 'aria-label="Unterseiten von System"'));
+    pruefe(str_contains($r['text'], 'href="/team/status" class="an alle"') && strpos($unter, 'href="/team/status"') < strpos($unter, 'href="/team/veranstaltungen"'), 'Status ist die erste Seite unter System');
     pruefe(str_contains($r['text'], '/cli/jobs.php') && str_contains($r['text'], 'token=&lt;jobs_token&gt;') && !str_contains($r['text'], $token) && str_contains($r['text'], 'data-kopieren="cron-kommando"') && str_contains($r['text'], '/assets/status.js'), 'GET: Befehl mit Kopieren, URL mit Platzhalter, kein Token im HTML');
-    pruefe(str_contains(http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b)['text'], 'href="/team/status#zeile-mail"'), 'Betrieb verweist für Mail-Zahlen auf Status');
+    pruefe(str_contains(http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b)['text'], 'href="/team/status#zeile-mail"'), 'Technik verweist für Mail-Zahlen auf Status');
     $csrf = http_csrf($r['text']);
     $a0 = (int)db_wert("SELECT COUNT(*) FROM audit WHERE art = 'betrieb' AND text = 'Cron-URL mit Token angezeigt'");
     $r = http_anfrage($basis, 'POST', '/team/status', $h, [], ['csrf' => $csrf, 'aktion' => 'token_zeigen'], $b);
@@ -1205,7 +1205,7 @@ function http_bereich_rueckmeldung(array $u): void
     pruefe(str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $gast)['text'], 'Link per Mail'), 'Nach dem Start: „Link per Mail“ wieder da');
     // Einstellungen als Übersicht (AP-18): alle Kacheln zu, „Bearbeiten“ statt Entsperren
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
-    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) && !str_contains($r['text'], ' open>') && !str_contains($r['text'], 'Entsperren'), 'Einstellungen: alle Kacheln zu, ohne Entsperren');
+    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) && preg_match('#<details class="einst-auf"[^>]* open>#', $r['text']) !== 1 && !str_contains($r['text'], 'Entsperren'), 'Einstellungen: alle Kacheln zu, ohne Entsperren');
     // Texte: Bild hochladen, öffentlich sichtbar
     $png = "$tmp/text.png";
     $g = imagecreatetruecolor(50, 30);
@@ -1281,12 +1281,29 @@ function http_bereich_konto_alles(array $u): void
 
     abschnitt('HTTP: Ein Konto für alles, Navigation, Editor (E-54)');
     $r = http_anfrage($basis, 'GET', '/team/personen', $h, [], null, $k2);
-    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Anmeldungen"') && str_contains($r['text'], 'href="/team/workshops"') && str_contains($r['text'], '>Mailings<') && !str_contains($r['text'], '>Kommunikation<') && !str_contains($r['text'], '>Team-Konten<') && !str_contains($r['text'], '>Betrieb<') && !str_contains($r['text'], 'Neue Veranstaltung'), 'Team-Navigation: Bereiche mit Unterseiten; Betrieb (Team-Konten, Neue Veranstaltung) nur für Betreiber (AP-12)');
+    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Anmeldungen"') && str_contains($r['text'], 'href="/team/workshops"') && str_contains($r['text'], '>Mailings<') && !str_contains($r['text'], '>Kommunikation<') && !str_contains($r['text'], '>Team-Konten<') && !str_contains($r['text'], '>System<') && !str_contains($r['text'], 'Neue Veranstaltung'), 'Team-Navigation: Bereiche mit Unterseiten; System (Team-Konten, Neue Veranstaltung) nur für Betreiber (AP-12)');
     pruefe(str_contains($r['text'], 'class="person-menue"') && str_contains($r['text'], '<strong>Anna Admin</strong>') && str_contains($r['text'], 'href="/konto"'), 'Personen-Menü mit Name und „Mein Konto“');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Verwaltung"') && str_contains($r['text'], '>Startseite<') && str_contains($r['text'], 'href="/team/status">Betrieb<'), 'Betreiber: Verwaltung mit Startseite, Reiter Betrieb führt zu Status (AP-15)');
+    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Verwaltung"') && str_contains($r['text'], '>Startseite<') && preg_match('#<a href="/team/status" class="alle"><svg[^>]*>.*?</svg><span>System</span>#s', $r['text']) === 1, 'Betreiber: Verwaltung mit Startseite, Reiter System (mit Zahnrad) führt zu Status (AP-15, E-85)');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Betrieb"') && str_contains($r['text'], '>Team-Konten<') && str_contains($r['text'], '>Newsletter<') && str_contains($r['text'], '>Texte<') && str_contains($r['text'], 'class="va-wechsler"') && str_contains($r['text'], 'Neue Veranstaltung'), 'Betreiber: Reiter Betrieb mit Unterseiten, Wechsler mit „Neue Veranstaltung“ (AP-12)');
+    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von System"') && str_contains($r['text'], '>Team-Konten<') && str_contains($r['text'], '>Newsletter<') && str_contains($r['text'], '>Texte<') && str_contains($r['text'], 'class="va-wechsler"') && str_contains($r['text'], 'Neue Veranstaltung'), 'Betreiber: Reiter System mit Unterseiten, Wechsler mit „Neue Veranstaltung“ (AP-12)');
+    // E-85: Hinweis „Gilt für …“ an der Unterzeile, Handy-Menü mit der aktuellen Stelle und zwei Gruppen
+    $rk = $r['text'];
+    $liste = preg_match('#<nav class="team-menue-liste".*?</nav>#s', $rk, $lm) === 1 ? $lm[0] : '';
+    $vaName = preg_match('#<span class="va-wahl">.*?<span class="va-name">(.*?)</span>#s', $rk, $vm) === 1 ? $vm[1] : '?';
+    pruefe(str_contains($rk, '<span class="team-gilt">Gilt für alle Veranstaltungen</span>') && str_contains($rk, '<strong>System › Team-Konten</strong>'), 'System: Unterzeile „Gilt für alle Veranstaltungen“, Handy-Menü nennt die Stelle (E-85)');
+    pruefe(str_contains($liste, '<p class="team-gruppe">' . $vaName . '</p>') && strpos($liste, 'team-gruppe alle">Alle Veranstaltungen') > strpos($liste, 'href="/team/protokoll"')
+        && str_contains($liste, '<a href="/team/konten" aria-current="page">Team-Konten</a>') && str_contains($liste, '<a href="/team/daten">Technik</a>') && !str_contains($liste, ' open>'),
+        'Handy-Menü: Gruppe der Veranstaltung, danach „Alle Veranstaltungen“ mit Technik; aktive Seite markiert, kein Zweig offen');
+    $re = http_anfrage($basis, 'GET', '/team/startseite', $h, [], null, $b)['text'];
+    pruefe(str_contains($re, '<span class="team-gilt">Gilt für ' . $vaName . '</span>') && str_contains($re, '<strong>Verwaltung › Startseite</strong>')
+        && preg_match('#<details class="team-zweig" name="team-zweig" open><summary><span>Verwaltung</span>#', $re) === 1 && substr_count($re, '<details class="team-zweig" name="team-zweig" open>') === 1,
+        'Verwaltung: „Gilt für <Veranstaltung>“, im Handy-Menü nur dieser Zweig offen');
+    $ru = http_anfrage($basis, 'GET', '/team', $h, [], null, $k2)['text'];
+    pruefe(!str_contains($ru, 'class="team-unter"') && str_contains($ru, '<strong>Übersicht</strong>') && str_contains($ru, '<a href="/team" aria-current="page">Übersicht</a>') && !str_contains($ru, 'Alle Veranstaltungen</p>'),
+        'Übersicht (Admin): keine Unterzeile, Handy-Menü ohne Gruppe „Alle Veranstaltungen“');
+    pruefe(str_contains(http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b)['text'], '<h1 class="titel">Technik</h1>') && AUDIT_ARTEN['betrieb'] === 'System'
+        && icon('gear') !== '' && icon('list') !== '' && icon('arrow-elbow-down-right') !== '', 'Seite „Technik“ (bisher „Betrieb“), Protokoll-Art heißt „System“, neue Icons vorhanden');
     $r = http_anfrage($basis, 'GET', '/team/profil', $h, [], null, $k2);
     pruefe($r['status'] === 303 && ($r['kopf']['location'] ?? '') === '/konto', 'Alte Adresse „Mein Konto“ im Team-Bereich führt zu /konto');
     $r = http_anfrage($basis, 'GET', '/konto', $h, [], null, $k2);
@@ -1555,14 +1572,14 @@ function http_bereich_rechte(array $u): void
     $kuerzel = (string)va_zeile($erlaubt)['kuerzel'];
     $fremd = (string)va_zeile($aktuell)['kuerzel'];
     pruefe($r['status'] === 200 && str_contains($r['text'], 'class="va-wechsler"') && str_contains($r['text'], '?va=' . $erlaubt . '"') && !str_contains($r['text'], '?va=' . $aktuell . '"') && !str_contains($r['text'], '?va=' . $f['bd']['abend']['id'] . '"'), 'Wechsler zeigt nur die freigeschaltete Veranstaltung');
-    pruefe(!str_contains($r['text'], 'Neue Veranstaltung') && !str_contains($r['text'], 'href="/team/veranstaltungen"') && !str_contains($r['text'], '>Betrieb<'), 'Admin: kein Reiter Betrieb, keine neue Veranstaltung');
+    pruefe(!str_contains($r['text'], 'Neue Veranstaltung') && !str_contains($r['text'], 'href="/team/veranstaltungen"') && !str_contains($r['text'], '>System<') && !str_contains($r['text'], 'team-gruppe alle'), 'Admin: kein Reiter System, keine Gruppe „Alle Veranstaltungen“, keine neue Veranstaltung');
     pruefe(http_anfrage($basis, 'GET', '/team/personen?va=' . $aktuell, $h, [], null, $k)['status'] === 403, 'fremde Veranstaltung per ?va= abgewiesen (403)');
     pruefe(http_anfrage($basis, 'GET', '/team/personen?a=' . $fremdAnm, $h, [], null, $k)['status'] === 404, 'Anmeldung einer fremden Veranstaltung: 404');
     $nur = [];
     foreach (test_seiten()['betreiber'] as $pfad) {
         $nur[$pfad] = http_anfrage($basis, 'GET', $pfad, $h, [], null, $k)['status'];
     }
-    pruefe(count($nur) >= 7 && array_unique(array_values($nur)) === [403], 'Betrieb-Seiten aus der Seitenliste (' . count($nur) . ') nur für BetreiberInnen: ' . json_encode($nur));
+    pruefe(count($nur) >= 7 && array_unique(array_values($nur)) === [403], 'System-Seiten aus der Seitenliste (' . count($nur) . ') nur für BetreiberInnen: ' . json_encode($nur));
     pruefe(str_contains(http_anfrage($basis, 'GET', '/team/startseite', $h, [], null, $k)['text'], 'name="start_kachel_1_titel"') && http_anfrage($basis, 'GET', '/team/export?art=newsletter', $h, [], null, $k)['status'] === 404, 'Startseiten-Texte ja (Seite „Startseite“), Newsletter-Export nein');
     $r = http_anfrage($basis, 'GET', '/team/mailings?neu=1', $h, [], null, $k);
     pruefe($r['status'] === 200 && !str_contains($r['text'], 'name="art" value="newsletter"') && !str_contains($r['text'], 'name="listen[]"'), 'Mailings: Newsletter-Listen nur für BetreiberInnen');
@@ -1818,7 +1835,7 @@ function http_bereich_ap18(array $u): void
     }
     pruefe($geaendert === [] && va('mit_essen') === 'ja' && va('zielgruppe') === 'beide', 'jede Kachel unverändert abgeschickt: „Nichts geändert“, auch bei leer gespeicherter Auswahl (' . implode(', ', $geaendert) . ')');
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $c, 'gruppe' => 'veranstaltung', 'kuerzel' => va_zeile()['kuerzel'], 'veranstaltung_ende' => '17:00'] + $gruppe('veranstaltung'), $k);
-    pruefe($r['status'] === 200 && str_contains($r['text'], 'Nicht gespeichert') && preg_match('#id="veranstaltung"><details class="einst-auf" open>#', $r['text']) === 1 && substr_count($r['text'], ' open>') === 1
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Nicht gespeichert') && preg_match('#id="veranstaltung"><details class="einst-auf" open>#', $r['text']) === 1 && preg_match_all('#<details class="einst-auf"[^>]* open>#', $r['text']) === 1
         && str_contains($r['text'], 'value="17:00"') && va('veranstaltung_ende') === '22:00', 'Fehler: nur diese Kachel offen, Eingabe bleibt, nichts gespeichert');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen?va=' . $vorjahr, $h, [], null, $k);
     pruefe(!str_contains($r['text'], 'einst-auf') && str_contains($r['text'], 'class="kasten einst-kachel" id="veranstaltung"><h2'), 'abgeschlossene Veranstaltung: Kacheln ohne Bearbeiten');
@@ -1843,7 +1860,7 @@ function http_bereich_ap19(array $u): void
 
     abschnitt('HTTP: Dachmarke, Reihen, Einstellungen (AP-19, T-317, T-318)');
     $r = http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b);
-    pruefe(str_contains($r['text'], '>Dachmarke<') && !str_contains($r['text'], 'Name der Reihe'), 'Betrieb: Einstellung heißt „Dachmarke“');
+    pruefe(str_contains($r['text'], '>Dachmarke<') && !str_contains($r['text'], 'Name der Reihe'), 'Technik: Einstellung heißt „Dachmarke“');
     $r = http_anfrage($basis, 'GET', '/team/veranstaltungen', $h, [], null, $b);
     $c = http_csrf($r['text']);
     pruefe(str_contains($r['text'], 'id="reihen"') && str_contains($r['text'], '<strong>Fortbildungsabend</strong>') && str_contains($r['text'], 'name="reihe"'), 'Veranstaltungen: Reihen und Auswahl der Reihe beim Anlegen');
@@ -1957,7 +1974,7 @@ function http_bereich_release(array $u): void
     $r = http_anfrage($basis, 'GET', '/', $h);
     pruefe(str_contains($r['text'], '<meta name="robots" content="noindex">'), 'Entwicklung: Startseite trägt noindex, auch mit gesetztem Schalter');
     $r = http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'id="suchmaschinen"') && str_contains($r['text'], 'Den Schalter gibt es nur auf Produktion') && !str_contains($r['text'], 'Suchmaschinen erlauben'), 'Betrieb: Kasten „Suchmaschinen“ ohne Schalter außerhalb der Produktion');
+    pruefe(str_contains($r['text'], 'id="suchmaschinen"') && str_contains($r['text'], 'Den Schalter gibt es nur auf Produktion') && !str_contains($r['text'], 'Suchmaschinen erlauben'), 'Technik: Kasten „Suchmaschinen“ ohne Schalter außerhalb der Produktion');
     $r = http_anfrage($basis, 'POST', '/team/daten', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'suchmaschinen', 'wert' => '1'], $b);
     $r = http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'bleiben Suchmaschinen immer gesperrt'), 'Einschalten außerhalb der Produktion abgewiesen');
