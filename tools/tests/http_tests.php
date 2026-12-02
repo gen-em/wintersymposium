@@ -409,7 +409,11 @@ function http_bereich_login(array $u): void
     abschnitt('HTTP: Team-Konto anlegen und einrichten');
     $csrf = http_csrf($r['text']);
     $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $csrf, 'aktion' => 'anlegen', 'name' => 'Ina Einladung', 'email' => 'ina@example.org', 'rolle' => 'admin'], $b);
-    pruefe($r['status'] === 303 && konto_per_email('ina@example.org')['rolle'] === 'admin', 'Konto angelegt');
+    pruefe($r['status'] === 200 && konto_per_email('ina@example.org') === null && str_contains($r['text'], 'Bitte „Alle“ oder mindestens eine Reihe oder Veranstaltung wählen.') && str_contains($r['text'], 'value="Ina Einladung"'), 'Admin ohne Wahl der Veranstaltungen: nicht angelegt, Eingaben bleiben');
+    $reihe = (int)va_reihe_von((int)va_aktuell_id())['id'];
+    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $csrf, 'aktion' => 'anlegen', 'name' => 'Ina Einladung', 'email' => 'ina@example.org', 'rolle' => 'admin', 'umfang' => 'auswahl', 'reihe' => [$reihe]], $b);
+    $ina = konto_per_email('ina@example.org');
+    pruefe($r['status'] === 303 && $ina['rolle'] === 'admin' && va_erlaubte_reihen($ina) === [$reihe] && va_rechte_direkt((int)$ina['id']) === [], 'Konto angelegt, gleich mit der gewählten Reihe');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
     pruefe(!str_contains($r['text'], '/einrichten?t=') && str_contains($r['text'], 'Einladung an ina@example.org geschickt') && str_contains($r['text'], 'Einrichtung offen'), 'Einladung per Mail, Link nicht angezeigt (AP-6)');
     $mail = http_mail_an($tmp, 'ina@example.org', 20, 'Einladung in den Team-Bereich');
@@ -1539,9 +1543,13 @@ function http_bereich_rechte(array $u): void
     // BetreiberIn schaltet Ada nur für den Entwurf frei (Team-Konten)
     $c = http_csrf(http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b)['text']);
     $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $c, 'aktion' => 'veranstaltungen', 'id' => $kid, 'umfang' => 'auswahl', 'va' => [$erlaubt]], $b);
-    pruefe($r['status'] === 303 && va_erlaubte_ids(konto_laden($kid)) === [$erlaubt], 'Team-Konten: Admin nur für eine Veranstaltung freigeschaltet');
+    $abendId = (int)$f['bd']['abend']['id'];
+    pruefe($r['status'] === 303 && array_diff([$erlaubt, $abendId], va_rechte_direkt($kid)) === [] && count(va_rechte_direkt($kid)) === 2, 'Team-Konten: Admin für eine Veranstaltung freigeschaltet, Recht am abgeschlossenen Abend bleibt (nicht in der Liste)');
+    va_rechte_setzen($kid, false, [$erlaubt], null); // für die Prüfungen unten: nur der Entwurf
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'value="auswahl" checked') && str_contains($r['text'], 'Darf diese Veranstaltungen bearbeiten'), 'Team-Konten zeigen die Auswahl');
+    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $c, 'aktion' => 'veranstaltungen', 'id' => $kid, 'umfang' => 'auswahl'], $b);
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Bitte „Alle“ oder mindestens eine Reihe') && va_rechte_direkt($kid) === [$erlaubt], 'leere Auswahl abgelehnt, Rechte unverändert');
     $k = http_team_einloggen($u, 'ada.abend@example.org', BEISPIEL_PASSWORT_ADMIN)['keks'];
     $r = http_anfrage($basis, 'GET', '/team', $h, [], null, $k);
     $kuerzel = (string)va_zeile($erlaubt)['kuerzel'];
@@ -1881,7 +1889,7 @@ function http_bereich_ap19(array $u): void
 
     abschnitt('HTTP: Admin-Rechte je Reihe (AP-19 Unterpunkt 4, T-320)');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'name="reihe[]"') && str_contains($r['text'], 'Reihe <strong>Fortbildungsabend</strong>'), 'Team-Konten: Reihen wählbar');
+    pruefe(str_contains($r['text'], 'name="reihe[]"') && str_contains($r['text'], '<span>Reihe Fortbildungsabend</span>'), 'Team-Konten: Reihen wählbar');
     $rita = beispieldaten_admin_reihe();
     $k = http_team_einloggen($u, 'rita.reihe@example.org', BEISPIEL_PASSWORT_ADMIN)['keks'];
     pruefe(http_anfrage($basis, 'GET', '/team/personen?va=' . $vAbend, $h, [], null, $k)['status'] === 200 && http_anfrage($basis, 'GET', '/team/personen?va=' . $vAkt, $h, [], null, $k)['status'] === 403, 'Admin mit Reihe: eigene Veranstaltung ja, fremde 403');

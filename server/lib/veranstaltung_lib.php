@@ -1057,6 +1057,66 @@ function va_rechte_setzen(int $kontoId, bool $alle, array $ids, ?int $durch, arr
     audit_schreiben('konto', audit_text('konto', $kontoId, 'Veranstaltungen: ' . $namen), $durch, ['konto' => $kontoId]);
 }
 
+/**
+ * Auswahl für das Feld „Darf diese Veranstaltungen bearbeiten“ (Anlegen und Bearbeiten unter
+ * Team-Konten): alle Reihen, auch ohne laufende Veranstaltung (eine Reihe schließt künftige und
+ * ihren Newsletter ein), darunter ihre Veranstaltungen; dazu die Veranstaltungen ohne Reihe.
+ * Abgeschlossene Veranstaltungen fehlen (Admin 2026-12-02).
+ * Liefert ['reihen' => [['id', 'name', 'va' => [...]], …], 'ohne' => [...]].
+ */
+function va_rechte_auswahl(): array
+{
+    $offen = array_values(array_filter(va_alle(), fn($v) => $v['status'] !== 'abgeschlossen'));
+    $reihen = [];
+    foreach (va_reihen() as $r) {
+        $reihen[] = ['id' => $r['id'], 'name' => $r['name'], 'va' => array_values(array_filter($offen, fn($v) => (int)($v['reihe_id'] ?? 0) === $r['id']))];
+    }
+    $mitReihe = array_column($reihen, 'id');
+    return ['reihen' => $reihen, 'ohne' => array_values(array_filter($offen, fn($v) => !in_array((int)($v['reihe_id'] ?? 0), $mitReihe, true)))];
+}
+
+/**
+ * Eingabe des Felds „Darf diese Veranstaltungen bearbeiten“ prüfen (K-a). Pflicht ist die Wahl
+ * „Alle“ oder mindestens eine Reihe oder Veranstaltung (nichts vorgewählt, Admin 2026-12-02).
+ * Veranstaltungen einer gewählten Reihe fallen als Einzelrecht weg (die Reihe schließt sie ein).
+ * Mit $kontoId bleiben Einzelrechte an abgeschlossenen Veranstaltungen erhalten: Sie stehen nicht
+ * in der Liste und gingen sonst beim Speichern verloren.
+ * Liefert ['werte' => ['alle' => bool, 'va' => int[], 'reihen' => int[]], 'fehler' => ['umfang' => text]].
+ */
+function va_rechte_pruefen(array $eingabe, ?int $kontoId = null): array
+{
+    $umfang = (string)($eingabe['umfang'] ?? '');
+    $reihen = array_values(array_unique(array_map('intval', (array)($eingabe['reihe'] ?? []))));
+    $ids = array_values(array_unique(array_map('intval', (array)($eingabe['va'] ?? []))));
+    $alle = $umfang === 'alle';
+    if ($alle) {
+        return ['werte' => ['alle' => true, 'va' => [], 'reihen' => []], 'fehler' => []];
+    }
+    $gueltigR = array_column(va_reihen(), 'id');
+    $reihen = array_values(array_filter($reihen, fn($i) => in_array($i, $gueltigR, true)));
+    $vaReihe = [];
+    foreach (va_alle() as $v) {
+        $vaReihe[$v['id']] = ['reihe' => (int)($v['reihe_id'] ?? 0), 'status' => $v['status']];
+    }
+    $ids = array_values(array_filter($ids, fn($i) => isset($vaReihe[$i]) && !in_array($vaReihe[$i]['reihe'], $reihen, true)));
+    if ($umfang !== 'auswahl' || ($ids === [] && $reihen === [])) {
+        return ['werte' => ['alle' => false, 'va' => $ids, 'reihen' => $reihen], 'fehler' => ['umfang' => 'Bitte „Alle“ oder mindestens eine Reihe oder Veranstaltung wählen.']];
+    }
+    foreach ($kontoId !== null ? va_rechte_direkt($kontoId) : [] as $i) {
+        if (($vaReihe[$i]['status'] ?? '') === 'abgeschlossen' && !in_array($vaReihe[$i]['reihe'], $reihen, true) && !in_array($i, $ids, true)) {
+            $ids[] = $i;
+        }
+    }
+    return ['werte' => ['alle' => false, 'va' => $ids, 'reihen' => $reihen], 'fehler' => []];
+}
+
+/** Einzelrechte eines Kontos an abgeschlossenen Veranstaltungen (nicht in der Auswahl, bleiben beim Speichern erhalten). */
+function va_rechte_abgeschlossen(int $kontoId): array
+{
+    $direkt = va_rechte_direkt($kontoId);
+    return array_values(array_filter(va_alle(), fn($v) => $v['status'] === 'abgeschlossen' && in_array($v['id'], $direkt, true)));
+}
+
 /** Kurzbeschreibung der Rechte für Listen („alle“, „Kürzel, Kürzel“, „keine“). */
 function va_rechte_text(array $konto): string
 {
