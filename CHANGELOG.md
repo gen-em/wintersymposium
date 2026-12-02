@@ -13,7 +13,7 @@ Offene Stationen im Programm in Lila (E-87, Variante C nach Mockup).
 
 ### Doku
 
-- Konzept E-87; Prüfprotokoll T-371.
+- Konzept E-87; Prüfprotokoll T-371. AP-24: T-369 auf Staging bestanden (1.4.0).
 
 ## [1.4.0] – 2026-12-02
 
