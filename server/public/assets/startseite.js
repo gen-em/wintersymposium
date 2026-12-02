@@ -207,6 +207,9 @@
         if (ev.target.closest && ev.target.closest(".werkzeug button")) { spaeter(); }
     });
     box.addEventListener("toggle", skalieren);
+    // Nach dem vollständigen Laden noch einmal einpassen: WebKit führt dieses Skript manchmal aus, bevor das
+    // Stylesheet da ist – die erste Messung ist dann zu breit und die Vorschau ragte über den Rahmen (T-360)
+    window.addEventListener("load", skalieren);
     window.addEventListener("resize", function () {
         if (breit.matches) { box.open = true; }
         skalieren();

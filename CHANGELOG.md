@@ -19,6 +19,10 @@ Team-Navigation übersichtlicher (AP-23, E-84).
 - **„Betrieb“ heißt „System“** und steht rechts abgesetzt mit Zahnrad. Die Unterseite „Betrieb“ heißt **„Technik“** (Adresse `/team/daten` bleibt). Alle Verweise in der Oberfläche heißen jetzt „System → …“ bzw. „System → Technik“.
 - Aufgaben auf der Übersicht: Etikett und Text „System“ statt „Betrieb“. Protokoll: Die Art „Betrieb“ wird als „System“ angezeigt; gespeicherte Einträge bleiben unverändert.
 
+### Behoben
+
+- **Vorschau unter Verwaltung → Startseite** war in Safari (WebKit) bei schmalem Fenster manchmal 26 px breiter als ihr Rahmen, wenn das Skript vor dem Stylesheet lief. Sie passt sich jetzt nach dem vollständigen Laden noch einmal ein. Der Fehler bestand schon vorher und fiel bei der Browser-Prüfung dieser Änderung auf.
+
 ### Entfernt
 
 - Reiterzeilen der Team-Navigation auf dem Handy; CSS-Klasse `team-unter-kopf`.

@@ -181,6 +181,9 @@ async function pruefeBedienung(p, engine, breite, name) {
     const d = details.nth(i);
     const sum = d.locator(':scope > summary');
     if (!await sum.isVisible()) continue;
+    // Aufklapper in einem geschlossenen Aufklapper (Zweige im Handy-Menü des Team-Bereichs, E-84): WebKit meldet sie
+    // nach dem Zuklappen weiter als sichtbar; sie werden mit ihrem Menü eigens geprüft
+    if (await d.evaluate(e => { const a = e.parentElement.closest('details'); return a !== null && !a.open; })) continue;
     const label = ((await sum.textContent()) || '').trim().slice(0, 30);
     // Schon offen (z. B. für das Bildschirmfoto aufgeklappt): erst schließen, am Ende wieder öffnen
     const warOffen = await d.evaluate(e => e.open);
