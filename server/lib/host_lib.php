@@ -109,7 +109,7 @@ function host_tor(): string
     return $host;
 }
 
-/** Haupt-Host wechseln oder einen weiteren Host abschalten (Betrieb, AP-5). */
+/** Haupt-Host wechseln oder einen weiteren Host abschalten (System → Technik, AP-5). */
 function host_aendern(string $name, string $was, ?int $kontoId): bool
 {
     $h = db_zeile('SELECT * FROM host WHERE name = ? AND aktiv = 1', [$name]);
@@ -131,7 +131,7 @@ function host_aendern(string $name, string $was, ?int $kontoId): bool
     return true;
 }
 
-/** Hosts hinzufügen (Installer und Betrieb, AP-5). */
+/** Hosts hinzufügen (Installer und System → Technik, AP-5). */
 /** Hostnamen anlegen; mit $durch (Team-Bereich) protokolliert. */
 function host_anlegen(string $name, bool $haupt = false, ?int $durch = null): void
 {

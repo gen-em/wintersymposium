@@ -105,7 +105,7 @@ if (ist_post()) {
 $liste = sicherung_liste();
 $ms = mail_stand();
 $codeFeld = fn(string $id) => zweitfaktor_feld_html($konto, $id);
-team_seite_kopf($konto, 'Betrieb', '/team/daten', ['skripte' => ['zweitfaktor.js']]);
+team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js']]);
 ?>
 <?= fehler_html($fehler) ?>
 <div class="team-raster">
@@ -125,7 +125,7 @@ team_seite_kopf($konto, 'Betrieb', '/team/daten', ['skripte' => ['zweitfaktor.js
         <?= aktion_knopf('/team/daten', 'testkonten', [], 'Testkonten anlegen') ?>
         <?php endif; ?>
         <?= bestaetigung_html('Testdaten laden', 'Programm, Anmeldungen und Einstellungen werden ersetzt. Zurück geht es über die Sicherung, die dabei entsteht.', 'Ja, Testdaten laden', ['aktion' => 'testdaten'], ['ziel' => '/team/daten', 'knopfklasse' => 'knopf gefahr']) ?>
-        <p class="meta klein abstand-oben-klein">Zurücksetzen: Staging wie nach der Installation, ohne Beispieldaten und Testkonten. Es bleiben die übrigen Team-Konten, die Betriebs-Einstellungen, die Hostnamen sowie Impressum und Datenschutz. Vorher wird automatisch gesichert.</p>
+        <p class="meta klein abstand-oben-klein">Zurücksetzen: Staging wie nach der Installation, ohne Beispieldaten und Testkonten. Es bleiben die übrigen Team-Konten, die Einstellungen unter Technik, die Hostnamen sowie Impressum und Datenschutz. Vorher wird automatisch gesichert.</p>
         <?= bestaetigung_html('Staging zurücksetzen', 'Veranstaltungen, Programm, Anmeldungen, Teilnehmenden-Konten, Newsletter, Mailings und Protokoll werden gelöscht; es bleibt eine leere Veranstaltung in der Reihe Wintersymposium. Zurück geht es über die Sicherung, die dabei entsteht.', 'Ja, zurücksetzen', ['aktion' => 'zuruecksetzen'],
             ['ziel' => '/team/daten', 'titel' => 'Staging zurücksetzen?', 'knopfklasse' => 'knopf gefahr', 'inhalt_html' => (konfig('testkonten', []) !== [] ? feld('testkonten', 'Testkonten aus der config.php danach neu anlegen', ['typ' => 'haken', 'id' => 'zr-testkonten']) : '') . $codeFeld('totp-zr')]) ?>
     </div>

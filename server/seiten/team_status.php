@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * Betrieb → Status (AP-15, E-65; nur BetreiberInnen): Ampel-Zeilen aus
+ * System → Status (AP-15, E-65; nur BetreiberInnen): Ampel-Zeilen aus
  * betrieb_status(), dieselbe Quelle wie /health. Dazu die Cron-Anleitung
  * (Shell-Cronjob als Standard, E-64 (2); URL mit Token erst nach Klick und
  * protokolliert) und das Fehlerprotokoll (ansehen auf Abruf, leeren).
@@ -76,7 +76,7 @@ $zeile = function (array $z) use ($zusatz, $mitToken, $logZeilen): string {
         $det .= '<div><dt>' . e((string)$d[0]) . '</dt><dd>' . e((string)$d[1]) . '</dd></div>';
     }
     return '<div id="zeile-' . e($z['id']) . '"><dt>' . e($z['titel']) . '</dt><dd>' . chip(BETRIEB_AMPEL_CHIP[$z['ampel']], BETRIEB_AMPEL[$z['ampel']]) . ' ' . e($z['text'])
-        . ($z['link'] !== null ? ' <a href="' . e($z['link']) . '">Betrieb</a>' : '')
+        . ($z['link'] !== null ? ' <a href="' . e($z['link']) . '">Technik</a>' : '')
         . '<details class="tabelle-details"' . ($offen ? ' open' : '') . '><summary>' . ($z['id'] === 'cron' ? 'Details und Einrichtung' : 'Details') . '</summary>'
         . ($det !== '' ? '<dl class="liste-def">' . $det . '</dl>' : '') . $zusatz($z) . '</details></dd></div>';
 };

@@ -2,7 +2,7 @@
 dokument: pruefprotokoll
 projekt: wintersymposium
 repo: gen-em/wintersymposium
-stand: 2026-11-29
+stand: 2026-12-02
 ---
 
 # Prüfprotokoll: Webseite Wintersymposium
@@ -48,6 +48,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-77 | README, Bilder, Lizenz, SECURITY.md | umgesetzt | T-348, T-349 | Private Meldung auf GitHub einschalten (Admin); README auf GitHub ansehen |
 | AP-21 | Linkvorschau, Suchmaschinen, Icon je Veranstaltung, Logo kompakt | umgesetzt, PR offen | lokal T-350, T-351; Browser Stufe 3 T-352 | T-352 Lighthouse; T-353 Staging/Produktion und echte Messenger (Admin) |
 | AP-22 | Team-Konten löschen, Name im Protokoll (E-82); Nachtrag Passwort vergessen (E-83) | 1.2.0 auf Staging geprüft; Nachtrag PR offen | lokal T-354, T-355, T-358; Browser T-356; Staging T-357 | T-358 auf Staging (Claude nach dem Merge) |
+| AP-23 | Team-Navigation übersichtlicher (E-84) | umgesetzt, PR offen | lokal T-359; Browser Stufe 3 T-360 | T-361 Staging (Claude nach dem Merge); T-362 echtes Handy (Admin) |
 
 ## Wie geprüft wird
 
@@ -1112,4 +1113,27 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 ### Noch zu prüfen
 
 1. **Staging** (T-358): Claude nach dem Merge – offene Einladung anlegen (Keine Mail), „Passwort vergessen“ mit ihrer Adresse, Meldung prüfen, Einladung danach löschen. Die Mail selbst geht per Umleitung an den Admin; nachsehen ist freiwillig.
+
+## AP-23 Team-Navigation übersichtlicher (E-84)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-359, ap: AP-23, was: "Navigation und Umbenennung", wie: "lauf.php: HTTP-Bereich konto_alles (Reiter „System“ mit Zahnrad, Unterzeile mit „Gilt für <Veranstaltung>“ bzw. „Gilt für alle Veranstaltungen“, Handy-Menü mit aktueller Stelle, zwei Gruppen, aktiver Seite und genau einem offenen Zweig, Admin ohne Gruppe „Alle Veranstaltungen“, Seite „Technik“, Protokoll-Art „System“, Icons), Bereich status (Aufgabe „System“), Beispieldaten (Rechte-Liste), Grep-Test Klassen in CSS und Markup"}
+- {id: T-360, ap: AP-23, was: "Browser", wie: "Stufe 3 (gemeinsames Teil Navigation, zweite Stelle der Version): node tools/browser/durchlauf.js; je Breite der passende Klickweg zu allen 16 Team-Seiten, Menü-Knopf nur auf dem Handy, zwei Gruppen, nur ein Zweig offen, Hover am Reiter, Hinweis unter System; Fotos ansehen (Reiter, Unterzeile, offenes Handy-Menü, Komponentenblatt)"}
+- {id: T-361, ap: AP-23, was: "Staging", wie: "Claude nach dem Merge mit den Testkonten: als BetreiberIn Reiter „System“, Unterseite „Technik“, Hinweis „Gilt für …“; als Admin kein „System“; in Handy-Breite Menü-Knopf und Gruppen; Übersicht und Protokoll zeigen „System“"}
+- {id: T-362, ap: AP-23, was: "Echtes Handy", wie: "Admin, freiwillig: Team-Bereich am Handy öffnen, Menü antippen, einen Zweig auf- und zuklappen, eine Seite wählen"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-359 | 2026-12-02 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1347 ok, 0 Fehler (vorher 1342); mit Version 1.3.0 wiederholt, gleiches Ergebnis | erster Lauf nach dem Umbau: 7 Prüfungen rot (5 nannten noch „Betrieb“ oder das alte Markup, 2 zählten jedes „ open>“ der Seite und damit den offenen Zweig des Handy-Menüs) – angepasst; danach 2 neue Prüfungen rot, weil Gruppenüberschrift und „Gilt für …“ leer blieben (Name der Veranstaltung fehlte) – in `team_reiter()` behoben |
+| T-360 | 2026-12-02 | claude-dev | läuft | Stufe 3 `node tools/browser/durchlauf.js` läuft (Chromium und Firefox durch, WebKit offen); Ergebnis folgt | Stufe 2 vorab (`WS_STUFE=2 WS_BREITEN=handy,tablet,desktop-breit WS_SEITEN=team`): erster Lauf abgebrochen, weil der neue Klickweg im Handy-Menü einen Link mit dem Bereichsnamen suchte – im Testskript behoben, danach 1755 ok, 0 Fehler |
+
+### Noch zu prüfen
+
+1. **Staging** (T-361): Claude nach dem Merge mit den Testkonten (BetreiberIn und Admin), auch in Handy-Breite.
+2. **Admin, freiwillig** (T-362): das Handy-Menü einmal am echten Handy antippen (Menü auf, Zweig auf und zu, Seite wählen). Im Browser-Durchlauf ist es in Chromium, Firefox und WebKit bei 390 px geprüft, aber nicht mit dem Finger.
 

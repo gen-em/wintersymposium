@@ -72,6 +72,8 @@
     --flaeche: var(--blau-800);
     --flaeche2: var(--markenblau);
     --linie: var(--blau-700);
+    /* Hellere Linie für Ränder auf Markenblau (Team-Navigation, E-84) */
+    --linie-hell: color-mix(in srgb, var(--blau-300) 38%, var(--nachtblau));
     --meta: var(--blau-300);
     --akz: var(--lila);
     --auf-akz: var(--nachtblau);
@@ -80,6 +82,7 @@
     --rot-schein: color-mix(in srgb, var(--rot) 14%, transparent);
     --lila-schein: color-mix(in srgb, var(--lila) 14%, transparent);
     --gruen-schein: color-mix(in srgb, var(--gruen) 16%, transparent);
+    --weiss-schein: color-mix(in srgb, var(--weiss) 14%, transparent);
     --backdrop: rgba(0, 18, 36, .74);
 
     /* Maße: Bedienelemente mind. 44 px (R-06) */
@@ -477,21 +480,50 @@ body.akzent-rot .kopf .logo-lila { display: none; }
 .menue-punkt:hover, .menue-punkt:focus-visible { background: var(--bg); color: var(--akz); }
 .menue-punkt.rot { color: var(--rot-300); }
 .menue-punkt.rot:hover { background: color-mix(in srgb, var(--rot) 20%, transparent); color: var(--weiss); }
-/* Team-Navigation (Admin 2026-10-30, Variante A): Bereiche, darunter angehängt die Unterseiten */
-.team-navi { border: 1px solid var(--linie); border-bottom: 3px solid var(--gruen); margin-bottom: 18px; }
-.team-nav { display: flex; flex-wrap: wrap; align-items: flex-end; background: var(--flaeche); }
-.team-navi > .team-nav:only-child { border-bottom: 0; }
-.team-navi > .team-nav:not(:only-child) { border-bottom: 1px solid var(--linie); }
-.team-nav a { flex: none; display: inline-flex; align-items: center; min-height: var(--h-knopf); padding: 0 14px; font-family: var(--f-zwischen); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; color: var(--fg); text-decoration: none; border-bottom: 3px solid transparent; }
-.team-nav a.an { color: var(--akz); background: var(--bg); border-top: 3px solid var(--akz); border-bottom-color: var(--bg); margin-bottom: -1px; }
-.team-navi > .team-nav:only-child a.an { margin-bottom: 0; border-bottom-color: transparent; }
-.team-unter { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; padding: 0 10px; background: var(--bg); }
-.team-unter-kopf { font: 600 .74rem var(--f-zwischen); letter-spacing: .08em; text-transform: uppercase; color: var(--akz); }
-.team-unter a { display: inline-flex; align-items: center; min-height: 32px; margin: 5px 0; padding: 0 12px; border-radius: var(--radius-pille); font: 600 .85rem var(--f-zwischen); text-transform: uppercase; letter-spacing: .05em; color: var(--meta); text-decoration: none; }
-/* Aktiver Unterpunkt als lila Fläche (Rückmeldung 2026-10-31: der Strich war kaum zu sehen) */
-.team-unter a[aria-current="page"] { background: var(--akz); color: var(--auf-akz); }
-.team-unter a:hover { color: var(--fg); background: color-mix(in srgb, var(--akz) 14%, transparent); }
-.team-unter a[aria-current="page"]:hover { background: var(--akz); color: var(--auf-akz); }
+/* Team-Navigation (E-84, löst die Reiter vom 2026-10-30 ab). Handy: ein Menü-Knopf mit der aktuellen Stelle,
+   aufgeklappt alle Seiten in zwei Gruppen (details, ohne JavaScript). Ab 760 px: Reiter auf heller Leiste, der aktive
+   lila gefüllt, darunter als dunkel-lila Streifen seine Unterseiten; „System“ (gilt für alle Veranstaltungen) rechts abgesetzt. */
+.team-navi { border: 1px solid var(--linie-hell); margin-bottom: 18px; }
+.team-nav, .team-unter { display: none; }
+.team-menue { background: var(--flaeche2); border-bottom: 3px solid var(--akz); }
+.team-menue > summary { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 14px; cursor: pointer; }
+.team-menue-wo { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.team-menue-wo .etikett { font-size: .68rem; color: var(--lila-200); }
+.team-menue-wo strong { font: 700 .98rem var(--f-zwischen); letter-spacing: .05em; text-transform: uppercase; }
+.team-pfeil { flex: none; transition: transform .15s; }
+.team-menue[open] > summary > .team-pfeil, .team-zweig[open] > summary > .team-pfeil { transform: rotate(180deg); }
+.team-menue-liste { padding: 4px 0 10px; background: var(--flaeche); border-top: 1px solid var(--linie-hell); }
+.team-gruppe { margin: 0; padding: 12px 14px 4px; font: 700 .7rem var(--f-zwischen); letter-spacing: .1em; text-transform: uppercase; color: var(--lila-200); }
+.team-gruppe.alle { margin-top: 8px; border-top: 1px solid var(--linie-hell); color: var(--gruen); }
+.team-menue-liste a, .team-zweig > summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--h-knopf); padding: 0 14px; font: 700 .9rem var(--f-zwischen); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); text-decoration: none; cursor: pointer; }
+.team-zweig[open] > summary { color: var(--akz); }
+.team-kinder { margin: 0 0 6px 22px; border-left: 2px solid var(--akz); }
+.team-kinder a { font-weight: 600; font-size: .86rem; letter-spacing: .05em; color: var(--lila-100); }
+.team-menue > summary:hover, .team-menue-liste a:hover, .team-zweig > summary:hover { background: var(--weiss-schein); }
+.team-menue-liste a[aria-current="page"], .team-menue-liste a[aria-current="page"]:hover { background: var(--akz); color: var(--auf-akz); }
+.team-nav a { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: var(--h-knopf); padding: 0 12px; border-top: 3px solid transparent; font: 700 .85rem var(--f-zwischen); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); text-decoration: none; transition: background .12s, border-color .12s; }
+.team-nav a:hover { background: var(--weiss-schein); border-top-color: var(--lila-200); }
+.team-nav a.an, .team-nav a.an:hover { background: var(--akz); color: var(--auf-akz); border-top-color: var(--akz); }
+.team-nav a.alle { margin-left: auto; border-left: 1px solid var(--linie-hell); }
+/* Pfeil = Bereich hat Unterseiten; unter 1000 px fehlt dafür der Platz (alle Reiter in einer Zeile) */
+.team-nav .team-pfeil { display: none; }
+.team-winkel { flex: none; margin-right: 2px; color: var(--akz); }
+.team-unter a { display: inline-flex; align-items: center; min-height: var(--h-knopf-klein); padding: 0 14px; border-radius: var(--radius-pille); font: 600 .86rem var(--f-zwischen); letter-spacing: .05em; text-transform: uppercase; color: var(--lila-100); text-decoration: none; transition: background .12s; }
+.team-unter a:hover { background: var(--weiss-schein); color: var(--fg); }
+/* Aktive Unterseite als helle Fläche: der lila gefüllte Reiter darüber bleibt die stärkere Markierung */
+.team-unter a[aria-current="page"], .team-unter a[aria-current="page"]:hover { background: var(--lila-100); color: var(--auf-akz); }
+.team-gilt { margin-left: auto; padding-left: 12px; font-size: .84rem; color: var(--lila-200); }
+.team-navi a:focus-visible, .team-navi summary:focus-visible { outline-color: var(--weiss); outline-offset: -3px; }
+@media (min-width: 760px) {
+    .team-menue { display: none; }
+    .team-nav { display: flex; flex-wrap: wrap; background: var(--flaeche2); border-bottom: 3px solid var(--akz); }
+    .team-unter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 12px; background: var(--lila-900); }
+}
+@media (min-width: 1000px) {
+    .team-nav a { padding: 0 16px; font-size: .9rem; }
+    .team-nav .team-pfeil { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .team-pfeil, .team-nav a, .team-unter a { transition: none; } }
 .nav-liste a.nav-team { color: var(--gruen); }
 .nav-liste a.nav-team:hover { color: var(--fg); }
 .nav-liste a.nav-team[aria-current="page"] { color: var(--gruen); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
@@ -563,8 +595,8 @@ body.akzent-rot .kopf .logo-lila { display: none; }
 
 /* ==== 13. Dialoge und Popups ========================================== */
 /* Aufklapper ohne Dreieck (V-34): details.schlicht für neue Stellen */
-details.schlicht > summary, .menue > summary, .bestaetigen > summary, .zeilen-menue > summary, details > summary.knopf, .person-menue > summary, .va-wechsler > summary, .aufklapp > summary { list-style: none; }
-details.schlicht > summary::-webkit-details-marker, .menue > summary::-webkit-details-marker, .bestaetigen > summary::-webkit-details-marker, .zeilen-menue > summary::-webkit-details-marker, details > summary.knopf::-webkit-details-marker, .person-menue > summary::-webkit-details-marker, .va-wechsler > summary::-webkit-details-marker, .aufklapp > summary::-webkit-details-marker { display: none; }
+details.schlicht > summary, .menue > summary, .bestaetigen > summary, .zeilen-menue > summary, details > summary.knopf, .person-menue > summary, .va-wechsler > summary, .aufklapp > summary, .team-menue > summary, .team-zweig > summary { list-style: none; }
+details.schlicht > summary::-webkit-details-marker, .menue > summary::-webkit-details-marker, .bestaetigen > summary::-webkit-details-marker, .zeilen-menue > summary::-webkit-details-marker, details > summary.knopf::-webkit-details-marker, .person-menue > summary::-webkit-details-marker, .va-wechsler > summary::-webkit-details-marker, .aufklapp > summary::-webkit-details-marker, .team-menue > summary::-webkit-details-marker, .team-zweig > summary::-webkit-details-marker { display: none; }
 /* Popups (<dialog>) */
 .popup { border: 0; padding: 0; background: transparent; max-width: min(620px, calc(100vw - 32px)); width: 100%; color: var(--fg); }
 .popup::backdrop { background: var(--backdrop); }
@@ -827,7 +859,7 @@ table.pg-termine td.t-aktion { display: flex; flex-wrap: wrap; gap: 6px 12px; al
 .verlauf-achse { stroke: var(--linie); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .verlauf-punkt { fill: var(--lila); stroke: var(--flaeche); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .verlauf-skala { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .72rem; color: var(--meta); margin-top: 4px; }
-/* Betrieb → Status (AP-15): letzte Zeilen des Fehlerprotokolls */
+/* System → Status (AP-15): letzte Zeilen des Fehlerprotokolls */
 .status-log { font: .78rem/1.45 var(--f-mono); background: var(--bg); border: 1px solid var(--linie); padding: 10px 12px; margin: 10px 0 0; max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .zuletzt li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
 .empfaenger-liste { max-height: 260px; overflow-y: auto; margin-top: 8px; font-size: .9rem; }

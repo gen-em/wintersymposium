@@ -542,7 +542,7 @@ function export_erzeugen(string $art, string $bg = '', int $terminId = -1): ?arr
             }
             return $paket($datei('cme'), 'CME-Liste', ['Nachname', 'Vorname', 'Berufsgruppe', 'EFN'], $z);
         case 'cme_nachweise':
-            // Betreiber (Betrieb): abgelegte CME-Nachweise aller Veranstaltungen (AP-9)
+            // Betreiber (System → Technik): abgelegte CME-Nachweise aller Veranstaltungen (AP-9)
             $z = array_map(fn($n) => [$n['veranstaltung'], datum_text((string)$n['datum']), $n['nachname'], $n['vorname'], $n['efn'] ?? '', $n['vnr'], $n['punkte'], $n['kammer']], ds_cme_liste());
             return $paket('cme-nachweise-' . $heute . '.csv', 'CME-Nachweise', ['Veranstaltung', 'Datum', 'Nachname', 'Vorname', 'EFN', 'VNR', 'Punkte', 'Kammer'], $z, ['quer' => true]);
         case 'newsletter':

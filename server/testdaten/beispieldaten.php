@@ -403,7 +403,7 @@ function beispieldaten_admin_reihe(): int
 
 /**
  * Ada Abend (AP-12, E-60): Admin nur für den Fortbildungsabend – sieht im
- * Team-Bereich nur ihn, nicht die Wintersymposien und nicht den Betrieb.
+ * Team-Bereich nur ihn, nicht die Wintersymposien und nicht den Bereich System.
  * Team-Konten bleiben beim erneuten Laden; die Zuordnung wird neu gesetzt.
  */
 function beispieldaten_admin(int $abendId): int

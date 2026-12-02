@@ -1081,7 +1081,7 @@ function va_rechte_text(array $konto): string
 function va_rechte_liste(array $konto): array
 {
     if ($konto['rolle'] === 'betreiber') {
-        return ['alle Veranstaltungen', 'Betrieb (Veranstaltungen, Team-Konten, Newsletter, Texte)'];
+        return ['alle Veranstaltungen', 'System (Veranstaltungen, Team-Konten, Newsletter, Texte)'];
     }
     $ids = va_erlaubte_ids($konto);
     if ($ids === null) {

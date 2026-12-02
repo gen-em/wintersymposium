@@ -31,7 +31,7 @@ function test_status(): void
     // Aufgaben auf der Übersicht (Unterpunkt 5): rote Zeile nur für BetreiberInnen
     $aufB = array_column(team_aufgaben($t0, 'betreiber'), 'art');
     $aufA = array_column(team_aufgaben($t0, 'admin'), 'art');
-    pruefe(in_array('Betrieb', $aufB, true) && !in_array('Betrieb', $aufA, true), 'Cron rot → Aufgabe „Betrieb“ für Betreiber, nicht für Admin (T-286)');
+    pruefe(in_array('System', $aufB, true) && !in_array('System', $aufA, true), 'Cron rot → Aufgabe „System“ für Betreiber, nicht für Admin (T-286)');
     $lauf(60);
     foreach (array_keys(jobs_katalog()) as $jn) {
         db_ausfuehren('INSERT INTO job (name, letzter_lauf, letzte_dauer_ms, letzter_fehler, laeufe) VALUES (?, ?, 5, NULL, 1) ON DUPLICATE KEY UPDATE letzter_lauf = VALUES(letzter_lauf), letzter_fehler = NULL', [$jn, db_jetzt()]);

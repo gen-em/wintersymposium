@@ -79,9 +79,9 @@ const AUDIT_ARTEN = [
     'anmeldung' => 'Anmeldungen', 'nachruecken' => 'Nachrücken', 'programm' => 'Programm', 'einstellungen' => 'Einstellungen',
     'texte' => 'Texte', 'export' => 'Export', 'mailing' => 'Mailings', 'newsletter' => 'Newsletter', 'login' => 'Login', 'konto' => 'Konten',
     'zweitfaktor' => 'Zweiter Faktor', 'mail' => 'Mailversand', 'host' => 'Hostnamen', 'sicherung' => 'Sicherung',
-    'installation' => 'Installation', 'migration' => 'Migration', 'notzugang' => 'Notzugang', 'protokoll' => 'Protokoll', 'teilnahme' => 'Teilnahme', 'datenschutz' => 'Datenschutz', 'betrieb' => 'Betrieb',
+    'installation' => 'Installation', 'migration' => 'Migration', 'notzugang' => 'Notzugang', 'protokoll' => 'Protokoll', 'teilnahme' => 'Teilnahme', 'datenschutz' => 'Datenschutz', 'betrieb' => 'System',
 ];
-/* Admins sehen diese Arten (Newsletter liegt seit AP-12 unter Betrieb, E-60). */
+/* Admins sehen diese Arten (Newsletter liegt seit AP-12 unter System, E-60). */
 const AUDIT_ARTEN_ADMIN = ['anmeldung', 'nachruecken', 'programm', 'einstellungen', 'texte', 'export', 'mailing', 'teilnahme'];
 /* Arten, deren Einträge zu einer Veranstaltung gehören (AP-12, E-60). */
 const AUDIT_ARTEN_VA = ['anmeldung', 'nachruecken', 'programm', 'einstellungen', 'texte', 'export', 'mailing', 'teilnahme'];
