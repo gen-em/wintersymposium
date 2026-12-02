@@ -48,7 +48,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-77 | README, Bilder, Lizenz, SECURITY.md | umgesetzt | T-348, T-349 | Private Meldung auf GitHub einschalten (Admin); README auf GitHub ansehen |
 | AP-21 | Linkvorschau, Suchmaschinen, Icon je Veranstaltung, Logo kompakt | umgesetzt, PR offen | lokal T-350, T-351; Browser Stufe 3 T-352 | T-352 Lighthouse; T-353 Staging/Produktion und echte Messenger (Admin) |
 | AP-22 | Team-Konten löschen, Name im Protokoll (E-82); Nachtrag Passwort vergessen (E-83) | 1.2.0 auf Staging geprüft; Nachtrag PR offen | lokal T-354, T-355, T-358; Browser T-356; Staging T-357 | T-358 auf Staging (Claude nach dem Merge) |
-| E-84 | Veranstaltungen beim Anlegen eines Team-Kontos (ohne AP) | umgesetzt, PR offen | lokal T-359, T-360; Browser T-361 | T-362 Staging (Claude nach dem Merge) |
+| E-84 | Veranstaltungen beim Anlegen eines Team-Kontos (ohne AP) | umgesetzt, PR offen | lokal T-359, T-360; Browser T-361 (Stufe 3) | T-362 Staging (Claude nach dem Merge) |
 
 ## Wie geprüft wird
 
@@ -1129,9 +1129,9 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
-| T-359 | 2026-12-02 | claude-dev | bestanden | `php tools/tests/lauf.php` (Bereich team_konten 157 ok) | V-29 meldete `.haken.einrueck` als unbenutzt – Regel entfernt |
+| T-359 | 2026-12-02 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1356 ok, 0 Fehler (vorher 1342); Bereich team_konten 157 ok | V-29 meldete `.haken.einrueck` als unbenutzt – Regel entfernt |
 | T-360 | 2026-12-02 | claude-dev | bestanden | `WS_TESTS=http php tools/tests/lauf.php` → 672 ok, 0 Fehler | „Team-Konten: Reihen wählbar“ prüfte das alte Markup – angepasst; Rechte-Test erwartet jetzt das erhaltene Recht am abgeschlossenen Abend |
-| T-361 | 2026-12-02 | claude-dev | STUFE3 | Stufe 2 vorab `WS_STUFE=2 WS_SEITEN=team-konten,team-komponenten` → 315 ok, 0 Fehler, Fotos angesehen (Anlegen mit Reihe auf dem Handy, Dialog auf breitem Desktop) | erster Stufe-2-Lauf brach ab: der Klick auf „Konto anlegen“ traf den ersten (versteckten) Knopf im Formular – Selektor auf `button[type=submit]` |
+| T-361 | 2026-12-02 | claude-dev | bestanden | Stufe 3: `node tools/browser/durchlauf.js` → 9421 ok, 0 Fehler (Chromium 3143, Firefox 3135, WebKit 3143); Fotos angesehen: Anlegen mit Reihe (Handy), Dialog mit Hinweis auf das erhaltene Recht (Handy WebKit, Desktop Firefox). Stufe 2 vorab `WS_STUFE=2 WS_SEITEN=team-konten,team-komponenten` → 315 ok, 0 Fehler, Fotos angesehen (Anlegen mit Reihe auf dem Handy, Dialog auf breitem Desktop) | erster Stufe-2-Lauf brach ab: der Klick auf „Konto anlegen“ traf den ersten (versteckten) Knopf im Formular – Selektor auf `button[type=submit]` |
 
 ### Noch zu prüfen
 
