@@ -83,6 +83,8 @@
     --lila-schein: color-mix(in srgb, var(--lila) 14%, transparent);
     --gruen-schein: color-mix(in srgb, var(--gruen) 16%, transparent);
     --weiss-schein: color-mix(in srgb, var(--weiss) 14%, transparent);
+    /* Streifen der offenen Stationen im Programm (Variante C, Admin 2026-12-02) */
+    --lila-streifen: color-mix(in srgb, var(--lila) 38%, transparent);
     --backdrop: rgba(0, 18, 36, .74);
 
     /* Maße: Bedienelemente mind. 44 px (R-06) */
@@ -381,7 +383,7 @@ select { contain: paint; max-width: 100%; }
 .status-band .sticker { transform: rotate(-2deg); }
 .format { font-family: var(--f-mono); font-size: .72rem; font-weight: 700; padding: 1px 7px; background: var(--akz); color: var(--auf-akz); line-height: 1.5; white-space: nowrap; }
 .format.rot { background: var(--rot); color: var(--nachtblau); }
-.format.offen { background: transparent; color: var(--fg); border: 1px solid var(--meta); }
+.format.offen { background: var(--lila); color: var(--nachtblau); }
 .pp-mehr { font-size: .66rem; letter-spacing: .04em; padding: 1px 6px; border: 1px solid var(--akz); color: var(--akz); vertical-align: middle; display: inline-block; }
 .st { display: inline-block; font-family: var(--f-text); font-size: .74rem; font-weight: 700; padding: 1px 9px; border-radius: var(--radius-pille); white-space: nowrap; }
 .st.pub { border: 2px solid var(--gruen); background: color-mix(in srgb, var(--gruen) 20%, transparent); color: var(--fg); }
@@ -722,7 +724,7 @@ dialog.dlg::backdrop { background: var(--backdrop); backdrop-filter: blur(3px); 
 .ws-zeile, .ws-mobil li.offen { box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; min-height: var(--h-knopf); background: var(--flaeche); border: 1px solid var(--linie); border-left: 3px solid var(--rot); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .ws-mobil li.im-block { box-sizing: border-box; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 12px; min-height: var(--h-knopf); background: var(--flaeche); border: 1px solid var(--linie); border-left: 3px solid var(--lila); }
 .ws-mobil li.im-block.fb { border-left-color: var(--rot-300); }
-.ws-mobil li.offen { grid-template-columns: 92px minmax(0, 1fr); border-left: 3px dashed var(--meta); background: repeating-linear-gradient(135deg, var(--blau-700) 0 6px, var(--flaeche) 6px 12px); cursor: default; }
+.ws-mobil li.offen { grid-template-columns: 92px minmax(0, 1fr); border: 1px solid var(--lila); border-left: 3px solid var(--lila); background: repeating-linear-gradient(135deg, var(--lila-streifen) 0 6px, var(--flaeche) 6px 12px); cursor: default; }
 .ws-mobil .mono { font-size: .82rem; white-space: nowrap; }
 .ws-mobil small { color: var(--meta); }
 .ws-mobil .chip { margin-top: 6px; }
@@ -745,7 +747,8 @@ span.gl { cursor: default; }
 .gb { all: unset; box-sizing: border-box; text-overflow: ellipsis; position: absolute; top: 7px; bottom: 7px; display: flex; align-items: center; gap: 4px; padding: 0 6px; font-family: var(--f-mono); font-size: .7rem; overflow: hidden; white-space: nowrap; border-left: 2px solid var(--bg); cursor: pointer; }
 .gb.frei { background: var(--rot); color: var(--nachtblau); }
 .gb.voll { background: transparent; color: var(--fg); border: 2px dashed var(--rot); }
-.gb.offen { background: repeating-linear-gradient(135deg, var(--blau-700) 0 6px, transparent 6px 12px); color: var(--fg); border: 1px solid var(--meta); cursor: default; }
+/* Offene Stationen lila gestreift mit lila Rahmen (Variante C, Admin 2026-12-02; vorher blau gestreift) */
+.gb.offen { background: repeating-linear-gradient(135deg, var(--lila-streifen) 0 6px, transparent 6px 12px); color: var(--fg); border: 2px solid var(--lila); cursor: default; }
 /* Vorträge und Fallbesprechungen im Block (Rückmeldung 2026-10-30) */
 .gb.vt { background: var(--lila); color: var(--nachtblau); }
 .gb.fb { background: transparent; color: var(--fg); border: 2px solid var(--rot-300); }

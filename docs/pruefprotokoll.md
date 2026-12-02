@@ -51,6 +51,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-84 | Veranstaltungen beim Anlegen eines Team-Kontos (ohne AP) | 1.2.2 auf Staging geprüft | lokal T-359, T-360; Browser T-361 (Stufe 3); Staging T-362 | – |
 | AP-23 | Team-Navigation übersichtlicher (E-85) | 1.3.0 auf Staging geprüft | lokal T-363; Browser Stufe 3 T-364; Staging T-365 | T-366 echtes Handy (Admin, freiwillig) |
 | AP-24 | Personen gruppiert für viele Anmeldungen (E-86); Menüs schließen bei Klick daneben | umgesetzt, PR offen | lokal T-367; Browser Stufe 3 T-368 | T-369 Staging (Claude nach dem Merge); T-370 echte Mail an eine falsche Adresse (Admin, freiwillig) |
+| E-87 | Offene Stationen in Lila (ohne AP) | umgesetzt, PR offen | lokal T-371 | T-372 Staging (Claude nach dem Merge) |
 
 ## Wie geprüft wird
 
@@ -1185,3 +1186,22 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 
 1. **Claude nach dem Merge** (T-369): Staging mit den Testkonten wie oben.
 2. **Admin, freiwillig** (T-370): eine Anmeldung mit einer Adresse, die es nicht gibt, um die Markierung „Mail nicht zugestellt“ mit einer echten Ablehnung des Mailservers zu sehen. Lokal ist sie nur mit einem gesetzten Fehlerstatus geprüft.
+
+## E-87 Offene Stationen in Lila (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-371, ap: E-87, was: "Darstellung", wie: "lauf.php (Konventionen: neues Token, Klassen); Browser Stufe 2 (Oberfläche einzelner Seiten, nur CSS): WS_STUFE=2 WS_SEITEN=start,programm,team-programm,team-komponenten; Fotos ansehen: Zeitraster Desktop, Liste Handy, Etikett"}
+- {id: T-372, ap: E-87, was: "Staging", wie: "Claude nach dem Merge: Startseite mit Programm in Desktop- und Handy-Breite ansehen (ohne Anmeldung)"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-371 | 2026-12-02 | claude-dev | bestanden | Stufe 2: `WS_STUFE=2 WS_SEITEN=start,programm,team-programm,team-komponenten node tools/browser/durchlauf.js` → 497 ok, 0 Fehler (Chromium, Handy und breiter Desktop). Fotos angesehen: Station „Reanimation im Kreis“ im Zeitraster lila gestreift mit lila Rahmen, Etikett „OFFEN“ lila gefüllt; Handy-Liste mit Streifen und lila Kante; Text gut lesbar. `php tools/tests/lauf.php` → 1396 ok, 0 Fehler | – |
+
+### Noch zu prüfen
+
+1. **Claude nach dem Merge** (T-372): Staging ohne Anmeldung ansehen.
