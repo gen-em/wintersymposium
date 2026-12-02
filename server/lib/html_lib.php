@@ -16,6 +16,17 @@ function e(mixed $wert): string
 }
 
 /**
+ * Adresse einer Datei unter /assets/ mit der Version als Anhang (`?v=1.4.3`).
+ * Der Hoster lässt CSS bis 30 Tage und JavaScript bis 7 Tage im Browser
+ * zwischenspeichern; mit der Version lädt jeder Browser nach einem Release
+ * die neue Fassung (Release 1.4.2, E-88). $pfad relativ zu /assets/.
+ */
+function seite_asset(string $pfad): string
+{
+    return '/assets/' . $pfad . '?v=' . rawurlencode(app_version());
+}
+
+/**
  * Seitenkopf mit Logo und Navigation.
  * $opt: 'akzent' => 'lila'|'rot', 'aktiv' => Pfad des aktiven Menüpunkts,
  *       'nav' => false für Seiten ohne Navigation (Installer, Fehler),
@@ -68,7 +79,7 @@ function seite_kopf(string $titel, array $opt = []): void
         . '<title>' . ($angaben !== null && $teilen !== 'allgemein' ? e($angaben['titel']) : e($titel) . ' – ' . e(seiten_name())) . '</title>'
         . ($angaben !== null ? vorschau_kopf_html($angaben) : '')
         . (!empty($opt['start']) && $teilen === 'veranstaltung' ? vorschau_event_json() : '')
-        . '<link rel="stylesheet" href="/assets/site.css">'
+        . '<link rel="stylesheet" href="' . e(seite_asset('site.css')) . '">'
         // .ico zuerst mit fester Größe, SVG danach: so nehmen Chrome, Edge und Firefox die SVG,
         // die sich hellen und dunklen Oberflächen anpasst; Safari bleibt bei der .ico (Kachel).
         // Mit Icon der Veranstaltung nur dessen PNG (E-79).
@@ -80,7 +91,7 @@ function seite_kopf(string $titel, array $opt = []): void
         // CSRF für Skripte (ws.post in basis.js), nur mit Sitzung
         . (session_status() === PHP_SESSION_ACTIVE ? '<meta name="csrf" content="' . e(csrf_token()) . '">' : '')
         // basis.js zuerst (AP-17, V-42): window.ws, Bestätigungsdialoge, Kopfleiste
-        . implode('', array_map(fn($js) => '<script src="/assets/' . e($js) . '" defer></script>', array_values(array_unique(array_merge(['basis.js'], $opt['skripte'] ?? [])))))
+        . implode('', array_map(fn($js) => '<script src="' . e(seite_asset($js)) . '" defer></script>', array_values(array_unique(array_merge(['basis.js'], $opt['skripte'] ?? [])))))
         . '</head><body class="akzent-' . $akzent . ($vorschau ? ' vorschau-seite" data-hinweise="' . e(json_encode($opt['vorschau'], JSON_UNESCAPED_UNICODE)) : '') . '">'
         . '<a class="sprung" href="#inhalt">Zum Inhalt</a>'
         . '<header class="kopf"><div class="innen">'
@@ -88,8 +99,8 @@ function seite_kopf(string $titel, array $opt = []): void
         // Logo kompakt ohne Unterzeile (E-80); mit Icon der Veranstaltung nur dieses (E-79, Variante a)
         . ($icon !== null
             ? '<img class="logo logo-icon" src="/bild/' . e($icon) . '" alt="' . e(va_kurz()) . '" width="46" height="46">'
-            : '<img class="logo logo-lila" src="/assets/logo/ALLGAEU-AKUT_Logo_kompakt_negativ-lila.svg" alt="ALLGÄU AKUT" width="170" height="46">'
-            . '<img class="logo logo-rot" src="/assets/logo/ALLGAEU-AKUT_Logo_kompakt_negativ-rot.svg" alt="ALLGÄU AKUT" width="170" height="46">')
+            : '<img class="logo logo-lila" src="' . e(seite_asset('logo/ALLGAEU-AKUT_Logo_kompakt_negativ-lila.svg')) . '" alt="ALLGÄU AKUT" width="170" height="46">'
+            . '<img class="logo logo-rot" src="' . e(seite_asset('logo/ALLGAEU-AKUT_Logo_kompakt_negativ-rot.svg')) . '" alt="ALLGÄU AKUT" width="170" height="46">')
         . '</a>';
     if ($nav) {
         $a = fn(string $href, string $text, string $pfad, string $klasse = '') => '<li><a' . ($klasse !== '' ? ' class="' . $klasse . '"' : '') . ' href="' . e($href) . '"'

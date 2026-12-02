@@ -89,6 +89,8 @@ Erst Staging einrichten und prüfen, dann Produktion genauso.
 - Bricht der Schritt „Zustandsdatei auf dem Server sicherstellen“ ab, nennt die Meldung den Grund: Zielordner vom FTP-Login aus nicht erreichbar (curl 9), Anmeldung abgelehnt (curl 67) oder ein anderer curl-Code. In jedem Fall wurde noch nichts übertragen.
 - **Datenbank-Änderungen** (Migrationen) laufen automatisch bei der ersten Anfrage nach einer Auslieferung bzw. beim nächsten Cron-Lauf.
 
+**Zwischenspeicher der Browser (E-88):** Der Hoster liefert CSS mit 30 Tagen und JavaScript mit 7 Tagen Speicherdauer aus. Deshalb binden die Seiten CSS, Skripte, den Spamschutz-Worker und das Logo mit der Version an (`/assets/site.css?v=<Version>`, Funktion `seite_asset()` in `html_lib`); nach einem Release laden alle Browser die neue Fassung. Neue Verweise auf Dateien unter `/assets/` immer über `seite_asset()`. Schriften (aus `site.css` heraus) und Bilder ohne Versionsangabe ändern sich selten; wird eine davon ersetzt, neuen Dateinamen wählen.
+
 **Version:** Außerhalb der Produktion steht die laufende Version in der Fußzeile jeder Seite (z. B. „Version 0.8.1 · Staging“), im Team-Bereich immer auf der Übersicht.
 
 ## 4. Wartungsmodus

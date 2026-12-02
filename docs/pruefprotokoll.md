@@ -52,6 +52,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-23 | Team-Navigation übersichtlicher (E-85) | 1.3.0 auf Staging geprüft | lokal T-363; Browser Stufe 3 T-364; Staging T-365 | T-366 echtes Handy (Admin, freiwillig) |
 | AP-24 | Personen gruppiert für viele Anmeldungen (E-86); Menüs schließen bei Klick daneben | 1.4.0 auf Staging geprüft | lokal T-367; Browser Stufe 3 T-368; Staging T-369 | T-370 echte Mail an eine falsche Adresse (Admin, freiwillig) |
 | E-87 | Offene Stationen in Lila (ohne AP) | 1.4.1 auf Staging geprüft | lokal T-371; Staging T-372 | – |
+| Release 1.4.2, E-88 | Produktion 1.4.2; Versionsangabe an CSS und JavaScript | 1.4.2 auf Produktion; E-88 umgesetzt, PR offen | T-373 (Produktion 1.4.2), lokal T-374 | T-375 Produktion nach dem Release 1.4.3 (Claude) |
 
 ## Wie geprüft wird
 
@@ -1206,3 +1207,24 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 ### Noch zu prüfen
 
 Nichts.
+
+## Release 1.4.2 und E-88 Versionsangabe an CSS und JavaScript
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-373, ap: Release, was: "Release 1.4.2 vorbereiten und Produktion prüfen", wie: "vorher Stufe 3 und lauf.php auf main, Migrationen seit v1.2.1, R-10 im Diff v1.2.1..main; nach dem Tag (Admin) Lauf „Auslieferung“ grün, Produktion ohne Anmeldung: Seiten, Antwortzeiten, Linkvorschau, robots.txt/sitemap.xml, /team, /health ohne Token, offene Stationen in Desktop- und Handy-Breite"}
+- {id: T-374, ap: E-88, was: "Versionsangabe", wie: "lauf.php HTTP-Bereich (site.css, basis.js, Logo und Spamschutz-Worker mit ?v=<Version>, keine Datei unter /assets/ ohne, CSS mit Versionsangabe wird ausgeliefert); Browser Stufe 3 (Seitenkopf jeder Seite, vor einem Release auf Produktion)"}
+- {id: T-375, ap: E-88, was: "Produktion 1.4.3", wie: "Claude nach dem Tag v1.4.3 (Admin): Startseite bindet site.css?v=1.4.3 ein, Datei wird ausgeliefert, Seite wie bisher (Desktop und Handy, keine Konsolenfehler)"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-373 | 2026-12-02 | claude-dev | bestanden mit Befund | Vorher auf main (1.4.2): Stufe 3 **10096 ok, 0 Fehler** (Chromium 3368, Firefox 3360, WebKit 3368), `lauf.php` 1396 ok; keine Migrationen seit v1.2.1, `config.php` unverändert; R-10 im Diff sauber (nur Platzhalter). Release v1.4.2 durch den Admin, Lauf „Auslieferung“ grün (Prüfung und Abgleich). Produktion ohne Anmeldung: Startseite, Anmeldung, Impressum, Datenschutz 200 in 0,6–1,0 s; `/team` 303 zum Login; `/health` ohne Token 404; Linkvorschau (og:title, og:description, og:url); offene Stationen lila gestreift, Etikett lila (1440 und 390 px, keine Konsolenfehler, kein seitliches Scrollen) | **Befund:** `site.css` mit 30 Tagen, `basis.js` mit 7 Tagen Speicherdauer und ohne Versionsangabe eingebunden – wer Produktion vorher geöffnet hatte, sah die alte Gestaltung → E-88. Hinweis: Produktion ist für Suchmaschinen noch gesperrt (noindex, robots.txt „Disallow: /“, sitemap.xml 404); der Schalter steht unter System → Technik (Checkliste Anmeldestart), dem Admin gemeldet |
+| T-374 | 2026-12-02 | claude-dev | läuft | `php tools/tests/lauf.php` → 1399 ok, 0 Fehler (vorher 1396; 3 neue HTTP-Prüfungen); Stufe 3 läuft | – |
+
+### Noch zu prüfen
+
+1. **Claude nach dem Release 1.4.3** (T-375): Produktion ohne Anmeldung.
