@@ -72,7 +72,7 @@
     --flaeche: var(--blau-800);
     --flaeche2: var(--markenblau);
     --linie: var(--blau-700);
-    /* Hellere Linie für Ränder auf Markenblau (Team-Navigation, E-84) */
+    /* Hellere Linie für Ränder auf Markenblau (Team-Navigation, E-85) */
     --linie-hell: color-mix(in srgb, var(--blau-300) 38%, var(--nachtblau));
     --meta: var(--blau-300);
     --akz: var(--lila);
@@ -295,7 +295,31 @@ form.inline { display: inline; }
 fieldset[disabled] input, fieldset[disabled] select, fieldset[disabled] textarea { opacity: .7; cursor: not-allowed; }
 /* Schreibgeschütztes Feld, z. B. Adresse eines Team-Kontos (AP-14) */
 .feld input[readonly] { opacity: .7; cursor: not-allowed; }
-.haken.einrueck { margin-left: 28px; }
+/* Feld „Darf diese Veranstaltungen bearbeiten“ (feld_va_rechte, Team-Konten, Admin 2026-12-02):
+   je Reihe eine Kopfzeile mit Haken für die ganze Reihe und Knopf zum Aufklappen (rechte.js) */
+.va-rechte { display: grid; gap: 4px; }
+.va-rechte.alle .va-rechte-liste { opacity: .45; }
+.va-rechte-liste { margin: 6px 0 0 28px; border-top: 1px solid var(--linie); }
+.va-rechte-gruppe { border-bottom: 1px solid var(--linie); }
+.va-rechte-gruppe.gewaehlt { box-shadow: inset 3px 0 0 var(--akz); }
+.va-rechte-kopf { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 0 4px 10px; }
+.va-rechte-reihe { display: flex; align-items: center; gap: 10px; min-height: var(--h-knopf); cursor: pointer; font: 700 1.1rem/1.2 var(--f-zwischen); }
+.formular .va-rechte-reihe { margin-top: 0; }
+.va-rechte-reihe input[type=checkbox] { width: 20px; height: 20px; min-height: 0; padding: 0; flex: none; accent-color: var(--lila); }
+.va-rechte-ohne { font: 700 1.1rem/1.2 var(--f-zwischen); padding-left: 30px; }
+.formular .va-rechte-auf, .va-rechte-auf { margin: 0 0 0 auto; display: flex; align-items: center; gap: 8px; min-height: var(--h-knopf); padding: 0 6px 0 10px; border: 0; background: none; color: var(--meta); font: 400 .85rem var(--f-text); cursor: pointer; white-space: nowrap; }
+.va-rechte-auf:hover { color: var(--fg); }
+.va-rechte-auf[hidden] { display: none; }
+.va-rechte-auf .icon { flex: none; transition: transform .15s; }
+.va-rechte-auf[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.va-rechte-stand.an { color: var(--akz); font-weight: 700; }
+.va-rechte-innen { display: grid; gap: 8px; padding: 0 4px 14px 40px; }
+.va-rechte-innen[hidden] { display: none; }
+.va-rechte-innen .haken { margin-top: 0; }
+.va-rechte-innen .chip { vertical-align: 1px; }
+.va-rechte input:disabled + span { opacity: .75; }
+.va-rechte-ueber { font-size: .8rem; color: var(--akz); }
+@media (max-width: 759px) { .va-rechte-liste { margin-left: 0; } .va-rechte-innen { padding-left: 34px; } }
 .feld > .werkzeug + .schreibfeld { margin-top: -6px; }
 /* WebKit zählt den Text einer langen gewählten Option zur Seitenbreite (seitliches Scrollen auf dem Handy) */
 select { contain: paint; max-width: 100%; }
@@ -480,7 +504,7 @@ body.akzent-rot .kopf .logo-lila { display: none; }
 .menue-punkt:hover, .menue-punkt:focus-visible { background: var(--bg); color: var(--akz); }
 .menue-punkt.rot { color: var(--rot-300); }
 .menue-punkt.rot:hover { background: color-mix(in srgb, var(--rot) 20%, transparent); color: var(--weiss); }
-/* Team-Navigation (E-84, löst die Reiter vom 2026-10-30 ab). Handy: ein Menü-Knopf mit der aktuellen Stelle,
+/* Team-Navigation (E-85, löst die Reiter vom 2026-10-30 ab). Handy: ein Menü-Knopf mit der aktuellen Stelle,
    aufgeklappt alle Seiten in zwei Gruppen (details, ohne JavaScript). Ab 760 px: Reiter auf heller Leiste, der aktive
    lila gefüllt, darunter als dunkel-lila Streifen seine Unterseiten; „System“ (gilt für alle Veranstaltungen) rechts abgesetzt. */
 .team-navi { border: 1px solid var(--linie-hell); margin-bottom: 18px; }

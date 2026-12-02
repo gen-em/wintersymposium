@@ -409,7 +409,11 @@ function http_bereich_login(array $u): void
     abschnitt('HTTP: Team-Konto anlegen und einrichten');
     $csrf = http_csrf($r['text']);
     $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $csrf, 'aktion' => 'anlegen', 'name' => 'Ina Einladung', 'email' => 'ina@example.org', 'rolle' => 'admin'], $b);
-    pruefe($r['status'] === 303 && konto_per_email('ina@example.org')['rolle'] === 'admin', 'Konto angelegt');
+    pruefe($r['status'] === 200 && konto_per_email('ina@example.org') === null && str_contains($r['text'], 'Bitte „Alle“ oder mindestens eine Reihe oder Veranstaltung wählen.') && str_contains($r['text'], 'value="Ina Einladung"'), 'Admin ohne Wahl der Veranstaltungen: nicht angelegt, Eingaben bleiben');
+    $reihe = (int)va_reihe_von((int)va_aktuell_id())['id'];
+    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $csrf, 'aktion' => 'anlegen', 'name' => 'Ina Einladung', 'email' => 'ina@example.org', 'rolle' => 'admin', 'umfang' => 'auswahl', 'reihe' => [$reihe]], $b);
+    $ina = konto_per_email('ina@example.org');
+    pruefe($r['status'] === 303 && $ina['rolle'] === 'admin' && va_erlaubte_reihen($ina) === [$reihe] && va_rechte_direkt((int)$ina['id']) === [], 'Konto angelegt, gleich mit der gewählten Reihe');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
     pruefe(!str_contains($r['text'], '/einrichten?t=') && str_contains($r['text'], 'Einladung an ina@example.org geschickt') && str_contains($r['text'], 'Einrichtung offen'), 'Einladung per Mail, Link nicht angezeigt (AP-6)');
     $mail = http_mail_an($tmp, 'ina@example.org', 20, 'Einladung in den Team-Bereich');
@@ -1280,14 +1284,14 @@ function http_bereich_konto_alles(array $u): void
     pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Anmeldungen"') && str_contains($r['text'], 'href="/team/workshops"') && str_contains($r['text'], '>Mailings<') && !str_contains($r['text'], '>Kommunikation<') && !str_contains($r['text'], '>Team-Konten<') && !str_contains($r['text'], '>System<') && !str_contains($r['text'], 'Neue Veranstaltung'), 'Team-Navigation: Bereiche mit Unterseiten; System (Team-Konten, Neue Veranstaltung) nur für Betreiber (AP-12)');
     pruefe(str_contains($r['text'], 'class="person-menue"') && str_contains($r['text'], '<strong>Anna Admin</strong>') && str_contains($r['text'], 'href="/konto"'), 'Personen-Menü mit Name und „Mein Konto“');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Verwaltung"') && str_contains($r['text'], '>Startseite<') && preg_match('#<a href="/team/status" class="alle"><svg[^>]*>.*?</svg><span>System</span>#s', $r['text']) === 1, 'Betreiber: Verwaltung mit Startseite, Reiter System (mit Zahnrad) führt zu Status (AP-15, E-84)');
+    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Verwaltung"') && str_contains($r['text'], '>Startseite<') && preg_match('#<a href="/team/status" class="alle"><svg[^>]*>.*?</svg><span>System</span>#s', $r['text']) === 1, 'Betreiber: Verwaltung mit Startseite, Reiter System (mit Zahnrad) führt zu Status (AP-15, E-85)');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'aria-label="Unterseiten von System"') && str_contains($r['text'], '>Team-Konten<') && str_contains($r['text'], '>Newsletter<') && str_contains($r['text'], '>Texte<') && str_contains($r['text'], 'class="va-wechsler"') && str_contains($r['text'], 'Neue Veranstaltung'), 'Betreiber: Reiter System mit Unterseiten, Wechsler mit „Neue Veranstaltung“ (AP-12)');
-    // E-84: Hinweis „Gilt für …“ an der Unterzeile, Handy-Menü mit der aktuellen Stelle und zwei Gruppen
+    // E-85: Hinweis „Gilt für …“ an der Unterzeile, Handy-Menü mit der aktuellen Stelle und zwei Gruppen
     $rk = $r['text'];
     $liste = preg_match('#<nav class="team-menue-liste".*?</nav>#s', $rk, $lm) === 1 ? $lm[0] : '';
     $vaName = preg_match('#<span class="va-wahl">.*?<span class="va-name">(.*?)</span>#s', $rk, $vm) === 1 ? $vm[1] : '?';
-    pruefe(str_contains($rk, '<span class="team-gilt">Gilt für alle Veranstaltungen</span>') && str_contains($rk, '<strong>System › Team-Konten</strong>'), 'System: Unterzeile „Gilt für alle Veranstaltungen“, Handy-Menü nennt die Stelle (E-84)');
+    pruefe(str_contains($rk, '<span class="team-gilt">Gilt für alle Veranstaltungen</span>') && str_contains($rk, '<strong>System › Team-Konten</strong>'), 'System: Unterzeile „Gilt für alle Veranstaltungen“, Handy-Menü nennt die Stelle (E-85)');
     pruefe(str_contains($liste, '<p class="team-gruppe">' . $vaName . '</p>') && strpos($liste, 'team-gruppe alle">Alle Veranstaltungen') > strpos($liste, 'href="/team/protokoll"')
         && str_contains($liste, '<a href="/team/konten" aria-current="page">Team-Konten</a>') && str_contains($liste, '<a href="/team/daten">Technik</a>') && !str_contains($liste, ' open>'),
         'Handy-Menü: Gruppe der Veranstaltung, danach „Alle Veranstaltungen“ mit Technik; aktive Seite markiert, kein Zweig offen');
@@ -1556,9 +1560,13 @@ function http_bereich_rechte(array $u): void
     // BetreiberIn schaltet Ada nur für den Entwurf frei (Team-Konten)
     $c = http_csrf(http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b)['text']);
     $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $c, 'aktion' => 'veranstaltungen', 'id' => $kid, 'umfang' => 'auswahl', 'va' => [$erlaubt]], $b);
-    pruefe($r['status'] === 303 && va_erlaubte_ids(konto_laden($kid)) === [$erlaubt], 'Team-Konten: Admin nur für eine Veranstaltung freigeschaltet');
+    $abendId = (int)$f['bd']['abend']['id'];
+    pruefe($r['status'] === 303 && array_diff([$erlaubt, $abendId], va_rechte_direkt($kid)) === [] && count(va_rechte_direkt($kid)) === 2, 'Team-Konten: Admin für eine Veranstaltung freigeschaltet, Recht am abgeschlossenen Abend bleibt (nicht in der Liste)');
+    va_rechte_setzen($kid, false, [$erlaubt], null); // für die Prüfungen unten: nur der Entwurf
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'value="auswahl" checked') && str_contains($r['text'], 'Darf diese Veranstaltungen bearbeiten'), 'Team-Konten zeigen die Auswahl');
+    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $c, 'aktion' => 'veranstaltungen', 'id' => $kid, 'umfang' => 'auswahl'], $b);
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Bitte „Alle“ oder mindestens eine Reihe') && va_rechte_direkt($kid) === [$erlaubt], 'leere Auswahl abgelehnt, Rechte unverändert');
     $k = http_team_einloggen($u, 'ada.abend@example.org', BEISPIEL_PASSWORT_ADMIN)['keks'];
     $r = http_anfrage($basis, 'GET', '/team', $h, [], null, $k);
     $kuerzel = (string)va_zeile($erlaubt)['kuerzel'];
@@ -1898,7 +1906,7 @@ function http_bereich_ap19(array $u): void
 
     abschnitt('HTTP: Admin-Rechte je Reihe (AP-19 Unterpunkt 4, T-320)');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'name="reihe[]"') && str_contains($r['text'], 'Reihe <strong>Fortbildungsabend</strong>'), 'Team-Konten: Reihen wählbar');
+    pruefe(str_contains($r['text'], 'name="reihe[]"') && str_contains($r['text'], '<span>Reihe Fortbildungsabend</span>'), 'Team-Konten: Reihen wählbar');
     $rita = beispieldaten_admin_reihe();
     $k = http_team_einloggen($u, 'rita.reihe@example.org', BEISPIEL_PASSWORT_ADMIN)['keks'];
     pruefe(http_anfrage($basis, 'GET', '/team/personen?va=' . $vAbend, $h, [], null, $k)['status'] === 200 && http_anfrage($basis, 'GET', '/team/personen?va=' . $vAkt, $h, [], null, $k)['status'] === 403, 'Admin mit Reihe: eigene Veranstaltung ja, fremde 403');

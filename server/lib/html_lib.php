@@ -185,7 +185,7 @@ function icon(string $name, int $groesse = 20, string $klasse = 'icon'): string
  * Bereiche des Team-Bereichs (Admin 2026-10-30, Mockup Variante A; neu
  * geordnet mit AP-12, E-60): darunter die Unterseiten des aktiven Bereichs.
  * Dritter Wert true = nur für Betreiber; ein Bereich ohne sichtbare Seite
- * entfällt. „System“ (bis E-84 „Betrieb“) bündelt alles, was für alle
+ * entfällt. „System“ (bis E-85 „Betrieb“) bündelt alles, was für alle
  * Veranstaltungen gilt; die übrigen Bereiche gelten für die gewählte.
  */
 const TEAM_BEREICHE = [
@@ -197,11 +197,11 @@ const TEAM_BEREICHE = [
     'Verwaltung' => [['/team/einstellungen', 'Einstellungen'], ['/team/startseite', 'Startseite'], ['/team/protokoll', 'Protokoll']],
     'System' => [['/team/status', 'Status', true], ['/team/veranstaltungen', 'Veranstaltungen', true], ['/team/konten', 'Team-Konten', true], ['/team/newsletter', 'Newsletter', true], ['/team/texte', 'Texte', true], ['/team/daten', 'Technik', true]],
 ];
-/** Der Bereich, der für alle Veranstaltungen gilt (E-84): rechts abgesetzt, im Handy-Menü eine eigene Gruppe. */
+/** Der Bereich, der für alle Veranstaltungen gilt (E-85): rechts abgesetzt, im Handy-Menü eine eigene Gruppe. */
 const TEAM_BEREICH_ALLE = 'System';
 
 /**
- * Navigation des Team-Bereichs (E-84). Ab 760 px Reiter mit der Unterzeile
+ * Navigation des Team-Bereichs (E-85). Ab 760 px Reiter mit der Unterzeile
  * des aktiven Bereichs und dem Hinweis, wofür er gilt; darunter ein
  * Menü-Knopf mit der aktuellen Stelle, aufgeklappt alle Seiten in zwei
  * Gruppen (details, ohne JavaScript). Beide Formen stehen im Markup, das CSS

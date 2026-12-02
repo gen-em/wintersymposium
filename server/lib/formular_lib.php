@@ -186,6 +186,59 @@ function profil_felder_html(array $werte, array $fehler, array $opt = []): strin
     return $h;
 }
 
+/**
+ * Feld „Darf diese Veranstaltungen bearbeiten“ (Team-Konten: Anlegen und Bearbeiten, gleicher
+ * Baustein; Variante C, Admin 2026-12-02): „Alle“ oder „Nur ausgewählte“, darunter je Reihe eine
+ * Zeile mit Haken für die ganze Reihe und Knopf zum Aufklappen ihrer Veranstaltungen, am Ende
+ * „Ohne Reihe“. Abgeschlossene Veranstaltungen fehlen (va_rechte_auswahl). Felder: umfang,
+ * reihe[], va[] (Prüfung: va_rechte_pruefen). Ohne JavaScript ist alles aufgeklappt; rechte.js
+ * klappt zu, setzt den Stand je Reihe und hakt die Veranstaltungen einer gewählten Reihe gesperrt mit an.
+ *
+ * $werte  null = nichts gewählt (neues Konto), sonst ['alle' => bool, 'reihen' => int[], 'va' => int[]]
+ * $opt    'rolle_feld' => id des Rollen-Auswahlfelds: bei BetreiberIn blendet rechte.js das Feld aus
+ *         'behalten'   => Veranstaltungen (Zeilen aus va_alle), deren Recht unsichtbar erhalten bleibt (abgeschlossene)
+ *         'versteckt'  => true = anfangs ausgeblendet (BetreiberIn gewählt)
+ */
+function feld_va_rechte(string $id, ?array $werte, ?string $fehler = null, array $opt = []): string
+{
+    $auswahl = va_rechte_auswahl();
+    $alle = $werte !== null && !empty($werte['alle']);
+    $reihen = $werte === null ? [] : array_map('intval', $werte['reihen'] ?? []);
+    $ids = $werte === null ? [] : array_map('intval', $werte['va'] ?? []);
+    $teil = $werte !== null && !$alle;
+    $vaZeile = function (array $v, int $rid) use ($ids, $reihen): string {
+        $ueber = $rid > 0 && in_array($rid, $reihen, true);
+        return '<label class="haken"><input type="checkbox" name="va[]" value="' . $v['id'] . '" data-reihe="' . $rid . '"' . (in_array($v['id'], $ids, true) || $ueber ? ' checked' : '') . '>'
+            . '<span>' . e($v['name']) . ' ' . chip(VA_STATUS_CHIP[$v['status']] ?? 'offen', VA_STATUS[$v['status']] ?? $v['status'])
+            . '<br><span class="mono klein meta">' . e($v['kuerzel']) . '</span> <span class="va-rechte-ueber"' . ($ueber ? '' : ' hidden') . '>· über die Reihe</span></span></label>';
+    };
+    $auf = fn(string $innen) => '<button type="button" class="va-rechte-auf" aria-expanded="true" aria-controls="' . e($innen) . '" hidden><span class="va-rechte-stand"></span>' . icon('caret-down', 16) . '</button>';
+    $h = '';
+    foreach ($auswahl['reihen'] as $r) {
+        $innen = $id . '-r' . $r['id'];
+        $h .= '<div class="va-rechte-gruppe" data-gruppe="' . $r['id'] . '" data-anzahl="' . count($r['va']) . '"><div class="va-rechte-kopf">'
+            . '<label class="va-rechte-reihe"><input type="checkbox" name="reihe[]" value="' . $r['id'] . '"' . (in_array($r['id'], $reihen, true) ? ' checked' : '') . '><span>Reihe ' . e($r['name']) . '</span></label>'
+            . $auf($innen) . '</div><div class="va-rechte-innen" id="' . e($innen) . '">'
+            . '<p class="meta klein">Haken an der Reihe: alle ihre Veranstaltungen, auch künftige, und ihr Newsletter.</p>'
+            . ($r['va'] === [] ? '<p class="meta klein">Zurzeit keine laufende Veranstaltung.</p>' : implode('', array_map(fn($v) => $vaZeile($v, $r['id']), $r['va'])))
+            . '</div></div>';
+    }
+    if ($auswahl['ohne'] !== []) {
+        $innen = $id . '-ohne';
+        $h .= '<div class="va-rechte-gruppe" data-gruppe="0" data-anzahl="' . count($auswahl['ohne']) . '"><div class="va-rechte-kopf"><span class="va-rechte-ohne">Ohne Reihe</span>' . $auf($innen) . '</div>'
+            . '<div class="va-rechte-innen" id="' . e($innen) . '">' . implode('', array_map(fn($v) => $vaZeile($v, 0), $auswahl['ohne'])) . '</div></div>';
+    }
+    $attr = ['class' => 'feld va-rechte' . ($alle ? ' alle' : ''), 'id' => $id, 'data-rolle-feld' => $opt['rolle_feld'] ?? null, 'hidden' => !empty($opt['versteckt'])]
+        + ($fehler !== null ? ['aria-describedby' => 'f-' . $id] : []);
+    return '<fieldset' . attr_html($attr) . '><legend>Darf diese Veranstaltungen bearbeiten</legend>'
+        . '<label class="haken"><input type="radio" name="umfang" value="alle"' . ($alle ? ' checked' : '') . '><span><strong>Alle</strong>, auch künftige</span></label>'
+        . '<label class="haken"><input type="radio" name="umfang" value="auswahl"' . ($teil ? ' checked' : '') . '><span><strong>Nur ausgewählte</strong> Reihen und Veranstaltungen:</span></label>'
+        . '<div class="va-rechte-liste">' . $h . '</div>'
+        . (!empty($opt['behalten']) ? '<p class="hilfe">Bleibt außerdem erhalten (abgeschlossen): ' . e(implode(', ', array_column($opt['behalten'], 'name'))) . '.</p>' : '')
+        . ($fehler !== null ? '<p class="feldfehler" id="f-' . e($id) . '">' . e($fehler) . '</p>' : '')
+        . '</fieldset>';
+}
+
 /* ---- Aktionen und Bestätigungen ------------------------------------------- */
 
 /** Versteckte Felder: ['a' => 12, 'q' => ''] (null wird weggelassen). */

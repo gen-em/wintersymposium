@@ -11,13 +11,16 @@ declare(strict_types=1);
  * eingerichtete Einladung löscht schon die Bestätigung. Das eigene Konto lässt sich
  * hier nicht sperren, löschen oder herabstufen, und es bleibt immer mindestens ein
  * aktiver Betreiber. Admins sind für alle Veranstaltungen (auch künftige) oder
- * nur für ausgewählte freigeschaltet (AP-12, E-60).
+ * nur für ausgewählte freigeschaltet (AP-12, E-60); bei Admins wählt man das schon beim
+ * Anlegen, im selben Feld wie im Dialog (feld_va_rechte, E-84).
  */
 
 $konto = team_tor(['betreiber']);
 $ich = (int)$konto['id'];
 $fehler = [];
 $werte = ['name' => '', 'email' => '', 'rolle' => 'admin'];
+$neuRechte = null;
+$neuRechteFehler = null;
 
 if (ist_post()) {
     zweitfaktor_mailcode_aktion($konto, '/team/konten');
@@ -32,8 +35,20 @@ if (ist_post()) {
             case 'anlegen':
                 $werte = ['name' => post_text('name'), 'email' => post_text('email'), 'rolle' => post_text('rolle')];
                 $fehler = in_array($werte['rolle'], TEAM_ROLLEN, true) ? konto_eingabe_fehler($werte['name'], $werte['email'], $werte['rolle']) : ['Bitte Admin oder BetreiberIn wählen.'];
+                // Veranstaltungen gleich beim Anlegen wählen, nichts vorgewählt (Admin 2026-12-02); BetreiberInnen sehen immer alle
+                $rechte = $werte['rolle'] === 'admin' ? va_rechte_pruefen($_POST) : null;
+                if ($rechte !== null) {
+                    $neuRechte = $rechte['werte'];
+                    $neuRechteFehler = $rechte['fehler']['umfang'] ?? null;
+                    if ($neuRechteFehler !== null) {
+                        $fehler[] = $neuRechteFehler;
+                    }
+                }
                 if ($fehler === []) {
                     $id = konto_anlegen($werte['name'], $werte['email'], $werte['rolle'], null, $ich);
+                    if ($rechte !== null) {
+                        va_rechte_setzen($id, $rechte['werte']['alle'], $rechte['werte']['va'], $ich, $rechte['werte']['reihen']);
+                    }
                     team_link_weitergeben(konto_laden($id), 'einrichten', !post_haken('nur_anzeigen'), $ich);
                     umleiten('/team/konten');
                 }
@@ -74,8 +89,12 @@ if (ist_post()) {
                     $fehler[] = 'BetreiberInnen sehen immer alle Veranstaltungen.';
                     break;
                 }
-                $alle = post_text('umfang') !== 'auswahl';
-                va_rechte_setzen((int)$ziel['id'], $alle, (array)($_POST['va'] ?? []), $ich, (array)($_POST['reihe'] ?? []));
+                $rechte = va_rechte_pruefen($_POST, (int)$ziel['id']);
+                if ($rechte['fehler'] !== []) {
+                    $fehler[] = $ziel['name'] . ': ' . $rechte['fehler']['umfang'] . ' Nichts geändert.';
+                    break;
+                }
+                va_rechte_setzen((int)$ziel['id'], $rechte['werte']['alle'], $rechte['werte']['va'], $ich, $rechte['werte']['reihen']);
                 fertig('ok', 'Veranstaltungen von ' . $ziel['name'] . ': ' . va_rechte_text(konto_laden((int)$ziel['id'])) . '.', '/team/konten');
             case 'rolle':
                 $rolle = post_text('rolle');
@@ -110,7 +129,7 @@ if (ist_post()) {
 $link = $_SESSION[SITZUNG_SCHLUESSEL_NEUER_LINK] ?? null;
 unset($_SESSION[SITZUNG_SCHLUESSEL_NEUER_LINK]);
 
-team_seite_kopf($konto, 'Team-Konten', '/team/konten', ['skripte' => ['zweitfaktor.js']]);
+team_seite_kopf($konto, 'Team-Konten', '/team/konten', ['skripte' => ['zweitfaktor.js', 'rechte.js']]);
 echo fehler_html($fehler);
 if (is_array($link)): ?>
 <div class="kasten">
@@ -131,8 +150,7 @@ if (is_array($link)): ?>
             <td data-label="Status"><?= chip((int)$k['aktiv'] !== 1 ? 'gesperrt' : ($status === 'aktiv' ? 'ok' : 'offen'), $status) ?></td>
             <td data-label="Letzte Anmeldung" class="mono klein"><?= e($k['letzte_anmeldung'] ? datum_zeit_text($k['letzte_anmeldung']) : '–') ?></td>
             <td<?= $eigen ? '' : ' data-label="Aktionen"' ?>><div class="aktionen-zelle">
-            <?php if (!$eigen): $kid = (int)$k['id']; $erlaubt = va_erlaubte_ids($k); $erlaubtR = va_erlaubte_reihen($k) ?? [];
-                $direkt = $erlaubt === null ? [] : va_rechte_direkt($kid); ?>
+            <?php if (!$eigen): $kid = (int)$k['id']; $erlaubt = va_erlaubte_ids($k); ?>
                 <?php /* Ein Knopf je Zeile (AP-13, Entwurf 9): Menü, jede Aktion als Dialog */ ?>
                 <details class="zeilen-menue"><summary class="knopf zweit klein">Bearbeiten <?= icon('caret-down', 14) ?></summary>
                     <div class="menue-karte zeilen-liste" role="menu">
@@ -151,12 +169,7 @@ if (is_array($link)): ?>
                 <details class="bestaetigen" data-art="lila" data-ausloeser="m-va-<?= $kid ?>" data-titel="<?= e($k['name']) ?> · Veranstaltungen"><summary class="klein-link">Veranstaltungen</summary>
                     <form method="post" action="/team/konten" class="formular">
                         <?= csrf_feld() ?><input type="hidden" name="id" value="<?= $kid ?>"><input type="hidden" name="aktion" value="veranstaltungen">
-                        <fieldset class="feld"><legend>Darf diese Veranstaltungen bearbeiten</legend>
-                            <label class="haken"><input type="radio" name="umfang" value="alle"<?= $erlaubt === null ? ' checked' : '' ?>><span><strong>Alle</strong>, auch künftige</span></label>
-                            <label class="haken"><input type="radio" name="umfang" value="auswahl"<?= $erlaubt !== null ? ' checked' : '' ?>><span><strong>Nur ausgewählte</strong> Reihen und Veranstaltungen (kombinierbar):</span></label>
-                            <?php foreach (va_reihen() as $r): ?><label class="haken einrueck"><input type="checkbox" name="reihe[]" value="<?= $r['id'] ?>"<?= in_array($r['id'], $erlaubtR, true) ? ' checked' : '' ?>><span>Reihe <strong><?= e($r['name']) ?></strong> <span class="meta klein">· alle ihre Veranstaltungen, auch künftige, und ihr Newsletter</span></span></label><?php endforeach; ?>
-                            <?php foreach (va_alle() as $v): ?><label class="haken einrueck"><input type="checkbox" name="va[]" value="<?= $v['id'] ?>"<?= in_array($v['id'], $direkt, true) ? ' checked' : '' ?>><span><?= e($v['name']) ?> <span class="meta klein">· <?= e($v['kuerzel']) ?> · <?= e(VA_STATUS[$v['status']]) ?></span></span></label><?php endforeach; ?>
-                        </fieldset>
+                        <?= feld_va_rechte('rechte-' . $kid, $erlaubt === null ? ['alle' => true] : ['alle' => false, 'reihen' => va_erlaubte_reihen($k) ?? [], 'va' => va_rechte_direkt($kid)], null, ['behalten' => va_rechte_abgeschlossen($kid)]) ?>
                         <p class="hilfe">Sieht dann im Wechsler, in allen Listen und im Protokoll nur diese Veranstaltungen. Mit einer Reihe verschickt die Person auch deren Newsletter; „Allgäu Akut“ bleibt bei den BetreiberInnen.</p>
                         <button class="knopf" type="submit">Speichern</button>
                     </form>
@@ -214,6 +227,8 @@ if (is_array($link)): ?>
             'admin' => 'Admin – Programm, Einstellungen, Anmeldungen',
             'betreiber' => 'BetreiberIn – zusätzlich Team-Konten und Technik',
         ]]) ?>
+        <?= feld_va_rechte('rechte-neu', $neuRechte, $neuRechteFehler, ['rolle_feld' => 'rolle', 'versteckt' => $werte['rolle'] === 'betreiber']) ?>
+        <p class="meta klein" id="rechte-neu-betreiber"<?= $werte['rolle'] === 'betreiber' ? '' : ' hidden' ?>>BetreiberInnen sehen und bearbeiten immer alle Veranstaltungen.</p>
         <?= feld('nur_anzeigen', 'Keine Mail – Link nur hier anzeigen (ich gebe ihn selbst weiter)', ['typ' => 'haken']) ?>
         <button type="submit" class="knopf">Konto anlegen und einladen</button>
     </form>

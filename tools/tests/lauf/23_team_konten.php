@@ -87,4 +87,37 @@ function test_team_konten(): void
     pruefe(tk_loeschen((int)$lea['id'], false) === null, 'Teilnehmenden-Konto gelöscht');
     $z = test_audit_zeile(konto_laden($f['betreiber']), $eintrag);
     pruefe($z !== null && audit_wer_text($z) === $lea['name'] . ' (gelöscht)', 'Name bleibt mit „(gelöscht)“');
+
+    abschnitt('Veranstaltungen beim Anlegen wählen (Variante C, Admin 2026-12-02)');
+    $f = test_frisch();
+    $sommer = beispieldaten_entwurf();
+    $aktuell = (int)va_aktuell_id();
+    $winter = (int)va_reihe_von($aktuell)['id'];
+    $abendReihe = beispieldaten_reihe_abend();
+    $abend = (int)$f['bd']['abend']['id'];
+    $vorjahr = (int)$f['bd']['vorjahr']['id'];
+    $aw = va_rechte_auswahl();
+    $nachId = array_column($aw['reihen'], null, 'id');
+    pruefe(array_column($nachId[$winter]['va'], 'id') === [$aktuell], 'Auswahl: Reihe Wintersymposium nur mit der laufenden Veranstaltung (abgeschlossene fehlen)');
+    pruefe(isset($nachId[$abendReihe]) && $nachId[$abendReihe]['va'] === [], 'Auswahl: Reihe ohne laufende Veranstaltung bleibt wählbar');
+    pruefe(array_column($aw['ohne'], 'id') === [$sommer], 'Auswahl: Veranstaltung ohne Reihe unter „Ohne Reihe“');
+    pruefe(isset(va_rechte_pruefen([])['fehler']['umfang']) && isset(va_rechte_pruefen(['umfang' => 'auswahl'])['fehler']['umfang']), 'Prüfung: nichts gewählt oder leere Auswahl abgelehnt');
+    pruefe(va_rechte_pruefen(['umfang' => 'alle', 'va' => [$sommer]]) === ['werte' => ['alle' => true, 'va' => [], 'reihen' => []], 'fehler' => []], 'Prüfung: „Alle“ ohne Einzelrechte');
+    $p = va_rechte_pruefen(['umfang' => 'auswahl', 'reihe' => [(string)$winter, '99999'], 'va' => [(string)$aktuell, (string)$sommer, '99999']]);
+    pruefe($p['fehler'] === [] && $p['werte'] === ['alle' => false, 'va' => [$sommer], 'reihen' => [$winter]], 'Prüfung: Veranstaltung der gewählten Reihe fällt als Einzelrecht weg, Unbekanntes auch');
+    $ada = (int)$f['bd']['admin'];
+    pruefe(va_rechte_direkt($ada) === [$abend], 'Beispieldaten: Ada hat ein Einzelrecht am abgeschlossenen Fortbildungsabend');
+    $h = feld_va_rechte('t', ['alle' => false, 'reihen' => [], 'va' => [$abend]], null, ['behalten' => va_rechte_abgeschlossen($ada)]);
+    $behalten = va_rechte_abgeschlossen($ada);
+    pruefe(array_column($behalten, 'id') === [$abend] && str_contains($h, 'Bleibt außerdem erhalten (abgeschlossen): ' . e($behalten[0]['name']) . '.'), 'Feld nennt die erhaltenen Rechte an abgeschlossenen Veranstaltungen');
+    $p = va_rechte_pruefen(['umfang' => 'auswahl', 'va' => [$sommer]], $ada);
+    pruefe($p['werte']['va'] === [$sommer, $abend], 'Bearbeiten: Recht an abgeschlossener Veranstaltung bleibt erhalten');
+    $p = va_rechte_pruefen(['umfang' => 'auswahl', 'reihe' => [$abendReihe]], $ada);
+    pruefe($p['werte'] === ['alle' => false, 'va' => [], 'reihen' => [$abendReihe]], 'Bearbeiten: mit ihrer Reihe fällt das Einzelrecht weg');
+    $h = feld_va_rechte('t', null);
+    pruefe(!str_contains($h, ' checked') && str_contains($h, 'Reihe Fortbildungsabend') && str_contains($h, 'Zurzeit keine laufende Veranstaltung') && str_contains($h, 'Ohne Reihe')
+        && !str_contains($h, '>' . va_zeile($vorjahr)['kuerzel'] . '<') && str_contains($h, '>' . va_zeile($aktuell)['kuerzel'] . '<'), 'Feld: nichts vorgewählt, Reihen mit Veranstaltungen, abgeschlossene fehlen');
+    $h = feld_va_rechte('t', ['alle' => false, 'reihen' => [$winter], 'va' => []], 'Fehler X');
+    pruefe(str_contains($h, 'name="reihe[]" value="' . $winter . '" checked') && str_contains($h, 'value="' . $aktuell . '" data-reihe="' . $winter . '" checked') && str_contains($h, 'value="auswahl" checked')
+        && str_contains($h, 'class="feldfehler" id="f-t">Fehler X'), 'Feld: Reihe gewählt hakt ihre Veranstaltungen an, Fehler am Feld');
 }

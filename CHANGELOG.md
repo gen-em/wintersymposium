@@ -4,7 +4,7 @@ Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://sem
 
 ## [1.3.0] – 2026-12-02
 
-Team-Navigation übersichtlicher (AP-23, E-84).
+Team-Navigation übersichtlicher (AP-23, E-85).
 
 ### Neu
 
@@ -29,8 +29,31 @@ Team-Navigation übersichtlicher (AP-23, E-84).
 
 ### Doku
 
-- Konzept E-84, AP-23; betrieb.md (Menüpfade, Abschnitt 14 Navigation, Abschnitt 17 „Technik“); README (Funktionen, Bilder der Team-Seiten neu); Prüfprotokoll T-359 bis T-362.
+- Konzept E-85, AP-23; betrieb.md (Menüpfade, Abschnitt 14 Navigation, Abschnitt 17 „Technik“); README (Funktionen, Bilder der Team-Seiten neu); Prüfprotokoll T-363 bis T-366.
 - Tests: HTTP-Prüfungen der Navigation angepasst und erweitert (Bereich `konto_alles`); Browser-Durchlauf mit Klickwegen je Breite.
+## [1.2.2] – 2026-12-02
+
+Veranstaltungen gleich beim Anlegen eines Team-Kontos wählen (E-84).
+
+### Neu
+
+- **Team-Konten → Neues Team-Konto:** Bei Rolle Admin steht jetzt „Darf diese Veranstaltungen bearbeiten“ im Formular. Nichts ist vorgewählt; ohne „Alle“ oder mindestens eine Reihe oder Veranstaltung wird nichts angelegt. Bei BetreiberIn entfällt das Feld.
+- Das Feld zeigt Reihen und Veranstaltungen hierarchisch (Variante C nach Mockup): je Reihe eine Zeile mit Haken für die ganze Reihe und Stand rechts, der Knopf daneben klappt ihre Veranstaltungen auf; am Ende „Ohne Reihe“. Eine angehakte Reihe hakt ihre Veranstaltungen gesperrt mit an („über die Reihe“).
+- Lib: `feld_va_rechte()`, `va_rechte_auswahl()`, `va_rechte_pruefen()`, `va_rechte_abgeschlossen()`; Skript `assets/rechte.js`; Eintrag im Komponentenblatt.
+
+### Geändert
+
+- **Dialog „Veranstaltungen …“** nutzt dasselbe Feld statt der flachen Liste. Abgeschlossene Veranstaltungen stehen nicht mehr darin; Rechte daran bleiben beim Speichern erhalten und werden genannt. Eine leere Auswahl wird abgelehnt (bisher „keine“).
+- Einzelrechte an Veranstaltungen einer gewählten Reihe werden nicht mehr zusätzlich gespeichert.
+
+### Entfernt
+
+- CSS-Klasse `.haken.einrueck` (nur von der alten Liste genutzt).
+
+### Doku
+
+- Konzept E-84; betrieb.md (Rechte je Veranstaltung, Neues Team-Mitglied); README; Prüfprotokoll T-359 bis T-362.
+- Tests `lauf/23_team_konten.php`, HTTP-Bereiche `release` und Rechte erweitert; Browser-Durchlauf: Anlegen mit Reihe, Sperre ohne Wahl, BetreiberIn ohne Feld, Dialog.
 
 ## [1.2.1] – 2026-11-29
 
