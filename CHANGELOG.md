@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.4.1] – 2026-12-02
+
+Offene Stationen im Programm in Lila (E-87, Variante C nach Mockup).
+
+### Geändert
+
+- **Programm:** Offene Stationen (freies Üben) sind im Zeitraster lila gestreift mit lila Rahmen statt blau gestreift mit grauem Rahmen. In der Handy-Liste bekommen sie dieselben Streifen und eine lila Kante links. Das Etikett „OFFEN“ ist lila gefüllt, analog zu den roten Workshop-Etiketten; das gilt auch in der Programm-Pflege des Team-Bereichs. Vorträge im Block bleiben lila gefüllt.
+- site.css: neues Token `--lila-streifen`.
+
+### Doku
+
+- Konzept E-87; Prüfprotokoll T-371. AP-24: T-369 auf Staging bestanden (1.4.0).
+
 ## [1.4.0] – 2026-12-02
 
 Personen übersichtlich bei vielen Anmeldungen (AP-24, E-86; Variante C nach drei Entwürfen).

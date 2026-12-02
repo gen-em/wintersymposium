@@ -50,7 +50,8 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-22 | Team-Konten löschen, Name im Protokoll (E-82); Nachtrag Passwort vergessen (E-83) | 1.2.0 auf Staging geprüft; Nachtrag PR offen | lokal T-354, T-355, T-358; Browser T-356; Staging T-357 | T-358 auf Staging (Claude nach dem Merge) |
 | E-84 | Veranstaltungen beim Anlegen eines Team-Kontos (ohne AP) | 1.2.2 auf Staging geprüft | lokal T-359, T-360; Browser T-361 (Stufe 3); Staging T-362 | – |
 | AP-23 | Team-Navigation übersichtlicher (E-85) | 1.3.0 auf Staging geprüft | lokal T-363; Browser Stufe 3 T-364; Staging T-365 | T-366 echtes Handy (Admin, freiwillig) |
-| AP-24 | Personen gruppiert für viele Anmeldungen (E-86); Menüs schließen bei Klick daneben | umgesetzt, PR offen | lokal T-367; Browser Stufe 3 T-368 | T-369 Staging (Claude nach dem Merge); T-370 echte Mail an eine falsche Adresse (Admin, freiwillig) |
+| AP-24 | Personen gruppiert für viele Anmeldungen (E-86); Menüs schließen bei Klick daneben | 1.4.0 auf Staging geprüft | lokal T-367; Browser Stufe 3 T-368; Staging T-369 | T-370 echte Mail an eine falsche Adresse (Admin, freiwillig) |
+| E-87 | Offene Stationen in Lila (ohne AP) | umgesetzt, PR offen | lokal T-371 | T-372 Staging (Claude nach dem Merge) |
 
 ## Wie geprüft wird
 
@@ -1180,8 +1181,27 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 |---|---|---|---|---|---|
 | T-367 | 2026-12-02 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1396 ok, 0 Fehler (vorher 1361); Bereich `personen` allein 146 ok; nach den Befunden aus dem Browser-Lauf wiederholt: 1396 ok, 0 Fehler | erster Lauf des neuen Bereichs: 2 Prüfungen rot (Zählung der Anmeldungen und Adressen nahm den Beispieldatensatz nicht mit), `beispieldaten_viele()` scheiterte an Pflichtfeldern (Institution, „Sonstige“) – angepasst |
 | T-368 | 2026-12-02 | claude-dev | bestanden | Stufe 3: `node tools/browser/durchlauf.js` → Chromium 3368 ok, WebKit 3368 ok, Firefox 3359 ok und 1 Fehler (Startseiten-Vorschau unter Verwaltung folgte dem Tippen nicht: Zeitproblem, Seite unverändert); Teilwiederholung nur Firefox mit `WS_WIEDERHOLEN=<alter Ordner>` (E-73), ohne Änderung am Code → **10088 ok, 0 Fehler** (Chromium 3368, Firefox 3352, WebKit 3368). Vorher gezielt Stufe 2 (`WS_SEITEN=team-person,team-komponenten,team-personen,person-menue,team,kopf-scroll`, Chromium): 1347 ok. Fotos angesehen (Personen nach Termin in drei Breiten, Schublade Desktop und Handy, Komponentenblatt) | erster voller Lauf abgebrochen: Auswahl-Prüfung stellte „Gruppieren“ um und verließ die Seite mit der Schublade; Komponentenblatt auf dem Handy 147 px zu breit (Etiketten ohne Umbruch). Behoben, siehe Konzept AP-24 Probleme. Die Menü-Behebung (24d) ist im vollen Lauf enthalten |
+| T-369 | 2026-12-02 | claude-dev | bestanden | Staging 1.4.0 mit dem Testkonto Admin (Zugangsdaten aus `SYMPOSIUM_ADMIN_*`), Chromium, nur lesend (keine Erinnerung gesendet): 17 Prüfungen ok, 0 Fehler. Gruppen anfangs zu; „Gruppieren“ nach Termin, Berufsgruppe, Institution, Status schickt sofort ab; Spalten Desktop und Handy wie vereinbart; Schublade rechts (600 px) bzw. Handy ganze Breite; Escape schließt und führt zur offenen Gruppe zurück; Personen-Menü schließt bei Klick daneben und mit Escape; kein seitliches Scrollen, keine Konsolenfehler | Staging hat nur wenige Personen und nichts zu erledigen: die Kacheln erscheinen dort nicht (richtig so); sie sind lokal und im Browser-Durchlauf geprüft |
 
 ### Noch zu prüfen
 
-1. **Claude nach dem Merge** (T-369): Staging mit den Testkonten wie oben.
-2. **Admin, freiwillig** (T-370): eine Anmeldung mit einer Adresse, die es nicht gibt, um die Markierung „Mail nicht zugestellt“ mit einer echten Ablehnung des Mailservers zu sehen. Lokal ist sie nur mit einem gesetzten Fehlerstatus geprüft.
+1. **Admin, freiwillig** (T-370): eine Anmeldung mit einer Adresse, die es nicht gibt, um die Markierung „Mail nicht zugestellt“ mit einer echten Ablehnung des Mailservers zu sehen. Lokal ist sie nur mit einem gesetzten Fehlerstatus geprüft.
+
+## E-87 Offene Stationen in Lila (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-371, ap: E-87, was: "Darstellung", wie: "lauf.php (Konventionen: neues Token, Klassen); Browser Stufe 2 (Oberfläche einzelner Seiten, nur CSS): WS_STUFE=2 WS_SEITEN=start,programm,team-programm,team-komponenten; Fotos ansehen: Zeitraster Desktop, Liste Handy, Etikett"}
+- {id: T-372, ap: E-87, was: "Staging", wie: "Claude nach dem Merge: Startseite mit Programm in Desktop- und Handy-Breite ansehen (ohne Anmeldung)"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-371 | 2026-12-02 | claude-dev | bestanden | Stufe 2: `WS_STUFE=2 WS_SEITEN=start,programm,team-programm,team-komponenten node tools/browser/durchlauf.js` → 497 ok, 0 Fehler (Chromium, Handy und breiter Desktop). Fotos angesehen: Station „Reanimation im Kreis“ im Zeitraster lila gestreift mit lila Rahmen, Etikett „OFFEN“ lila gefüllt; Handy-Liste mit Streifen und lila Kante; Text gut lesbar. `php tools/tests/lauf.php` → 1396 ok, 0 Fehler | – |
+
+### Noch zu prüfen
+
+1. **Claude nach dem Merge** (T-372): Staging ohne Anmeldung ansehen.
