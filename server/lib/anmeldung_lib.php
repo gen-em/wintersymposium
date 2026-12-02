@@ -543,6 +543,30 @@ function anm_vorlage(?int $jetzt = null): ?array
         'beruf_sonstige' => $a['beruf_sonstige'], 'institution' => $a['institution'], 'efn' => (string)$a['efn'], 'essen' => $a['essen']];
 }
 
+/**
+ * Bestätigungs-Mail einer unbestätigten Anmeldung erneut schicken (Erinnerung
+ * durch das Team, AP-24, E-86 (5)): neuer Link, die Frist läuft ab jetzt neu
+ * (Einstellung anmeldung_bestaetigung_h), der bisherige Link gilt nicht mehr.
+ */
+function anm_bestaetigung_erneut(int $anmId, ?int $durch = null, ?int $jetzt = null): ?string
+{
+    $jetzt ??= time();
+    $a = anm_laden($anmId);
+    if ($a === null || $a['status'] !== 'unbestaetigt') {
+        return 'Diese Anmeldung ist schon bestätigt oder gibt es nicht mehr.';
+    }
+    $bis = $jetzt + va_zahl('anmeldung_bestaetigung_h') * 3600;
+    db_ausfuehren('UPDATE anmeldung SET bestaetigen_bis = ?, geaendert_am = ? WHERE id = ?', [db_zeit($bis), db_zeit($jetzt), $anmId]);
+    link_loeschen('anmeldung', $anmId, 'bestaetigen');
+    $token = link_erzeugen('anmeldung', $anmId, 'bestaetigen', $bis - $jetzt, [], $jetzt);
+    mail_vorlage_einreihen($a['email'], 'bestaetigen', [
+        'vorname' => $a['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text(db_zeit($bis)),
+        'uebersicht' => anm_uebersicht_text($anmId),
+    ]);
+    audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'Bestätigungs-Mail vom Team erneut geschickt'), $durch, ['anmeldung' => $anmId]);
+    return null;
+}
+
 /** Zugangslink per Mail (Einstieg „Link per Mail“ und bei doppelter Anmeldung). */
 function anm_zugang_senden(int $anmId, string $vorlage = 'zugang', ?int $jetzt = null): void
 {

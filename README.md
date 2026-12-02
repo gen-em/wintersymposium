@@ -32,7 +32,7 @@ Entstanden für ein jährliches Notfallmedizin-Symposium (rund 250 Teilnehmende,
 
 - **Übersicht** mit Anmeldungen, Warteliste, offenen Angeboten, Mailstand und einer Liste „Zu erledigen“.
 - **Programm-Pflege**: Tagesplan zum Ziehen, Workshops mit Terminen und Plätzen, Dozierende mit Foto; Änderungen erst speichern, dann veröffentlichen.
-- **Personen und Workshops**: suchen, filtern, Anmeldungen ändern, Plätze von Hand vergeben oder anbieten, überbuchen nur mit Bestätigung.
+- **Personen und Workshops**: oben, was zu tun ist (unbestätigte Mails mit „Erinnerung senden“, Wartelisten, nicht zugestellte Mails); suchen und nach Status, Workshop-Termin, Berufsgruppe oder Institution gruppieren – übersichtlich auch bei Hunderten Anmeldungen; die Person öffnet sich in einer Schublade: Anmeldung ändern, Plätze von Hand vergeben oder anbieten, überbuchen nur mit Bestätigung.
 - **Mailings** an Angemeldete, Wartelisten oder einzelne Workshop-Termine und **Newsletter** an Listen: Editor mit Bildern, Platzhaltern und Vorschau, geplanter Versand, Tageslimit je Postfach.
 - **Statistik** und **Exporte** als CSV, Excel und PDF: Teilnehmendenliste, Essensliste, Unterschriftenliste mit EFN-Barcode, CME-Liste.
 - **Teilnahme und Zertifikate**: Anwesenheit erfassen, Bescheinigungen freischalten.

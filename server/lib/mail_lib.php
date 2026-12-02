@@ -493,6 +493,18 @@ function mail_aufraeumen(?int $jetzt = null): int
     return db_ausfuehren("DELETE FROM mail_ausgang WHERE status IN ('gesendet','fehler') AND erstellt_am < ?", [$grenze])->rowCount();
 }
 
+/**
+ * Adressen, deren letzte Mail sich nicht zustellen ließ (Personen, AP-24,
+ * E-86 (6)): [adresse in Kleinbuchstaben => true]. Kommt danach eine Mail an
+ * dieselbe Adresse an, fällt die Adresse heraus; nach der Aufbewahrungsfrist
+ * des Mail-Ausgangs ebenso.
+ */
+function mail_fehler_adressen(): array
+{
+    $z = db_zeilen("SELECT m.an FROM mail_ausgang m JOIN (SELECT an, MAX(id) AS id FROM mail_ausgang WHERE status IN ('gesendet','fehler') GROUP BY an) x ON x.id = m.id WHERE m.status = 'fehler'");
+    return array_fill_keys(array_map(fn($r) => mb_strtolower((string)$r['an']), $z), true);
+}
+
 /** Stand für den Team-Bereich. */
 function mail_stand(): array
 {

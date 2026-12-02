@@ -345,6 +345,11 @@ select { contain: paint; max-width: 100%; }
 .kachel p { margin: 6px 0 0; }
 .kachel .zahl { font-family: var(--f-mono); font-size: 2rem; font-weight: 700; line-height: 1.1; }
 .kachel .lbl { letter-spacing: .06em; font-size: .76rem; color: var(--meta); }
+/* Kompakte Kacheln über einer Liste (Personen „Zu erledigen“, AP-24): schmaler, auf dem Handy zwei nebeneinander ohne Erklärtext */
+.kacheln.kompakt { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 16px; }
+.kacheln.kompakt .kachel { padding: 10px 14px; }
+.kacheln.kompakt .bestaetigen { margin-top: 8px; }
+@media (max-width: 759px) { .kacheln.kompakt .kachel > .meta { display: none; } }
 .danke { max-width: 640px; display: grid; gap: 10px; margin-top: 18px; border-top: 3px solid var(--gruen); }
 .danke p { margin: 0; }
 .zg { display: grid; gap: 10px; align-content: start; }
@@ -619,8 +624,8 @@ body.akzent-rot .kopf .logo-lila { display: none; }
 
 /* ==== 13. Dialoge und Popups ========================================== */
 /* Aufklapper ohne Dreieck (V-34): details.schlicht für neue Stellen */
-details.schlicht > summary, .menue > summary, .bestaetigen > summary, .zeilen-menue > summary, details > summary.knopf, .person-menue > summary, .va-wechsler > summary, .aufklapp > summary, .team-menue > summary, .team-zweig > summary { list-style: none; }
-details.schlicht > summary::-webkit-details-marker, .menue > summary::-webkit-details-marker, .bestaetigen > summary::-webkit-details-marker, .zeilen-menue > summary::-webkit-details-marker, details > summary.knopf::-webkit-details-marker, .person-menue > summary::-webkit-details-marker, .va-wechsler > summary::-webkit-details-marker, .aufklapp > summary::-webkit-details-marker, .team-menue > summary::-webkit-details-marker, .team-zweig > summary::-webkit-details-marker { display: none; }
+details.schlicht > summary, .menue > summary, .bestaetigen > summary, .zeilen-menue > summary, details > summary.knopf, .person-menue > summary, .va-wechsler > summary, .aufklapp > summary, .team-menue > summary, .team-zweig > summary, .pz-gruppe > summary { list-style: none; }
+details.schlicht > summary::-webkit-details-marker, .menue > summary::-webkit-details-marker, .bestaetigen > summary::-webkit-details-marker, .zeilen-menue > summary::-webkit-details-marker, details > summary.knopf::-webkit-details-marker, .person-menue > summary::-webkit-details-marker, .va-wechsler > summary::-webkit-details-marker, .aufklapp > summary::-webkit-details-marker, .team-menue > summary::-webkit-details-marker, .team-zweig > summary::-webkit-details-marker, .pz-gruppe > summary::-webkit-details-marker { display: none; }
 /* Popups (<dialog>) */
 .popup { border: 0; padding: 0; background: transparent; max-width: min(620px, calc(100vw - 32px)); width: 100%; color: var(--fg); }
 .popup::backdrop { background: var(--backdrop); }
@@ -630,6 +635,13 @@ details.schlicht > summary::-webkit-details-marker, .menue > summary::-webkit-de
 :where(.popup-innen) > * { margin: 0; }
 .popup-zu { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; border: 1px solid var(--linie); background: var(--flaeche); color: var(--fg); font-size: 1rem; cursor: pointer; }
 .popup .titel { font-size: clamp(1.7rem, 6vw, 2.1rem); padding-right: 44px; }
+/* Schublade (Personen, AP-24, E-86): die gewählte Person rechts über der Liste; die Liste bleibt
+   dahinter sichtbar. Unter 760 px über die ganze Breite. Schließen = Link zurück zur Liste (basis.js: Escape). */
+.schublade-grund { position: fixed; inset: 0; z-index: 39; background: var(--backdrop); }
+.schublade { position: fixed; top: 0; right: 0; bottom: 0; z-index: 40; width: min(600px, 100%); overflow-y: auto; overscroll-behavior: contain; border: 0; border-left: 2px solid var(--akz); padding: max(18px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) 20px; box-shadow: -12px 0 32px color-mix(in srgb, var(--schwarz) 40%, transparent); }
+.schublade-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+body:has(.schublade) { overflow: hidden; }
+@media (max-width: 759px) { .schublade { border-left: 0; } }
 .bestaetigen > summary { cursor: pointer; }
 .bestaetigen[open] > form { margin-top: 8px; padding: 10px 12px; background: var(--bg); color: var(--fg); border: 2px solid var(--rot); display: grid; gap: 8px; max-width: 360px; }
 .bestaetigen[open] > form p { margin: 0; }
@@ -866,6 +878,30 @@ table.pg-termine td.t-aktion { display: flex; flex-wrap: wrap; gap: 6px 12px; al
 .gefahrenzone { display: grid; gap: 8px; padding: 12px 14px; margin-top: 8px; border: 2px solid var(--rot); background: repeating-linear-gradient(135deg, var(--rot-schein) 0 8px, transparent 8px 16px); }
 .gefahrenzone .unterkopf { margin: 0; padding: 0; border: 0; color: var(--rot); }
 .gefahrenzone p { margin: 0; }
+/* Personen gruppiert (AP-24, E-86): aufklappbare Gruppen mit Balken und Zeilen; Spalten blenden sich
+   schmal aus (.pz-breit unter 1000 px, .pz-tablet unter 760 px) */
+.pz-gruppen { display: grid; gap: 8px; min-width: 0; }
+.pz-gruppe { border: 1px solid var(--linie); background: var(--flaeche); }
+.pz-gruppe > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 14px; cursor: pointer; min-height: var(--h-knopf); }
+.pz-gruppe > summary::before { content: "▸"; color: var(--akz); width: 1em; }
+.pz-gruppe[open] > summary::before { content: "▾"; }
+.pz-gruppe > summary:hover { background: var(--lila-schein); }
+.pz-titel { flex: 1 1 220px; min-width: 0; font-family: var(--f-zwischen); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; overflow-wrap: anywhere; }
+.balken-svg.pz-balken { flex: 0 1 180px; width: 180px; height: 10px; }
+.pz-zahl { font-family: var(--f-mono); font-size: .82rem; white-space: nowrap; }
+.pz-gruppe .tabelle-wrap { border: 0; border-top: 1px solid var(--linie); }
+table.t.pz-tabelle { min-width: 0; font-size: .88rem; }
+table.t.pz-tabelle th, table.t.pz-tabelle td { padding: 7px 10px; vertical-align: middle; overflow-wrap: break-word; }
+table.t.pz-tabelle th { white-space: nowrap; overflow-wrap: normal; }
+table.t.pz-tabelle tbody tr:last-child td { border-bottom: 0; }
+table.t.pz-tabelle td:first-child a { font-weight: 700; }
+table.t.pz-tabelle td.pz-kurz { max-width: 15em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+.pz-ws { display: flex; flex-wrap: wrap; gap: 4px; }
+/* Lange Etiketten („Mail nicht zugestellt“) dürfen umbrechen, sonst wird die Zeile auf dem Handy zu breit */
+table.t.pz-tabelle .chip { white-space: normal; overflow-wrap: normal; }
+.pz-mehr { margin: 0; padding: 10px 14px; border-top: 1px solid var(--linie); }
+@media (max-width: 999px) { .pz-breit { display: none; } }
+@media (max-width: 759px) { .pz-tablet { display: none; } .balken-svg.pz-balken { width: 100px; } }
 .aufgaben { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .aufgaben li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding-bottom: 10px; border-bottom: 1px solid var(--linie); }
 .aufgaben li > span:nth-child(2) { flex: 1 1 220px; }

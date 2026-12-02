@@ -415,6 +415,67 @@ function beispieldaten_admin(int $abendId): int
 }
 
 /**
+ * Viele Anmeldungen (AP-24, E-86): $anzahl erfundene Personen (Vor- und
+ * Nachnamen aus festen Listen, Adressen bei example.org, Institutionen
+ * erfunden) für die gruppierte Personen-Seite. Etwa jede zehnte bleibt
+ * unbestätigt; ist das Symposium voll, kommen die übrigen auf die Warteliste
+ * (wie beim Anmelden). Rund jede dritte wünscht sich ein oder zwei Workshops:
+ * fester Platz, solange frei, sonst Warteliste. Zwei Adressen bekommen eine
+ * nicht zugestellte Mail. Feste Reihenfolge (kein Zufall), daher in jedem Lauf
+ * gleich. Nicht Teil von beispieldaten_laden(): Die übrigen Prüfungen rechnen
+ * mit wenigen Personen. Gibt die Anmelde-IDs zurück.
+ */
+function beispieldaten_viele(int $anzahl = 240): array
+{
+    $vor = ['Anna', 'Ben', 'Clara', 'David', 'Elif', 'Felix', 'Greta', 'Hannes', 'Ida', 'Jonas', 'Katrin', 'Lukas', 'Mara', 'Niklas', 'Olga', 'Rosa', 'Simon', 'Tina', 'Uwe', 'Vera', 'Xaver', 'Yasmin', 'Zoe', 'Moritz'];
+    $nach = ['Albrecht', 'Bauer', 'Christ', 'Dorn', 'Eder', 'Fink', 'Graf', 'Haas', 'Ihle', 'Jung', 'Keller', 'Lang', 'Maier', 'Nagel', 'Ott', 'Pohl', 'Rauch', 'Sauter', 'Thaler', 'Ulrich', 'Vogt', 'Wagner', 'Zeller', 'Brunner'];
+    $inst = ['Klinikum Beispielhausen', 'Rettungswache Nord', 'Kreisklinik Musterberg', 'Rettungsdienst Südkreis', 'Universitätsklinik Testingen', 'Praxis am Markt', 'Luftrettung Station Beispiel', 'Bergwacht Talgrund'];
+    $berufe = va_liste('berufsgruppen');
+    $essen = array_keys(ANM_ESSEN);
+    $termine = [];
+    foreach (anm_workshops(true) as $w) {
+        foreach ($w['termine'] as $t) {
+            $termine[] = (int)$t['id'];
+        }
+    }
+    $ids = [];
+    for ($i = 0; $i < $anzahl; $i++) {
+        $v = $vor[$i % count($vor)];
+        $n = $nach[intdiv($i, count($vor)) % count($nach)];
+        $email = mb_strtolower($v . '.' . $n) . ($i >= count($vor) * count($nach) ? $i : '') . '@example.org';
+        $beruf = $berufe[($i * 7) % count($berufe)];
+        $r = anm_daten_pruefen(['vorname' => $v, 'nachname' => $n, 'email' => $email, 'berufsgruppe' => $beruf,
+            'beruf_sonstige' => $beruf === 'Sonstige' ? 'Notfallseelsorge' : '', 'institution' => $inst[($i * 5) % count($inst)], 'efn' => '', 'essen' => $essen[($i * 3) % count($essen)]]);
+        if ($r['fehler'] !== []) {
+            throw new RuntimeException('Beispieldaten viele: ' . json_encode($r['fehler'], JSON_UNESCAPED_UNICODE));
+        }
+        $e = anm_anlegen($r['werte'], ['fest' => [], 'warte' => []], false);
+        if ($e['art'] !== 'neu') {
+            continue; // Adresse schon angemeldet (erneuter Aufruf)
+        }
+        $ids[] = (int)$e['id'];
+        if ($i % 10 !== 9) {
+            anm_link_einloesen(anm_link_erzeugen($e['id'], 'bestaetigen', time() + 3600));
+        }
+        // Workshops nur mit Platz beim Symposium (wie beim Anmelden)
+        if ($termine !== [] && $i % 3 === 0 && !$e['warteliste']) {
+            foreach (array_unique([$termine[$i % count($termine)], $termine[($i * 5 + 1) % count($termine)]]) as $k => $tid) {
+                if ($k === 0 || $i % 2 === 0) {
+                    anm_platz_anlegen($e['id'], $tid, anm_frei($tid) > 0 ? 'fest' : 'warte', time() - $i * 60);
+                }
+            }
+        }
+    }
+    db_ausfuehren('DELETE FROM mail_ausgang');
+    foreach (array_slice($ids, 0, 2) as $id) {
+        // erfundene Fehlermeldung des Mailservers, keine echte Zustellung
+        mail_einreihen((string)anm_laden($id)['email'], 'Beispiel', 'Beispiel');
+        db_ausfuehren("UPDATE mail_ausgang SET status = 'fehler', fehler = '550 Postfach unbekannt (Beispiel)' WHERE id = (SELECT id FROM (SELECT MAX(id) AS id FROM mail_ausgang) x)");
+    }
+    return $ids;
+}
+
+/**
  * Warteliste mit freien Plätzen (AP-14, Review B-2/B-3): Wanda steht seit drei
  * Tagen auf der Warteliste von WS 01 19:30, der Termin hat inzwischen wieder
  * freie Plätze (typisch nach der Nachrück-Grenze). Ihr Eintrag muss beim

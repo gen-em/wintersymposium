@@ -2,8 +2,11 @@
 declare(strict_types=1);
 
 /*
- * Personen (AP-5, Mockup „Personen“, E-49): suchen, filtern, eine Person
- * auswählen und daneben bearbeiten – auch nach den Stichtagen. Anmeldung
+ * Personen (AP-5, Mockup „Personen“, E-49; gruppiert seit AP-24, E-86):
+ * oben „Zu erledigen“ als Kacheln (filtern, Erinnerung an Unbestätigte),
+ * darunter suchen und gruppieren (Status, Workshop-Termin, Berufsgruppe,
+ * Institution) in aufklappbaren Gruppen; eine Person öffnet sich in der
+ * Schublade rechts und wird dort bearbeitet – auch nach den Stichtagen. Anmeldung
  * ändern, Platz geben (Überbuchen und Tausch mit Bestätigung), Angebot
  * schicken, von der Warteliste nehmen, stornieren, Person anlegen,
  * Einmal-Link senden; bei Konten Passwort-Link, sperren, löschen, Rolle
@@ -15,6 +18,7 @@ team_schreibschutz('/team/personen'); // abgeschlossene Veranstaltung: nur lesen
 $ich = (int)$konto['id'];
 $betreiber = $konto['rolle'] === 'betreiber';
 $filter = isset(TEAM_FILTER[$_GET['f'] ?? '']) ? (string)$_GET['f'] : 'alle';
+$gruppe = isset(TEAM_GRUPPIEREN[$_GET['g'] ?? '']) ? (string)$_GET['g'] : 'status';
 $q = trim((string)($_GET['q'] ?? ''));
 $aId = (int)($_GET['a'] ?? $_POST['a'] ?? 0);
 $kId = (int)($_GET['k'] ?? $_POST['k'] ?? 0);
@@ -22,7 +26,9 @@ $fehler = [];
 $eingabe = [];
 $frage = null;
 $modus = ($_GET['neu'] ?? '') === '1' ? 'neu' : ''; // 'neu' = Formular „Person anlegen“
-$ziel = fn(): string => '/team/personen?' . http_build_query(array_filter(['f' => $filter !== 'alle' ? $filter : null, 'q' => $q !== '' ? $q : null, 'a' => $aId ?: null, 'k' => $kId ?: null]));
+// Liste mit Gruppierung, Filter und Suche; $mehr ergänzt oder (mit null) entfernt Angaben
+$listeUrl = fn(array $mehr = []): string => '/team/personen?' . http_build_query(array_filter($mehr + ['g' => $gruppe !== 'status' ? $gruppe : null, 'f' => $filter !== 'alle' ? $filter : null, 'q' => $q !== '' ? $q : null], fn($w) => $w !== null && $w !== '' && $w !== 0));
+$ziel = fn(): string => $listeUrl(['a' => $aId ?: null, 'k' => $kId ?: null]);
 
 if (ist_post()) {
     zweitfaktor_mailcode_aktion($konto, $ziel());
@@ -51,6 +57,9 @@ if (ist_post()) {
             }
             $eingabe = $_POST;
             break;
+        case 'erinnern':
+            $n = team_erinnern($ich);
+            fertig($n > 0 ? 'ok' : 'hinweis', $n > 0 ? ($n === 1 ? 'Eine Erinnerung ist' : $n . ' Erinnerungen sind') . ' unterwegs; die Frist zum Bestätigen läuft ab jetzt neu.' : 'Es gibt keine unbestätigte Anmeldung.', $listeUrl());
         case 'link':
             if (anm_laden($aId) !== null) {
                 team_link_senden($aId, $ich);
@@ -74,7 +83,7 @@ if (ist_post()) {
             fertig(team_platz_entfernen(post_zahl('platz'), $mail) ? 'ok' : 'fehler', 'Eintrag entfernt' . ($mail ? '.' : ' (ohne Mail).'), $ziel());
         case 'storno':
             anm_stornieren($aId, null, $mail);
-            fertig('ok', 'Anmeldung storniert. Freie Plätze gehen an die Warteliste.', '/team/personen?' . http_build_query(array_filter(['f' => $filter !== 'alle' ? $filter : null, 'q' => $q ?: null])));
+            fertig('ok', 'Anmeldung storniert. Freie Plätze gehen an die Warteliste.', $listeUrl());
         case 'anlegen':
             $r = team_anlegen($_POST, post_haken('ueberbuchen'), $mail);
             if (isset($r['id'])) {
@@ -96,7 +105,7 @@ if (ist_post()) {
         case 'konto_loeschen':
             $k = konto_laden($kId);
             if ($k !== null && $k['rolle'] === 'teilnehmend') {
-                fertig_oder_fehler(tk_loeschen($kId, post_text('anmeldung') === 'stornieren'), 'Konto gelöscht.', '/team/personen');
+                fertig_oder_fehler(tk_loeschen($kId, post_text('anmeldung') === 'stornieren'), 'Konto gelöscht.', $listeUrl());
             }
             umleiten('/team/personen');
         case 'rolle':
@@ -128,62 +137,108 @@ foreach ($alle as $p) {
 if ($auswahl !== null && $auswahl['konto'] !== null) {
     $kId = (int)$auswahl['konto']['id'];
 }
-$statusText = ['angemeldet' => ['Angemeldet', 'ok'], 'warteliste' => ['Warteliste', 'wl'], 'unbestaetigt' => ['Mail nicht bestätigt', 'offen'], 'konto' => ['Konto ohne Anmeldung', 'offen'], 'team' => ['Team', 'offen']];
-$wsKurz = function (array $a): string {
-    $fest = [];
-    $wl = 0;
-    foreach ($a['plaetze'] as $p) {
-        if ((int)$p['termin_id'] === 0) {
-            continue;
-        }
-        if ($p['status'] === 'fest') {
-            $fest[] = anm_termin((int)$p['termin_id'])['workshop']['kuerzel'] ?? '?';
-        } else {
-            $wl++;
-        }
+$gruppen = team_gruppen($zeigen, $gruppe);
+$offen = (string)($_GET['o'] ?? '');   // diese Gruppe aufgeklappt (Rückweg aus der Schublade)
+$ganz = (string)($_GET['ganz'] ?? ''); // diese Gruppe mit allen Personen
+$allesOffen = $q !== '' || $filter !== 'alle';
+$istAuswahl = fn(array $p): bool => $auswahl !== null && $auswahl['art'] === $p['art'] && $auswahl['id'] === $p['id'];
+// Gruppe der gewählten Person: offen, ganz gezeigt, Ziel von „Schließen“
+$auswahlGruppe = '';
+foreach ($gruppen as $g) {
+    if ($auswahlGruppe === '' && array_filter($g['personen'], $istAuswahl) !== []) {
+        $auswahlGruppe = $g['schluessel'];
     }
-    return ($fest !== [] ? implode(', ', $fest) : '–') . ($wl > 0 ? " +$wl WL" : '');
-};
+}
+$zu = $listeUrl(['o' => $auswahlGruppe]) . ($auswahl !== null ? '#p-' . $auswahl['art'] . '-' . $auswahl['id'] : '');
+$unbestaetigtAnm = count(array_filter($alle, fn($p) => $p['art'] === 'anm' && $p['status'] === 'unbestaetigt'));
+$kacheln = [
+    'unbestaetigt' => 'Link noch nicht geklickt; die Anmeldung verfällt nach ' . va_zahl('anmeldung_bestaetigung_h') . ' Stunden.',
+    'warteliste' => 'Bestätigt, wartet auf einen Platz beim Symposium.',
+    'ws_warte' => 'Mit mindestens einem Workshop auf der Warteliste.',
+    'mailfehler' => 'Die letzte Mail an die Adresse kam nicht an – Adresse prüfen.',
+];
+$platzTitel = ['fest' => 'fester Platz', 'angebot' => 'Angebot offen', 'warte' => 'Warteliste'];
+$platzZusatz = ['fest' => '', 'angebot' => ' (A)', 'warte' => ' (W)'];
 
 team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.js', 'zweitfaktor.js']]);
 ?>
 <?= in_array(aktion(), ['platz', 'rolle'], true) ? fehler_html($fehler) : '' ?>
-<p class="legende meta klein"><strong>Angemeldet</strong> = Mail bestätigt, Platz beim Symposium · <strong>Mail nicht bestätigt</strong> = Link noch nicht geklickt, Platz nur vorgemerkt · <strong>Warteliste</strong> = bestätigt, wartet auf einen Platz beim Symposium</p>
-<?= filter_leiste(['ziel' => '/team/personen', 'suche' => true, 'versteckt' => ['f' => $filter !== 'alle' ? $filter : null],
-    'felder' => feld('q', 'Suchen', ['typ' => 'search', 'id' => 'suche', 'sr' => true, 'ohne_rahmen' => true, 'wert' => $q, 'attr' => ['placeholder' => 'Name, Adresse, Institution']]),
+<?php if (array_filter(array_intersect_key($zahlen, $kacheln)) !== []): ?>
+<div class="kacheln kompakt">
+    <?php foreach ($kacheln as $f => $meta): if ($zahlen[$f] === 0) continue; ?>
+    <?= kachel(TEAM_FILTER[$f], $zahlen[$f], $meta, $filter === $f ? [$listeUrl(['f' => null]), 'Alle zeigen'] : [$listeUrl(['f' => $f]), 'Zeigen'],
+        $f === 'unbestaetigt' && $unbestaetigtAnm > 0 ? bestaetigung_html('Erinnerung senden …', ($unbestaetigtAnm === 1 ? 'Eine Person mit unbestätigter Anmeldung bekommt' : $unbestaetigtAnm . ' Personen mit unbestätigter Anmeldung bekommen') . ' die Bestätigungs-Mail noch einmal, mit neuem Link. Die Frist zum Bestätigen (' . va_zahl('anmeldung_bestaetigung_h') . ' Stunden) läuft ab jetzt neu; der bisherige Link gilt nicht mehr.',
+            'Ja, senden', ['aktion' => 'erinnern'], ['ziel' => $listeUrl(), 'art' => 'gruen', 'titel' => 'Erinnerung senden?', 'knopfklasse' => 'knopf zweit klein']) : '') ?>
+    <?php endforeach; ?>
+</div>
+<?php endif; ?>
+<?= filter_leiste(['ziel' => '/team/personen', 'suche' => true, 'versteckt' => ['f' => $filter !== 'alle' ? $filter : null], 'knopf' => 'Zeigen',
+    'felder' => feld('q', 'Suchen', ['typ' => 'search', 'id' => 'suche', 'sr' => true, 'ohne_rahmen' => true, 'wert' => $q, 'attr' => ['placeholder' => 'Name, Adresse, Institution']])
+        . feld('g', 'Gruppieren nach', ['typ' => 'auswahl', 'id' => 'gruppe', 'sr' => true, 'ohne_rahmen' => true, 'optionen' => array_map(fn($t) => 'Gruppieren: ' . $t, TEAM_GRUPPIEREN), 'wert' => $gruppe, 'attr' => ['data-auto-senden' => '1']]),
     'nach_html' => '<a class="knopf klein" href="/team/personen?neu=1">+ Person anlegen</a>']) ?>
-<?= filter_chips(array_map(fn($f) => [TEAM_FILTER[$f], $zahlen[$f]], array_combine(array_keys(TEAM_FILTER), array_keys(TEAM_FILTER))), $filter,
-    fn(string $f) => '/team/personen?' . http_build_query(array_filter(['f' => $f !== 'alle' ? $f : null, 'q' => $q ?: null]))) ?>
+<p class="legende meta klein"><?php if ($filter !== 'alle'): ?><strong>Nur: <?= e(TEAM_FILTER[$filter]) ?></strong> (<?= count($zeigen) ?>) · <a href="<?= e($listeUrl(['f' => null])) ?>">alle zeigen</a> · <?php endif; ?><strong>Angemeldet</strong> = Mail bestätigt, Platz beim Symposium · <strong>Mail nicht bestätigt</strong> = Link noch nicht geklickt, Platz nur vorgemerkt · <strong>Warteliste</strong> = bestätigt, wartet auf einen Platz beim Symposium · Workshops: grün fest, rot <strong>(W)</strong> Warteliste, <strong>(A)</strong> Angebot offen</p>
 
-<div class="personen-raster<?= $auswahl !== null || $modus === 'neu' ? ' mit-auswahl' : '' ?>">
-    <div class="spalte">
-    <?php if ($zeigen === []): ?>
-        <?= leer_hinweis('Personen', $q !== '' || $filter !== 'alle') ?>
-    <?php else: ?>
-        <div class="tabelle-wrap"><table class="t karten karten-immer personen">
-            <thead><tr><th>Name</th><th>Status</th><th>Konto / Rolle</th><th>Workshops</th><th>Essen</th></tr></thead>
+<?php if ($zeigen === []): ?>
+    <?= leer_hinweis('Personen', $q !== '' || $filter !== 'alle') ?>
+<?php else: ?>
+<div class="pz-gruppen">
+<?php $schonAnker = [];
+foreach ($gruppen as $g):
+    $k = $g['schluessel'];
+    $n = count($g['personen']);
+    $mitAuswahl = $k === $auswahlGruppe;
+    $alleZeigen = $ganz === $k || $mitAuswahl || $allesOffen;
+    $liste = $alleZeigen ? $g['personen'] : array_slice($g['personen'], 0, TEAM_GRUPPE_ANFANG);
+    $t = $g['termin'];
+    $anteil = $t !== null ? ($t['kap'] ? $t['belegt'] / $t['kap'] : 0) : $n / max(1, count($zeigen)); ?>
+    <details class="pz-gruppe" id="gruppe-<?= e($k) ?>"<?= $allesOffen || $mitAuswahl || $offen === $k || $ganz === $k ? ' open' : '' ?>>
+        <summary>
+            <span class="pz-titel"><?= e($g['titel']) ?></span>
+            <svg class="balken-svg pz-balken" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="1" width="100" height="8" rx="1" class="balken-grund"/><rect x="0" y="1" width="<?= min(100, round(100 * $anteil, 2)) ?>" height="8" rx="1" class="balken-wert"/></svg>
+            <span class="pz-zahl"><?php if ($t !== null): ?><?= $t['belegt'] ?> / <?= $t['kap'] ?? '–' ?> fest<?= $t['warte'] > 0 ? ' · ' . $t['warte'] . ' Warteliste' : '' ?><?= $t['angebote'] > 0 ? ' · ' . $t['angebote'] . ' Angebot' . ($t['angebote'] === 1 ? '' : 'e') : '' ?><?php if ($allesOffen): ?> · <?= $n ?> in dieser Auswahl<?php endif; ?><?php else: ?><?= $n ?> <?= $n === 1 ? 'Person' : 'Personen' ?><?php endif; ?></span>
+        </summary>
+        <?php if ($n === 0): ?>
+        <p class="pz-mehr meta klein">Noch niemand.</p>
+        <?php else: ?>
+        <div class="tabelle-wrap"><table class="t personen pz-tabelle">
+            <thead><tr><th>Name</th><th class="pz-breit">Adresse</th><th class="pz-tablet">Institution</th><th class="pz-tablet">Berufsgruppe</th><th class="pz-breit">Essen</th><th>Workshops</th><?php if ($gruppe !== 'status'): ?><th>Status</th><?php endif; ?></tr></thead>
             <tbody>
-            <?php foreach ($zeigen as $p):
-                $href = '/team/personen?' . http_build_query(array_filter(['f' => $filter !== 'alle' ? $filter : null, 'q' => $q ?: null, $p['art'] === 'anm' ? 'a' : 'k' => $p['id']]));
-                $gewaehlt = $auswahl !== null && $auswahl['art'] === $p['art'] && $auswahl['id'] === $p['id'];
-                [$st, $farbe] = $statusText[$p['status']]; ?>
-                <tr<?= $gewaehlt ? ' class="gewaehlt"' : '' ?>>
-                    <td data-label="Name"><a href="<?= e($href) ?>"<?= $gewaehlt ? ' aria-current="true"' : '' ?>><?= e($p['name']) ?></a><br><span class="meta klein"><?= e($p['email']) ?></span></td>
-                    <td data-label="Status"><?= chip($farbe, $st) ?></td>
-                    <td data-label="Konto"><?= $p['konto'] === null ? '<span class="meta">ohne Konto</span>' : ($p['konto']['rolle'] === 'teilnehmend' ? ((int)$p['konto']['aktiv'] === 1 ? 'Konto' : chip('gesperrt', 'Konto gesperrt')) : '<span class="chip rolle">' . e(ROLLEN[$p['konto']['rolle']]) . '</span>') ?></td>
-                    <td data-label="Workshops" class="mono klein"><?= $p['anmeldung'] !== null ? e($wsKurz($p['anmeldung'])) : '–' ?></td>
-                    <td data-label="Essen"><?= $p['essen'] !== null ? e(ANM_ESSEN[$p['essen']] ?? '') : '–' ?></td>
+            <?php foreach ($liste as $p):
+                $anker = 'p-' . $p['art'] . '-' . $p['id'];
+                $href = $listeUrl([$p['art'] === 'anm' ? 'a' : 'k' => $p['id']]) . '#' . $anker;
+                $gewaehlt = $istAuswahl($p);
+                [$st, $farbe] = TEAM_STATUS[$p['status']];
+                // Rolle und Sperre: in der Status-Spalte, ohne sie (gruppiert nach Status) beim Namen
+                $zusatz = ($p['konto'] !== null && $p['konto']['rolle'] !== 'teilnehmend' ? ' ' . chip('rolle', ROLLEN[$p['konto']['rolle']]) : '')
+                    . ($p['konto'] !== null && (int)$p['konto']['aktiv'] !== 1 ? ' ' . chip('gesperrt', 'Konto gesperrt') : ''); ?>
+                <tr<?= isset($schonAnker[$anker]) ? '' : ' id="' . e($anker) . '"' ?><?= $gewaehlt ? ' class="gewaehlt"' : '' ?>>
+                    <td><a href="<?= e($href) ?>"<?= $gewaehlt ? ' aria-current="true"' : '' ?>><?= e($p['name']) ?></a><?= $p['mailfehler'] ? ' ' . chip('wl', 'Mail nicht zugestellt') : '' ?><?= $gruppe === 'status' ? $zusatz : '' ?></td>
+                    <td class="pz-breit pz-kurz meta" title="<?= e($p['email']) ?>"><?= e($p['email']) ?></td>
+                    <td class="pz-tablet pz-kurz" title="<?= e($p['institution']) ?>"><?= e($p['institution']) ?></td>
+                    <td class="pz-tablet"><?= e($p['berufsgruppe']) ?></td>
+                    <td class="pz-breit"><?= $p['essen'] !== null ? e(ANM_ESSEN[$p['essen']] ?? '') : '–' ?></td>
+                    <td><?php if ($p['ws'] === []): ?>–<?php else: ?><span class="pz-ws"><?php foreach ($p['ws'] as $w): ?><span class="chip <?= e(PLATZ_STATUS_CHIP[$w['status']] ?? 'offen') ?>" title="<?= e($platzTitel[$w['status']] ?? '') ?>"><?= e($w['kurz'] . ($platzZusatz[$w['status']] ?? '')) ?></span><?php endforeach; ?></span><?php endif; ?></td>
+                    <?php if ($gruppe !== 'status'): ?><td><?= chip($farbe, $st) . $zusatz ?></td><?php endif; ?>
                 </tr>
-            <?php endforeach; ?>
+            <?php $schonAnker[$anker] = true; endforeach; ?>
             </tbody>
         </table></div>
-    <?php endif; ?>
-    </div>
+        <?php if (count($liste) < $n): ?>
+        <p class="pz-mehr"><a class="knopf zweit klein" href="<?= e($listeUrl(['ganz' => $k]) . '#gruppe-' . $k) ?>">Alle <?= $n ?> zeigen</a></p>
+        <?php endif; ?>
+        <?php endif; ?>
+    </details>
+<?php endforeach; ?>
+</div>
+<?php endif; ?>
 
-    <div class="spalte">
+<?php if ($modus === 'neu' || $auswahl !== null): ?>
+<a class="schublade-grund" href="<?= e($zu) ?>" tabindex="-1" aria-hidden="true"></a>
+<aside class="kasten detail schublade" aria-labelledby="schublade-titel" data-zu="<?= e($zu) ?>">
+<?php endif; ?>
 <?php if ($modus === 'neu'): ?>
-        <div class="kasten detail">
-            <h2 class="zwischen klein-zwischen">Person anlegen</h2>
+            <div class="schublade-kopf"><p class="kicker">Neu</p><a class="knopf zweit klein" href="<?= e($zu) ?>">Schließen</a></div>
+            <h2 class="zwischen klein-zwischen" id="schublade-titel">Person anlegen</h2>
             <p class="meta klein">Gilt sofort als bestätigt (keine Bestätigungsmail). Workshops wählst du danach.</p>
             <form class="form" method="post" action="/team/personen" novalidate>
                 <?= csrf_feld() . versteckt_html(['aktion' => 'anlegen']) ?>
@@ -191,19 +246,16 @@ team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.j
                 <?= feld('essen', 'Essen', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'wert' => wert($eingabe, [], 'essen') ?: 'egal', 'fehler' => $fehler['essen'] ?? null]) ?>
                 <?= feld('ueberbuchen', 'Ist das Symposium voll: überbuchen statt Warteliste', ['typ' => 'haken']) ?>
                 <?= feld('ohne_mail', 'ohne Mail an die Person', ['typ' => 'haken']) ?>
-                <div class="aktionen"><button class="knopf" type="submit">Anlegen</button><a class="knopf zweit" href="/team/personen">Abbrechen</a></div>
+                <div class="aktionen"><button class="knopf" type="submit">Anlegen</button><a class="knopf zweit" href="<?= e($zu) ?>">Abbrechen</a></div>
             </form>
-        </div>
-<?php elseif ($auswahl === null): ?>
-        <?= leer_hinweis('Wähle links eine Person oder lege mit „+ Person anlegen“ eine neue an.') ?>
-<?php else:
+<?php elseif ($auswahl !== null):
     $a = $auswahl['anmeldung'];
     $k = $auswahl['konto'];
-    [$st, $farbe] = $statusText[$auswahl['status']]; ?>
-        <div class="kasten detail">
-            <p class="kicker">Ausgewählt</p>
-            <h2 class="zwischen"><?= e($auswahl['name']) ?></h2>
-            <p class="meta klein"><?= e(implode(' · ', array_filter([$a['berufsgruppe'] ?? $k['berufsgruppe'] ?? '', $a['institution'] ?? $k['institution'] ?? '', ($a['efn'] ?? $k['efn'] ?? null) !== null ? 'EFN ' . efn_text($a['efn'] ?? $k['efn']) : '']))) ?> <?= chip($farbe, $st) ?></p>
+    [$st, $farbe] = TEAM_STATUS[$auswahl['status']]; ?>
+            <div class="schublade-kopf"><p class="kicker">Ausgewählt</p><a class="knopf zweit klein" href="<?= e($zu) ?>">Schließen</a></div>
+            <h2 class="zwischen" id="schublade-titel"><?= e($auswahl['name']) ?></h2>
+            <p class="meta klein"><?= e(implode(' · ', array_filter([$a['berufsgruppe'] ?? $k['berufsgruppe'] ?? '', $a['institution'] ?? $k['institution'] ?? '', ($a['efn'] ?? $k['efn'] ?? null) !== null ? 'EFN ' . efn_text($a['efn'] ?? $k['efn']) : '']))) ?> <?= chip($farbe, $st) ?><?= $auswahl['mailfehler'] ? ' ' . chip('wl', 'Mail nicht zugestellt') : '' ?></p>
+            <p class="meta klein"><?= e($auswahl['email']) ?></p>
 
 <?php if ($frage !== null): ?>
             <div class="tausch-bestaetigen" role="alert">
@@ -296,9 +348,9 @@ team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.j
             if ($letzte !== null): ?>
             <p class="meta klein">Letzte Änderung <?= e(datum_zeit_text($letzte['zeit'])) ?> durch <?= e(audit_wer_text($letzte) ?? 'die Person selbst oder das System') ?> (<?= e($letzte['text']) ?>) · <a href="/team/protokoll?o=anmeldung-<?= (int)$a['id'] ?>">Protokoll ansehen</a></p>
             <?php endif; ?>
-        </div>
 <?php endif; ?>
-    </div>
-</div>
+<?php if ($modus === 'neu' || $auswahl !== null): ?>
+</aside>
+<?php endif; ?>
 <?php
 team_seite_fuss();

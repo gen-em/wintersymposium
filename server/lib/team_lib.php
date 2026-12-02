@@ -11,7 +11,10 @@ declare(strict_types=1);
  * (Admin 2026-10-29).
  */
 
-/** Filter der Personenliste mit Beschriftung (Mockup „Personen“). */
+/**
+ * Filter der Personenliste mit Beschriftung (Mockup „Personen“); seit AP-24
+ * (E-86) über die Kacheln „Zu erledigen“ und Links, nicht mehr als Knopfreihe.
+ */
 const TEAM_FILTER = [
     'alle' => 'Alle',
     'angemeldet' => 'Angemeldet',
@@ -19,7 +22,29 @@ const TEAM_FILTER = [
     'unbestaetigt' => 'Mail nicht bestätigt',
     'konto' => 'Mit Konto',
     'team' => 'Team',
+    'ws_warte' => 'Workshop-Warteliste',
+    'mailfehler' => 'Mail nicht zugestellt',
 ];
+
+/** Personen gruppieren nach … (AP-24, E-86). */
+const TEAM_GRUPPIEREN = [
+    'status' => 'Status',
+    'termin' => 'Workshop-Termin',
+    'beruf' => 'Berufsgruppe',
+    'institution' => 'Institution',
+];
+
+/** Status der Personenliste: Beschriftung und Chip-Ton, in der Reihenfolge der Gruppen. */
+const TEAM_STATUS = [
+    'angemeldet' => ['Angemeldet', 'ok'],
+    'warteliste' => ['Warteliste', 'wl'],
+    'unbestaetigt' => ['Mail nicht bestätigt', 'offen'],
+    'konto' => ['Konto ohne Anmeldung', 'offen'],
+    'team' => ['Team', 'offen'],
+];
+
+/** So viele Personen zeigt eine Gruppe, bevor „Alle … zeigen“ kommt. */
+const TEAM_GRUPPE_ANFANG = 15;
 
 /**
  * Alle Personen: Anmeldungen (mit Konto, falls verknüpft) und Konten ohne
@@ -42,6 +67,7 @@ function team_personen(?array $sicht = null): array
     }
     $liste = [];
     $mitAnmeldung = [];
+    $mailFehler = mail_fehler_adressen();
     foreach (anm_liste() as $a) {
         $k = $a['konto_id'] !== null ? ($konten[(int)$a['konto_id']] ?? null) : null;
         if ($k !== null) {
@@ -55,7 +81,9 @@ function team_personen(?array $sicht = null): array
         }
         $status = $a['status'] === 'unbestaetigt' ? 'unbestaetigt' : ($sym === 'fest' ? 'angemeldet' : 'warteliste');
         $liste[] = ['art' => 'anm', 'id' => (int)$a['id'], 'name' => $a['anonymisiert_am'] !== null ? '(Daten geleert)' : person_name($a), 'email' => $a['email'],
-            'status' => $status, 'sym' => $sym, 'konto' => $k, 'anmeldung' => $a, 'essen' => $a['essen'], 'erstellt' => $a['erstellt_am']];
+            'status' => $status, 'sym' => $sym, 'konto' => $k, 'anmeldung' => $a, 'essen' => $a['essen'], 'erstellt' => $a['erstellt_am'],
+            'berufsgruppe' => (string)$a['berufsgruppe'], 'institution' => trim((string)$a['institution']), 'ws' => team_person_termine($a['plaetze']),
+            'mailfehler' => isset($mailFehler[mb_strtolower($a['email'])])];
     }
     foreach ($konten as $id => $k) {
         if (isset($mitAnmeldung[$id])) {
@@ -63,7 +91,9 @@ function team_personen(?array $sicht = null): array
         }
         $liste[] = ['art' => 'konto', 'id' => $id, 'name' => $k['name'], 'email' => $k['email'],
             'status' => $k['rolle'] === 'teilnehmend' ? ($k['email_bestaetigt_am'] === null ? 'unbestaetigt' : 'konto') : 'team',
-            'sym' => '', 'konto' => $k, 'anmeldung' => null, 'essen' => null, 'erstellt' => $k['erstellt_am']];
+            'sym' => '', 'konto' => $k, 'anmeldung' => null, 'essen' => null, 'erstellt' => $k['erstellt_am'],
+            'berufsgruppe' => (string)$k['berufsgruppe'], 'institution' => trim((string)$k['institution']), 'ws' => [],
+            'mailfehler' => isset($mailFehler[mb_strtolower($k['email'])])];
     }
     usort($liste, fn($x, $y) => strcoll(mb_strtolower($x['name']), mb_strtolower($y['name'])));
     return $liste;
@@ -78,6 +108,8 @@ function team_filter_passt(array $p, string $filter): bool
         'unbestaetigt' => $p['status'] === 'unbestaetigt',
         'konto' => $p['konto'] !== null && $p['konto']['rolle'] === 'teilnehmend',
         'team' => $p['konto'] !== null && $p['konto']['rolle'] !== 'teilnehmend',
+        'ws_warte' => array_filter($p['ws'], fn($w) => $w['status'] === 'warte') !== [],
+        'mailfehler' => $p['mailfehler'],
         default => true,
     };
 }
@@ -91,6 +123,116 @@ function team_suche_passt(array $p, string $q): bool
     }
     $heu = mb_strtolower($p['name'] . ' ' . $p['email'] . ' ' . ($p['anmeldung']['institution'] ?? $p['konto']['institution'] ?? ''));
     return str_contains($heu, $q);
+}
+
+/**
+ * Workshop-Plätze einer Anmeldung für die Personenliste (AP-24): je Termin
+ * termin_id, status (fest|angebot|warte) und kurz („WS 01“, bei Workshops mit
+ * mehreren Terminen mit Beginn: „WS 01 19:30“), nach Beginn sortiert.
+ */
+function team_person_termine(array $plaetze): array
+{
+    $r = [];
+    foreach ($plaetze as $p) {
+        $tid = (int)$p['termin_id'];
+        if ($tid === 0) {
+            continue;
+        }
+        $t = anm_termin($tid);
+        $kurz = $t === null ? '?' : trim(($t['workshop']['kuerzel'] ?? '') . (count($t['workshop']['termine'] ?? []) > 1 ? ' ' . $t['beginn'] : ''));
+        $r[] = ['termin_id' => $tid, 'status' => (string)$p['status'], 'kurz' => $kurz !== '' ? $kurz : ($t['workshop']['titel'] ?? '?'), 'beginn' => (string)($t['beginn'] ?? '')];
+    }
+    usort($r, fn($x, $y) => [$x['beginn'], $x['kurz']] <=> [$y['beginn'], $y['kurz']]);
+    return $r;
+}
+
+/**
+ * Personen in Gruppen (AP-24, E-86): nach Status, Workshop-Termin,
+ * Berufsgruppe oder Institution. Liste von ['schluessel', 'titel', 'personen',
+ * 'termin' (nur nach Termin: Zeile aus team_termine())]. Leere Gruppen fallen
+ * weg, außer Termine (dort zählt auch „noch niemand“). Nach Termin steht eine
+ * Person in jeder Gruppe, in der sie einen Platz oder Wartelistenplatz hat.
+ */
+function team_gruppen(array $personen, string $nach): array
+{
+    $gruppen = [];
+    $neu = fn(string $k, string $t, ?array $termin = null): array => ['schluessel' => $k, 'titel' => $t, 'personen' => [], 'termin' => $termin];
+    switch ($nach) {
+        case 'termin':
+            foreach (team_termine() as $t) {
+                if ($t['id'] !== 0) {
+                    $gruppen['t' . $t['id']] = $neu('t' . $t['id'], $t['text'], $t);
+                }
+            }
+            $gruppen['ohne'] = $neu('ohne', 'Ohne Workshop');
+            foreach ($personen as $p) {
+                $ids = array_column($p['ws'], 'termin_id');
+                foreach ($ids as $tid) {
+                    if (isset($gruppen['t' . $tid])) {
+                        $gruppen['t' . $tid]['personen'][] = $p;
+                    }
+                }
+                if ($ids === []) {
+                    $gruppen['ohne']['personen'][] = $p;
+                }
+            }
+            if ($gruppen['ohne']['personen'] === []) {
+                unset($gruppen['ohne']);
+            }
+            return array_values($gruppen);
+        case 'beruf':
+        case 'institution':
+            $feld = $nach === 'beruf' ? 'berufsgruppe' : 'institution';
+            // Berufsgruppen in der Reihenfolge der Einstellung, danach weitere; Institutionen nach Größe
+            foreach ($nach === 'beruf' ? va_liste('berufsgruppen') : [] as $b) {
+                $gruppen[team_gruppen_schluessel($b)] = $neu(team_gruppen_schluessel($b), $b);
+            }
+            foreach ($personen as $p) {
+                $wert = trim($p[$feld]);
+                $k = $wert === '' ? 'ohne' : team_gruppen_schluessel($wert);
+                $gruppen[$k] ??= $neu($k, $wert === '' ? 'Ohne Angabe' : $wert);
+                $gruppen[$k]['personen'][] = $p;
+            }
+            $gruppen = array_filter($gruppen, fn($g) => $g['personen'] !== []);
+            if ($nach === 'institution') {
+                uasort($gruppen, fn($x, $y) => [$x['schluessel'] === 'ohne', -count($x['personen']), mb_strtolower($x['titel'])] <=> [$y['schluessel'] === 'ohne', -count($y['personen']), mb_strtolower($y['titel'])]);
+            } elseif (isset($gruppen['ohne'])) {
+                $ohne = $gruppen['ohne'];
+                unset($gruppen['ohne']);
+                $gruppen['ohne'] = $ohne;
+            }
+            return array_values($gruppen);
+        default:
+            foreach (TEAM_STATUS as $k => [$t]) {
+                $gruppen[$k] = $neu($k, $t);
+            }
+            foreach ($personen as $p) {
+                $gruppen[$p['status']]['personen'][] = $p;
+            }
+            return array_values(array_filter($gruppen, fn($g) => $g['personen'] !== []));
+    }
+}
+
+/** Kurzer, fester Schlüssel einer Gruppe aus freiem Text (Adresse und Anker; Groß-/Kleinschreibung egal). */
+function team_gruppen_schluessel(string $text): string
+{
+    return 'g' . substr(hash('sha256', mb_strtolower(trim($text))), 0, 10);
+}
+
+/**
+ * Erinnerung an alle unbestätigten Anmeldungen der Veranstaltung (AP-24,
+ * E-86 (5)): je Anmeldung neuer Bestätigungslink mit neuer Frist. Gibt die
+ * Zahl der verschickten Mails zurück.
+ */
+function team_erinnern(?int $durch = null, ?int $jetzt = null): int
+{
+    $n = 0;
+    foreach (anm_liste() as $a) {
+        if ($a['status'] === 'unbestaetigt' && anm_bestaetigung_erneut((int)$a['id'], $durch, $jetzt) === null) {
+            $n++;
+        }
+    }
+    return $n;
 }
 
 /* ---- Anmeldung bearbeiten ------------------------------------------------ */
