@@ -697,8 +697,14 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
           await p.click('.team-menue > summary');
         } else {
           await p.hover('.team-nav a:has-text("Programm")');
-          const farben = await p.evaluate(() => [getComputedStyle(document.querySelector('.team-nav a:hover')).backgroundColor, getComputedStyle(document.querySelector('.team-nav a:not(:hover):not(.an)')).backgroundColor]);
-          notiere(engine, breite, 'team', 'Reiter: Hover hebt den Bereich hervor', farben[0] !== farben[1], farben.join(' / '));
+          // Erst nach dem Übergang lesen (0,12 s) und die Deckkraft vergleichen: mitten im Übergang liefert Chromium
+          // „oklab(0 0 0 / 0)“ – eine andere Schreibweise von durchsichtig, die als Unterschied durchging (T-365)
+          await p.waitForTimeout(300);
+          const farben = await p.evaluate(() => {
+            const deckkraft = f => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = f; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[3]; };
+            return [document.querySelector('.team-nav a:hover'), document.querySelector('.team-nav a:not(:hover):not(.an)')].map(e => deckkraft(getComputedStyle(e).backgroundColor));
+          });
+          notiere(engine, breite, 'team', 'Reiter: Hover hebt den Bereich hervor', farben[0] > 0 && farben[1] === 0, farben.join(' / '));
           await p.mouse.move(0, 0);
         }
         // [Bereich, Unterseite oder null, Ziel, Name]: auf dem Handy über das Menü, sonst Reiter und Unterzeile
