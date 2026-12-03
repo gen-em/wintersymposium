@@ -1092,7 +1092,7 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 
 1. **Lighthouse** (T-352): in einer Sitzung, in der `npx lighthouse` erlaubt ist (Claude); der Ersatz-Check oben deckt die SEO-Punkte und Ladezeiten ab.
 2. **Admin, nur in den Apps** (freiwillig): Startseite mit `?v=1` in WhatsApp und Signal einfügen – was die Apps abrufen, ist oben geprüft.
-3. **Zum Anmeldestart** (Checkliste): Schalter einschalten (Admin); danach prüft Claude `/robots.txt` und `/sitemap.xml` auf Produktion; Search Console meldet der Admin an.
+3. ~~**Zum Anmeldestart** (Checkliste): Schalter einschalten (Admin); danach prüft Claude `/robots.txt` und `/sitemap.xml` auf Produktion; Search Console meldet der Admin an.~~ Erledigt 2026-12-03: Produktion `/robots.txt` erlaubt (Team-Bereich, Konto, Links, Login gesperrt), `/sitemap.xml` 200 mit Startseite, Anmeldung, Newsletter, Impressum, Datenschutz (Claude); Staging weiter `Disallow: /` und `noindex` (Claude); Search Console Domain-Property per DNS-TXT bestätigt, Sitemap eingereicht, Status „Erfolgreich“ (Admin).
 
 ## AP-22 Team-Konten löschen, Name im Protokoll (E-82)
 

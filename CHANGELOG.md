@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.5.4] – 2026-12-03
+
+Nur Doku: Suchmaschinen und Search Console erledigt.
+
+### Doku
+
+- Konzept: Checkliste Anmeldestart, Punkt Suchmaschinen abgehakt. Prüfprotokoll AP-21 „Noch zu prüfen“ 3 erledigt. betrieb.md: Search Console als Domain-Property per DNS-TXT, Sitemap mit vollständiger Adresse.
+
 ## [1.5.3] – 2026-12-03
 
 Nur Doku: Prüfung von 1.5.2 auf Staging und Produktion.
