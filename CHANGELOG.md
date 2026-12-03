@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.5.1] – 2026-12-03
+
+Nur Doku: Prüfung von 1.5.0 auf Staging und Produktion.
+
+### Doku
+
+- Prüfprotokoll T-378 (Staging 1.5.0: Programm, Dozierende, Vorschau in drei Breiten) und T-379 (Release 1.5.0 auf Produktion, darin E-88; damit T-375) bestanden. Konzept AP-25: Status.
+
 ## [1.5.0] – 2026-12-03
 
 Programm-Pflege und Dozierende übersichtlicher, mit Vorschau beim Bearbeiten (AP-25, E-89; Programm Variante A, Dozierende Variante B nach Mockups).

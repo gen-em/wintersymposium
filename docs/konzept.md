@@ -800,7 +800,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
       titel: "Komponentenblatt, Tests, Doku"
       loesung:
         - "Komponentenblatt Abschnitt „Programm-Liste, Dozierende und Vorschau“; lauf/26_programm_pflege.php; http_tests; durchlauf.js (Spalten je Breite, Vorschau in der Schublade, Vorschau beim Tippen, Speichern lässt die Schublade offen); README-Bild der Programm-Pflege; betrieb.md, CHANGELOG, Prüfprotokoll T-376 bis T-379"
-  status: "umgesetzt, PR offen"
+  status: "abgeschlossen: 1.5.0 auf Staging (T-378) und Produktion (T-379) geprüft"
   ergebnis: "25a bis 25d in einem Branch. lauf.php 1422 ok (vorher 1399). Browser Stufe 2 über Programm, Dozierende, Komponentenblatt, Startseite: 553 ok; Stufe 3: 10168 ok, 0 Fehler (Chromium 3392, Firefox 3384, WebKit 3392)"
   probleme:
     - {problem: "Die Vorschau soll exakt wie die Startseite aussehen und dem Tippen folgen", loesung: "echte Seite im iframe (25-F2) aus programm_html() mit den Formularwerten; nur die betroffene Zeile bzw. der Block und das Popup aufgeklappt"}
