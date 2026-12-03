@@ -1120,12 +1120,27 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         await p.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
         await p.keyboard.type('Kurzer Testtitel');
       });
-      // Tippen lädt die Vorschau mehrmals neu; der eingebaute PHP-Server arbeitet nacheinander und brauchte unter
-      // Last bis 14 s (Firefox, Messung 2026-12-02). Daher auf den getippten Titel warten statt fest 8 s zu lesen.
-      await vorschauH1().filter({ hasText: 'Kurzer Testtitel' }).waitFor({ timeout: 30000 }).catch(() => {});
-      // Bei Abweichung festhalten, was das iframe zeigt (statt abzubrechen)
-      const vorschauText = await vorschauH1().textContent({ timeout: 8000 }).catch(async () => 'kein Titel; iframe: ' + await p.evaluate(() => { const f = document.querySelector('iframe.vorschau-frame'); const d = f && f.contentDocument; return d ? (d.location.href + ' | ' + (d.body ? d.body.innerText.slice(0, 160) : 'ohne body')) : 'kein Dokument'; }));
+      // Tippen lädt die Vorschau mehrmals neu; Firefox tauscht dabei das Dokument im iframe aus. Ein Lesen in
+      // diesem Moment bricht ab (so meldete die Prüfung „kein Titel“, obwohl die Vorschau kurz danach stimmte –
+      // Diagnose 2026-12-03). Daher bis 30 s wiederholt lesen, bis der getippte Titel dasteht.
+      let vorschauText = '';
+      for (const bis = Date.now() + 30000; Date.now() < bis;) {
+        vorschauText = await vorschauH1().textContent({ timeout: 2000 }).catch(() => '');
+        if (vorschauText.trim() === 'Kurzer Testtitel') break;
+        await p.waitForTimeout(300);
+      }
+      if (vorschauText.trim() === '') {
+        // Bei Abweichung festhalten, was das iframe zeigt (statt abzubrechen)
+        vorschauText = 'kein Titel; iframe: ' + await p.evaluate(() => { const f = document.querySelector('iframe.vorschau-frame'); const d = f && f.contentDocument; return d ? (d.location.href + ' | ' + (d.body ? d.body.innerText.slice(0, 160) : 'ohne body')) : 'kein Dokument'; });
+      }
       notiere(engine, 'desktop-breit', 'team-startseite', 'Vorschau folgt dem Tippen', vorschauText.trim() === 'Kurzer Testtitel', vorschauText.trim());
+      // Zur Fehlersuche (Firefox, E-90): bei Abweichung Inhalt und Foto des iframe festhalten
+      if (vorschauText.trim() !== 'Kurzer Testtitel') {
+        const diag = await p.evaluate(() => { const f = document.querySelector('iframe.vorschau-frame'); const d = f && f.contentDocument;
+          return { feld: (document.querySelector('#start_titel-feld') || {}).innerHTML, wert: (document.querySelector('#start_titel') || {}).value, laden: d ? d.readyState : '-', html: d ? d.documentElement.outerHTML : '' }; });
+        fs.writeFileSync(path.join(AUS, `${engine}-vorschau-diag.json`), JSON.stringify(diag, null, 1));
+        await p.screenshot({ path: path.join(AUS, `${engine}-vorschau-diag.png`), fullPage: true });
+      }
       await titel.press('End');
       for (let i = 0; i < 9; i++) await p.keyboard.press('Shift+ArrowLeft');
       await leiste.locator('[data-befehl=lila]').click();
