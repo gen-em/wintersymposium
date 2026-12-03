@@ -227,6 +227,19 @@ async function ausloggen(p) {
   await Promise.all([p.waitForNavigation(), p.click('.nav-gross .person-ab')]);
 }
 
+/**
+ * Wartet, bis im iframe ein Element mit dem Text steht (Vorschauen, AP-25, E-90). Beim Neuladen tauscht Firefox
+ * das Dokument im iframe aus; eine Abfrage in diesem Moment bricht ab – dann einfach weiter abfragen.
+ */
+async function imRahmen(p, rahmen, auswahl, text, ms = 30000) {
+  for (const bis = Date.now() + ms; Date.now() < bis;) {
+    const n = await p.frameLocator(rahmen).locator(auswahl).filter({ hasText: text }).count().catch(() => 0);
+    if (n > 0) return true;
+    await p.waitForTimeout(300);
+  }
+  return false;
+}
+
 /** Am Griff ziehen und über dem Ziel loslassen (Anteil = Höhe in der Zielzeile); waehrend() prüft die Anzeige vor dem Loslassen. */
 async function ziehen(p, griff, ziel, anteil, waehrend) {
   const g = await griff.boundingBox();
@@ -941,9 +954,8 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         await p.click('.pg-link:has-text("Atemweg")');
         await p.waitForLoadState('load');
         // AP-25: Bearbeiten in der Schublade, darunter die Vorschau mit dem Code der Startseite
-        const vf = p.frameLocator('iframe[name="pg-vorschau"]');
-        const vorschauDa = await vf.locator('.popup-statisch .titel').filter({ hasText: 'Atemweg' }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
-        notiere(engine, breite, 'team-programm-workshop', 'Schublade mit Vorschau (Block und Popup)', await p.isVisible('.schublade.breit #pg-formular') && vorschauDa && await vf.locator('.wsblock').count() === 1);
+        const vorschauDa = await imRahmen(p, 'iframe[name="pg-vorschau"]', '.popup-statisch .titel', 'Atemweg');
+        notiere(engine, breite, 'team-programm-workshop', 'Schublade mit Vorschau (Block und Popup)', await p.isVisible('.schublade.breit #pg-formular') && vorschauDa && await imRahmen(p, 'iframe[name="pg-vorschau"]', '.wsblock', 'Workshops und offene Stationen'));
         await pruefeSeite(p, fehler, engine, breite, 'team-programm-workshop', null);
         const vorher = await p.locator('#pg-termine tr').count();
         await p.click('#pg-termin-neu');
@@ -959,7 +971,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         await pruefeSeite(p, fehler, engine, breite, 'team-dozierende', basis + '/team/dozierende?id=1');
         // AP-25: Dozierende in der Schublade mit Vorschau, die dem Tippen folgt
         await p.fill('#d-funktion', 'Funktion ' + breite);
-        notiere(engine, breite, 'team-dozierende', 'Vorschau folgt dem Tippen', await p.frameLocator('iframe[name="doz-vorschau"]').locator('.doz').filter({ hasText: 'Funktion ' + breite }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false));
+        notiere(engine, breite, 'team-dozierende', 'Vorschau folgt dem Tippen', await imRahmen(p, 'iframe[name="doz-vorschau"]', '.doz', 'Funktion ' + breite));
         await pruefeSeite(p, fehler, engine, breite, 'team-dozierende-liste', basis + '/team/dozierende');
         notiere(engine, breite, 'team-dozierende-liste', 'Tabelle mit Programmpunkten', await p.locator('table.doz-tabelle tbody tr').count() >= 2 && await p.locator('.doz-punkte .format').count() >= 3);
         await pruefeSeite(p, fehler, engine, breite, 'team-programm-vorschau', basis + '/team/programm/vorschau');
@@ -970,7 +982,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       await p.selectOption('#pg-typ', 'pause');
       notiere(engine, 'desktop-breit', 'team-programm', 'Typwechsel blendet Felder aus', !await p.isVisible('#pg-kuerzel') && !await p.isVisible('#pg-bring'));
       await p.fill('#pg-titel', 'Pause ' + engine);
-      notiere(engine, 'desktop-breit', 'team-programm', 'Vorschau folgt dem Tippen (neuer Punkt)', await p.frameLocator('iframe[name="pg-vorschau"]').locator('.pp').filter({ hasText: 'Pause ' + engine }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false));
+      notiere(engine, 'desktop-breit', 'team-programm', 'Vorschau folgt dem Tippen (neuer Punkt)', await imRahmen(p, 'iframe[name="pg-vorschau"]', '.pp', 'Pause ' + engine));
       await p.click('#pg-formular button[type=submit]');
       await p.waitForLoadState('load');
       // Nach dem Speichern bleibt die Schublade offen (wie bei Personen); zum Ziehen zurück zur Liste

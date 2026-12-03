@@ -1269,7 +1269,7 @@ Nichts.
 
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
-| T-380 | 2026-12-03 | claude-dev | läuft | `php tools/tests/lauf.php` (ohne Datenbank) → 117 ok, 0 Fehler; Stufe 3 läuft | – |
+| T-380 | 2026-12-03 | claude-dev | bestanden | `php tools/tests/lauf.php` (ohne Datenbank) → 117 ok. Stufe 3: Chromium 3392 ok, WebKit 3392 ok, Firefox 1 Fehler („Vorschau folgt dem Tippen“, Startseite); nach Korrektur der Prüfungen Teilwiederholung nur Firefox (E-73), zuletzt **10160 ok, 0 Fehler** (Chromium 3392, Firefox 3376, WebKit 3392). Fotos angesehen (Startseite: Fließtext gedämpft, Titel und Zeiten heller, Lila und Rot unverändert) | **Ursache des wiederkehrenden Firefox-Fehlers gefunden:** Mit einer Diagnose im Durchlauf (iframe-Inhalt und Foto bei Abweichung) zeigte sich, dass die Vorschau den getippten Titel richtig anzeigte; Firefox tauscht beim Neuladen das Dokument im iframe aus, und ein Lesen in diesem Moment brach ab. Nur nach Chromium im selben Lauf (2 von 2 Läufen „Chromium, dann Firefox“ nachgestellt: 1 Fehler). Die Prüfungen lesen jetzt wiederholt bis 30 s (Helfer `imRahmen()` für die Vorschauen von Programm und Dozierenden, wo derselbe Fehler in der ersten Teilwiederholung auftrat); danach 2 von 2 Läufen „Chromium, dann Firefox“ grün. Seite und startseite.js unverändert; die frühere Erklärung „langsamer Testserver“ (T-374) war nicht die Ursache |
 
 ### Noch zu prüfen
 
