@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.5.3] – 2026-12-03
+
+Nur Doku: Prüfung von 1.5.2 auf Staging und Produktion.
+
+### Doku
+
+- Prüfprotokoll T-381 (gedämpfte Schriftfarbe E-90 auf Staging und Produktion, Release `v1.5.2`) bestanden. Konzept: Änderungsprotokoll.
+
 ## [1.5.2] – 2026-12-03
 
 Helle Schrift auf Dunkelblau leicht gedämpft (E-90, Variante D nach Mockup).

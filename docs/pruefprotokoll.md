@@ -54,7 +54,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-87 | Offene Stationen in Lila (ohne AP) | 1.4.1 auf Staging geprüft | lokal T-371; Staging T-372 | – |
 | Release 1.4.2, E-88 | Produktion 1.4.2; Versionsangabe an CSS und JavaScript | E-88 mit 1.5.0 auf Produktion | T-373 (Produktion 1.4.2), lokal T-374, Produktion T-375 | – |
 | AP-25 | Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten (E-89) | 1.5.0 auf Staging und Produktion geprüft | lokal T-376; Browser T-377; Staging T-378; Produktion T-379 | – |
-| E-90 | Helle Schrift auf Dunkelblau gedämpft (ohne AP) | umgesetzt, PR offen | lokal T-380 | T-381 Staging und Produktion (Claude nach Merge bzw. Release); Eindruck am eigenen Bildschirm (Admin) |
+| E-90 | Helle Schrift auf Dunkelblau gedämpft (ohne AP) | 1.5.2 auf Staging und Produktion geprüft | lokal T-380; Staging und Produktion T-381 | – |
 
 ## Wie geprüft wird
 
@@ -1270,8 +1270,8 @@ Nichts.
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
 | T-380 | 2026-12-03 | claude-dev | bestanden | `php tools/tests/lauf.php` (ohne Datenbank) → 117 ok. Stufe 3: Chromium 3392 ok, WebKit 3392 ok, Firefox 1 Fehler („Vorschau folgt dem Tippen“, Startseite); nach Korrektur der Prüfungen Teilwiederholung nur Firefox (E-73), zuletzt **10160 ok, 0 Fehler** (Chromium 3392, Firefox 3376, WebKit 3392). Fotos angesehen (Startseite: Fließtext gedämpft, Titel und Zeiten heller, Lila und Rot unverändert) | **Ursache des wiederkehrenden Firefox-Fehlers gefunden:** Mit einer Diagnose im Durchlauf (iframe-Inhalt und Foto bei Abweichung) zeigte sich, dass die Vorschau den getippten Titel richtig anzeigte; Firefox tauscht beim Neuladen das Dokument im iframe aus, und ein Lesen in diesem Moment brach ab. Nur nach Chromium im selben Lauf (2 von 2 Läufen „Chromium, dann Firefox“ nachgestellt: 1 Fehler). Die Prüfungen lesen jetzt wiederholt bis 30 s (Helfer `imRahmen()` für die Vorschauen von Programm und Dozierenden, wo derselbe Fehler in der ersten Teilwiederholung auftrat); danach 2 von 2 Läufen „Chromium, dann Firefox“ grün. Seite und startseite.js unverändert; die frühere Erklärung „langsamer Testserver“ (T-374) war nicht die Ursache |
+| T-381 | 2026-12-03 | claude-dev | bestanden | Staging nach Merge (Version 1.5.2) und Produktion nach Release `v1.5.2` (Lauf „Auslieferung v1.5.2“ grün), je ohne Anmeldung bei 1440 und 390 px: `site.css?v=1.5.2` ausgeliefert; berechnete Farben Fließtext rgb(228, 234, 241) = #E4EAF1, Titel, Programmtitel und Uhrzeiten rgb(238, 242, 247) = #EEF2F7; keine Konsolenfehler, kein seitliches Scrollen; Fotos angesehen. Produktion: Startseite, Anmeldung, robots.txt, sitemap.xml 200 in 0,4–1,0 s. Eindruck am eigenen Bildschirm: Admin hat nach Ansicht auf Staging das Release angelegt | Pausen-Zeilen („Ankommen …“, „Abschluss“) bleiben wie bisher grau (`.pp.pause h3`, gewollt) |
 
 ### Noch zu prüfen
 
-1. **Claude nach dem Merge** (T-381): Staging ohne Anmeldung.
-2. **Admin:** Eindruck am eigenen Bildschirm nach dem Release.
+Nichts.

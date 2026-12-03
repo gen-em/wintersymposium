@@ -1543,6 +1543,7 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-03 | E-90 mit Release 1.5.2 auf Staging und Produktion geprüft (T-381). |
 | 2026-12-03 | E-90 (helle Schrift auf Dunkelblau gedämpft, Variante D, ohne AP). |
 | 2026-12-03 | E-89 (Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten), AP-25. |
 | 2026-12-02 | E-88 (Versionsangabe an CSS und JavaScript, nach der Prüfung des Releases 1.4.2 auf Produktion). |
