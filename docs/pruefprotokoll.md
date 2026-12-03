@@ -54,6 +54,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-87 | Offene Stationen in Lila (ohne AP) | 1.4.1 auf Staging geprüft | lokal T-371; Staging T-372 | – |
 | Release 1.4.2, E-88 | Produktion 1.4.2; Versionsangabe an CSS und JavaScript | E-88 mit 1.5.0 auf Produktion | T-373 (Produktion 1.4.2), lokal T-374, Produktion T-375 | – |
 | AP-25 | Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten (E-89) | 1.5.0 auf Staging und Produktion geprüft | lokal T-376; Browser T-377; Staging T-378; Produktion T-379 | – |
+| E-90 | Helle Schrift auf Dunkelblau gedämpft (ohne AP) | umgesetzt, PR offen | lokal T-380 | T-381 Staging und Produktion (Claude nach Merge bzw. Release); Eindruck am eigenen Bildschirm (Admin) |
 
 ## Wie geprüft wird
 
@@ -1254,3 +1255,23 @@ Nichts (T-375 mit dem Release 1.5.0 erledigt, siehe T-379).
 ### Noch zu prüfen
 
 Nichts.
+
+## E-90 Helle Schrift auf Dunkelblau gedämpft (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-380, ap: E-90, was: "Farben", wie: "lauf.php (Tokens, Klassen); Browser Stufe 3 (CSS-Grundlagen: Textfarbe jeder Seite); Fotos ansehen: Startseite, Programm, Team-Seiten, Dialoge, Editor-Fläche (dunkle Schrift auf Weiß unverändert)"}
+- {id: T-381, ap: E-90, was: "Staging und Produktion", wie: "Claude nach dem Merge bzw. Release ohne Anmeldung: berechnete Farben von Fließtext und Titel, Kontrast; Admin: Eindruck am eigenen Bildschirm"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-380 | 2026-12-03 | claude-dev | läuft | `php tools/tests/lauf.php` (ohne Datenbank) → 117 ok, 0 Fehler; Stufe 3 läuft | – |
+
+### Noch zu prüfen
+
+1. **Claude nach dem Merge** (T-381): Staging ohne Anmeldung.
+2. **Admin:** Eindruck am eigenen Bildschirm nach dem Release.
