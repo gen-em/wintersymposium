@@ -740,6 +740,13 @@ function dozent_liste(string $q = ''): array
     return db_zeilen('SELECT d.*, (SELECT COUNT(*) FROM punkt_dozent pd WHERE pd.dozent_id = d.id) AS punkte FROM dozent d' . $wo . ' ORDER BY d.name', $q === '' ? [] : [$like, $like]);
 }
 
+/** Gespeichertes Foto einer Person (Dateiname unter /bild/) oder null. */
+function dozent_foto(int $id): ?string
+{
+    $f = db_wert('SELECT foto FROM dozent WHERE id = ?', [$id]);
+    return $f === null || $f === false || $f === '' ? null : (string)$f;
+}
+
 function dozent_pruefen(array $e): array
 {
     $w = [
@@ -781,10 +788,76 @@ function dozent_loeschen(int $id, ?int $kontoId): void
 
 /* ---- Fotos der Dozierenden ----------------------------------------------- */
 
-/** Programm-Anzeige als HTML (V-27; Vorlage seiten/teil_programm.php). */
-function programm_html(array $punkte): string
+/**
+ * Programm-Anzeige als HTML (V-27; Vorlage seiten/teil_programm.php).
+ * $anzeige (Vorschau beim Bearbeiten, AP-25): 'nur' => ID eines Punkts – nur die
+ * Zeile bzw. der Workshop-Block, in dem er steht; 'popup_offen' => ID – sein Popup
+ * steht aufgeklappt unter dem Programm (ohne Klick, .popup-statisch).
+ */
+function programm_html(array $punkte, array $anzeige = []): string
 {
     ob_start();
     require dirname(__DIR__) . '/seiten/teil_programm.php';
     return (string)ob_get_clean();
+}
+
+/**
+ * Arbeitsstand mit den Werten aus dem Formular statt des gespeicherten Punkts
+ * (Vorschau beim Bearbeiten, AP-25, E-89). Fehler im Formular stören nicht: Es
+ * gilt, was sich lesen lässt. Neue Punkte und neue Termine bekommen negative IDs
+ * (keine Belegung). Gibt ['punkte' => […], 'id' => ID des Punkts] zurück.
+ */
+function programm_vorschau_punkte(array $e, ?int $id): array
+{
+    $r = programm_punkt_pruefen($e, $id);
+    $doz = [];
+    foreach (db_zeilen('SELECT id, name, funktion, kurzbio, foto FROM dozent') as $d) {
+        $doz[(int)$d['id']] = ['id' => (int)$d['id'], 'name' => $d['name'], 'funktion' => $d['funktion'], 'kurzbio' => $d['kurzbio'], 'foto' => $d['foto']];
+    }
+    $pid = $id ?? -1;
+    $punkt = ['id' => $pid] + $r['werte'] + ['termine' => [], 'dozenten' => []];
+    if ($punkt['block_id'] === null) {
+        unset($punkt['block_id']);
+    }
+    $punkt['dozenten'] = array_values(array_filter(array_map(fn($d) => $doz[$d] ?? null, $r['dozenten'])));
+    $neu = -1;
+    foreach ($r['termine'] as $t) {
+        $tt = ['id' => $t['id'] ?? --$neu, 'beginn' => $t['beginn'], 'ende' => $t['ende'], 'plaetze' => $t['plaetze']];
+        if ($t['dozenten'] !== []) {
+            $tt['dozenten'] = array_values(array_filter(array_map(fn($d) => $doz[$d] ?? null, $t['dozenten'])));
+        }
+        $punkt['termine'][] = $tt;
+    }
+    $punkte = array_values(array_filter(programm_arbeitsstand(), fn($p) => $p['id'] !== $pid));
+    $punkte[] = $punkt;
+    return ['punkte' => $punkte, 'id' => $pid];
+}
+
+/**
+ * Programmpunkte je Person im Arbeitsstand (Dozierende, AP-25): [dozent_id =>
+ * [['id', 'typ', 'kuerzel', 'titel', 'beginn']]], nach Beginn sortiert; auch
+ * über abweichende Dozierende eines Termins.
+ */
+function dozent_auftritte(): array
+{
+    $r = [];
+    foreach (programm_sortieren(programm_arbeitsstand()) as $p) {
+        $ids = array_column($p['dozenten'], 'id');
+        foreach ($p['termine'] as $t) {
+            $ids = array_merge($ids, array_column($t['dozenten'] ?? [], 'id'));
+        }
+        foreach (array_unique($ids) as $d) {
+            $r[(int)$d][] = ['id' => $p['id'], 'typ' => $p['typ'], 'kuerzel' => $p['kuerzel'], 'titel' => $p['titel'], 'beginn' => programm_beginn($p)];
+        }
+    }
+    return $r;
+}
+
+/** Eine Person, wie sie im Popup eines Programmpunkts steht (Startseite und Vorschau, AP-25). */
+function programm_dozent_html(array $d): string
+{
+    return '<div class="doz">'
+        . (!empty($d['foto']) ? '<img class="foto" src="/bild/' . e($d['foto']) . '" alt="" width="56" height="56" loading="lazy">' : '<span class="foto" aria-hidden="true">' . e(mb_substr($d['name'], 0, 1)) . '</span>')
+        . '<div><p><strong>' . e($d['name']) . '</strong>' . ($d['funktion'] !== '' ? '<br><span class="meta klein">' . e($d['funktion']) . '</span>' : '') . '</p>'
+        . ($d['kurzbio'] !== '' ? '<div class="klein">' . editor_html($d['kurzbio']) . '</div>' : '') . '</div></div>';
 }

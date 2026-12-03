@@ -31,7 +31,7 @@ Entstanden für ein jährliches Notfallmedizin-Symposium (rund 250 Teilnehmende,
 ### Für das Team
 
 - **Übersicht** mit Anmeldungen, Warteliste, offenen Angeboten, Mailstand und einer Liste „Zu erledigen“.
-- **Programm-Pflege**: Tagesplan zum Ziehen, Workshops mit Terminen und Plätzen, Dozierende mit Foto; Änderungen erst speichern, dann veröffentlichen.
+- **Programm-Pflege**: Tagesplan über die volle Breite mit Ort, Dozierenden und Belegung, zum Ziehen; Bearbeiten in einer Schublade mit Vorschau, wie es auf der Startseite aussieht; Workshops mit Terminen und Plätzen; Dozierende als Tabelle mit Foto, ihren Programmpunkten und dem Hinweis, was fehlt; Änderungen erst speichern, dann veröffentlichen.
 - **Personen und Workshops**: oben, was zu tun ist (unbestätigte Mails mit „Erinnerung senden“, Wartelisten, nicht zugestellte Mails); suchen und nach Status, Workshop-Termin, Berufsgruppe oder Institution gruppieren – übersichtlich auch bei Hunderten Anmeldungen; die Person öffnet sich in einer Schublade: Anmeldung ändern, Plätze von Hand vergeben oder anbieten, überbuchen nur mit Bestätigung.
 - **Mailings** an Angemeldete, Wartelisten oder einzelne Workshop-Termine und **Newsletter** an Listen: Editor mit Bildern, Platzhaltern und Vorschau, geplanter Versand, Tageslimit je Postfach.
 - **Statistik** und **Exporte** als CSV, Excel und PDF: Teilnehmendenliste, Essensliste, Unterschriftenliste mit EFN-Barcode, CME-Liste.
@@ -43,7 +43,7 @@ Entstanden für ein jährliches Notfallmedizin-Symposium (rund 250 Teilnehmende,
 
 | Team-Übersicht | Programm-Pflege |
 |---|---|
-| ![Team-Übersicht mit Kennzahlen](docs/bilder/team-uebersicht.png) | ![Programm-Pflege mit Tagesplan](docs/bilder/team-programm.png) |
+| ![Team-Übersicht mit Kennzahlen](docs/bilder/team-uebersicht.png) | ![Programm-Pflege: Tagesplan über die volle Breite](docs/bilder/team-programm.png) |
 
 | Statistik | Mailing-Editor mit Vorschau |
 |---|---|

@@ -2,6 +2,32 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.5.0] – 2026-12-03
+
+Programm-Pflege und Dozierende übersichtlicher, mit Vorschau beim Bearbeiten (AP-25, E-89; Programm Variante A, Dozierende Variante B nach Mockups).
+
+### Neu
+
+- **Programm über die volle Breite:** eine Zeile je Punkt mit Zeit, Titel (Kürzel, Untertitel), Ort, Dozierenden, Plätzen (je Termin belegt/Plätze mit Balken) und Status. Workshop-Blöcke grün umrandet, ihre Einträge eingerückt darunter. Unter 1000 px ohne Ort und Dozierende, auf dem Handy auch ohne Plätze. Ziehen am Griff wie bisher.
+- **Bearbeiten in der Schublade:** Klick auf eine Zeile oder „+ Programmpunkt“ öffnet das Formular rechts über der Liste; Schließen oder Escape führt zur Zeile zurück.
+- **Vorschau beim Bearbeiten:** Unter dem Formular steht, wie der Punkt auf der Startseite erscheint – Zeile bzw. Workshop-Block (Zeitraster) und sein Popup, mit dem Code der Startseite. Sie folgt dem Tippen, noch vor dem Speichern.
+- **Dozierende als Tabelle:** Foto, Name, Funktion, ihre Programmpunkte mit Kürzel und Uhrzeit (Link in die Programm-Pflege), Foto und Kurzbio vorhanden oder „fehlt“. Sortieren per Klick auf den Spaltenkopf (Name, Zahl der Programmpunkte), Filter „Unvollständig“. Bearbeiten in der Schublade mit Vorschau, wie die Person im Popup steht.
+- Komponentenblatt: Abschnitt „Programm-Liste, Dozierende und Vorschau“. Neues Skript `vorschau.js` für Vorschauen in Formularen (`data-vorschau`).
+
+### Geändert
+
+- Nach dem Ziehen oder Zuordnen im Plan zeigt die Seite die Liste mit dem markierten Punkt (vorher das Formular rechts daneben).
+- Dozierende: der Link „← zurück zum Programm“ entfällt (die Unterzeile der Navigation führt dorthin).
+
+### Entfernt
+
+- Zweispaltiges Raster der Programm-Pflege und der Dozierenden (CSS `pg-raster`, `doz-liste`) und der Hinweis „Wähle links …“.
+
+### Doku
+
+- Konzept E-89, AP-25; betrieb.md Abschnitt 11; README (Funktionen, Bild der Programm-Pflege); Prüfprotokoll T-376 bis T-379.
+- Tests: neuer Bereich `programm_pflege` (Vorschau-Daten, Anzeige nur eines Punkts, Auftritte der Dozierenden); HTTP-Prüfungen für Schublade, Vorschau-Seiten, Filter und Sortierung; Browser-Durchlauf mit Spalten je Breite, Vorschau in der Schublade und Vorschau beim Tippen.
+
 ## [1.4.3] – 2026-12-02
 
 Browser laden nach einem Release die neue Gestaltung (E-88).
