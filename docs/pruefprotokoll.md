@@ -53,6 +53,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-24 | Personen gruppiert für viele Anmeldungen (E-86); Menüs schließen bei Klick daneben | 1.4.0 auf Staging geprüft | lokal T-367; Browser Stufe 3 T-368; Staging T-369 | T-370 echte Mail an eine falsche Adresse (Admin, freiwillig) |
 | E-87 | Offene Stationen in Lila (ohne AP) | 1.4.1 auf Staging geprüft | lokal T-371; Staging T-372 | – |
 | Release 1.4.2, E-88 | Produktion 1.4.2; Versionsangabe an CSS und JavaScript | 1.4.2 auf Produktion; E-88 umgesetzt, PR offen | T-373 (Produktion 1.4.2), lokal T-374 | T-375 Produktion nach dem Release 1.4.3 (Claude) |
+| AP-25 | Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten (E-89) | umgesetzt, PR offen | lokal T-376; Browser T-377 | T-378 Staging (Claude nach dem Merge); T-379 Produktion mit 1.4.3 (Claude nach dem Release) |
 
 ## Wie geprüft wird
 
@@ -1228,3 +1229,26 @@ Nichts.
 ### Noch zu prüfen
 
 1. **Claude nach dem Release 1.4.3** (T-375): Produktion ohne Anmeldung.
+
+## AP-25 Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten (E-89)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-376, ap: AP-25, was: "Vorschau-Daten, Anzeige, Auftritte, Seiten", wie: "lauf.php Bereich programm_pflege (Formularwerte ersetzen den Punkt, neue Termine negativ, nichts gespeichert, Fehler stören nicht; nur Block bzw. Zeile mit offenem Popup; Startseite unverändert; Auftritte je Person nach Beginn, auch über Termine); HTTP (Kopfzeile, Schublade mit Vorschau, Zeile mit Ort und Belegung, Vorschau-Seite einbettbar und ohne Speichern, nur POST mit CSRF und Login, nach dem Ziehen ?markiert=; Dozierende: Tabelle, Filter „Unvollständig“, Sortieren, Schublade, Vorschau)"}
+- {id: T-377, ap: AP-25, was: "Browser", wie: "Stufe 3 (Ende eines Arbeitspakets, neues Skript): Spalten der Liste je Breite, Schublade mit Vorschau (Block und Popup), Vorschau folgt dem Tippen (Programm und Dozierende), Speichern lässt die Schublade offen, Ziehen und Zuordnen wie bisher; Fotos ansehen"}
+- {id: T-378, ap: AP-25, was: "Staging", wie: "Claude nach dem Merge mit den Testkonten: Programm in Desktop-, Tablet- und Handy-Breite, Schublade und Vorschau (ohne Speichern), Dozierende mit Filter und Sortieren"}
+- {id: T-379, ap: AP-25, was: "Produktion (Release mit 1.4.3)", wie: "Claude nach dem Release: Startseite bindet CSS und Skripte mit ?v=<Version> ein, Seiten ohne Anmeldung wie bisher, Linkvorschau, Konsolenfehler"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-376 | 2026-12-03 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1422 ok, 0 Fehler (vorher 1399; Bereich `programm_pflege` 14, HTTP 9 neu) | – |
+| T-377 | 2026-12-03 | claude-dev | läuft | Stufe 2 vorab (`WS_SEITEN=team-programm,team-dozierende,team-komponenten,start`, Chromium) → 553 ok, 0 Fehler; Stufe 3 läuft | erster Stufe-2-Lauf brach ab (Weiterleitung nach dem Ziehen öffnete die Schublade über der Liste) – behoben, siehe Konzept AP-25 |
+
+### Noch zu prüfen
+
+1. **Claude nach dem Merge** (T-378): Staging mit den Testkonten.
+2. **Claude nach dem Release** (T-379): Produktion ohne Anmeldung.

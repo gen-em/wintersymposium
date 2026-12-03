@@ -934,8 +934,16 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       for (const [breite, w, h] of BREITEN) {
         await p.setViewportSize({ width: w, height: h });
         await p.goto(basis + '/team/programm');
+        // AP-25 (E-89): Spalten der Liste je Breite
+        const pgSpalten = await p.locator('.pg-kopf > span').evaluateAll(t => t.filter(e => e.getBoundingClientRect().width > 0 && e.textContent).map(e => e.textContent));
+        const pgErwartet = w < 760 ? ['Zeit', 'Titel', 'Status'] : w < 1000 ? ['Zeit', 'Titel', 'Plätze', 'Status'] : ['Zeit', 'Titel', 'Ort', 'Dozierende', 'Plätze', 'Status'];
+        notiere(engine, breite, 'team-programm', 'Liste: Spalten passend zur Breite', pgSpalten.join() === pgErwartet.join(), pgSpalten.join());
         await p.click('.pg-link:has-text("Atemweg")');
         await p.waitForLoadState('load');
+        // AP-25: Bearbeiten in der Schublade, darunter die Vorschau mit dem Code der Startseite
+        const vf = p.frameLocator('iframe[name="pg-vorschau"]');
+        const vorschauDa = await vf.locator('.popup-statisch .titel').filter({ hasText: 'Atemweg' }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+        notiere(engine, breite, 'team-programm-workshop', 'Schublade mit Vorschau (Block und Popup)', await p.isVisible('.schublade.breit #pg-formular') && vorschauDa && await vf.locator('.wsblock').count() === 1);
         await pruefeSeite(p, fehler, engine, breite, 'team-programm-workshop', null);
         const vorher = await p.locator('#pg-termine tr').count();
         await p.click('#pg-termin-neu');
@@ -949,6 +957,11 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         notiere(engine, breite, 'team-programm-workshop', 'Zweiter Termin mit abweichenden Dozierenden', ((await p.locator('#pg-termine tr').nth(1).locator('.t-doz summary').textContent()) || '').includes('Erika Muster')
           && ((await p.locator('#pg-termine tr').nth(0).locator('.t-doz summary').textContent()) || '').includes('wie Workshop'));
         await pruefeSeite(p, fehler, engine, breite, 'team-dozierende', basis + '/team/dozierende?id=1');
+        // AP-25: Dozierende in der Schublade mit Vorschau, die dem Tippen folgt
+        await p.fill('#d-funktion', 'Funktion ' + breite);
+        notiere(engine, breite, 'team-dozierende', 'Vorschau folgt dem Tippen', await p.frameLocator('iframe[name="doz-vorschau"]').locator('.doz').filter({ hasText: 'Funktion ' + breite }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false));
+        await pruefeSeite(p, fehler, engine, breite, 'team-dozierende-liste', basis + '/team/dozierende');
+        notiere(engine, breite, 'team-dozierende-liste', 'Tabelle mit Programmpunkten', await p.locator('table.doz-tabelle tbody tr').count() >= 2 && await p.locator('.doz-punkte .format').count() >= 3);
         await pruefeSeite(p, fehler, engine, breite, 'team-programm-vorschau', basis + '/team/programm/vorschau');
       }
       // Neuer Punkt ohne Uhrzeit, dann an seine Stelle ziehen (Desktop)
@@ -957,8 +970,12 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       await p.selectOption('#pg-typ', 'pause');
       notiere(engine, 'desktop-breit', 'team-programm', 'Typwechsel blendet Felder aus', !await p.isVisible('#pg-kuerzel') && !await p.isVisible('#pg-bring'));
       await p.fill('#pg-titel', 'Pause ' + engine);
+      notiere(engine, 'desktop-breit', 'team-programm', 'Vorschau folgt dem Tippen (neuer Punkt)', await p.frameLocator('iframe[name="pg-vorschau"]').locator('.pp').filter({ hasText: 'Pause ' + engine }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false));
       await p.click('#pg-formular button[type=submit]');
       await p.waitForLoadState('load');
+      // Nach dem Speichern bleibt die Schublade offen (wie bei Personen); zum Ziehen zurück zur Liste
+      notiere(engine, 'desktop-breit', 'team-programm', 'Nach dem Speichern: Schublade mit dem neuen Punkt', await p.isVisible('.schublade #pg-formular') && (await p.inputValue('#pg-titel')) === 'Pause ' + engine);
+      await p.goto(basis + '/team/programm');
       const neuZeile = p.locator('.pg-zeile.pg-neu-punkt', { hasText: 'Pause ' + engine });
       notiere(engine, 'desktop-breit', 'team-programm', 'neuer Punkt oben hell-lila', await neuZeile.count() === 1);
       const zielZeile = p.locator('.pg-zeile', { hasText: 'Fall #1' }).first();

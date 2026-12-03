@@ -12,6 +12,13 @@ declare(strict_types=1);
  */
 
 $gliederung = programm_gliederung($punkte);
+// Vorschau beim Bearbeiten (AP-25): nur die Zeile bzw. den Block mit dem Punkt
+$anzeige ??= [];
+if (isset($anzeige['nur'])) {
+    $nur = (int)$anzeige['nur'];
+    $gliederung = array_values(array_filter($gliederung, fn($g) => $g['punkt']['id'] === $nur
+        || array_filter($g['kinder'] ?? [], fn($k) => $k['punkt']['id'] === $nur) !== []));
+}
 $anmeldungAb = va('anmeldung_start');
 $anmeldungHinweis = va_anmeldung_vor_start() ? 'Anmelden kannst du dich ab ' . datum_text($anmeldungAb) . '.' : '';
 
@@ -168,8 +175,12 @@ endforeach; ?>
 <p class="meta klein du-hinweis">Weißer Rahmen und Schild = deine Termine: grün Dein Platz, lila Platzangebot, gestrichelt Warteliste. Nur für dich sichtbar. <a href="/deine-anmeldung">Meine Anmeldung</a></p>
 <?php endif; ?>
 <?php foreach (programm_sortieren($punkte) as $p): if (!$hatPopup($p)) continue;
-    $rot = PROGRAMM_TYPEN[$p['typ']]['farbe'] === 'rot'; ?>
-<dialog class="popup" id="pp-<?= $p['id'] ?>" aria-labelledby="pp-<?= $p['id'] ?>-titel">
+    $rot = PROGRAMM_TYPEN[$p['typ']]['farbe'] === 'rot';
+    // Vorschau (AP-25): nur das Popup des bearbeiteten Punkts, aufgeklappt im Fluss der Seite
+    $statisch = isset($anzeige['popup_offen']);
+    if ($statisch && $p['id'] !== (int)$anzeige['popup_offen']) continue; ?>
+<?php if ($statisch): ?><p class="kicker vorschau-popup-titel">Popup nach Klick</p><?php endif; ?>
+<dialog class="popup<?= $statisch ? ' popup-statisch' : '' ?>"<?= $statisch ? ' open' : '' ?> id="pp-<?= $p['id'] ?>" aria-labelledby="pp-<?= $p['id'] ?>-titel">
     <div class="popup-innen<?= $rot ? ' rot' : '' ?>">
         <button type="button" class="popup-zu" aria-label="Schließen" data-schliessen>✕</button>
         <p class="kicker"><?= $format($p) ?> &nbsp;<?= e(PROGRAMM_TYPEN[$p['typ']]['name']) ?><?= $p['ort'] !== '' ? ' · ' . e($p['ort']) : '' ?></p>
@@ -190,10 +201,7 @@ endforeach; ?>
         <?php if ($p['dozenten'] !== []): ?>
             <div><p class="unterkopf"><?= $p['typ'] === 'workshop' ? 'Leitung' : 'Dozierende' ?></p>
             <?php foreach ($p['dozenten'] as $d): ?>
-                <div class="doz">
-                    <?php if (!empty($d['foto'])): ?><img class="foto" src="/bild/<?= e($d['foto']) ?>" alt="" width="56" height="56" loading="lazy"><?php else: ?><span class="foto" aria-hidden="true"><?= e(mb_substr($d['name'], 0, 1)) ?></span><?php endif; ?>
-                    <div><p><strong><?= e($d['name']) ?></strong><?= $d['funktion'] !== '' ? '<br><span class="meta klein">' . e($d['funktion']) . '</span>' : '' ?></p><?php if ($d['kurzbio'] !== ''): ?><div class="klein"><?= editor_html($d['kurzbio']) ?></div><?php endif; ?></div>
-                </div>
+                <?= programm_dozent_html($d) ?>
             <?php endforeach; ?>
             </div>
         <?php endif; ?>

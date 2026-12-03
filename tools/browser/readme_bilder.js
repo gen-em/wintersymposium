@@ -169,8 +169,9 @@ async function foto(p, name, opt = {}) {
     await Promise.all([p.waitForNavigation(), p.click('form:has(input[value=einrichten]) button')]);
     await p.goto(basis + '/team');
     await foto(p, 'team-uebersicht');
+    // Programm-Pflege (AP-25): Tagesplan über die volle Breite
     await p.goto(basis + '/team/programm');
-    await foto(p, 'team-programm');
+    await foto(p, 'team-programm', { element: '.pg-plan' });
     await p.goto(basis + '/team/statistik');
     await foto(p, 'team-statistik');
     await p.goto(basis + '/team/mailings?id=' + vor.mailing_entwurf);

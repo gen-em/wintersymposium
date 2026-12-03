@@ -2,8 +2,10 @@
 declare(strict_types=1);
 
 /*
- * Programm pflegen (AP-3 Schritt 3, E-39) nach dem Mockup „Team: Programm“:
- * links der Tagesplan nach Uhrzeit mit Zieh-Griffen, rechts das Formular.
+ * Programm pflegen (AP-3 Schritt 3, E-39; seit AP-25, E-89, Variante A): der
+ * Tagesplan nach Uhrzeit über die volle Breite – Zeit, Titel, Ort, Dozierende,
+ * Plätze, Status – mit Zieh-Griffen; Bearbeiten und Neu in der Schublade rechts,
+ * darunter die Vorschau mit dem Code der Startseite (/team/programm/punkt-vorschau).
  * Speichern ändert nur den Arbeitsstand; der rote Banner zeigt, was noch nicht
  * veröffentlicht ist. Ziehen schlägt eine Uhrzeit vor (assets/programm-team.js);
  * ohne Maus geht dasselbe über Beginn und Ende im Formular.
@@ -45,10 +47,11 @@ if (ist_post()) {
             }
             $neu = programm_verschieben($art, post_zahl('id'), post_text('beginn'), $ich, post_haken('nachruecken'), $nr);
             fertig($neu === null ? 'fehler' : 'hinweis', $neu === null ? 'Verschieben ging nicht.' : "Neue Uhrzeit vorgeschlagen: $neu – bitte prüfen." . ($nr > 0 ? ' ' . ($nr === 1 ? 'Ein Punkt rückt' : "$nr Punkte rücken") . ' dahinter nach hinten.' : '') . ' Gespeichert, noch nicht veröffentlicht.',
-                '/team/programm' . ($pid > 0 ? '?id=' . $pid : ''));
+                // Nach dem Ziehen die Liste mit dem markierten Punkt, nicht die Schublade darüber (AP-25)
+                '/team/programm' . ($pid > 0 ? '?markiert=' . $pid . '#pg-' . $pid : ''));
         case 'zuordnen':
             $ok = programm_zuordnen(post_zahl('id'), post_zahl('block') ?: null, $ich);
-            fertig($ok ? 'ok' : 'fehler', $ok ? 'Zugeordnet – gespeichert, noch nicht veröffentlicht. Liegt ein Termin außerhalb der Blockzeit, steht unten ein Hinweis.' : 'Zuordnen ging nicht (nur Workshops und Stationen, nur zu einem Workshop-Block).', '/team/programm?id=' . post_zahl('id'));
+            fertig($ok ? 'ok' : 'fehler', $ok ? 'Zugeordnet – gespeichert, noch nicht veröffentlicht. Liegt ein Termin außerhalb der Blockzeit, steht unten ein Hinweis.' : 'Zuordnen ging nicht (nur Workshops und Stationen, nur zu einem Workshop-Block).', '/team/programm?markiert=' . post_zahl('id') . '#pg-' . post_zahl('id'));
         case 'veroeffentlichen':
             $pubFehler = programm_veroeffentlichen($ich);
             if ($pubFehler === []) {
@@ -85,6 +88,7 @@ if ($eingabe !== null) {
     $neuTyp = isset(PROGRAMM_TYPEN[$_GET['neu']]) ? (string)$_GET['neu'] : 'vortrag';
 }
 $zeigeForm = $bearbeiten !== null || $neuTyp !== null;
+$markiert = (int)($_GET['markiert'] ?? 0); // nach Ziehen oder Zuordnen (AP-25)
 $w = fn(string $k) => wert($eingabe ?? [], $bearbeiten ?? [], $k);
 $typ = $w('typ') ?: ($neuTyp ?? 'vortrag');
 $termineForm = [];
@@ -109,7 +113,7 @@ $statusText = ['veroeffentlicht' => ['pub', '✓ veröffentlicht'], 'geaendert' 
 $fuer = fn(array $typen) => ' data-fuer="' . implode(' ', $typen) . '"';
 $feldOpt = fn(string $k, string $id, array $opt = []): array => $opt + ['id' => $id, 'wert' => $w($k), 'fehler' => $fehler[$k] ?? null];
 
-team_seite_kopf($konto, 'Programm', '/team/programm', ['skripte' => ['programm-team.js']]);
+team_seite_kopf($konto, 'Programm', '/team/programm', ['skripte' => ['programm-team.js', 'vorschau.js']]);
 
 echo meldung_html($pubFehler, 'fehler', ['text_html' => '<strong>Nicht veröffentlicht.</strong> Zuerst ergänzen:<ul>' . implode('', array_map(fn($pf) => '<li>' . e($pf) . '</li>', $pubFehler)) . '</ul>']);
 if ($st['offen']):
@@ -136,22 +140,40 @@ if ($st['offen']):
     <a class="knopf zweit" href="/team/dozierende">Dozierende verwalten</a>
 </div>
 
-<div class="pg-raster">
-    <div class="kasten pg-plan">
+<div class="kasten pg-plan">
         <p class="unterkopf"><?= e(tag_text(va('veranstaltung_datum'))) ?> · Tagesplan</p>
-        <p class="meta klein">Sortiert nach Uhrzeit. Am Griff ⋮⋮ zwischen zwei Punkte ziehen – die weiße Linie zeigt, wo: Der Punkt beginnt, wo der darüber endet, nachfolgende Punkte rücken bis zur nächsten Lücke nach hinten. Workshops, Stationen, Vorträge und Fallbesprechungen auf die Mitte eines Workshop-Blocks ziehen ordnet sie ihm zu (grün umrandet), ebenso Ziehen zwischen zwei Punkte im Block; Workshops und Stationen ohne Zuordnung hängen unter dem Block, in dessen Zeit sie liegen. Punkte ohne Uhrzeit stehen oben hell-lila.</p>
+        <p class="meta klein">Sortiert nach Uhrzeit. Zeile anklicken zum Bearbeiten. Am Griff ⋮⋮ zwischen zwei Punkte ziehen – die weiße Linie zeigt, wo: Der Punkt beginnt, wo der darüber endet, nachfolgende Punkte rücken bis zur nächsten Lücke nach hinten. Auf die Mitte eines Workshop-Blocks ziehen ordnet ihn dem Block zu (grün umrandet). Punkte ohne Uhrzeit stehen oben hell-lila.</p>
         <?= $gliederung === [] ? leer_hinweis('Noch keine Programmpunkte. Lege mit „+ Programmpunkt“ den ersten an.') : '' ?>
+        <?php if ($gliederung !== []): ?>
+        <div class="pg-kopf" aria-hidden="true"><span>Zeit</span><span>Titel</span><span class="pz-breit">Ort</span><span class="pz-breit">Dozierende</span><span class="pz-tablet">Plätze</span><span>Status</span><span></span></div>
+        <?php endif; ?>
         <ol class="pg-liste" id="pg-liste">
         <?php
-        $zeile = function (array $p, string $art, int $zid, string $von, string $bis, string $inhalt) use ($st, $bearbeiten): string {
+        $schonAnker = [];
+        // Eine Zeile: Zeit, Titel (mit Kürzel und Untertitel), Ort, Dozierende, Plätze (Termine: belegt/Plätze), Status
+        $zeile = function (array $p, string $art, int $zid, string $von, string $bis, string $inhalt, ?array $termin = null) use ($st, $bearbeiten, $markiert, &$schonAnker): string {
             $s = $st['status'][$p['id']] ?? 'veroeffentlicht';
             $klasse = 'pg-zeile' . ($p['typ'] === 'pause' ? ' pause' : '') . ($p['typ'] === 'block' ? ' block' : '')
                 . ($von === '' ? ' pg-neu-punkt' : '') . ($s === 'geaendert' ? ' geaendert' : '') . ($s === 'neu' && $von !== '' ? ' neu' : '')
-                . (($bearbeiten['id'] ?? 0) === $p['id'] ? ' aktiv' : '');
-            return '<div class="' . $klasse . '" data-art="' . $art . '" data-id="' . $zid . '" data-punkt="' . (int)$p['id'] . '" data-typ="' . e($p['typ']) . '" data-beginn="' . e($von) . '" data-ende="' . e($bis) . '">'
-                . '<a class="pg-link" href="/team/programm?id=' . $p['id'] . '"><span class="mono">' . ($von !== '' ? e($von . '–' . $bis) : '--:--') . '</span><span>' . $inhalt
-                . ($s !== 'veroeffentlicht' ? ' <span class="st ges">nicht veröffentlicht</span>' : '') . '</span></a>'
-                . (($p['typ'] !== 'workshop' || $art === 'termin' || $p['termine'] === []) ? '<span class="griff" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span>' : '')
+                . (($bearbeiten['id'] ?? 0) === $p['id'] || $markiert === $p['id'] ? ' aktiv' : '');
+            $anker = isset($schonAnker[$p['id']]) ? '' : ' id="pg-' . (int)$p['id'] . '"';
+            $schonAnker[$p['id']] = true;
+            $doz = $termin !== null && isset($termin['dozenten']) ? $termin['dozenten'] : $p['dozenten'];
+            if ($termin !== null) {
+                $belegt = termin_belegt((int)$termin['id']);
+                $plaetze = '<svg class="balken-svg pg-balken" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="1" width="100" height="8" rx="1" class="balken-grund"/><rect x="0" y="1" width="'
+                    . ($termin['plaetze'] > 0 ? min(100, round(100 * $belegt / $termin['plaetze'], 2)) : 0) . '" height="8" rx="1" class="balken-wert"/></svg><span class="mono klein">' . $belegt . '/' . (int)$termin['plaetze'] . '</span>';
+            } else {
+                $plaetze = $p['typ'] === 'workshop' ? '<span class="meta klein">noch ohne Termin</span>' : '<span class="meta">–</span>';
+            }
+            $status = $s !== 'veroeffentlicht' ? '<span class="st ges">nicht veröffentlicht</span>' : '<span class="meta klein" title="veröffentlicht">✓</span>';
+            $zellen = $p['typ'] === 'block'
+                ? '<span class="pg-titel pg-weit">' . $inhalt . '</span><span>' . $status . '</span>'
+                : '<span class="pg-titel">' . $inhalt . '</span><span class="pz-breit klein">' . e($p['ort']) . '</span><span class="pz-breit klein">' . e(implode(', ', array_column($doz, 'name'))) . '</span>'
+                    . '<span class="pz-tablet pg-plaetze">' . $plaetze . '</span><span>' . $status . '</span>';
+            return '<div class="' . $klasse . '"' . $anker . ' data-art="' . $art . '" data-id="' . $zid . '" data-punkt="' . (int)$p['id'] . '" data-typ="' . e($p['typ']) . '" data-beginn="' . e($von) . '" data-ende="' . e($bis) . '">'
+                . '<a class="pg-link" href="/team/programm?id=' . $p['id'] . '#pg-' . (int)$p['id'] . '"><span class="mono">' . ($von !== '' ? e($von . '–' . $bis) : '--:--') . '</span>' . $zellen . '</a>'
+                . (($p['typ'] !== 'workshop' || $art === 'termin' || $p['termine'] === []) ? '<span class="griff" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span>' : '<span class="griff-platz" aria-hidden="true"></span>')
                 . '</div>';
         };
         $chip = function (array $p): string {
@@ -161,6 +183,7 @@ if ($st['offen']):
             }
             return $p['kuerzel'] !== '' ? '<span class="format' . ($t['farbe'] === 'rot' ? ' rot' : '') . '">' . e($p['kuerzel']) . '</span> ' : '';
         };
+        $unter = fn(array $p): string => $p['untertitel'] !== '' ? '<span class="meta klein pg-unter">' . e($p['untertitel']) . '</span>' : '';
         foreach ($gliederung as $g):
             $p = $g['punkt'];
             if ($g['art'] === 'block'): ?>
@@ -169,17 +192,17 @@ if ($st['offen']):
                 <?php foreach ($g['kinder'] as $k):
                     $kp = $k['punkt'];
                     if ($k['art'] === 'termin'): ?>
-                    <li><?= $zeile($kp, 'termin', $k['termin']['id'], $k['termin']['beginn'], $k['termin']['ende'], $chip($kp) . e($kp['titel']) . ' <span class="meta klein">' . (int)$k['termin']['plaetze'] . ' Plätze</span>') ?></li>
+                    <li><?= $zeile($kp, 'termin', $k['termin']['id'], $k['termin']['beginn'], $k['termin']['ende'], $chip($kp) . e($kp['titel']) . $unter($kp), $k['termin']) ?></li>
                     <?php else: ?>
-                    <li><?= $zeile($kp, 'punkt', $kp['id'], $kp['beginn'], $kp['ende'], $chip($kp) . e($kp['titel'])) ?></li>
+                    <li><?= $zeile($kp, 'punkt', $kp['id'], $kp['beginn'], $kp['ende'], $chip($kp) . e($kp['titel']) . $unter($kp)) ?></li>
                     <?php endif;
                 endforeach; ?>
                 </ol>
             </li>
             <?php elseif ($g['art'] === 'termin'): ?>
-            <li><?= $zeile($p, 'termin', $g['termin']['id'], $g['termin']['beginn'], $g['termin']['ende'], $chip($p) . e($p['titel']) . ' <span class="meta klein">' . (int)$g['termin']['plaetze'] . ' Plätze</span>') ?></li>
+            <li><?= $zeile($p, 'termin', $g['termin']['id'], $g['termin']['beginn'], $g['termin']['ende'], $chip($p) . e($p['titel']) . $unter($p), $g['termin']) ?></li>
             <?php else: ?>
-            <li><?= $zeile($p, 'punkt', $p['id'], $p['beginn'], $p['ende'], $chip($p) . e($p['titel']) . ($p['typ'] === 'workshop' ? ' <span class="meta klein">noch ohne Termin</span>' : '')) ?></li>
+            <li><?= $zeile($p, 'punkt', $p['id'], $p['beginn'], $p['ende'], $chip($p) . e($p['titel']) . $unter($p)) ?></li>
             <?php endif;
         endforeach; ?>
         </ol>
@@ -190,16 +213,17 @@ if ($st['offen']):
             <?= csrf_feld() . versteckt_html(['aktion' => 'zuordnen', 'id' => '', 'block' => '']) ?>
         </form>
         <?php foreach ($hinweise as $h): ?><p class="pruef"><?= chip('offen', 'Hinweis') ?> <?= e($h) ?></p><?php endforeach; ?>
-    </div>
+</div>
 
-    <div class="kasten pg-form">
-    <?php if (!$zeigeForm): ?>
-        <?= leer_hinweis('Wähle links einen Programmpunkt zum Bearbeiten oder lege mit „+ Programmpunkt“ einen neuen an.') ?>
-    <?php else:
-        $s = $bearbeiten !== null ? ($st['status'][$bearbeiten['id']] ?? 'veroeffentlicht') : 'neu'; ?>
-        <div class="stat-kopf"><h2 class="zwischen"><?= $bearbeiten !== null ? e(trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel'])) . ' bearbeiten' : 'Neuer Programmpunkt' ?></h2><span class="st <?= $statusText[$s][0] ?>"><?= $statusText[$s][1] ?></span></div>
+<?php if ($zeigeForm):
+    $s = $bearbeiten !== null ? ($st['status'][$bearbeiten['id']] ?? 'veroeffentlicht') : 'neu';
+    $zu = '/team/programm' . ($bearbeiten !== null ? '#pg-' . (int)$bearbeiten['id'] : ''); ?>
+<a class="schublade-grund" href="<?= e($zu) ?>" tabindex="-1" aria-hidden="true"></a>
+<aside class="kasten pg-form schublade breit" aria-labelledby="schublade-titel" data-zu="<?= e($zu) ?>">
+        <div class="schublade-kopf"><p class="kicker"><?= $bearbeiten !== null ? 'Programmpunkt' : 'Neu' ?></p><a class="knopf zweit klein" href="<?= e($zu) ?>">Schließen</a></div>
+        <div class="stat-kopf"><h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e(trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel'])) . ' bearbeiten' : 'Neuer Programmpunkt' ?></h2><span class="st <?= $statusText[$s][0] ?>"><?= $statusText[$s][1] ?></span></div>
         <?= $fehler !== [] ? meldung_html(NICHT_GESPEICHERT_TEXT, 'fehler') : '' ?>
-        <form method="post" action="/team/programm" class="pg-formular" id="pg-formular" data-vorschlaege="<?= e(json_encode($vorschlaege, JSON_UNESCAPED_UNICODE)) ?>" novalidate>
+        <form method="post" action="/team/programm" class="pg-formular" id="pg-formular" data-vorschau="/team/programm/punkt-vorschau" data-vorschau-ziel="pg-vorschau" data-vorschlaege="<?= e(json_encode($vorschlaege, JSON_UNESCAPED_UNICODE)) ?>" novalidate>
             <?= csrf_feld() . versteckt_html(['aktion' => 'speichern', 'id' => $bearbeiten['id'] ?? null]) ?>
             <div class="paar">
                 <?php // von Hand: Auswahl mit Gruppen (optgroup) kann feld() nicht ?>
@@ -269,7 +293,7 @@ if ($st['offen']):
             </div>
             <div class="aktionen">
                 <button type="submit" class="knopf">Speichern</button>
-                <a class="knopf zweit" href="/team/programm">Abbrechen</a>
+                <a class="knopf zweit" href="<?= e($zu) ?>">Abbrechen</a>
                 <?php if ($bearbeiten !== null): ?><button type="button" class="knopf gefahr rechts" id="pg-loeschen" hidden>Programmpunkt löschen</button><?php endif; ?>
             </div>
         </form>
@@ -277,8 +301,13 @@ if ($st['offen']):
         <?= bestaetigung_html('Programmpunkt löschen', '„' . trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel']) . '“ wird gelöscht. Auf der Startseite bleibt er, bis du veröffentlichst.', 'Ja, löschen',
             ['aktion' => 'loeschen', 'id' => $bearbeiten['id']], ['ziel' => '/team/programm', 'ausloeser' => 'pg-loeschen', 'klasse' => 'gefahrzone', 'knopfklasse' => 'knopf gefahr']) ?>
         <?php endif; ?>
-    <?php endif; ?>
-    </div>
-</div>
+        <?php // Vorschau mit dem Code der Startseite (AP-25, E-89); erscheint mit JavaScript (vorschau.js) ?>
+        <div class="sb-vorschau" data-vorschau-box hidden>
+            <p class="kicker">Vorschau · so erscheint es auf der Startseite</p>
+            <p class="meta klein">Folgt dem Tippen, noch vor dem Speichern. Links ohne Wirkung.</p>
+            <iframe name="pg-vorschau" class="sb-vorschau-frame" title="Vorschau des Programmpunkts" src="about:blank" tabindex="-1"></iframe>
+        </div>
+</aside>
+<?php endif; ?>
 <?php
 team_seite_fuss();

@@ -566,6 +566,19 @@ function http_bereich_programm(array $u): void
     $csrf = http_csrf($r['text']);
     $r = http_anfrage($basis, 'GET', '/team/programm?neu=vortrag', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'value="VT 02"'), 'Kürzel-Vorschlag VT 02 (VT 01 gibt es schon)');
+    // AP-25 (E-89): Liste über die volle Breite, Bearbeiten in der Schublade mit Vorschau
+    pruefe(str_contains($r['text'], 'class="kasten pg-form schublade breit"') && str_contains($r['text'], 'data-vorschau="/team/programm/punkt-vorschau"') && str_contains($r['text'], 'name="pg-vorschau"')
+        && str_contains($r['text'], 'class="pg-kopf"') && str_contains($r['text'], 'vorschau.js?v='), 'Programm: Kopfzeile der Liste, Neu in der Schublade mit Vorschau');
+    $ws1 = (int)db_wert("SELECT id FROM programmpunkt WHERE kuerzel = 'WS 01' AND veranstaltung_id = ?", [va_aktuell_id()]);
+    $r = http_anfrage($basis, 'GET', '/team/programm?id=' . $ws1, $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'id="pg-' . $ws1 . '"') && str_contains($r['text'], 'data-zu="/team/programm#pg-' . $ws1 . '"') && str_contains($r['text'], 'Skills-Lab 1') && str_contains($r['text'], 'class="balken-svg pg-balken"'),
+        'Programm: Zeile mit Ort und Belegung, Schließen führt zur Zeile');
+    $r = http_anfrage($basis, 'POST', '/team/programm/punkt-vorschau', $h, [], ['csrf' => $csrf, 'aktion' => 'speichern', 'id' => $ws1, 'typ' => 'workshop', 'kuerzel' => 'WS 01', 'titel' => 'Atemweg aus der Vorschau', 'ort' => 'Skills-Lab 1',
+        't_id' => [0], 't_key' => ['a'], 't_beginn' => ['19:30'], 't_ende' => ['20:15'], 't_plaetze' => ['12']], $b);
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Atemweg aus der Vorschau') && str_contains($r['text'], 'popup-statisch') && str_contains($r['text'], 'vorschau-punkt')
+        && str_contains($r['kopf']['content-security-policy'] ?? '', "frame-ancestors 'self'") && db_wert('SELECT titel FROM programmpunkt WHERE id = ?', [$ws1]) === 'Atemweg. Plan B.', 'Vorschau eines Punkts: echte Darstellung, einbettbar, nichts gespeichert');
+    pruefe(http_anfrage($basis, 'GET', '/team/programm/punkt-vorschau', $h, [], null, $b)['status'] === 303 && http_anfrage($basis, 'POST', '/team/programm/punkt-vorschau', $h, [], ['titel' => 'ohne CSRF'], $b)['status'] >= 400
+        && http_anfrage($basis, 'POST', '/team/programm/punkt-vorschau', $h, [], ['csrf' => $csrf, 'titel' => 'x'], "$tmp/kekse-niemand.txt")['status'] === 303, 'Vorschau nur per POST mit CSRF und Team-Login');
     // Dozentin anlegen
     $r = http_anfrage($basis, 'POST', '/team/dozierende', $h, [], ['csrf' => $csrf, 'aktion' => 'speichern', 'name' => 'Dr. Erika Test', 'funktion' => 'Oberärztin', 'kurzbio' => 'Kurz.'], $b);
     $dozId = (int)db_wert("SELECT id FROM dozent WHERE name = 'Dr. Erika Test'");
@@ -605,6 +618,7 @@ function http_bereich_programm(array $u): void
     // Ändern, verschieben, verwerfen (VT 01 18:15–18:45, Block 19:30–21:30)
     $r = http_anfrage($basis, 'POST', '/team/programm', $h, [], ['csrf' => $csrf, 'aktion' => 'verschieben', 'art' => 'punkt', 'id' => $vtId, 'beginn' => '18:30'], $b);
     pruefe($r['status'] === 303 && db_wert('SELECT beginn FROM programmpunkt WHERE id = ?', [$vtId]) === '18:30:00' && db_wert('SELECT ende FROM programmpunkt WHERE id = ?', [$vtId]) === '19:00:00', 'Verschieben: neuer Beginn, Dauer bleibt');
+    pruefe(($r['kopf']['location'] ?? '') === '/team/programm?markiert=' . $vtId . '#pg-' . $vtId, 'nach dem Ziehen: Liste mit markiertem Punkt statt Schublade (AP-25)');
     $r = http_anfrage($basis, 'GET', '/team/programm', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'Neue Uhrzeit vorgeschlagen: 18:30–19:00'), 'Meldung nennt neue Uhrzeit von–bis');
     pruefe(str_contains($r['text'], '<span class="st ges">nicht veröffentlicht</span>') && str_contains($r['text'], 'Gespeichert, aber nicht veröffentlicht'), 'geändert markiert');
@@ -1923,6 +1937,19 @@ function http_bereich_ap19(array $u): void
     $r3 = http_anfrage($basis, 'GET', '/team/dozierende?q=xyz', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'role="search"') && str_contains($r['text'], 'Dr. Erika Muster') && !str_contains($r['text'], 'Ben Beispiel') && str_contains($r2['text'], 'Ben Beispiel') && !str_contains($r2['text'], 'Dr. Erika Muster') && str_contains($r3['text'], 'Keine Treffer'),
         'Dozierende: Suche nach Funktion und Name');
+    // AP-25 (E-89): Tabelle, Filter „Unvollständig“, Sortieren, Schublade mit Vorschau
+    $r = http_anfrage($basis, 'GET', '/team/dozierende', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'class="t doz-tabelle"') && str_contains($r['text'], 'Unvollständig <span class="mono">') && str_contains($r['text'], 'class="doz-punkte"') && !str_contains($r['text'], 'class="schublade'),
+        'Dozierende: Tabelle mit Programmpunkten und Filter „Unvollständig“, ohne Schublade');
+    $r = http_anfrage($basis, 'GET', '/team/dozierende?f=offen', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'Ben Beispiel') && str_contains($r['text'], 'aria-current="true">Unvollständig'), 'Filter „Unvollständig“: Ben ohne Foto und Kurzbio');
+    $r = http_anfrage($basis, 'GET', '/team/dozierende?s=punkte', $h, [], null, $b);
+    pruefe(strpos($r['text'], 'Dr. Erika Muster') !== false && strpos($r['text'], 'Dr. Erika Muster') < strpos($r['text'], 'Ben Beispiel') && str_contains($r['text'], 'Programmpunkte ↓'), 'Sortieren nach Zahl der Programmpunkte');
+    $dBen = (int)db_wert("SELECT id FROM dozent WHERE name = 'Ben Beispiel'");
+    $r = http_anfrage($basis, 'GET', '/team/dozierende?id=' . $dBen, $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'class="kasten pg-form schublade"') && str_contains($r['text'], 'data-vorschau="/team/dozierende/vorschau"') && str_contains($r['text'], 'data-zu="/team/dozierende#doz-' . $dBen . '"'), 'Dozierende: Schublade mit Vorschau');
+    $r = http_anfrage($basis, 'POST', '/team/dozierende/vorschau', $h, [], ['csrf' => http_csrf($r['text']), 'id' => $dBen, 'name' => 'Ben aus der Vorschau', 'funktion' => 'Neue Funktion', 'kurzbio' => '<p>Bio</p>'], $b);
+    pruefe($r['status'] === 200 && str_contains($r['text'], '<strong>Ben aus der Vorschau</strong>') && str_contains($r['text'], 'Neue Funktion') && db_wert('SELECT name FROM dozent WHERE id = ?', [$dBen]) === 'Ben Beispiel', 'Vorschau einer Person: wie im Popup, nichts gespeichert');
 
     abschnitt('HTTP: Admin-Rechte je Reihe (AP-19 Unterpunkt 4, T-320)');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
