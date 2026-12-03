@@ -68,7 +68,12 @@
     --schwarz: #000000;
 
     --bg: var(--nachtblau);
-    --fg: var(--weiss);
+    /* Schrift auf Dunkelblau leicht gedämpft (E-90, Variante D): reines Weiß überstrahlte und wirkte unscharf.
+       --fg Titel, Zeiten und alles ausdrücklich Helle; --text Fließtext. --weiss bleibt für Flächen und Markierungen. */
+    --weiss-gedaempft: #EEF2F7;
+    --text-gedaempft: #E4EAF1;
+    --fg: var(--weiss-gedaempft);
+    --text: var(--text-gedaempft);
     --flaeche: var(--blau-800);
     --flaeche2: var(--markenblau);
     --linie: var(--blau-700);
@@ -110,7 +115,7 @@ body.akzent-rot { --akz: var(--rot); }
 /* ==== 3. Grundlagen ================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-text); font-size: 16px; line-height: 1.55; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--f-text); font-size: 16px; line-height: 1.55; }
 a { color: var(--akz); }
 :focus-visible { outline: 2px solid var(--akz); outline-offset: 2px; }
 img { max-width: 100%; }
@@ -169,7 +174,7 @@ html.pg-zieht, html.pg-zieht * { cursor: grabbing !important; user-select: none;
 .konto-raster .va-liste { gap: 0; }
 
 /* ==== 5. Typografie ================================================== */
-.titel { font-family: var(--f-titel); font-weight: 400; text-transform: uppercase; line-height: 1.05; letter-spacing: .005em; text-wrap: balance; margin: 0; hyphens: auto; overflow-wrap: break-word; }
+.titel { color: var(--fg); font-family: var(--f-titel); font-weight: 400; text-transform: uppercase; line-height: 1.05; letter-spacing: .005em; text-wrap: balance; margin: 0; hyphens: auto; overflow-wrap: break-word; }
 .titel em { font-style: normal; color: var(--akz); }
 .kicker { letter-spacing: .08em; font-size: .82rem; color: var(--akz); margin: 0; }
 /* Ü, Ä, Ö im großen Titel ragen über die Zeile: Abstand zum Kicker darüber (Rückmeldung 2026-10-30) */
@@ -179,7 +184,7 @@ html.pg-zieht, html.pg-zieht * { cursor: grabbing !important; user-select: none;
 .etikett, .kicker, .eckdaten dt, .unterkopf, .zettel .zettel-kopf, .kachel .lbl, table.t th,
 table.pg-termine td[data-titel]::before, table.t.karten td[data-label]::before, table.t.karten-immer td[data-label]::before { font-family: var(--f-zwischen); font-weight: 700; text-transform: uppercase; }
 .etikett { letter-spacing: var(--etikett-abstand); font-size: .76rem; color: var(--meta); }
-.zwischen { font-family: var(--f-zwischen); font-weight: 700; font-size: 1.45rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+.zwischen { color: var(--fg); font-family: var(--f-zwischen); font-weight: 700; font-size: 1.45rem; line-height: 1.2; margin: 0; text-wrap: balance; }
 .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
 .meta { color: var(--meta); }
 .klein { font-size: .9rem; }
@@ -712,9 +717,9 @@ dialog.dlg::backdrop { background: var(--backdrop); backdrop-filter: blur(3px); 
 .programm { list-style: none; margin: 0; padding: 0; }
 .pp { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 14px; padding: 14px 0; border-top: 1px solid var(--linie); }
 @media (min-width: 760px) { .pp { grid-template-columns: 80px minmax(0, 1fr); } }
-.pp .zeit { font-family: var(--f-mono); font-size: .95rem; padding-top: 2px; }
+.pp .zeit { color: var(--fg); font-family: var(--f-mono); font-size: .95rem; padding-top: 2px; }
 .pp .zeit small { display: block; color: var(--meta); font-size: .75rem; }
-.pp h3 { margin: 0; font-family: var(--f-titel); font-weight: 400; text-transform: uppercase; font-size: 1.35rem; line-height: 1.15; letter-spacing: .01em; }
+.pp h3 { color: var(--fg); margin: 0; font-family: var(--f-titel); font-weight: 400; text-transform: uppercase; font-size: 1.35rem; line-height: 1.15; letter-spacing: .01em; }
 .pp.pause h3 { font-family: var(--f-zwischen); font-weight: 700; text-transform: none; font-size: 1.12rem; }
 .pp.pause h3 { color: var(--meta); font-weight: 400; }
 .pp .titelzeile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }

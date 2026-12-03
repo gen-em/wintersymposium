@@ -2,6 +2,27 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.5.2] – 2026-12-03
+
+Helle Schrift auf Dunkelblau leicht gedämpft (E-90, Variante D nach Mockup).
+
+### Geändert
+
+- **Schriftfarbe:** Fließtext jetzt #E4EAF1, Titel, Zwischentitel, Uhrzeiten und alle ausdrücklich hellen Elemente (Knöpfe, Felder, Navigation) #EEF2F7 statt reinem Weiß. Reines Weiß auf dem dunklen Blau (Kontrast etwa 16:1) überstrahlte und wirkte auf dem Desktop unscharf. Der Kontrast bleibt weit über den Anforderungen (etwa 14:1). Weiße Flächen und Markierungen (Fokusrahmen, eigene Plätze, Editor-Fläche) bleiben reinweiß.
+- site.css: neue Tokens `--weiss-gedaempft` und `--text-gedaempft`; `--fg` zeigt auf das gedämpfte Weiß, neues `--text` für den Fließtext.
+
+### Doku
+
+- Konzept E-90; Prüfprotokoll T-380 und T-381.
+
+## [1.5.1] – 2026-12-03
+
+Nur Doku: Prüfung von 1.5.0 auf Staging und Produktion.
+
+### Doku
+
+- Prüfprotokoll T-378 (Staging 1.5.0: Programm, Dozierende, Vorschau in drei Breiten) und T-379 (Release 1.5.0 auf Produktion, darin E-88; damit T-375) bestanden. Konzept AP-25: Status.
+
 ## [1.5.0] – 2026-12-03
 
 Programm-Pflege und Dozierende übersichtlicher, mit Vorschau beim Bearbeiten (AP-25, E-89; Programm Variante A, Dozierende Variante B nach Mockups).

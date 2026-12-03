@@ -52,8 +52,9 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-23 | Team-Navigation übersichtlicher (E-85) | 1.3.0 auf Staging geprüft | lokal T-363; Browser Stufe 3 T-364; Staging T-365 | T-366 echtes Handy (Admin, freiwillig) |
 | AP-24 | Personen gruppiert für viele Anmeldungen (E-86); Menüs schließen bei Klick daneben | 1.4.0 auf Staging geprüft | lokal T-367; Browser Stufe 3 T-368; Staging T-369 | T-370 echte Mail an eine falsche Adresse (Admin, freiwillig) |
 | E-87 | Offene Stationen in Lila (ohne AP) | 1.4.1 auf Staging geprüft | lokal T-371; Staging T-372 | – |
-| Release 1.4.2, E-88 | Produktion 1.4.2; Versionsangabe an CSS und JavaScript | 1.4.2 auf Produktion; E-88 umgesetzt, PR offen | T-373 (Produktion 1.4.2), lokal T-374 | T-375 Produktion nach dem Release 1.4.3 (Claude) |
-| AP-25 | Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten (E-89) | umgesetzt, PR offen | lokal T-376; Browser T-377 | T-378 Staging (Claude nach dem Merge); T-379 Produktion mit 1.4.3 (Claude nach dem Release) |
+| Release 1.4.2, E-88 | Produktion 1.4.2; Versionsangabe an CSS und JavaScript | E-88 mit 1.5.0 auf Produktion | T-373 (Produktion 1.4.2), lokal T-374, Produktion T-375 | – |
+| AP-25 | Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten (E-89) | 1.5.0 auf Staging und Produktion geprüft | lokal T-376; Browser T-377; Staging T-378; Produktion T-379 | – |
+| E-90 | Helle Schrift auf Dunkelblau gedämpft (ohne AP) | umgesetzt, PR offen | lokal T-380 | T-381 Staging und Produktion (Claude nach Merge bzw. Release); Eindruck am eigenen Bildschirm (Admin) |
 
 ## Wie geprüft wird
 
@@ -1225,10 +1226,11 @@ Nichts.
 |---|---|---|---|---|---|
 | T-373 | 2026-12-02 | claude-dev | bestanden mit Befund | Vorher auf main (1.4.2): Stufe 3 **10096 ok, 0 Fehler** (Chromium 3368, Firefox 3360, WebKit 3368), `lauf.php` 1396 ok; keine Migrationen seit v1.2.1, `config.php` unverändert; R-10 im Diff sauber (nur Platzhalter). Release v1.4.2 durch den Admin, Lauf „Auslieferung“ grün (Prüfung und Abgleich). Produktion ohne Anmeldung: Startseite, Anmeldung, Impressum, Datenschutz 200 in 0,6–1,0 s; `/team` 303 zum Login; `/health` ohne Token 404; Linkvorschau (og:title, og:description, og:url); offene Stationen lila gestreift, Etikett lila (1440 und 390 px, keine Konsolenfehler, kein seitliches Scrollen) | **Befund:** `site.css` mit 30 Tagen, `basis.js` mit 7 Tagen Speicherdauer und ohne Versionsangabe eingebunden – wer Produktion vorher geöffnet hatte, sah die alte Gestaltung → E-88. Hinweis: Produktion ist für Suchmaschinen noch gesperrt (noindex, robots.txt „Disallow: /“, sitemap.xml 404); der Schalter steht unter System → Technik (Checkliste Anmeldestart), dem Admin gemeldet |
 | T-374 | 2026-12-02 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1399 ok, 0 Fehler (vorher 1396; 3 neue HTTP-Prüfungen). Stufe 3: Chromium 3368 ok, WebKit 3368 ok, Firefox 3359 ok und 1 Fehler („Vorschau folgt dem Tippen“); nach der Korrektur der Prüfung Teilwiederholung nur Firefox (E-73) → **10088 ok, 0 Fehler** (Chromium 3368, Firefox 3352, WebKit 3368) | Firefox-Fehler zum zweiten Mal in vier Läufen; nachgestellt mit eigenem Skript (Firefox, Verwaltung → Startseite, Tippen unter Last mit 250 gleichzeitigen Anfragen): 3 von 3 nach 12 s ohne neuen Titel, mit 90 s Frist 3 von 3 nach 14 s richtig – die Vorschau hängt nicht, der eingebaute Server arbeitet nacheinander. Prüfung wartet jetzt bis 30 s auf den getippten Titel; startseite.js unverändert |
+| T-375 | 2026-12-03 | claude-dev | bestanden | Mit dem Release 1.5.0 auf Produktion (E-88 und AP-25 zusammen, Admin 2026-12-03): siehe T-379 | – |
 
 ### Noch zu prüfen
 
-1. **Claude nach dem Release 1.4.3** (T-375): Produktion ohne Anmeldung.
+Nichts (T-375 mit dem Release 1.5.0 erledigt, siehe T-379).
 
 ## AP-25 Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten (E-89)
 
@@ -1247,8 +1249,29 @@ Nichts.
 |---|---|---|---|---|---|
 | T-376 | 2026-12-03 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1422 ok, 0 Fehler (vorher 1399; Bereich `programm_pflege` 14, HTTP 9 neu) | – |
 | T-377 | 2026-12-03 | claude-dev | bestanden | Stufe 2 vorab (`WS_SEITEN=team-programm,team-dozierende,team-komponenten,start`, Chromium) → 553 ok, 0 Fehler; Stufe 3: `node tools/browser/durchlauf.js` → **10168 ok, 0 Fehler** (Chromium 3392, Firefox 3384, WebKit 3392). Fotos angesehen (Programm in drei Breiten, Schublade mit Vorschau, Dozierende Tabelle und Schublade) | erster Stufe-2-Lauf brach ab (Weiterleitung nach dem Ziehen öffnete die Schublade über der Liste) – behoben, siehe Konzept AP-25 |
+| T-378 | 2026-12-03 | claude-dev | bestanden | Staging 1.5.0 mit dem Testkonto Admin (Zugangsdaten aus `SYMPOSIUM_ADMIN_*`), Chromium in 1440, 768 und 390 px, nichts gespeichert: 25 Prüfungen ok. Programm-Spalten je Breite, kein seitliches Scrollen, Schublade mit Vorschau (Zeitraster und Popup), Vorschau folgt dem Tippen, Escape schließt ohne Speichern; Dozierende-Tabelle, Filter „Unvollständig“, Sortieren nach Programmpunkten, Vorschau folgt dem Tippen; Assets mit `?v=1.5.0`; keine Konsolenfehler | Erster Durchgang meldete auf dem Desktop „Vorschau folgt dem Tippen“ rot: Das Prüfskript wartete auf den Titel in der Handy-Liste, die dort ausgeblendet ist. Am Popup nachgeprüft grün, Foto zeigt den getippten Titel in Zeitraster und Popup |
+| T-379 | 2026-12-03 | claude-dev | bestanden | Release `v1.5.0` durch den Admin, Lauf „Auslieferung v1.5.0“ grün. Produktion ohne Anmeldung: Startseite, Anmeldung, Impressum, Datenschutz, Newsletter 200 in 0,7–1,0 s; `/team` 303, `/health` ohne Token 404; Linkvorschau (og:title); CSS, Skripte und Logo mit `?v=1.5.0` eingebunden und ausgeliefert (200, neue Regeln in `site.css` vorhanden, Speicherdauer weiter 30 Tage – durch die Versionsangabe ohne Wirkung); offene Stationen lila (1440 und 390 px, keine Konsolenfehler, kein seitliches Scrollen) | Damit ist auch T-375 (E-88 auf Produktion) erledigt; Produktion weiter für Suchmaschinen gesperrt (Schalter beim Admin, Checkliste Anmeldestart) |
 
 ### Noch zu prüfen
 
-1. **Claude nach dem Merge** (T-378): Staging mit den Testkonten.
-2. **Claude nach dem Release** (T-379): Produktion ohne Anmeldung.
+Nichts.
+
+## E-90 Helle Schrift auf Dunkelblau gedämpft (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-380, ap: E-90, was: "Farben", wie: "lauf.php (Tokens, Klassen); Browser Stufe 3 (CSS-Grundlagen: Textfarbe jeder Seite); Fotos ansehen: Startseite, Programm, Team-Seiten, Dialoge, Editor-Fläche (dunkle Schrift auf Weiß unverändert)"}
+- {id: T-381, ap: E-90, was: "Staging und Produktion", wie: "Claude nach dem Merge bzw. Release ohne Anmeldung: berechnete Farben von Fließtext und Titel, Kontrast; Admin: Eindruck am eigenen Bildschirm"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-380 | 2026-12-03 | claude-dev | bestanden | `php tools/tests/lauf.php` (ohne Datenbank) → 117 ok. Stufe 3: Chromium 3392 ok, WebKit 3392 ok, Firefox 1 Fehler („Vorschau folgt dem Tippen“, Startseite); nach Korrektur der Prüfungen Teilwiederholung nur Firefox (E-73), zuletzt **10160 ok, 0 Fehler** (Chromium 3392, Firefox 3376, WebKit 3392). Fotos angesehen (Startseite: Fließtext gedämpft, Titel und Zeiten heller, Lila und Rot unverändert) | **Ursache des wiederkehrenden Firefox-Fehlers gefunden:** Mit einer Diagnose im Durchlauf (iframe-Inhalt und Foto bei Abweichung) zeigte sich, dass die Vorschau den getippten Titel richtig anzeigte; Firefox tauscht beim Neuladen das Dokument im iframe aus, und ein Lesen in diesem Moment brach ab. Nur nach Chromium im selben Lauf (2 von 2 Läufen „Chromium, dann Firefox“ nachgestellt: 1 Fehler). Die Prüfungen lesen jetzt wiederholt bis 30 s (Helfer `imRahmen()` für die Vorschauen von Programm und Dozierenden, wo derselbe Fehler in der ersten Teilwiederholung auftrat); danach 2 von 2 Läufen „Chromium, dann Firefox“ grün. Seite und startseite.js unverändert; die frühere Erklärung „langsamer Testserver“ (T-374) war nicht die Ursache |
+
+### Noch zu prüfen
+
+1. **Claude nach dem Merge** (T-381): Staging ohne Anmeldung.
+2. **Admin:** Eindruck am eigenen Bildschirm nach dem Release.

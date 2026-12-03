@@ -227,6 +227,19 @@ async function ausloggen(p) {
   await Promise.all([p.waitForNavigation(), p.click('.nav-gross .person-ab')]);
 }
 
+/**
+ * Wartet, bis im iframe ein Element mit dem Text steht (Vorschauen, AP-25, E-90). Beim Neuladen tauscht Firefox
+ * das Dokument im iframe aus; eine Abfrage in diesem Moment bricht ab – dann einfach weiter abfragen.
+ */
+async function imRahmen(p, rahmen, auswahl, text, ms = 30000) {
+  for (const bis = Date.now() + ms; Date.now() < bis;) {
+    const n = await p.frameLocator(rahmen).locator(auswahl).filter({ hasText: text }).count().catch(() => 0);
+    if (n > 0) return true;
+    await p.waitForTimeout(300);
+  }
+  return false;
+}
+
 /** Am Griff ziehen und über dem Ziel loslassen (Anteil = Höhe in der Zielzeile); waehrend() prüft die Anzeige vor dem Loslassen. */
 async function ziehen(p, griff, ziel, anteil, waehrend) {
   const g = await griff.boundingBox();
@@ -941,9 +954,8 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         await p.click('.pg-link:has-text("Atemweg")');
         await p.waitForLoadState('load');
         // AP-25: Bearbeiten in der Schublade, darunter die Vorschau mit dem Code der Startseite
-        const vf = p.frameLocator('iframe[name="pg-vorschau"]');
-        const vorschauDa = await vf.locator('.popup-statisch .titel').filter({ hasText: 'Atemweg' }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
-        notiere(engine, breite, 'team-programm-workshop', 'Schublade mit Vorschau (Block und Popup)', await p.isVisible('.schublade.breit #pg-formular') && vorschauDa && await vf.locator('.wsblock').count() === 1);
+        const vorschauDa = await imRahmen(p, 'iframe[name="pg-vorschau"]', '.popup-statisch .titel', 'Atemweg');
+        notiere(engine, breite, 'team-programm-workshop', 'Schublade mit Vorschau (Block und Popup)', await p.isVisible('.schublade.breit #pg-formular') && vorschauDa && await imRahmen(p, 'iframe[name="pg-vorschau"]', '.wsblock', 'Workshops und offene Stationen'));
         await pruefeSeite(p, fehler, engine, breite, 'team-programm-workshop', null);
         const vorher = await p.locator('#pg-termine tr').count();
         await p.click('#pg-termin-neu');
@@ -959,7 +971,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         await pruefeSeite(p, fehler, engine, breite, 'team-dozierende', basis + '/team/dozierende?id=1');
         // AP-25: Dozierende in der Schublade mit Vorschau, die dem Tippen folgt
         await p.fill('#d-funktion', 'Funktion ' + breite);
-        notiere(engine, breite, 'team-dozierende', 'Vorschau folgt dem Tippen', await p.frameLocator('iframe[name="doz-vorschau"]').locator('.doz').filter({ hasText: 'Funktion ' + breite }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false));
+        notiere(engine, breite, 'team-dozierende', 'Vorschau folgt dem Tippen', await imRahmen(p, 'iframe[name="doz-vorschau"]', '.doz', 'Funktion ' + breite));
         await pruefeSeite(p, fehler, engine, breite, 'team-dozierende-liste', basis + '/team/dozierende');
         notiere(engine, breite, 'team-dozierende-liste', 'Tabelle mit Programmpunkten', await p.locator('table.doz-tabelle tbody tr').count() >= 2 && await p.locator('.doz-punkte .format').count() >= 3);
         await pruefeSeite(p, fehler, engine, breite, 'team-programm-vorschau', basis + '/team/programm/vorschau');
@@ -970,7 +982,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       await p.selectOption('#pg-typ', 'pause');
       notiere(engine, 'desktop-breit', 'team-programm', 'Typwechsel blendet Felder aus', !await p.isVisible('#pg-kuerzel') && !await p.isVisible('#pg-bring'));
       await p.fill('#pg-titel', 'Pause ' + engine);
-      notiere(engine, 'desktop-breit', 'team-programm', 'Vorschau folgt dem Tippen (neuer Punkt)', await p.frameLocator('iframe[name="pg-vorschau"]').locator('.pp').filter({ hasText: 'Pause ' + engine }).waitFor({ timeout: 20000 }).then(() => true).catch(() => false));
+      notiere(engine, 'desktop-breit', 'team-programm', 'Vorschau folgt dem Tippen (neuer Punkt)', await imRahmen(p, 'iframe[name="pg-vorschau"]', '.pp', 'Pause ' + engine));
       await p.click('#pg-formular button[type=submit]');
       await p.waitForLoadState('load');
       // Nach dem Speichern bleibt die Schublade offen (wie bei Personen); zum Ziehen zurück zur Liste
@@ -1120,12 +1132,27 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         await p.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
         await p.keyboard.type('Kurzer Testtitel');
       });
-      // Tippen lädt die Vorschau mehrmals neu; der eingebaute PHP-Server arbeitet nacheinander und brauchte unter
-      // Last bis 14 s (Firefox, Messung 2026-12-02). Daher auf den getippten Titel warten statt fest 8 s zu lesen.
-      await vorschauH1().filter({ hasText: 'Kurzer Testtitel' }).waitFor({ timeout: 30000 }).catch(() => {});
-      // Bei Abweichung festhalten, was das iframe zeigt (statt abzubrechen)
-      const vorschauText = await vorschauH1().textContent({ timeout: 8000 }).catch(async () => 'kein Titel; iframe: ' + await p.evaluate(() => { const f = document.querySelector('iframe.vorschau-frame'); const d = f && f.contentDocument; return d ? (d.location.href + ' | ' + (d.body ? d.body.innerText.slice(0, 160) : 'ohne body')) : 'kein Dokument'; }));
+      // Tippen lädt die Vorschau mehrmals neu; Firefox tauscht dabei das Dokument im iframe aus. Ein Lesen in
+      // diesem Moment bricht ab (so meldete die Prüfung „kein Titel“, obwohl die Vorschau kurz danach stimmte –
+      // Diagnose 2026-12-03). Daher bis 30 s wiederholt lesen, bis der getippte Titel dasteht.
+      let vorschauText = '';
+      for (const bis = Date.now() + 30000; Date.now() < bis;) {
+        vorschauText = await vorschauH1().textContent({ timeout: 2000 }).catch(() => '');
+        if (vorschauText.trim() === 'Kurzer Testtitel') break;
+        await p.waitForTimeout(300);
+      }
+      if (vorschauText.trim() === '') {
+        // Bei Abweichung festhalten, was das iframe zeigt (statt abzubrechen)
+        vorschauText = 'kein Titel; iframe: ' + await p.evaluate(() => { const f = document.querySelector('iframe.vorschau-frame'); const d = f && f.contentDocument; return d ? (d.location.href + ' | ' + (d.body ? d.body.innerText.slice(0, 160) : 'ohne body')) : 'kein Dokument'; });
+      }
       notiere(engine, 'desktop-breit', 'team-startseite', 'Vorschau folgt dem Tippen', vorschauText.trim() === 'Kurzer Testtitel', vorschauText.trim());
+      // Zur Fehlersuche (Firefox, E-90): bei Abweichung Inhalt und Foto des iframe festhalten
+      if (vorschauText.trim() !== 'Kurzer Testtitel') {
+        const diag = await p.evaluate(() => { const f = document.querySelector('iframe.vorschau-frame'); const d = f && f.contentDocument;
+          return { feld: (document.querySelector('#start_titel-feld') || {}).innerHTML, wert: (document.querySelector('#start_titel') || {}).value, laden: d ? d.readyState : '-', html: d ? d.documentElement.outerHTML : '' }; });
+        fs.writeFileSync(path.join(AUS, `${engine}-vorschau-diag.json`), JSON.stringify(diag, null, 1));
+        await p.screenshot({ path: path.join(AUS, `${engine}-vorschau-diag.png`), fullPage: true });
+      }
       await titel.press('End');
       for (let i = 0; i < 9; i++) await p.keyboard.press('Shift+ArrowLeft');
       await leiste.locator('[data-befehl=lila]').click();
