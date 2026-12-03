@@ -1246,7 +1246,7 @@ Nichts.
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
 | T-376 | 2026-12-03 | claude-dev | bestanden | `php tools/tests/lauf.php` → 1422 ok, 0 Fehler (vorher 1399; Bereich `programm_pflege` 14, HTTP 9 neu) | – |
-| T-377 | 2026-12-03 | claude-dev | läuft | Stufe 2 vorab (`WS_SEITEN=team-programm,team-dozierende,team-komponenten,start`, Chromium) → 553 ok, 0 Fehler; Stufe 3 läuft | erster Stufe-2-Lauf brach ab (Weiterleitung nach dem Ziehen öffnete die Schublade über der Liste) – behoben, siehe Konzept AP-25 |
+| T-377 | 2026-12-03 | claude-dev | bestanden | Stufe 2 vorab (`WS_SEITEN=team-programm,team-dozierende,team-komponenten,start`, Chromium) → 553 ok, 0 Fehler; Stufe 3: `node tools/browser/durchlauf.js` → **10168 ok, 0 Fehler** (Chromium 3392, Firefox 3384, WebKit 3392). Fotos angesehen (Programm in drei Breiten, Schublade mit Vorschau, Dozierende Tabelle und Schublade) | erster Stufe-2-Lauf brach ab (Weiterleitung nach dem Ziehen öffnete die Schublade über der Liste) – behoben, siehe Konzept AP-25 |
 
 ### Noch zu prüfen
 
