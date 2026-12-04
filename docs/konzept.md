@@ -1528,7 +1528,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
 - [ ] Backup der Datenbank eingerichtet und Wiederherstellung einmal geprüft
 - [ ] Testdaten gelöscht
 - [ ] Zustellbarkeit auf Produktion: Testanmeldung mit der Adresse von mail-tester.com (SPF, DKIM, DMARC „pass“, gute Note), Testanmeldung danach löschen (E-76 (5))
-- [ ] Suchmaschinen unter Betrieb → Betrieb erlaubt (Schalter, E-76 (3)); danach `/robots.txt` und `/sitemap.xml` ansehen und die Seite in der Google Search Console anmelden (E-78)
+- [x] Suchmaschinen unter Betrieb → Betrieb erlaubt (Schalter, E-76 (3)); danach `/robots.txt` und `/sitemap.xml` ansehen und die Seite in der Google Search Console anmelden (E-78) – erledigt 2026-12-03: Schalter an, robots.txt und Sitemap geprüft (Claude), Search Console als Domain-Property per DNS-TXT bestätigt, Sitemap eingereicht, Status „Erfolgreich“ (Admin); ebenso Bing Webmaster Tools (Bestätigung per CNAME, Sitemap eingereicht; Bing speist auch die Websuche von ChatGPT und Copilot)
 - [ ] Linkvorschau der Startseite in WhatsApp und Signal ansehen (E-78)
 
 ## 10. Spätere Ausbaustufen
@@ -1543,6 +1543,8 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-04 | Checkliste Anmeldestart: Bing Webmaster Tools ergänzt und erledigt. |
+| 2026-12-03 | Checkliste Anmeldestart: Suchmaschinen und Search Console erledigt. |
 | 2026-12-03 | E-90 mit Release 1.5.2 auf Staging und Produktion geprüft (T-381). |
 | 2026-12-03 | E-90 (helle Schrift auf Dunkelblau gedämpft, Variante D, ohne AP). |
 | 2026-12-03 | E-89 (Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten), AP-25. |
