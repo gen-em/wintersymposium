@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.6.1] – 2026-12-04
+
+Nur Doku: Prüfung von 1.6.0 auf Staging.
+
+### Doku
+
+- Prüfprotokoll T-384 (E-91 auf Staging: strukturierte Daten, Teilnahmebeitrag, Hinweis bei fehlendem Ort) bestanden; Produktion folgt nach dem Release.
+
 ## [1.6.0] – 2026-12-04
 
 Strukturierte Daten für Google vervollständigt (E-91), nach einer Meldung der Google Search Console.

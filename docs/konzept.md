@@ -1544,6 +1544,7 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-04 | E-91 mit 1.6.0 auf Staging geprüft (T-384). |
 | 2026-12-04 | E-91 (strukturierte Daten für Google: Hinweis bei fehlendem Ort, Teilnahmebeitrag, Vortragende; ohne AP). |
 | 2026-12-04 | Checkliste Anmeldestart: Bing Webmaster Tools ergänzt und erledigt. |
 | 2026-12-03 | Checkliste Anmeldestart: Suchmaschinen und Search Console erledigt. |
