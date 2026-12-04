@@ -152,6 +152,9 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
     <?php else: ?>
     <p>Auf <?= umgebung() === 'staging' ? 'Staging' : 'der Entwicklung' ?> tragen alle Seiten „noindex“. Den Schalter gibt es nur auf Produktion.</p>
     <?php endif; ?>
+    <?php foreach (vorschau_ohne_ort() as $ohneId => $ohneOrt): ?>
+    <p class="meldung fehler">Ohne Ort zeigt Google „<?= e($ohneOrt) ?>“ nicht als Veranstaltung an. Ort eintragen unter <a href="/team/einstellungen?va=<?= $ohneId ?>#veranstaltung">Einstellungen → Veranstaltung</a>.</p>
+    <?php endforeach; ?>
 </div>
 
 <div class="team-raster abstand-oben">

@@ -115,6 +115,7 @@ $formular = function (string $g, string $hilfe) use ($eingabe, $fehler, $konto):
             'zeit' => ['typ' => 'time', 'attr' => ['step' => 60]],
             'zeitpunkt' => ['typ' => 'datetime-local', 'attr' => ['step' => 60]],
             'zahl' => ['typ' => 'zahl', 'attr' => ['inputmode' => 'numeric', 'min' => (int)$d['min'], 'max' => (int)$d['max']]],
+            'betrag' => ['attr' => ['inputmode' => 'decimal', 'maxlength' => 9]],
             'auswahl' => ['typ' => 'auswahl', 'optionen' => $d['optionen']],
             'liste' => ['typ' => 'textarea', 'klasse' => 'breit', 'attr' => ['rows' => 7]],
             default => ['attr' => ['maxlength' => (int)$d['max']]],

@@ -46,6 +46,44 @@ function test_vorschau(): void
     pruefe(is_array($d) && $d['@type'] === 'EducationEvent' && $d['name'] === vorschau_va_titel() && $d['location']['name'] === 'Kempten, Hörsaal 1', 'Event mit Name und Ort');
     pruefe(isset($d['startDate']) && preg_match('/^' . va('veranstaltung_datum') . 'T18:00:00\+0[12]:00$/', $d['startDate']) === 1 && isset($d['endDate']), 'Beginn mit Zeitzone, Ende vorhanden');
     pruefe(($d['offers']['url'] ?? '') === url('/anmelden') && ($d['offers']['availability'] ?? '') === 'https://schema.org/InStock', 'Anmeldung offen: Angebot mit Anmeldelink');
+    pruefe(!isset($d['offers']['price']) && !isset($d['offers']['priceCurrency']), 'ohne Teilnahmebeitrag: kein Preis');
+    $doz = vorschau_vortragende();
+    pruefe($doz !== [] && count($doz) === count(array_unique($doz)) && array_column($d['performer'] ?? [], 'name') === $doz && ($d['performer'][0]['@type'] ?? '') === 'Person',
+        'Vortragende: Dozierende des veröffentlichten Programms, je Name einmal (E-91)');
+    pruefe(in_array('Dr. Erika Muster', $doz, true) && in_array('Ben Beispiel', $doz, true), 'Vortragende mit Namen aus dem Beispielprogramm');
+
+    abschnitt('Teilnahmebeitrag (E-91)');
+    $gut = [];
+    foreach (VA_KATALOG as $k => $_) {
+        $gut[$k] = va_formularwert($k);
+    }
+    $pr = fn(string $roh) => va_pruefen(['veranstaltung_beitrag' => $roh] + $gut);
+    foreach ([['0', '0'], ['0,00', '0'], ['12,5', '12.50'], ['12.50', '12.50'], ['15', '15'], ['', '']] as [$roh, $soll]) {
+        $r = $pr($roh);
+        pruefe(!isset($r['fehler']['veranstaltung_beitrag']) && $r['werte']['veranstaltung_beitrag'] === $soll, "Beitrag „{$roh}“ → „{$soll}“");
+    }
+    foreach (['abc', '-5', '1,234', '10000', '12 €'] as $roh) {
+        pruefe(isset($pr($roh)['fehler']['veranstaltung_beitrag']), "Beitrag „{$roh}“ abgelehnt");
+    }
+    va_speichern(['veranstaltung_beitrag' => '0'], $f['betreiber']);
+    va_zwischenspeicher_leeren();
+    preg_match('#<script type="application/ld\+json">(.*)</script>#s', vorschau_event_json(), $m);
+    $d = json_decode($m[1] ?? '', true);
+    pruefe(($d['offers']['price'] ?? null) === '0' && ($d['offers']['priceCurrency'] ?? '') === 'EUR' && va_beitrag_text() === 'kostenlos', 'Beitrag 0: Preis 0 EUR, Übersicht „kostenlos“');
+    va_speichern(['veranstaltung_beitrag' => '12.50'], $f['betreiber']);
+    va_zwischenspeicher_leeren();
+    preg_match('#<script type="application/ld\+json">(.*)</script>#s', vorschau_event_json(), $m);
+    $d = json_decode($m[1] ?? '', true);
+    pruefe(($d['offers']['price'] ?? null) === '12.50' && va_beitrag_text() === '12,50 €' && va_formularwert('veranstaltung_beitrag') === '12,50', 'Beitrag 12,50: Preis „12.50“, Anzeige und Formular mit Komma');
+
+    abschnitt('Veranstaltungen ohne Ort (E-91)');
+    pruefe(!isset(vorschau_ohne_ort()[va_id()]), 'mit Ort: kein Hinweis');
+    va_speichern(['veranstaltung_ort' => ''], $f['betreiber']);
+    va_zwischenspeicher_leeren();
+    $ohne = vorschau_ohne_ort();
+    pruefe(isset($ohne[va_id()]) && str_contains($ohne[va_id()], '(/' . va_zeile()['kuerzel'] . ')'), 'ohne Ort: Hinweis mit Name und Kürzel');
+    preg_match('#<script type="application/ld\+json">(.*)</script>#s', vorschau_event_json(), $m);
+    pruefe(!isset(json_decode($m[1] ?? '', true)['location']), 'ohne Ort: keine location in den Daten');
     va_speichern(['veranstaltung_ort' => '</script><script>alert(1)</script>'], $f['betreiber']);
     va_zwischenspeicher_leeren();
     pruefe(!str_contains(vorschau_event_json(), '</script><script>'), 'Ort mit </script> kann den Block nicht verlassen');

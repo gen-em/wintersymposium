@@ -2,6 +2,24 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.6.0] – 2026-12-04
+
+Strukturierte Daten für Google vervollständigt (E-91), nach einer Meldung der Google Search Console.
+
+### Neu
+
+- **Teilnahmebeitrag (Euro)** in den Einstellungen der Veranstaltung (Grunddaten): leer = keine Angabe, 0 = kostenlos, z. B. 12,50. Wird Suchmaschinen als Preis in EUR gemeldet und in der Übersicht der Einstellungen gezeigt. Neuer Einstellungs-Typ `betrag`.
+- **Vortragende:** Die Startseite meldet Suchmaschinen die Namen der Dozierenden im veröffentlichten Programm (je Name einmal).
+- **Hinweis bei fehlendem Ort:** System → Technik, Kasten „Suchmaschinen“, nennt jede öffentliche Veranstaltung ohne Ort (Google zeigt sie sonst nicht als Veranstaltung an) und verlinkt ihre Einstellungen.
+
+### Geändert
+
+- Hilfetext am Feld „Ort“: am besten mit Adresse; ohne Ort keine Anzeige als Veranstaltung bei Google.
+
+### Doku
+
+- Konzept E-91; Prüfprotokoll T-382 bis T-384; betrieb.md (Einstellungen, Linkvorschau und Suchmaschinen-Angaben).
+
 ## [1.5.4] – 2026-12-03
 
 Nur Doku: Suchmaschinen, Google Search Console und Bing Webmaster Tools erledigt.
