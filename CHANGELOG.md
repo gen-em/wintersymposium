@@ -4,11 +4,11 @@ Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://sem
 
 ## [1.5.4] – 2026-12-03
 
-Nur Doku: Suchmaschinen und Search Console erledigt.
+Nur Doku: Suchmaschinen, Google Search Console und Bing Webmaster Tools erledigt.
 
 ### Doku
 
-- Konzept: Checkliste Anmeldestart, Punkt Suchmaschinen abgehakt. Prüfprotokoll AP-21 „Noch zu prüfen“ 3 erledigt. betrieb.md: Search Console als Domain-Property per DNS-TXT, Sitemap mit vollständiger Adresse.
+- Konzept: Checkliste Anmeldestart, Punkt Suchmaschinen abgehakt. Prüfprotokoll AP-21 „Noch zu prüfen“ 3 erledigt. betrieb.md: Search Console als Domain-Property per DNS-TXT, Sitemap mit vollständiger Adresse; Bing Webmaster Tools (CNAME oder Import), Hinweis zu KI-Suchen.
 
 ## [1.5.3] – 2026-12-03
 
