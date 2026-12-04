@@ -43,7 +43,8 @@ const VA_GRUPPEN = [
 
 /**
  * typ: datum (Y-m-d), zeit (H:i), zeitpunkt (Ortszeit-Eingabe, UTC gespeichert),
- *      zahl (min/max), text (max), auswahl (optionen), liste (Zeilen)
+ *      zahl (min/max), betrag (Euro, bis zwei Nachkommastellen, max; gespeichert „12.5“ → „12.50“),
+ *      text (max), auswahl (optionen), liste (Zeilen)
  */
 const VA_KATALOG = [
     'veranstaltung_kurz' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Kurzname', 'start' => 'Wintersymposium', 'max' => 40, 'hilfe' => 'In Mails, Kopfzeilen und Seitentiteln, z. B. „Wintersymposium“ oder „Journal Club“. Leer: „Wintersymposium“.'],
@@ -53,7 +54,8 @@ const VA_KATALOG = [
     'veranstaltung_datum' => ['gruppe' => 'veranstaltung', 'typ' => 'datum', 'titel' => 'Datum', 'start' => '2027-01-20', 'pflicht' => true],
     'veranstaltung_beginn' => ['gruppe' => 'veranstaltung', 'typ' => 'zeit', 'titel' => 'Beginn', 'start' => '18:00'],
     'veranstaltung_ende' => ['gruppe' => 'veranstaltung', 'typ' => 'zeit', 'titel' => 'Ende', 'start' => '22:00'],
-    'veranstaltung_ort' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Ort', 'start' => '', 'max' => 200, 'hilfe' => 'Leer: Ort erscheint nicht auf der Startseite.'],
+    'veranstaltung_ort' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Ort', 'start' => '', 'max' => 200, 'hilfe' => 'Am besten mit Adresse, z. B. „Hörsaal 1, Musterstraße 1, 87435 Kempten“. Leer: Ort erscheint nicht auf der Startseite, und Google zeigt die Veranstaltung nicht als Veranstaltung an (E-91).'],
+    'veranstaltung_beitrag' => ['gruppe' => 'veranstaltung', 'typ' => 'betrag', 'titel' => 'Teilnahmebeitrag (Euro)', 'start' => '', 'max' => 9999, 'hilfe' => 'Für Suchmaschinen (Preis der Veranstaltung, E-91). 0 = kostenlos, leer = keine Angabe. Der Aufkleber „Kostenlos“ auf der Startseite ist ein eigener Text.'],
     'veranstaltung_kapazitaet' => ['gruppe' => 'veranstaltung', 'typ' => 'zahl', 'titel' => 'Gesamtkapazität (Personen)', 'start' => '240', 'min' => 0, 'max' => 10000, 'hilfe' => '0 = unbegrenzt. Bestimmt „Freie Plätze“ auf der Startseite.'],
     'cme_anzeige' => ['gruppe' => 'cme', 'typ' => 'text', 'titel' => 'Anzeige in den Eckdaten', 'start' => 'Punkte beantragt', 'max' => 60, 'hilfe' => 'z. B. „Punkte beantragt“ oder „4 CME-Punkte“. Leer: CME erscheint nicht in den Eckdaten.'],
     'cme_punkte' => ['gruppe' => 'cme', 'typ' => 'zahl', 'titel' => 'Punkte', 'start' => '', 'min' => 0, 'max' => 50, 'leer_erlaubt' => true],
@@ -414,7 +416,28 @@ function va_formularwert(string $schluessel, ?string $gespeichert = null): strin
     if (VA_KATALOG[$schluessel]['typ'] === 'zeitpunkt' && $w !== '') {
         return zeit_lokal($w, 'Y-m-d\TH:i');
     }
+    if (VA_KATALOG[$schluessel]['typ'] === 'betrag') {
+        return str_replace('.', ',', $w);
+    }
     return $w;
+}
+
+/** Betrag in Speicherform: ganze Euro ohne Nachkommastellen („12“), sonst mit zwei („12.50“). */
+function va_betrag_speicherform(string $b): string
+{
+    $cent = (int)round((float)$b * 100);
+    return $cent % 100 === 0 ? (string)intdiv($cent, 100) : sprintf('%d.%02d', intdiv($cent, 100), $cent % 100);
+}
+
+/** Teilnahmebeitrag zum Anzeigen: „kostenlos“, „12,50 €“ oder „–“ (keine Angabe). */
+function va_beitrag_text(): string
+{
+    $b = va('veranstaltung_beitrag');
+    return match (true) {
+        $b === '' => '–',
+        (float)$b == 0.0 => 'kostenlos',
+        default => str_replace('.', ',', $b) . ' €',
+    };
 }
 
 /**
@@ -461,6 +484,14 @@ function va_pruefen(array $eingabe): array
                     $fehler[$k] = "„{$titel}“: bitte eine ganze Zahl von {$d['min']} bis {$d['max']} angeben.";
                 } else {
                     $roh = (string)(int)$roh;
+                }
+                break;
+            case 'betrag':
+                $b = str_replace(',', '.', $roh);
+                if (preg_match('/^\d{1,6}(\.\d{1,2})?$/', $b) !== 1 || (float)$b > $d['max']) {
+                    $fehler[$k] = "„{$titel}“: bitte einen Betrag wie 0 oder 12,50 angeben (höchstens {$d['max']}).";
+                } else {
+                    $roh = va_betrag_speicherform($b);
                 }
                 break;
             case 'text':
@@ -607,6 +638,7 @@ function va_zusammenfassung(string $gruppe): array
             ['Kurz', va_kurz() . ' · ' . (VA_ARTEN[va('veranstaltung_art')] ?? VA_ARTEN['symposium'])],
             ['Wann', (va('veranstaltung_datum') !== '' ? tag_text(va('veranstaltung_datum')) : '–') . (va('veranstaltung_beginn') !== '' ? ' · ' . va('veranstaltung_beginn') . (va('veranstaltung_ende') !== '' ? '–' . va('veranstaltung_ende') : '') : '')],
             ['Wo', $w('veranstaltung_ort')],
+            ['Beitrag', va_beitrag_text()],
             ['Plätze', va_zahl('veranstaltung_kapazitaet') > 0 ? (string)va_zahl('veranstaltung_kapazitaet') : 'ohne Grenze'],
             ['Adresse', '/' . (va_zeile()['kuerzel'] ?? '')],
         ],

@@ -181,16 +181,54 @@ function vorschau_event_json(): string
     if (va('veranstaltung_ort') !== '') {
         $event['location'] = ['@type' => 'Place', 'name' => va('veranstaltung_ort'), 'address' => va('veranstaltung_ort')];
     }
-    // Anmeldung: Link und Zeitraum; kostenlos ist hier nicht festgelegt, daher kein Preis
+    // Vortragende: Dozierende im veröffentlichten Programm, je Name einmal (E-91)
+    $performer = vorschau_vortragende();
+    if ($performer !== []) {
+        $event['performer'] = array_map(fn($n) => ['@type' => 'Person', 'name' => $n], $performer);
+    }
+    // Anmeldung: Link und Zeitraum; Preis nur mit eingetragenem Teilnahmebeitrag (0 = kostenlos, E-91)
     if (!$abgeschlossen) {
         $event['offers'] = ['@type' => 'Offer', 'url' => url('/anmelden'), 'validFrom' => (new DateTimeImmutable(va('anmeldung_start') ?: 'now', new DateTimeZone('UTC')))->format(DATE_ATOM),
             'availability' => anm_zeitraum() === 'offen' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut'];
         if (anm_zeitraum() === 'vorher') {
             $event['offers']['availability'] = 'https://schema.org/PreOrder';
         }
+        if (va('veranstaltung_beitrag') !== '') {
+            $event['offers']['price'] = va('veranstaltung_beitrag');
+            $event['offers']['priceCurrency'] = 'EUR';
+        }
     }
     $json = json_encode($event, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
     return $json === false ? '' : '<script type="application/ld+json">' . $json . '</script>';
+}
+
+/** Namen der Dozierenden im veröffentlichten Programm der Veranstaltung im Kontext, je Name einmal, in Programmfolge (E-91). */
+function vorschau_vortragende(): array
+{
+    $namen = [];
+    foreach (programm_sortieren(programm_veroeffentlicht()['punkte'] ?? []) as $p) {
+        foreach ([$p['dozenten'] ?? [], ...array_map(fn($t) => $t['dozenten'] ?? [], $p['termine'] ?? [])] as $liste) {
+            foreach ($liste as $d) {
+                $n = trim((string)($d['name'] ?? ''));
+                if ($n !== '' && !in_array($n, $namen, true)) {
+                    $namen[] = $n;
+                }
+            }
+        }
+    }
+    return $namen;
+}
+
+/** Öffentliche Veranstaltungen (nicht Entwürfe) ohne Ort – Google zeigt sie nicht als Veranstaltung an (E-91). [id => „Titel (/kürzel)“] */
+function vorschau_ohne_ort(): array
+{
+    $ohne = [];
+    foreach (va_alle() as $v) {
+        if ($v['status'] !== 'entwurf' && va_mit((int)$v['id'], fn() => va('veranstaltung_ort')) === '') {
+            $ohne[(int)$v['id']] = va_mit((int)$v['id'], fn() => vorschau_va_titel()) . ' (/' . $v['kuerzel'] . ')';
+        }
+    }
+    return $ohne;
 }
 
 /** robots.txt (21c): mit erlaubtem Schalter die öffentlichen Seiten und die Sitemap, sonst alles gesperrt. */

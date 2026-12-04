@@ -55,6 +55,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | Release 1.4.2, E-88 | Produktion 1.4.2; Versionsangabe an CSS und JavaScript | E-88 mit 1.5.0 auf Produktion | T-373 (Produktion 1.4.2), lokal T-374, Produktion T-375 | – |
 | AP-25 | Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten (E-89) | 1.5.0 auf Staging und Produktion geprüft | lokal T-376; Browser T-377; Staging T-378; Produktion T-379 | – |
 | E-90 | Helle Schrift auf Dunkelblau gedämpft (ohne AP) | 1.5.2 auf Staging und Produktion geprüft | lokal T-380; Staging und Produktion T-381 | – |
+| E-91 | Strukturierte Daten für Google vervollständigt (ohne AP) | umgesetzt, PR offen | lokal T-382; Browser Stufe 2 T-383 | T-384 Staging und Produktion (Claude nach Merge bzw. Release); Search Console „Fehlerbehebung überprüfen“ (Admin) |
 
 ## Wie geprüft wird
 
@@ -1275,3 +1276,25 @@ Nichts.
 ### Noch zu prüfen
 
 Nichts.
+
+## E-91 Strukturierte Daten für Google vervollständigt (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-382, ap: E-91, was: "Daten und Einstellung", wie: "lauf.php: Bereich vorschau (Preis leer/0/12,50, Eingaben 0,00 12,5 15 und Ablehnungen, Vortragende je Name einmal, ohne Ort keine location und Hinweis), HTTP Technik-Seite mit und ohne Ort"}
+- {id: T-383, ap: E-91, was: "Oberfläche", wie: "Browser Stufe 2 (WS_STUFE=2 WS_SEITEN=team-daten,team-einstellungen): Hinweis im Kasten Suchmaschinen, Feld Teilnahmebeitrag; Fotos ansehen"}
+- {id: T-384, ap: E-91, was: "Staging und Produktion", wie: "Claude nach Merge bzw. Release ohne Anmeldung: JSON-LD der Startseite lesen (location, offers.price/priceCurrency, performer); auf Staging mit Testkonto Technik-Seite und Feld; Admin: Ort und Beitrag auf Produktion eintragen, Search Console „Fehlerbehebung überprüfen“"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-382 | 2026-12-04 | claude-dev | bestanden | `php tools/tests/lauf.php` mit Testdatenbank → **1444 ok, 0 Fehler** (Bereiche vorschau und veranstaltung: 209 ok) | Der erste volle Lauf hatte 3 Fehler (Versionsangabe 1.5.4 erwartet, 1.6.0 geliefert), weil `VERSION` während des Laufs hochgestuft wurde; Wiederholung ohne Änderung grün |
+| T-383 | 2026-12-04 | claude-dev | bestanden | Stufe 2: `WS_STUFE=2 WS_SEITEN=team-daten,team-einstellungen node tools/browser/durchlauf.js` → **466 ok, 0 Fehler** (Chromium, Handy und breiter Desktop). Fotos angesehen: Einstellungen mit Zeile „Beitrag –“ in den Grunddaten, Technik mit Kasten „Suchmaschinen“ (mit Ort kein Hinweis) | Der Hinweis ohne Ort und das offene Feld „Teilnahmebeitrag“ erscheinen im Durchlauf nicht (Beispieldaten haben einen Ort, die Kachel ist zu); Markup per HTTP-Test geprüft, Ansicht auf Staging (T-384) |
+
+### Noch zu prüfen
+
+1. **Claude nach dem Merge** (T-384): Staging – JSON-LD der Startseite; mit Testkonto Feld „Teilnahmebeitrag“ speichern (0) und Hinweis bei kurz geleertem Ort ansehen, danach Ort wiederherstellen.
+2. **Admin:** Ort (mit Adresse) und Teilnahmebeitrag 0 auf Produktion eintragen; nach dem Release in der Search Console unter „Events“ auf „Fehlerbehebung überprüfen“.

@@ -2022,6 +2022,12 @@ function http_bereich_release(array $u): void
     pruefe(str_contains($r['text'], '<meta name="robots" content="noindex">'), 'Entwicklung: Startseite trägt noindex, auch mit gesetztem Schalter');
     $r = http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'id="suchmaschinen"') && str_contains($r['text'], 'Den Schalter gibt es nur auf Produktion') && !str_contains($r['text'], 'Suchmaschinen erlauben'), 'Technik: Kasten „Suchmaschinen“ ohne Schalter außerhalb der Produktion');
+    pruefe(!str_contains($r['text'], 'nicht als Veranstaltung an'), 'Technik: mit Ort kein Hinweis (E-91)');
+    $ortAlt = va('veranstaltung_ort');
+    va_speichern(['veranstaltung_ort' => ''], null);
+    $r = http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'class="meldung fehler">Ohne Ort zeigt Google') && str_contains($r['text'], '/team/einstellungen?va=' . va_id() . '#veranstaltung'), 'Technik: ohne Ort Hinweis mit Link zu den Einstellungen der Veranstaltung (E-91)');
+    va_speichern(['veranstaltung_ort' => $ortAlt], null);
     $r = http_anfrage($basis, 'POST', '/team/daten', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'suchmaschinen', 'wert' => '1'], $b);
     $r = http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'bleiben Suchmaschinen immer gesperrt'), 'Einschalten außerhalb der Produktion abgewiesen');
