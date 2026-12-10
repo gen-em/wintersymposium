@@ -1545,6 +1545,7 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-10 | E-92 mit 1.7.0 auf Staging geprüft (T-387); Hilfetext am Ort angepasst. |
 | 2026-12-10 | E-92 (Adresse des Orts getrennt vom angezeigten Ort, „Route planen“, Adresse in Mails; ohne AP). |
 | 2026-12-10 | E-91 mit 1.6.0 auf Staging und Produktion geprüft (T-384). |
 | 2026-12-04 | E-91 (strukturierte Daten für Google: Hinweis bei fehlendem Ort, Teilnahmebeitrag, Vortragende; ohne AP). |

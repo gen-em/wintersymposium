@@ -54,7 +54,7 @@ const VA_KATALOG = [
     'veranstaltung_datum' => ['gruppe' => 'veranstaltung', 'typ' => 'datum', 'titel' => 'Datum', 'start' => '2027-01-20', 'pflicht' => true],
     'veranstaltung_beginn' => ['gruppe' => 'veranstaltung', 'typ' => 'zeit', 'titel' => 'Beginn', 'start' => '18:00'],
     'veranstaltung_ende' => ['gruppe' => 'veranstaltung', 'typ' => 'zeit', 'titel' => 'Ende', 'start' => '22:00'],
-    'veranstaltung_ort' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Ort', 'start' => '', 'max' => 200, 'hilfe' => 'Kurz, z. B. „Hörsaal 1, Klinikum Musterstadt“; die Adresse steht in den Feldern darunter. Ohne Ort und Adresse zeigt Google die Veranstaltung nicht als Veranstaltung an (E-91).'],
+    'veranstaltung_ort' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Ort', 'start' => '', 'max' => 200, 'hilfe' => 'Kurz, z. B. „Hörsaal 1, Klinikum Musterstadt“; die Adresse gehört in die Felder Straße, PLZ und Stadt. Ohne Ort und Adresse zeigt Google die Veranstaltung nicht als Veranstaltung an (E-91).'],
     'veranstaltung_strasse' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Straße und Hausnummer', 'start' => '', 'max' => 120, 'hilfe' => 'Adresse des Orts für Google, „Route planen“ auf der Startseite und die Mails (E-92). Straße, PLZ und Stadt zusammen ausfüllen oder alle leer lassen.'],
     'veranstaltung_plz' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'PLZ', 'start' => '', 'max' => 5, 'attr' => ['inputmode' => 'numeric']],
     'veranstaltung_stadt' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Stadt', 'start' => '', 'max' => 80],
