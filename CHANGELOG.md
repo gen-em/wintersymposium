@@ -4,7 +4,7 @@ Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://sem
 
 ## [1.7.1] – 2026-12-10
 
-Prüfung von 1.7.0 auf Staging; Hilfetext am Feld „Ort“.
+Prüfung von 1.7.0 auf Staging und Produktion; Hilfetext am Feld „Ort“.
 
 ### Geändert
 
@@ -12,7 +12,7 @@ Prüfung von 1.7.0 auf Staging; Hilfetext am Feld „Ort“.
 
 ### Doku
 
-- Prüfprotokoll T-387 (Staging bestanden, Produktion nach dem Release). Konzept: Änderungsprotokoll.
+- Prüfprotokoll T-387 (Staging und Produktion bestanden). Konzept: Änderungsprotokoll.
 
 ## [1.7.0] – 2026-12-10
 
