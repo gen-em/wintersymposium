@@ -76,9 +76,42 @@ function test_vorschau(): void
     $d = json_decode($m[1] ?? '', true);
     pruefe(($d['offers']['price'] ?? null) === '12.50' && va_beitrag_text() === '12,50 €' && va_formularwert('veranstaltung_beitrag') === '12,50', 'Beitrag 12,50: Preis „12.50“, Anzeige und Formular mit Komma');
 
+    abschnitt('Adresse des Orts (E-92)');
+    pruefe(va_adresse_text() === 'Beispielweg 1, 12345 Musterstadt', 'Beispieldaten: Adresse aus Straße, PLZ, Stadt');
+    preg_match('#<script type="application/ld\+json">(.*)</script>#s', vorschau_event_json(), $m);
+    $d = json_decode($m[1] ?? '', true);
+    pruefe(($d['location']['name'] ?? '') === 'Kempten, Hörsaal 1' && ($d['location']['address'] ?? null) === ['@type' => 'PostalAddress', 'streetAddress' => 'Beispielweg 1', 'postalCode' => '12345', 'addressLocality' => 'Musterstadt', 'addressCountry' => 'DE'],
+        'Google: Name aus „Ort“, Adresse gegliedert mit Land DE');
+    pruefe(va_route_url() === 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode('Beispielweg 1, 12345 Musterstadt'), 'Route planen: Google-Maps-Suche mit der Adresse');
+    pruefe(in_array(['Ort', 'Kempten, Hörsaal 1', va_route_url()], va_eckdaten(), true), 'Eckdaten: Ort mit Link');
+    $start = start_html(start_werte());
+    pruefe(str_contains($start, e(va_route_url()) . '" target="_blank" rel="noopener">Route planen</a>'), 'Startseite: „Route planen“ unter dem Ort, neuer Tab');
+    $anmId = (int)db_wert('SELECT id FROM anmeldung WHERE veranstaltung_id = ? ORDER BY id LIMIT 1', [va_id()]);
+    pruefe($anmId > 0 && str_contains(anm_uebersicht_text($anmId), "\nAdresse: Beispielweg 1, 12345 Musterstadt"), 'Mails: Anmeldungsübersicht mit Zeile „Adresse“');
+    foreach ([['12a45', 'veranstaltung_plz'], ['1234', 'veranstaltung_plz']] as [$plz, $feld]) {
+        pruefe(isset(va_pruefen(['veranstaltung_plz' => $plz] + $gut)['fehler'][$feld]), "PLZ „{$plz}“ abgelehnt");
+    }
+    $teil = va_pruefen(['veranstaltung_strasse' => 'Beispielweg 1', 'veranstaltung_plz' => '', 'veranstaltung_stadt' => ''] + $gut)['fehler'];
+    pruefe(isset($teil['veranstaltung_plz'], $teil['veranstaltung_stadt']) && !isset($teil['veranstaltung_strasse']), 'nur Straße: PLZ und Stadt als fehlend markiert');
+    $leer = va_pruefen(['veranstaltung_strasse' => '', 'veranstaltung_plz' => '', 'veranstaltung_stadt' => ''] + $gut)['fehler'];
+    pruefe(!isset($leer['veranstaltung_strasse']) && !isset($leer['veranstaltung_plz']) && !isset($leer['veranstaltung_stadt']), 'alle leer: erlaubt');
+    va_speichern(['veranstaltung_strasse' => '', 'veranstaltung_plz' => '', 'veranstaltung_stadt' => ''], $f['betreiber']);
+    va_zwischenspeicher_leeren();
+    preg_match('#<script type="application/ld\+json">(.*)</script>#s', vorschau_event_json(), $m);
+    $d = json_decode($m[1] ?? '', true);
+    pruefe(($d['location']['address'] ?? null) === 'Kempten, Hörsaal 1' && va_route_url() === '' && in_array(['Ort', 'Kempten, Hörsaal 1'], va_eckdaten(), true) && !str_contains(start_html(start_werte()), 'Route planen'),
+        'ohne Adresse: Ort-Text als Adresse, kein Link');
+    pruefe(!str_contains(anm_uebersicht_text($anmId), 'Adresse:'), 'ohne Adresse: keine Zeile in den Mails');
+    va_speichern(['veranstaltung_strasse' => 'Beispielweg 1', 'veranstaltung_plz' => '12345', 'veranstaltung_stadt' => 'Musterstadt'], $f['betreiber']);
+    va_zwischenspeicher_leeren();
+
     abschnitt('Veranstaltungen ohne Ort (E-91)');
     pruefe(!isset(vorschau_ohne_ort()[va_id()]), 'mit Ort: kein Hinweis');
     va_speichern(['veranstaltung_ort' => ''], $f['betreiber']);
+    va_zwischenspeicher_leeren();
+    pruefe(!isset(vorschau_ohne_ort()[va_id()]) && (json_decode(preg_replace('#^<script[^>]*>|</script>$#', '', vorschau_event_json()), true)['location']['name'] ?? '') === 'Beispielweg 1, 12345 Musterstadt',
+        'ohne Ort-Text, mit Adresse: Adresse als Name, kein Hinweis (E-92)');
+    va_speichern(['veranstaltung_strasse' => '', 'veranstaltung_plz' => '', 'veranstaltung_stadt' => ''], $f['betreiber']);
     va_zwischenspeicher_leeren();
     $ohne = vorschau_ohne_ort();
     pruefe(isset($ohne[va_id()]) && str_contains($ohne[va_id()], '(/' . va_zeile()['kuerzel'] . ')'), 'ohne Ort: Hinweis mit Name und Kürzel');

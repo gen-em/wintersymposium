@@ -56,6 +56,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-25 | Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten (E-89) | 1.5.0 auf Staging und Produktion geprüft | lokal T-376; Browser T-377; Staging T-378; Produktion T-379 | – |
 | E-90 | Helle Schrift auf Dunkelblau gedämpft (ohne AP) | 1.5.2 auf Staging und Produktion geprüft | lokal T-380; Staging und Produktion T-381 | – |
 | E-91 | Strukturierte Daten für Google vervollständigt (ohne AP) | 1.6.0 auf Staging und Produktion geprüft | lokal T-382; Browser Stufe 2 T-383; Staging und Produktion T-384 | Search Console „Fehlerbehebung überprüfen“ (Admin) |
+| E-92 | Adresse des Orts getrennt vom angezeigten Ort (ohne AP) | umgesetzt, PR offen | lokal T-385; Browser Stufe 2 T-386 | T-387 Staging und Produktion (Claude nach Merge bzw. Release); Adresse auf Produktion eintragen und Ort kürzen (Admin) |
 
 ## Wie geprüft wird
 
@@ -1294,8 +1295,30 @@ Nichts.
 | T-382 | 2026-12-04 | claude-dev | bestanden | `php tools/tests/lauf.php` mit Testdatenbank → **1444 ok, 0 Fehler** (Bereiche vorschau und veranstaltung: 209 ok) | Der erste volle Lauf hatte 3 Fehler (Versionsangabe 1.5.4 erwartet, 1.6.0 geliefert), weil `VERSION` während des Laufs hochgestuft wurde; Wiederholung ohne Änderung grün |
 | T-383 | 2026-12-04 | claude-dev | bestanden | Stufe 2: `WS_STUFE=2 WS_SEITEN=team-daten,team-einstellungen node tools/browser/durchlauf.js` → **466 ok, 0 Fehler** (Chromium, Handy und breiter Desktop). Fotos angesehen: Einstellungen mit Zeile „Beitrag –“ in den Grunddaten, Technik mit Kasten „Suchmaschinen“ (mit Ort kein Hinweis) | Der Hinweis ohne Ort und das offene Feld „Teilnahmebeitrag“ erscheinen im Durchlauf nicht (Beispieldaten haben einen Ort, die Kachel ist zu); Markup per HTTP-Test geprüft, Ansicht auf Staging (T-384) |
 | T-384 | 2026-12-04 | claude-dev | teilweise (Staging bestanden) | Staging 1.6.0 nach Merge. Ohne Anmeldung: JSON-LD der Startseite mit `location` („Hörsaal Testklinik“) und `performer` (Dr. Erika Muster, Ben Beispiel), ohne Preis. Mit dem Testkonto der BetreiberIn (Zugangsdaten aus `SYMPOSIUM_BETREIBERIN_*`, zweiter Faktor per TOTP), Playwright: Feld „Teilnahmebeitrag (Euro)“ in den Grunddaten, 0 gespeichert → `price` "0", `priceCurrency` EUR, Übersicht „kostenlos“; Ort kurz geleert → roter Hinweis im Kasten „Suchmaschinen“ mit Name und Kürzel, Link `/team/einstellungen?va=1#veranstaltung` öffnet die Einstellungen, keine `location`; Ort und Beitrag danach wie vorher (Hinweis weg); 1440 und 390 px, kein seitliches Scrollen, keine Konsolenfehler; Fotos angesehen | Produktion: noch kein Ort eingetragen (JSON-LD ohne `location`, Stand 2026-12-04) – Admin; Produktion nach dem Release offen |
-| T-384 | 2026-12-10 | claude-dev | bestanden (Produktion) | Release `v1.6.0` durch den Admin, Lauf „Auslieferung v1.6.0“ grün; Ort und Teilnahmebeitrag 0 vom Admin eingetragen. Produktion ohne Anmeldung: `site.css?v=1.6.0`; JSON-LD der Startseite mit `location` (Ort mit Adresse), `offers.price` "0" und `priceCurrency` EUR, `performer` aus dem Programm; Startseite, Anmeldung, robots.txt, sitemap.xml 200 | `performer` enthält auch den Eintrag „Organisationsteam“ (bei Dozierenden der Begrüßung gepflegt) als Person – für Google unkritisch, Hinweis an den Admin. Search Console „Fehlerbehebung überprüfen“ beim Admin |
+| T-384 | 2026-12-10 | claude-dev | bestanden (Produktion) | Release `v1.6.0` durch den Admin, Lauf „Auslieferung v1.6.0“ grün; Ort und Teilnahmebeitrag 0 vom Admin eingetragen. Produktion ohne Anmeldung: `site.css?v=1.6.0`; JSON-LD der Startseite mit `location` (Ort mit Adresse), `offers.price` "0" und `priceCurrency` EUR, `performer` aus dem Programm; Startseite, Anmeldung, robots.txt, sitemap.xml 200 | `performer` enthält auch den Eintrag „Organisationsteam“ (bei Dozierenden der Begrüßung gepflegt) als Person – für Google unkritisch; Admin 2026-12-10: bleibt so (E-92 (5)). Search Console „Fehlerbehebung überprüfen“ beim Admin |
 
 ### Noch zu prüfen
 
 1. **Admin:** in der Search Console unter „Events“ auf „Fehlerbehebung überprüfen“; Google bestätigt nach einigen Tagen per Mail.
+
+## E-92 Adresse des Orts getrennt vom angezeigten Ort (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-385, ap: E-92, was: "Felder, Google-Daten, Link, Mails", wie: "lauf.php: Bereich vorschau (PostalAddress mit DE, ohne Adresse Ort-Text, ohne Ort-Text Adresse als Name, Route-Link und Eckdaten, PLZ fünf Ziffern, nur zusammen, Zeile in der Anmeldungsübersicht); HTTP Technik-Hinweis nur ohne Ort und Adresse"}
+- {id: T-386, ap: E-92, was: "Oberfläche", wie: "Browser Stufe 2 (WS_STUFE=2 WS_SEITEN=start,team-einstellungen): Eckdaten mit „Route planen“, Felder in den Grunddaten; Fotos ansehen"}
+- {id: T-387, ap: E-92, was: "Staging und Produktion", wie: "Claude nach Merge bzw. Release: JSON-LD (PostalAddress), Startseite mit Link (1440 und 390 px), auf Staging mit Testkonto Felder speichern und eine Testmail-Übersicht ansehen, soweit ohne Postfach möglich; Admin: Adresse auf Produktion eintragen, Ort kürzen"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-385 | 2026-12-10 | claude-dev | bestanden | `php tools/tests/lauf.php` mit Testdatenbank → **1457 ok, 0 Fehler** | Drei bestehende Prüfungen angepasst: Zusammenfassung „Wo“ nennt jetzt Ort und Adresse; „Programm ohne externe Ressourcen“ zählt nur noch geladene Dateien (`src`, `<link href>`), nicht Links in `<a>` – sonst schlug der neue Kartenlink an; der E-91-Hinweis „ohne Ort“ setzt jetzt auch eine leere Adresse voraus |
+| T-386 | 2026-12-10 | claude-dev | bestanden | Stufe 2: `WS_STUFE=2 WS_SEITEN=start,team-einstellungen node tools/browser/durchlauf.js` → **526 ok, 0 Fehler** (Chromium, Handy und breiter Desktop; neue Prüfung „Route planen“: sichtbar, neuer Tab, Google-Maps-Adresse). Fotos angesehen: Eckdaten mit kleinem Link unter dem Ort (Handy und Desktop), Grunddaten „Wo“ mit Ort · Adresse | Die geöffneten Adressfelder erscheinen im Durchlauf nicht im Foto; Ansicht auf Staging (T-387). README-Bilder nicht neu (kleiner Link, keine deutliche Änderung) |
+
+### Noch zu prüfen
+
+1. **Claude nach dem Merge** (T-387): Staging.
+2. **Admin nach dem Release:** auf Produktion Straße, PLZ und Stadt eintragen und den Ort auf „Vortragssaal, Ärztehaus am Klinikum Kempten“ kürzen; Claude prüft danach Produktion.

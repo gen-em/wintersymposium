@@ -611,8 +611,9 @@ function http_bereich_programm(array $u): void
     pruefe(str_contains($html, 'class="gantt-wrap"') && str_contains($html, 'class="ws-mobil"') && str_contains($html, '8 frei'), 'Workshop-Block: Raster und Liste, freie Plätze des neuen Termins');
     pruefe(str_contains($html, 'Bitte pünktlich') && str_contains($html, 'Handschuhe'), 'Workshop-Popup mit Bring und Notiz');
     pruefe(str_contains($html, '/assets/programm.js'), 'Skript für Popups eingebunden');
-    preg_match_all('/(?:src|href)="(https?:[^"]+)"/', $html, $m);
-    pruefe(array_filter($m[1], fn($x) => !str_starts_with($x, 'https://github.com/gen-em/') && parse_url($x, PHP_URL_HOST) !== $h) === [], 'Programm ohne externe Ressourcen');
+    // Ressourcen: src und <link href>; Links in <a> (Quelltext, „Route planen“, E-92) laden nichts
+    preg_match_all('/(?:src="|<link[^>]*href=")(https?:[^"]+)"/', $html, $m);
+    pruefe(array_filter($m[1], fn($x) => parse_url($x, PHP_URL_HOST) !== $h) === [], 'Programm ohne externe Ressourcen');
     $r = http_anfrage($basis, 'GET', '/team/programm', $h, [], null, $b);
     pruefe(!str_contains($r['text'], 'Gespeichert, aber nicht veröffentlicht') && str_contains($r['text'], 'Alles veröffentlicht'), 'nach dem Veröffentlichen kein Banner');
     // Ändern, verschieben, verwerfen (VT 01 18:15–18:45, Block 19:30–21:30)
@@ -1829,7 +1830,7 @@ function http_bereich_ap18(array $u): void
 
     abschnitt('HTTP: Einstellungen als Übersicht (AP-18 Unterpunkt 7, T-315)');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $k);
-    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) && str_contains($r['text'], '<dt>Wo</dt><dd>Hörsaal Testklinik</dd>') && str_contains($r['text'], '<span class="chip ok">Essen</span>'), 'je Gruppe eine Kachel (zu) mit Zusammenfassung');
+    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) && str_contains($r['text'], '<dt>Wo</dt><dd>Hörsaal Testklinik · Beispielweg 1, 12345 Musterstadt</dd>') && str_contains($r['text'], '<span class="chip ok">Essen</span>'), 'je Gruppe eine Kachel (zu) mit Zusammenfassung');
     $gruppe = fn(string $g) => array_map('va_formularwert', array_combine($ks = array_keys(array_filter(VA_KATALOG, fn($d) => $d['gruppe'] === $g)), $ks));
     $audit = (int)db_wert("SELECT COUNT(*) FROM audit WHERE art = 'einstellungen'");
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $c, 'gruppe' => 'nachruecken', 'nachrueck_frist_h' => '12', 'veranstaltung_ort' => 'Fremd'] + $gruppe('nachruecken'), $k);
@@ -2024,10 +2025,11 @@ function http_bereich_release(array $u): void
     pruefe(str_contains($r['text'], 'id="suchmaschinen"') && str_contains($r['text'], 'Den Schalter gibt es nur auf Produktion') && !str_contains($r['text'], 'Suchmaschinen erlauben'), 'Technik: Kasten „Suchmaschinen“ ohne Schalter außerhalb der Produktion');
     pruefe(!str_contains($r['text'], 'nicht als Veranstaltung an'), 'Technik: mit Ort kein Hinweis (E-91)');
     $ortAlt = va('veranstaltung_ort');
-    va_speichern(['veranstaltung_ort' => ''], null);
+    $adrAlt = ['veranstaltung_strasse' => va('veranstaltung_strasse'), 'veranstaltung_plz' => va('veranstaltung_plz'), 'veranstaltung_stadt' => va('veranstaltung_stadt')];
+    va_speichern(['veranstaltung_ort' => '', 'veranstaltung_strasse' => '', 'veranstaltung_plz' => '', 'veranstaltung_stadt' => ''], null);
     $r = http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'class="meldung fehler">Ohne Ort zeigt Google') && str_contains($r['text'], '/team/einstellungen?va=' . va_id() . '#veranstaltung'), 'Technik: ohne Ort Hinweis mit Link zu den Einstellungen der Veranstaltung (E-91)');
-    va_speichern(['veranstaltung_ort' => $ortAlt], null);
+    va_speichern(['veranstaltung_ort' => $ortAlt] + $adrAlt, null);
     $r = http_anfrage($basis, 'POST', '/team/daten', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'suchmaschinen', 'wert' => '1'], $b);
     $r = http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'bleiben Suchmaschinen immer gesperrt'), 'Einschalten außerhalb der Produktion abgewiesen');

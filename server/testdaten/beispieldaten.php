@@ -41,6 +41,7 @@ function beispieldaten_einstellungen(): void
     $eingabe = [
         'veranstaltung_datum' => gmdate('Y-m-d', time() + 60 * 86400),
         'veranstaltung_beginn' => '18:00', 'veranstaltung_ende' => '22:00', 'veranstaltung_ort' => 'Hörsaal Testklinik',
+        'veranstaltung_strasse' => 'Beispielweg 1', 'veranstaltung_plz' => '12345', 'veranstaltung_stadt' => 'Musterstadt',
         'veranstaltung_name' => 'Allgäuer Winter-Notfallsymposium', 'veranstaltung_auflage' => '3. Auflage',
         'veranstaltung_kapazitaet' => '240', 'cme_anzeige' => 'Punkte beantragt',
         'cme_punkte' => '4', 'cme_kategorie' => 'A', 'cme_kammer' => 'Beispiel-Landesärztekammer', 'cme_veranstaltungsnummer' => '2760000000000000',

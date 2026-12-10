@@ -54,7 +54,10 @@ const VA_KATALOG = [
     'veranstaltung_datum' => ['gruppe' => 'veranstaltung', 'typ' => 'datum', 'titel' => 'Datum', 'start' => '2027-01-20', 'pflicht' => true],
     'veranstaltung_beginn' => ['gruppe' => 'veranstaltung', 'typ' => 'zeit', 'titel' => 'Beginn', 'start' => '18:00'],
     'veranstaltung_ende' => ['gruppe' => 'veranstaltung', 'typ' => 'zeit', 'titel' => 'Ende', 'start' => '22:00'],
-    'veranstaltung_ort' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Ort', 'start' => '', 'max' => 200, 'hilfe' => 'Am besten mit Adresse, z. B. „Hörsaal 1, Musterstraße 1, 87435 Kempten“. Leer: Ort erscheint nicht auf der Startseite, und Google zeigt die Veranstaltung nicht als Veranstaltung an (E-91).'],
+    'veranstaltung_ort' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Ort', 'start' => '', 'max' => 200, 'hilfe' => 'Kurz, z. B. „Hörsaal 1, Klinikum Musterstadt“; die Adresse steht in den Feldern darunter. Ohne Ort und Adresse zeigt Google die Veranstaltung nicht als Veranstaltung an (E-91).'],
+    'veranstaltung_strasse' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Straße und Hausnummer', 'start' => '', 'max' => 120, 'hilfe' => 'Adresse des Orts für Google, „Route planen“ auf der Startseite und die Mails (E-92). Straße, PLZ und Stadt zusammen ausfüllen oder alle leer lassen.'],
+    'veranstaltung_plz' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'PLZ', 'start' => '', 'max' => 5, 'attr' => ['inputmode' => 'numeric']],
+    'veranstaltung_stadt' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Stadt', 'start' => '', 'max' => 80],
     'veranstaltung_beitrag' => ['gruppe' => 'veranstaltung', 'typ' => 'betrag', 'titel' => 'Teilnahmebeitrag (Euro)', 'start' => '', 'max' => 9999, 'hilfe' => 'Für Suchmaschinen (Preis der Veranstaltung, E-91). 0 = kostenlos, leer = keine Angabe. Der Aufkleber „Kostenlos“ auf der Startseite ist ein eigener Text.'],
     'veranstaltung_kapazitaet' => ['gruppe' => 'veranstaltung', 'typ' => 'zahl', 'titel' => 'Gesamtkapazität (Personen)', 'start' => '240', 'min' => 0, 'max' => 10000, 'hilfe' => '0 = unbegrenzt. Bestimmt „Freie Plätze“ auf der Startseite.'],
     'cme_anzeige' => ['gruppe' => 'cme', 'typ' => 'text', 'titel' => 'Anzeige in den Eckdaten', 'start' => 'Punkte beantragt', 'max' => 60, 'hilfe' => 'z. B. „Punkte beantragt“ oder „4 CME-Punkte“. Leer: CME erscheint nicht in den Eckdaten.'],
@@ -429,6 +432,27 @@ function va_betrag_speicherform(string $b): string
     return $cent % 100 === 0 ? (string)intdiv($cent, 100) : sprintf('%d.%02d', intdiv($cent, 100), $cent % 100);
 }
 
+/** Adresse des Orts (E-92): ['strasse', 'plz', 'stadt'] oder null, solange sie nicht vollständig ist. */
+function va_adresse(): ?array
+{
+    $a = ['strasse' => va('veranstaltung_strasse'), 'plz' => va('veranstaltung_plz'), 'stadt' => va('veranstaltung_stadt')];
+    return in_array('', $a, true) ? null : $a;
+}
+
+/** „Robert-Weixler-Str. 48 a, 87439 Kempten“ oder ''. */
+function va_adresse_text(): string
+{
+    $a = va_adresse();
+    return $a === null ? '' : $a['strasse'] . ', ' . $a['plz'] . ' ' . $a['stadt'];
+}
+
+/** Link „Route planen“: die Adresse in Google Maps (auf dem Handy die Karten-App), '' ohne Adresse (E-92). */
+function va_route_url(): string
+{
+    $t = va_adresse_text();
+    return $t === '' ? '' : 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($t);
+}
+
 /** Teilnahmebeitrag zum Anzeigen: „kostenlos“, „12,50 €“ oder „–“ (keine Angabe). */
 function va_beitrag_text(): string
 {
@@ -535,6 +559,16 @@ function va_pruefen(array $eingabe): array
         && $werte['veranstaltung_ende'] <= $werte['veranstaltung_beginn']) {
         $fehler['veranstaltung_ende'] = '„Ende“ muss nach „Beginn“ liegen.';
     }
+    // Adresse (E-92): fünfstellige PLZ; Straße, PLZ und Stadt nur zusammen
+    if (!isset($fehler['veranstaltung_plz']) && $werte['veranstaltung_plz'] !== '' && preg_match('/^\d{5}$/', $werte['veranstaltung_plz']) !== 1) {
+        $fehler['veranstaltung_plz'] = '„PLZ“: bitte fünf Ziffern angeben.';
+    }
+    $adr = array_filter(['veranstaltung_strasse', 'veranstaltung_plz', 'veranstaltung_stadt'], fn($k) => $werte[$k] === '');
+    if (count($adr) > 0 && count($adr) < 3) {
+        foreach ($adr as $k) {
+            $fehler[$k] ??= '„' . VA_KATALOG[$k]['titel'] . '“ fehlt: Straße, PLZ und Stadt zusammen ausfüllen oder alle leer lassen.';
+        }
+    }
     if (!isset($fehler['anmeldung_start'], $fehler['anmeldung_ende']) && $werte['anmeldung_ende'] !== '' && $werte['anmeldung_ende'] <= $werte['anmeldung_start']) {
         $fehler['anmeldung_ende'] = '„Anmeldeschluss“ muss nach „Anmeldung ab“ liegen.';
     }
@@ -637,7 +671,7 @@ function va_zusammenfassung(string $gruppe): array
             ['Name', $w('veranstaltung_name')],
             ['Kurz', va_kurz() . ' · ' . (VA_ARTEN[va('veranstaltung_art')] ?? VA_ARTEN['symposium'])],
             ['Wann', (va('veranstaltung_datum') !== '' ? tag_text(va('veranstaltung_datum')) : '–') . (va('veranstaltung_beginn') !== '' ? ' · ' . va('veranstaltung_beginn') . (va('veranstaltung_ende') !== '' ? '–' . va('veranstaltung_ende') : '') : '')],
-            ['Wo', $w('veranstaltung_ort')],
+            ['Wo', implode(' · ', array_filter([va('veranstaltung_ort'), va_adresse_text()], fn($x) => $x !== '')) ?: '–'],
             ['Beitrag', va_beitrag_text()],
             ['Plätze', va_zahl('veranstaltung_kapazitaet') > 0 ? (string)va_zahl('veranstaltung_kapazitaet') : 'ohne Grenze'],
             ['Adresse', '/' . (va_zeile()['kuerzel'] ?? '')],
@@ -665,7 +699,7 @@ function va_zusammenfassung(string $gruppe): array
     };
 }
 
-/** Eckdaten für die Startseite: Liste von [Titel, Text]. */
+/** Eckdaten für die Startseite: Liste von [Titel, Text] bzw. [Titel, Text, Link] (Ort mit „Route planen“, E-92). */
 function va_eckdaten(): array
 {
     $eck = [];
@@ -677,8 +711,9 @@ function va_eckdaten(): array
     if ($von !== '') {
         $eck[] = ['Zeit', $von . ($bis !== '' ? '–' . $bis : '')];
     }
-    if (va('veranstaltung_ort') !== '') {
-        $eck[] = ['Ort', va('veranstaltung_ort')];
+    $ort = va('veranstaltung_ort') !== '' ? va('veranstaltung_ort') : va_adresse_text();
+    if ($ort !== '') {
+        $eck[] = va_route_url() !== '' ? ['Ort', $ort, va_route_url()] : ['Ort', $ort];
     }
     if (va('cme_anzeige') !== '') {
         $eck[] = ['CME', va('cme_anzeige')];

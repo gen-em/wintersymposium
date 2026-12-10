@@ -2,6 +2,26 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.7.0] – 2026-12-10
+
+Adresse des Orts getrennt vom angezeigten Ort (E-92).
+
+### Neu
+
+- **Adresse je Veranstaltung:** Straße und Hausnummer, PLZ (fünf Ziffern) und Stadt in den Grunddaten – nur zusammen oder alle leer. „Ort“ bleibt der kurze Text für Startseite, Mails und Bescheinigung.
+- **Route planen:** Unter dem Ort in den Eckdaten der Startseite ein Link, der die Adresse in Google Maps öffnet (auf dem Handy die Karten-App), nur mit vollständiger Adresse.
+- **Mails:** Die Anmeldungsübersicht nennt unter „Datum“ die Adresse.
+
+### Geändert
+
+- Google bekommt den Ort als Namen und die Adresse gegliedert (`PostalAddress`, Land DE); ohne Adresse wie bisher den Ort-Text.
+- Der Hinweis „Ohne Ort …“ unter Technik erscheint nur noch, wenn Ort und Adresse fehlen. Hilfetext am Feld „Ort“: kurz halten.
+- Beispieldaten mit erfundener Adresse.
+
+### Doku
+
+- Konzept E-92; Prüfprotokoll T-385 bis T-387; betrieb.md, README.
+
 ## [1.6.1] – 2026-12-10
 
 Nur Doku: Prüfung von 1.6.0 auf Staging und Produktion.

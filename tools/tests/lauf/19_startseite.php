@@ -76,7 +76,7 @@ function test_startseite(): void
     $r = va_gruppe_pruefen(['stichtag_essen' => (new DateTimeImmutable($tag))->modify('+1 day')->format('Y-m-d')] + $gruppe('stichtage'), 'stichtage');
     pruefe(isset($r['fehler']['stichtag_essen']) && $r['eingabe']['veranstaltung_datum'] === $tag, 'Prüfung über Gruppen hinweg (Stichtag nach dem gespeicherten Datum)');
     $z = va_zusammenfassung('veranstaltung');
-    pruefe($z[0] === ['Name', 'Allgäuer Winter-Notfallsymposium'] && $z[3] === ['Wo', 'Neuer Ort'] && va_zusammenfassung('bausteine')[0] === ['Essen', 'an'] && str_contains(va_zusammenfassung('listen')[0][1], 'ÄrztIn · NotfallsanitäterIn'), 'Zusammenfassung je Kachel');
+    pruefe($z[0] === ['Name', 'Allgäuer Winter-Notfallsymposium'] && $z[3] === ['Wo', 'Neuer Ort · Beispielweg 1, 12345 Musterstadt'] && va_zusammenfassung('bausteine')[0] === ['Essen', 'an'] && str_contains(va_zusammenfassung('listen')[0][1], 'ÄrztIn · NotfallsanitäterIn'), 'Zusammenfassung je Kachel');
 
     abschnitt('Beispieldatensatz Startseite (AP-18 Unterpunkt 8, T-316)');
     pruefe(str_contains(inhalt('start_titel'), "\u{AD}") && inhalt('start_kachel_3_titel') === '' && inhalt('start_kachel_3_text') === '' && start_hinweise(start_werte())['leer'] === [3], 'Beispieldatensatz: Trennstelle im Titel, dritte Kachel leer (Hinweis „leer“)');
