@@ -517,7 +517,8 @@ function start_html(array $w): string
         . ($w['start_sticker'] !== '' ? '<span class="sticker hinweis frei">' . e($w['start_sticker']) . '</span>' : '');
     $eck = $keine ? [] : va_eckdaten();
     if ($eck !== []) {
-        $h .= '<dl class="eckdaten">' . implode('', array_map(fn($x) => '<div><dt>' . e($x[0]) . '</dt><dd>' . e($x[1]) . '</dd></div>', $eck)) . '</dl>';
+        $h .= '<dl class="eckdaten">' . implode('', array_map(fn($x) => '<div><dt>' . e($x[0]) . '</dt><dd>' . e($x[1])
+            . (isset($x[2]) ? '<a href="' . e($x[2]) . '" target="_blank" rel="noopener">Route planen</a>' : '') . '</dd></div>', $eck)) . '</dl>';
     }
     if (!$keine && !$archiv && va_anmeldung_vor_start()) {
         $h .= '<p class="mono meta klein anmeldung-ab">' . e('Anmeldung ab ' . datum_text(va('anmeldung_start'))) . '</p>';

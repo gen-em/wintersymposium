@@ -118,7 +118,7 @@ $formular = function (string $g, string $hilfe) use ($eingabe, $fehler, $konto):
             'betrag' => ['attr' => ['inputmode' => 'decimal', 'maxlength' => 9]],
             'auswahl' => ['typ' => 'auswahl', 'optionen' => $d['optionen']],
             'liste' => ['typ' => 'textarea', 'klasse' => 'breit', 'attr' => ['rows' => 7]],
-            default => ['attr' => ['maxlength' => (int)$d['max']]],
+            default => ['attr' => ['maxlength' => (int)$d['max']] + ($d['attr'] ?? [])],
         });
     }
     // Abbrechen als Absenden mit Umleitung: lädt immer neu, auch wenn #gruppe schon in der Adresse steht (sonst bliebe die Kachel offen).

@@ -178,8 +178,12 @@ function vorschau_event_json(): string
     if (va('veranstaltung_ende') !== '') {
         $event['endDate'] = $zeit(va('veranstaltung_ende'));
     }
-    if (va('veranstaltung_ort') !== '') {
-        $event['location'] = ['@type' => 'Place', 'name' => va('veranstaltung_ort'), 'address' => va('veranstaltung_ort')];
+    // Ort: Name aus „Ort“, Adresse gegliedert aus Straße, PLZ, Stadt (E-92; Land fest DE); ohne Adresse der Ort-Text
+    $adr = va_adresse();
+    $ortName = va('veranstaltung_ort') !== '' ? va('veranstaltung_ort') : va_adresse_text();
+    if ($ortName !== '') {
+        $event['location'] = ['@type' => 'Place', 'name' => $ortName, 'address' => $adr === null ? $ortName
+            : ['@type' => 'PostalAddress', 'streetAddress' => $adr['strasse'], 'postalCode' => $adr['plz'], 'addressLocality' => $adr['stadt'], 'addressCountry' => 'DE']];
     }
     // Vortragende: Dozierende im veröffentlichten Programm, je Name einmal (E-91)
     $performer = vorschau_vortragende();
@@ -224,7 +228,7 @@ function vorschau_ohne_ort(): array
 {
     $ohne = [];
     foreach (va_alle() as $v) {
-        if ($v['status'] !== 'entwurf' && va_mit((int)$v['id'], fn() => va('veranstaltung_ort')) === '') {
+        if ($v['status'] !== 'entwurf' && va_mit((int)$v['id'], fn() => va('veranstaltung_ort') . va_adresse_text()) === '') {
             $ohne[(int)$v['id']] = va_mit((int)$v['id'], fn() => vorschau_va_titel()) . ' (/' . $v['kuerzel'] . ')';
         }
     }

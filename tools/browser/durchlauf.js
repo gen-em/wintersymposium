@@ -356,6 +356,8 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         const raster = await p.isVisible('.gantt-wrap');
         const liste = await p.isVisible('.ws-mobil');
         notiere(engine, breite, 'start', w >= 760 ? 'Workshop-Block als Zeitraster' : 'Workshop-Block als Liste', w >= 760 ? (raster && !liste) : (liste && !raster));
+        const route = await p.locator('.eckdaten dd a').first().evaluate(a => ({ href: a.href, ziel: a.target, sichtbar: a.getBoundingClientRect().width > 0 })).catch(() => null);
+        notiere(engine, breite, 'start', '„Route planen“ unter dem Ort (E-92)', !!route && route.sichtbar && route.ziel === '_blank' && route.href.startsWith('https://www.google.com/maps/search/'), JSON.stringify(route));
         notiere(engine, breite, 'start', 'Fallbesprechung im Block sichtbar', w >= 760 ? await p.isVisible('.gb.fb') : await p.isVisible('.ws-mobil li.im-block.fb'));
         if (w >= 760) {
           const balken = await p.evaluate(() => [...document.querySelectorAll('.gb')].every(b => b.getBoundingClientRect().width > 8));

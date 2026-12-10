@@ -477,6 +477,9 @@ function anm_uebersicht_text(int $anmId): string
     $z[] = '- Essen: ' . (ANM_ESSEN[$a['essen']] ?? $a['essen']);
     $z[] = '';
     $z[] = 'Datum: ' . tag_text(va('veranstaltung_datum')) . ', ' . va('veranstaltung_beginn') . '–' . va('veranstaltung_ende') . (va('veranstaltung_ort') !== '' ? ', ' . va('veranstaltung_ort') : '');
+    if (va_adresse_text() !== '') {
+        $z[] = 'Adresse: ' . va_adresse_text();
+    }
     return implode("\n", $z);
 }
 
