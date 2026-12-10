@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.7.1] – 2026-12-10
+
+Prüfung von 1.7.0 auf Staging und Produktion; Hilfetext am Feld „Ort“.
+
+### Geändert
+
+- Hilfetext am Feld „Ort“ nennt die Adressfelder beim Namen statt „darunter“ (auf breitem Bildschirm stehen sie daneben).
+
+### Doku
+
+- Prüfprotokoll T-387 (Staging und Produktion bestanden). Konzept: Änderungsprotokoll.
+
 ## [1.7.0] – 2026-12-10
 
 Adresse des Orts getrennt vom angezeigten Ort (E-92).
