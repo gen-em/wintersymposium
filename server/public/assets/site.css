@@ -717,6 +717,13 @@ dialog.dlg::backdrop { background: var(--backdrop); backdrop-filter: blur(3px); 
 @media (min-width: 760px) { .held .sticker.frei { right: 40px; top: 10px; font-size: 1.5rem; } }
 .programm { list-style: none; margin: 0; padding: 0; }
 .pp { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 14px; padding: 14px 0; border-top: 1px solid var(--linie); }
+/* Programm im Akzent-Kasten (Admin 2026-12-17, Variante A): Trennlinien heller, sonst auf der Kastenfläche kaum sichtbar */
+.kasten .pp { border-top-color: var(--linie-hell); }
+.kasten > .programm > .pp:last-child { padding-bottom: 0; }
+/* Workshop-Raster und -Zeilen im Kasten auf dem dunklen Grund, sonst gleiche Fläche wie der Kasten; Handy: schmalerer Rand */
+.kasten .gantt-wrap, .kasten .ws-zeile, .kasten .ws-mobil li.im-block { background: var(--bg); }
+.kasten .ws-mobil li.offen { background: repeating-linear-gradient(135deg, var(--lila-streifen) 0 6px, var(--bg) 6px 12px); }
+@media (max-width: 759px) { .kasten:has(> .programm) { padding: 16px 12px; } }
 @media (min-width: 760px) { .pp { grid-template-columns: 80px minmax(0, 1fr); } }
 .pp .zeit { color: var(--fg); font-family: var(--f-mono); font-size: .95rem; padding-top: 2px; }
 .pp .zeit small { display: block; color: var(--meta); font-size: .75rem; }

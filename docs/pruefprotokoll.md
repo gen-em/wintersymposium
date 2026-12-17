@@ -57,6 +57,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-90 | Helle Schrift auf Dunkelblau gedämpft (ohne AP) | 1.5.2 auf Staging und Produktion geprüft | lokal T-380; Staging und Produktion T-381 | – |
 | E-91 | Strukturierte Daten für Google vervollständigt (ohne AP) | 1.6.0 auf Staging und Produktion geprüft | lokal T-382; Browser Stufe 2 T-383; Staging und Produktion T-384 | Search Console „Fehlerbehebung überprüfen“ (Admin) |
 | E-92 | Adresse des Orts getrennt vom angezeigten Ort (ohne AP) | 1.7.0 auf Staging und Produktion geprüft | lokal T-385; Browser Stufe 2 T-386; Staging und Produktion T-387 | – |
+| E-93 | Programm auf der Startseite im Kasten (ohne AP) | umgesetzt (1.7.2), lokal geprüft | lokal T-388; Browser Stufe 2 T-389 | Staging und Produktion T-390 (Claude nach Merge bzw. Release) |
 
 ## Wie geprüft wird
 
@@ -1323,3 +1324,24 @@ Nichts.
 ### Noch zu prüfen
 
 Nichts.
+
+## E-93 Programm auf der Startseite im Kasten (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-388, ap: E-93, was: "Markup", wie: "lauf.php: Bereich startseite (Programm im .kasten.akzent-kasten, auch ohne Zeile und Überschrift)"}
+- {id: T-389, ap: E-93, was: "Oberfläche", wie: "Browser Stufe 2 (WS_STUFE=2 WS_SEITEN=start,team-programm): Startseite und Programm-Vorschau mit Kasten, Workshop-Raster im Kasten; Fotos ansehen"}
+- {id: T-390, ap: E-93, was: "Staging und Produktion", wie: "Claude nach Merge bzw. Release: Startseite ohne Anmeldung (1440 und 390 px), kein seitliches Scrollen, keine Konsolenfehler"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-388 | 2026-12-17 | claude-dev | bestanden | `php tools/tests/lauf.php` mit Testdatenbank → **1457 ok, 0 Fehler** | Eine bestehende Prüfung im Bereich startseite angepasst: Programm ohne Überschrift steht jetzt in `<div class="kasten akzent-kasten">` |
+| T-389 | 2026-12-17 | claude-dev | bestanden | Stufe 2: `WS_STUFE=2 WS_SEITEN=start,team-programm node tools/browser/durchlauf.js` → **443 ok, 0 Fehler** (Chromium, Handy und breiter Desktop). Fotos angesehen: Startseite und Programm-Vorschau mit Kasten und lila Kante, Workshop-Raster (Desktop) und Workshop-Zeilen (Handy) auf dunklem Grund, eigene Plätze mit weißem Rahmen | Erster Lauf: Workshop-Zeilen auf dem Handy hatten dieselbe Fläche wie der Kasten, und Kasten- plus Seitenrand machten die Zeilen eng → Raster und Zeilen im Kasten auf `--bg`, Kastenrand unter 760 px 16/12 px; zweiter Lauf wie oben. Stufe 2 genügt: nur Regeln für das Programm im Kasten, keine gemeinsamen Teile. README-Bilder neu erzeugt und angesehen: kein gezeigter Ausschnitt enthält den Kasten, daher nicht übernommen |
+
+### Noch zu prüfen
+
+1. **T-390 (Claude):** nach Merge Staging, nach Release Produktion – Startseite ohne Anmeldung ansehen.

@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.7.2] – 2026-12-17
+
+Programm auf der Startseite eingerahmt (E-93).
+
+### Geändert
+
+- **Programm im Kasten:** Zeile, Überschrift und Programmliste der Startseite stehen im Akzent-Kasten (Fläche etwas heller, Rahmen, lila Kante oben), damit sich das Programm vom Hintergrund abhebt. Die Trennlinien zwischen den Punkten sind im Kasten heller; Workshop-Raster und Workshop-Zeilen stehen auf dem dunklen Grund, auf dem Handy ist der Kastenrand schmaler. Die Programm-Vorschau im Team-Bereich zeigt es genauso. Keine neue Klasse: vorhandenes `.kasten.akzent-kasten`.
+
+### Doku
+
+- Konzept E-93; Prüfprotokoll T-388 bis T-390 (T-390 nach Merge); Komponentenblatt (Akzent-Kasten rahmt das Programm).
+
 ## [1.7.1] – 2026-12-10
 
 Prüfung von 1.7.0 auf Staging und Produktion; Hilfetext am Feld „Ort“.

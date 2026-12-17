@@ -65,7 +65,7 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
 
 <?= $abschnitt('kaesten', 'Kästen') ?>
 <?= $muster('<div class="team-raster"><div class="kasten"><h3 class="zwischen klein-titel">Kasten</h3><p>Standardfläche für Inhalte.</p></div>'
-    . '<div class="kasten akzent-kasten"><h3 class="zwischen klein-titel">Akzent-Kasten</h3><p>Mit Akzent oben.</p></div>'
+    . '<div class="kasten akzent-kasten"><h3 class="zwischen klein-titel">Akzent-Kasten</h3><p>Mit Akzent oben. Rahmt auf der Startseite das Programm.</p></div>'
     . '<div class="kasten gefahr-kasten"><h3 class="zwischen klein-titel">Gefahr-Kasten</h3><p>Rote Umrandung für folgenreiche Aktionen.</p></div>'
     . '<div class="merke"><p class="kicker">Merke</p><p>Hervorgehobener Hinweis im Text.</p></div>'
     . '<div class="angebot"><p class="kicker">Angebot</p><p>Rahmen in der Akzentfarbe.</p></div>'
@@ -74,7 +74,7 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
     . '<div class="gefahrenzone"><p class="unterkopf">Gefahrenzone</p><p>Gestreifter Bereich für Löschen und Zurücksetzen.</p></div>'
     . '<div class="status-band"><span class="sticker">Angemeldet</span><span class="mono">Status-Band</span></div>'
     . '<div class="zettel"><p class="zettel-kopf">Notiz vom Team</p><p>Zettel auf Papier.</p></div></div>',
-    '<div class="kasten [akzent-kasten|gefahr-kasten]">, <div class="merke">, <div class="angebot">, <div class="ersetzt">,' . "\n" . '<div class="als-naechstes">, <div class="gefahrenzone">, <div class="status-band">, <div class="zettel">') ?>
+    '<div class="kasten [akzent-kasten|gefahr-kasten]">   // Programm: start_abschnitt_kopf_html(…, true) – Zeile, Überschrift und Liste im Akzent-Kasten' . "\n" . '<div class="merke">, <div class="angebot">, <div class="ersetzt">,' . "\n" . '<div class="als-naechstes">, <div class="gefahrenzone">, <div class="status-band">, <div class="zettel">') ?>
 
 <?= $abschnitt('chips', 'Chips und Etiketten', 'chip() mit Ton; Status über VA_STATUS_CHIP, PLATZ_STATUS_CHIP, RM_STATUS_CHIP, ANM_STATUS_CHIP, BETRIEB_AMPEL_CHIP.') ?>
 <?= $muster('<p class="aktionen">' . chip('ok', 'ok') . chip('offen', 'offen') . chip('wl', 'wl') . chip('gesperrt', 'gesperrt') . chip('warnung', 'warnung') . chip('rolle', 'Rolle') . chip('rolle-leise', 'Rolle leise') . '</p>'
