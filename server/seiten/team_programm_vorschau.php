@@ -12,10 +12,10 @@ seite_kopf('Vorschau Programm', ['konto' => $konto, 'aktiv' => '/team', 'skripte
         <span class="eb-knoepfe"><a class="knopf zweit" href="/team/programm">Zurück zur Bearbeitung</a></span>
     </div>
 </div>
-<section class="abschnitt" id="programm" aria-labelledby="programm-titel"><div class="innen">
+<section class="abschnitt" id="programm" aria-labelledby="programm-titel"><div class="innen"><div class="kasten akzent-kasten">
     <p class="kicker">Programm</p>
     <h2 class="zwischen" id="programm-titel">Der Abend im Überblick</h2>
     <?= programm_html(programm_arbeitsstand()) ?>
-</div></section>
+</div></div></section>
 <?php
 seite_fuss();

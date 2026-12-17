@@ -16,7 +16,7 @@ function test_startseite(): void
         'start_kachel_1_titel' => '', 'start_kachel_1_text' => '', 'start_kachel_2_titel' => '', 'start_kachel_2_text' => ''];
     $h2 = start_html(array_merge($w, $leer));
     pruefe(!str_contains($h2, 'class="unter"') && !str_contains($h2, 'class="sticker') && !str_contains($h2, 'class="merke"') && !str_contains($h2, 'Worum es geht') && !str_contains($h2, 'infos-titel'), 'leere Felder und leerer Abschnitt „Worum es geht“ erscheinen nicht');
-    pruefe(str_contains($h2, '<section class="abschnitt" id="programm"><div class="innen"><ol class="programm">') && !str_contains($h2, 'programm-titel') && str_contains($h2, 'class="eckdaten"') && str_contains($h2, 'class="nl-hinweis"'), 'Programm ohne Überschrift; Eckdaten und Newsletter-Hinweis bleiben fest');
+    pruefe(str_contains($h2, '<section class="abschnitt" id="programm"><div class="innen"><div class="kasten akzent-kasten"><ol class="programm">') && !str_contains($h2, 'programm-titel') && str_contains($h2, 'class="eckdaten"') && str_contains($h2, 'class="nl-hinweis"'), 'Programm ohne Überschrift; Eckdaten und Newsletter-Hinweis bleiben fest');
     pruefe(start_werte(['start_sticker' => "  Gratis   jetzt ", 'start_unter' => '<b>Fett</b><script>x()</script>'])['start_sticker'] === 'Gratis jetzt'
         && start_werte(['start_unter' => '<b>Fett</b><script>x()</script>'])['start_unter'] === '<strong>Fett</strong>', 'Werte aus dem Formular bereinigt wie beim Speichern (Vorschau)');
     [$g, $fe] = start_texte_speichern(['start_sticker' => str_repeat('x', START_TEXT_MAX + 1), 'start_unter' => 'Neu'], null);

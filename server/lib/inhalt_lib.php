@@ -539,8 +539,8 @@ function start_html(array $w): string
             . '<div class="drei">' . implode('', $kacheln) . '</div></div></section>';
     }
     if (!$keine) {
-        $h .= start_abschnitt_kopf_html('programm', $w['start_programm_kicker'], $w['start_programm_titel'], ' id="programm"')
-            . programm_html(programm_veroeffentlicht()['punkte'] ?? []) . '</div></section>';
+        $h .= start_abschnitt_kopf_html('programm', $w['start_programm_kicker'], $w['start_programm_titel'], ' id="programm"', true)
+            . programm_html(programm_veroeffentlicht()['punkte'] ?? []) . '</div></div></section>';
     }
     if ($w['start_cme'] !== '') {
         $h .= '<section class="abschnitt"><div class="innen"><div class="merke">' . ($w['start_cme_titel'] !== '' ? '<p class="kicker">' . e($w['start_cme_titel']) . '</p>' : '') . editor_html($w['start_cme']) . '</div></div></section>';
@@ -550,10 +550,12 @@ function start_html(array $w): string
         . '</div></section>';
 }
 
-/** Anfang eines Abschnitts der Startseite mit Zeile und Überschrift (beide nur, wenn ausgefüllt). */
-function start_abschnitt_kopf_html(string $id, string $kicker, string $titel, string $attr = ''): string
+/** Anfang eines Abschnitts der Startseite mit Zeile und Überschrift (beide nur, wenn ausgefüllt).
+ *  $kasten: Inhalt im Kasten mit Akzent oben (Programm, Admin 2026-12-17); der Aufrufer schließt ein div mehr. */
+function start_abschnitt_kopf_html(string $id, string $kicker, string $titel, string $attr = '', bool $kasten = false): string
 {
-    $h = '<section class="abschnitt"' . $attr . ($titel !== '' ? ' aria-labelledby="' . $id . '-titel"' : '') . '><div class="innen">';
+    $h = '<section class="abschnitt"' . $attr . ($titel !== '' ? ' aria-labelledby="' . $id . '-titel"' : '') . '><div class="innen">'
+        . ($kasten ? '<div class="kasten akzent-kasten">' : '');
     if ($kicker !== '') {
         $h .= '<p class="kicker">' . e($kicker) . '</p>';
     }
