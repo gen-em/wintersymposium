@@ -359,6 +359,10 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         const route = await p.locator('.eckdaten dd a').first().evaluate(a => ({ href: a.href, ziel: a.target, sichtbar: a.getBoundingClientRect().width > 0 })).catch(() => null);
         notiere(engine, breite, 'start', '„Route planen“ unter dem Ort (E-92)', !!route && route.sichtbar && route.ziel === '_blank' && route.href.startsWith('https://www.google.com/maps/search/'), JSON.stringify(route));
         notiere(engine, breite, 'start', 'Fallbesprechung im Block sichtbar', w >= 760 ? await p.isVisible('.gb.fb') : await p.isVisible('.ws-mobil li.im-block.fb'));
+        // Vortragsblock (E-94): Vorträge untereinander im Kasten, in jeder Breite, ohne Zeitraster
+        const vb = await p.evaluate(() => { const l = document.querySelector('.vb-liste'); if (!l) return null; const r = [...l.children].map(c => c.getBoundingClientRect());
+          return { zahl: r.length, unter: r.length > 1 && r[1].top >= r[0].bottom - 1, zeit: l.closest('.pp').querySelector('.zeit').textContent }; });
+        notiere(engine, breite, 'start', 'Vortragsblock: Vorträge untereinander', !!vb && vb.zahl === 2 && vb.unter && vb.zeit === '22:3023:00', JSON.stringify(vb));
         if (w >= 760) {
           const balken = await p.evaluate(() => [...document.querySelectorAll('.gb')].every(b => b.getBoundingClientRect().width > 8));
           notiere(engine, breite, 'start', 'Balken im Zeitraster gesetzt', balken);
@@ -1031,6 +1035,29 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       })]);
       await p.setViewportSize({ width: 1440, height: 900 });
       notiere(engine, 'handy', 'team-programm', 'Station mit dem Finger auf den Block gezogen: zugeordnet', (await p.textContent('body')).includes('Zugeordnet') && await p.locator('.pg-kinder .pg-zeile[data-typ="station"]').count() >= stationVorher, `${stationVorher}`);
+      await p.click('.entwurf-banner button:has-text("Verwerfen")');
+      await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, verwerfen")')]);
+
+      // Vortragsblock (E-94): neu anlegen, Vortrag auf den leeren Block ziehen; eine Station passt nicht hinein
+      await p.goto(basis + '/team/programm?neu=vblock');
+      notiere(engine, 'desktop-breit', 'team-programm', 'Vortragsblock: Zeit automatisch, keine Felder dafür', !await p.isVisible('#pg-beginn') && !await p.isVisible('#pg-ort') && await p.isVisible('#pg-untertitel'));
+      await p.fill('#pg-titel', 'Block ' + engine);
+      await Promise.all([p.waitForNavigation(), p.click('#pg-formular button[type=submit]')]);
+      await p.setViewportSize({ width: 1440, height: 1800 });
+      await p.goto(basis + '/team/programm');
+      const vbNeu = p.locator('.pg-zeile.vblock', { hasText: 'Block ' + engine });
+      await ziehen(p, p.locator('.pg-zeile[data-typ="station"] .griff').first(), vbNeu, 0.5, async () => {
+        notiere(engine, 'desktop-breit', 'team-programm', 'Station: Vortragsblock ist kein Ziel', await p.locator('.vblock.ziel-in').count() === 0);
+        await p.keyboard.press('Escape');
+      });
+      await Promise.all([p.waitForNavigation(), ziehen(p, p.locator('.pg-zeile', { hasText: 'Sepsis' }).first().locator('.griff'), vbNeu, 0.5, async () => {
+        notiere(engine, 'desktop-breit', 'team-programm', 'Vortrag: leerer Vortragsblock ist Ziel', await p.locator('.vblock.ziel-in').count() === 1);
+      })]);
+      await p.waitForLoadState('load');
+      const vbText = await vbNeu.textContent();
+      notiere(engine, 'desktop-breit', 'team-programm', 'Vortrag im Block, Zeit des Blocks folgt', vbText.includes('18:15–18:45') && vbText.includes('1 Vortrag') && await p.locator('.pg-kinder.vblock .pg-zeile', { hasText: 'Sepsis' }).count() === 1, vbText);
+      await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-team-programm-vortragsblock.png`), fullPage: true });
+      await p.setViewportSize({ width: 1440, height: 900 });
       await p.click('.entwurf-banner button:has-text("Verwerfen")');
       await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, verwerfen")')]);
 

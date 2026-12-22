@@ -12,7 +12,7 @@ Entstanden für ein jährliches Notfallmedizin-Symposium (rund 250 Teilnehmende,
 
 ### Für Teilnehmende
 
-- **Startseite** mit Eckdaten (Datum, Ort, freie Plätze), pflegbaren Texten und dem **Programm** als Zeitraster: Vorträge, Fallbesprechungen, Workshops mit mehreren Terminen, offene Stationen und Pausen; Details zu jedem Punkt und den Dozierenden im Popup. Auf dem Handy als Liste.
+- **Startseite** mit Eckdaten (Datum, Ort, freie Plätze), pflegbaren Texten und dem **Programm** als Zeitraster: Vorträge, Fallbesprechungen, Vortragsblöcke (mehrere Vorträge unter einer Überschrift), Workshops mit mehreren Terminen, offene Stationen und Pausen; Details zu jedem Punkt und den Dozierenden im Popup. Auf dem Handy als Liste.
 - **Anmeldung** mit Workshop-Wahl: je Workshop ein fester Termin, Überschneidungen werden gesperrt, volle Termine lassen sich auf die Warteliste setzen. Essenswahl und Einheitliche Fortbildungsnummer (EFN) auf Wunsch.
 - **Bestätigung per Mail**; bis dahin bleiben die Plätze reserviert. Ist das Symposium voll, geht es auf die Warteliste.
 - **Nachrücken**: Wird ein Platz frei, bekommt die nächste Person auf der Warteliste ein Angebot mit Frist per Mail – annehmen oder ablehnen mit einem Klick.

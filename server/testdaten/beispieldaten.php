@@ -121,6 +121,32 @@ function beispieldaten_programm(): array
 }
 
 /**
+ * Vortragsblock (E-94) mit zwei Vorträgen 22:30–23:00, veröffentlicht. Nicht in
+ * beispieldaten_laden(): Viele Tests zählen die Punkte des Grundprogramms.
+ * Gibt die IDs zurück: [Block, VT 02, VT 03].
+ */
+function beispieldaten_vortragsblock(): array
+{
+    $ids = [];
+    foreach ([
+        ['typ' => 'vblock', 'titel' => 'Narkose im Einsatz', 'untertitel' => 'Drei Fragen, zwei Vorträge'],
+        ['typ' => 'vortrag', 'kuerzel' => 'VT 02', 'titel' => 'Checkliste statt Kopfkino', 'untertitel' => 'Die Basics', 'ort' => 'Hörsaal', 'beginn' => '22:30', 'ende' => '22:50'],
+        ['typ' => 'vortrag', 'kuerzel' => 'VT 03', 'titel' => 'Wer macht was?', 'ort' => 'Hörsaal', 'beginn' => '22:50', 'ende' => '23:00'],
+    ] as $e) {
+        $r = programm_punkt_pruefen($e + ['block_id' => (string)($ids[0] ?? '')]);
+        if ($r['fehler'] !== []) {
+            throw new RuntimeException('Beispieldaten Vortragsblock: ' . json_encode($r['fehler'], JSON_UNESCAPED_UNICODE));
+        }
+        $ids[] = programm_punkt_speichern(null, $r, null);
+    }
+    $fehler = programm_veroeffentlichen(null);
+    if ($fehler !== []) {
+        throw new RuntimeException('Beispieldaten Vortragsblock nicht veröffentlicht: ' . implode('; ', $fehler));
+    }
+    return $ids;
+}
+
+/**
  * Anmeldungen (AP-4): drei bestätigte mit Workshops, eine unbestätigte. Der
  * Termin WS 02 20:30 (2 Plätze) wird voll, Paula steht auf seiner Warteliste;
  * nach Max' Storno hat sie ein offenes Angebot, das sich mit ihrem festen

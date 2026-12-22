@@ -103,10 +103,12 @@ function zertifikat_nr(int $anmId): string
     return 'WS' . substr(va('veranstaltung_datum'), 2, 2) . '-' . anm_nummer($anmId);
 }
 
-/** Vorträge und Fallbesprechungen im Plenum (nicht einem Workshop-Block zugeordnet): ['zeit' => …, 'titel' => [...]] oder null. */
+/** Vorträge und Fallbesprechungen im Plenum (nicht einem Workshop-Block zugeordnet; im Vortragsblock schon, E-94): ['zeit' => …, 'titel' => [...]] oder null. */
 function zertifikat_plenum(): ?array
 {
-    $punkte = array_filter(programm_veroeffentlicht()['punkte'] ?? [], fn($p) => in_array($p['typ'], ['vortrag', 'fall'], true) && empty($p['block_id']));
+    $alle = programm_veroeffentlicht()['punkte'] ?? [];
+    $parallel = array_column(array_filter($alle, fn($p) => $p['typ'] === 'block'), 'id');
+    $punkte = array_filter($alle, fn($p) => in_array($p['typ'], ['vortrag', 'fall'], true) && !in_array($p['block_id'] ?? 0, $parallel, true));
     $punkte = programm_sortieren(array_values($punkte));
     if ($punkte === []) {
         return null;

@@ -51,7 +51,7 @@ if (ist_post()) {
                 '/team/programm' . ($pid > 0 ? '?markiert=' . $pid . '#pg-' . $pid : ''));
         case 'zuordnen':
             $ok = programm_zuordnen(post_zahl('id'), post_zahl('block') ?: null, $ich);
-            fertig($ok ? 'ok' : 'fehler', $ok ? 'Zugeordnet – gespeichert, noch nicht veröffentlicht. Liegt ein Termin außerhalb der Blockzeit, steht unten ein Hinweis.' : 'Zuordnen ging nicht (nur Workshops und Stationen, nur zu einem Workshop-Block).', '/team/programm?markiert=' . post_zahl('id') . '#pg-' . post_zahl('id'));
+            fertig($ok ? 'ok' : 'fehler', $ok ? 'Zugeordnet – gespeichert, noch nicht veröffentlicht. Liegt ein Termin außerhalb der Blockzeit, steht unten ein Hinweis.' : 'Zuordnen ging nicht: In einen Workshop-Block passen Workshops, Stationen, Vorträge und Fallbesprechungen, in einen Vortragsblock nur Vorträge und Fallbesprechungen.', '/team/programm?markiert=' . post_zahl('id') . '#pg-' . post_zahl('id'));
         case 'veroeffentlichen':
             $pubFehler = programm_veroeffentlichen($ich);
             if ($pubFehler === []) {
@@ -142,7 +142,7 @@ if ($st['offen']):
 
 <div class="kasten pg-plan">
         <p class="unterkopf"><?= e(tag_text(va('veranstaltung_datum'))) ?> · Tagesplan</p>
-        <p class="meta klein">Sortiert nach Uhrzeit. Zeile anklicken zum Bearbeiten. Am Griff ⋮⋮ zwischen zwei Punkte ziehen – die weiße Linie zeigt, wo: Der Punkt beginnt, wo der darüber endet, nachfolgende Punkte rücken bis zur nächsten Lücke nach hinten. Auf die Mitte eines Workshop-Blocks ziehen ordnet ihn dem Block zu (grün umrandet). Punkte ohne Uhrzeit stehen oben hell-lila.</p>
+        <p class="meta klein">Sortiert nach Uhrzeit. Zeile anklicken zum Bearbeiten. Am Griff ⋮⋮ zwischen zwei Punkte ziehen – die weiße Linie zeigt, wo: Der Punkt beginnt, wo der darüber endet, nachfolgende Punkte rücken bis zur nächsten Lücke nach hinten. Auf die Mitte eines Blocks ziehen ordnet ihn dem Block zu (grün umrandet). Punkte ohne Uhrzeit stehen oben hell-lila.</p>
         <?= $gliederung === [] ? leer_hinweis('Noch keine Programmpunkte. Lege mit „+ Programmpunkt“ den ersten an.') : '' ?>
         <?php if ($gliederung !== []): ?>
         <div class="pg-kopf" aria-hidden="true"><span>Zeit</span><span>Titel</span><span class="pz-breit">Ort</span><span class="pz-breit">Dozierende</span><span class="pz-tablet">Plätze</span><span>Status</span><span></span></div>
@@ -153,7 +153,7 @@ if ($st['offen']):
         // Eine Zeile: Zeit, Titel (mit Kürzel und Untertitel), Ort, Dozierende, Plätze (Termine: belegt/Plätze), Status
         $zeile = function (array $p, string $art, int $zid, string $von, string $bis, string $inhalt, ?array $termin = null) use ($st, $bearbeiten, $markiert, &$schonAnker): string {
             $s = $st['status'][$p['id']] ?? 'veroeffentlicht';
-            $klasse = 'pg-zeile' . ($p['typ'] === 'pause' ? ' pause' : '') . ($p['typ'] === 'block' ? ' block' : '')
+            $klasse = 'pg-zeile' . ($p['typ'] === 'pause' ? ' pause' : '') . (isset(PROGRAMM_BLOECKE[$p['typ']]) ? ' ' . $p['typ'] : '')
                 . ($von === '' ? ' pg-neu-punkt' : '') . ($s === 'geaendert' ? ' geaendert' : '') . ($s === 'neu' && $von !== '' ? ' neu' : '')
                 . (($bearbeiten['id'] ?? 0) === $p['id'] || $markiert === $p['id'] ? ' aktiv' : '');
             $anker = isset($schonAnker[$p['id']]) ? '' : ' id="pg-' . (int)$p['id'] . '"';
@@ -167,13 +167,13 @@ if ($st['offen']):
                 $plaetze = $p['typ'] === 'workshop' ? '<span class="meta klein">noch ohne Termin</span>' : '<span class="meta">–</span>';
             }
             $status = $s !== 'veroeffentlicht' ? '<span class="st ges">nicht veröffentlicht</span>' : '<span class="meta klein" title="veröffentlicht">✓</span>';
-            $zellen = $p['typ'] === 'block'
+            $zellen = isset(PROGRAMM_BLOECKE[$p['typ']])
                 ? '<span class="pg-titel pg-weit">' . $inhalt . '</span><span>' . $status . '</span>'
                 : '<span class="pg-titel">' . $inhalt . '</span><span class="pz-breit klein">' . e($p['ort']) . '</span><span class="pz-breit klein">' . e(implode(', ', array_column($doz, 'name'))) . '</span>'
                     . '<span class="pz-tablet pg-plaetze">' . $plaetze . '</span><span>' . $status . '</span>';
             return '<div class="' . $klasse . '"' . $anker . ' data-art="' . $art . '" data-id="' . $zid . '" data-punkt="' . (int)$p['id'] . '" data-typ="' . e($p['typ']) . '" data-beginn="' . e($von) . '" data-ende="' . e($bis) . '">'
                 . '<a class="pg-link" href="/team/programm?id=' . $p['id'] . '#pg-' . (int)$p['id'] . '"><span class="mono">' . ($von !== '' ? e($von . '–' . $bis) : '--:--') . '</span>' . $zellen . '</a>'
-                . (($p['typ'] !== 'workshop' || $art === 'termin' || $p['termine'] === []) ? '<span class="griff" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span>' : '<span class="griff-platz" aria-hidden="true"></span>')
+                . ((($p['typ'] !== 'workshop' || $art === 'termin' || $p['termine'] === []) && ($p['typ'] !== 'vblock' || $von !== '')) ? '<span class="griff" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span>' : '<span class="griff-platz" aria-hidden="true"></span>')
                 . '</div>';
         };
         $chip = function (array $p): string {
@@ -186,9 +186,12 @@ if ($st['offen']):
         $unter = fn(array $p): string => $p['untertitel'] !== '' ? '<span class="meta klein pg-unter">' . e($p['untertitel']) . '</span>' : '';
         foreach ($gliederung as $g):
             $p = $g['punkt'];
-            if ($g['art'] === 'block'): ?>
-            <li><?= $zeile($p, 'punkt', $p['id'], $p['beginn'], $p['ende'], '<strong>' . e($p['titel']) . '</strong> <span class="meta klein">Workshop-Block · ' . count($g['kinder']) . ' Einträge</span>') ?>
-                <ol class="pg-kinder">
+            if ($g['art'] === 'block'):
+                $vb = $p['typ'] === 'vblock';
+                $zahl = count($g['kinder']);
+                $was = !$vb ? 'Workshop-Block · ' . $zahl . ' Einträge' : 'Vortragsblock · ' . ($zahl === 0 ? 'Vorträge hierher ziehen' : $zahl . ($zahl === 1 ? ' Vortrag' : ' Vorträge')); ?>
+            <li><?= $zeile($p, 'punkt', $p['id'], $p['beginn'], $p['ende'], '<strong>' . e($p['titel']) . '</strong> <span class="meta klein">' . $was . '</span>' . $unter($p)) ?>
+                <ol class="pg-kinder<?= $vb ? ' vblock' : '' ?>">
                 <?php foreach ($g['kinder'] as $k):
                     $kp = $k['punkt'];
                     if ($k['art'] === 'termin'): ?>
@@ -233,24 +236,29 @@ if ($st['offen']):
                         <?php foreach (['vortrag' => 'Vortrag (VT)', 'fall' => 'Fallbesprechung (FB)', 'workshop' => 'Workshop (WS, mit Terminen und Plätzen)', 'station' => 'Offene Station (ohne Anmeldung)'] as $tw => $tt): ?><option value="<?= $tw ?>"<?= $typ === $tw ? ' selected' : '' ?>><?= e($tt) ?></option><?php endforeach; ?>
                         </optgroup>
                         <optgroup label="Rahmen">
-                        <?php foreach (['block' => 'Workshop-Block (Zeitfenster)', 'pause' => 'Pause / Info'] as $tw => $tt): ?><option value="<?= $tw ?>"<?= $typ === $tw ? ' selected' : '' ?>><?= e($tt) ?></option><?php endforeach; ?>
+                        <?php foreach (['vblock' => 'Vortragsblock (Überschrift für mehrere Vorträge)', 'block' => 'Workshop-Block (Zeitfenster)', 'pause' => 'Pause / Info'] as $tw => $tt): ?><option value="<?= $tw ?>"<?= $typ === $tw ? ' selected' : '' ?>><?= e($tt) ?></option><?php endforeach; ?>
                         </optgroup>
                     </select>
-                    <p class="hilfe">Ein Workshop ist der Inhalt mit eigenen Terminen. Ein Workshop-Block ist nur ein Zeitfenster – er sammelt alle Termine und Stationen, die in seiner Zeit liegen.</p><?= isset($fehler['typ']) ? '<p class="feldfehler" id="f-typ">' . e($fehler['typ']) . '</p>' : '' ?>
+                    <p class="hilfe">Ein Workshop ist der Inhalt mit eigenen Terminen. Ein Workshop-Block ist nur ein Zeitfenster – er sammelt alle Termine und Stationen, die in seiner Zeit liegen. Ein Vortragsblock fasst Vorträge und Fallbesprechungen unter einer Überschrift zusammen, untereinander nach Uhrzeit.</p><?= isset($fehler['typ']) ? '<p class="feldfehler" id="f-typ">' . e($fehler['typ']) . '</p>' : '' ?>
                 </div>
                 <?= feld('kuerzel', 'Kürzel', ['rahmen_attr' => ['data-fuer' => implode(' ', ['vortrag', 'fall', 'workshop'])]] + $feldOpt('kuerzel', 'pg-kuerzel', [
                     'wert' => $eingabe === null && $bearbeiten === null ? $vorschlaege[$typ] : $w('kuerzel'), 'hilfe' => 'Vorschlag automatisch, änderbar', 'attr' => ['maxlength' => 12]])) ?>
             </div>
-            <?php $bloeckeWahl = array_filter($arbeit, fn($b) => $b['typ'] === 'block');
+            <?php $bloeckeWahl = array_filter($arbeit, fn($b) => isset(PROGRAMM_BLOECKE[$b['typ']]));
             $blockJetzt = (string)($eingabe['block_id'] ?? ($bearbeiten['block_id'] ?? '')); ?>
-            <?= feld('block_id', 'Gehört zu Workshop-Block', ['rahmen_attr' => ['data-fuer' => implode(' ', PROGRAMM_IM_BLOCK)]] + ['typ' => 'auswahl', 'id' => 'pg-block', 'wert' => $blockJetzt,
+            <?= feld('block_id', 'Gehört zu Block', ['rahmen_attr' => ['data-fuer' => implode(' ', PROGRAMM_IM_BLOCK)]] + ['typ' => 'auswahl', 'id' => 'pg-block', 'wert' => $blockJetzt, 'fehler' => $fehler['block_id'] ?? null,
                 'leer' => in_array($typ, ['vortrag', 'fall'], true) ? 'keinem (Hauptprogramm)' : 'automatisch (nach Uhrzeit)',
-                'optionen' => array_combine(array_map(fn($b) => (string)$b['id'], $bloeckeWahl), array_map(fn($b) => $b['titel'] . ($b['beginn'] !== '' ? ' · ' . $b['beginn'] . '–' . $b['ende'] : ''), $bloeckeWahl)),
+                'optionen' => array_combine(array_map(fn($b) => (string)$b['id'], $bloeckeWahl), array_map(fn($b) => ($b['typ'] === 'vblock' ? 'Vortragsblock: ' : 'Workshop-Block: ') . $b['titel'] . ($b['beginn'] !== '' ? ' · ' . $b['beginn'] . '–' . $b['ende'] : ''), $bloeckeWahl)),
                 'hilfe' => 'Auch im Plan: den Punkt auf die Mitte eines Blocks ziehen.']) ?>
             <?= feld('titel', 'Titel', $feldOpt('titel', 'pg-titel', ['pflicht' => true, 'attr' => ['maxlength' => 160]])) ?>
-            <?= feld('untertitel', 'Untertitel', ['rahmen_attr' => ['data-fuer' => implode(' ', ['vortrag', 'fall', 'workshop'])]] + $feldOpt('untertitel', 'pg-untertitel', ['attr' => ['maxlength' => 200]])) ?>
+            <?= feld('untertitel', 'Untertitel', ['rahmen_attr' => ['data-fuer' => implode(' ', ['vortrag', 'fall', 'workshop', 'vblock'])]] + $feldOpt('untertitel', 'pg-untertitel', ['attr' => ['maxlength' => 200]])) ?>
             <?= feld('beschreibung', 'Beschreibung', ['rahmen_attr' => ['data-fuer' => implode(' ', ['vortrag', 'fall', 'workshop', 'station', 'pause'])]] + $feldOpt('beschreibung', 'pg-beschreibung', ['typ' => 'textarea', 'hilfe' => 'Erscheint im Popup.',
                 'attr' => ['rows' => 4] + editor_attr()])) ?>
+            <div class="feld"<?= $fuer(['vblock']) ?>>
+                <p class="unterkopf">Zeit</p>
+                <?php if (($bearbeiten['typ'] ?? '') === 'vblock' && $bearbeiten['beginn'] !== ''): ?><p class="mono"><?= e($bearbeiten['beginn'] . '–' . $bearbeiten['ende']) ?></p><?php endif; ?>
+                <p class="hilfe">Automatisch vom Beginn des ersten bis zum Ende des letzten Vortrags. Vorträge ordnest du zu, indem du sie im Tagesplan auf den Block ziehst oder beim Vortrag „Gehört zu Block“ auswählst.</p>
+            </div>
             <div class="paar"<?= $fuer(['vortrag', 'fall', 'station', 'block', 'pause']) ?>>
                 <?= feld('beginn', 'Beginn', $feldOpt('beginn', 'pg-beginn', ['typ' => 'time', 'attr' => ['step' => 60]])) ?>
                 <?= feld('ende', 'Ende', $feldOpt('ende', 'pg-ende', ['typ' => 'time', 'attr' => ['step' => 60]])) ?>

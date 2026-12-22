@@ -58,6 +58,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-91 | Strukturierte Daten für Google vervollständigt (ohne AP) | 1.6.0 auf Staging und Produktion geprüft | lokal T-382; Browser Stufe 2 T-383; Staging und Produktion T-384 | Search Console „Fehlerbehebung überprüfen“ (Admin) |
 | E-92 | Adresse des Orts getrennt vom angezeigten Ort (ohne AP) | 1.7.0 auf Staging und Produktion geprüft | lokal T-385; Browser Stufe 2 T-386; Staging und Produktion T-387 | – |
 | E-93 | Programm auf der Startseite im Kasten (ohne AP) | umgesetzt (1.7.2), lokal geprüft | lokal T-388; Browser Stufe 2 T-389 | Staging und Produktion T-390 (Claude nach Merge bzw. Release) |
+| E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), lokal geprüft; Browser: Firefox und WebKit werden wiederholt | lokal T-391; Browser Stufe 3 T-392 (Chromium grün) | Wiederholung Firefox/WebKit (T-392), Staging und Produktion T-393 (Claude) |
 
 ## Wie geprüft wird
 
@@ -1345,3 +1346,25 @@ Nichts.
 ### Noch zu prüfen
 
 1. **T-390 (Claude):** nach Merge Staging, nach Release Produktion – Startseite ohne Anmeldung ansehen.
+
+## E-94 Vortragsblock im Programm (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-391, ap: E-94, was: "Logik und Markup", wie: "lauf.php: Bereich vortragsblock (Zeit, Zuordnen, Ziehen, Umstellen, Verwerfen, Vorschau, Bescheinigung) und alle übrigen Bereiche"}
+- {id: T-392, ap: E-94, was: "Oberfläche", wie: "Browser Stufe 3 (JavaScript-Datei geändert): Startseite in allen Breiten, Anlegen, Ziehen auf den leeren Block, Station abgewiesen; Fotos ansehen"}
+- {id: T-393, ap: E-94, was: "Staging und Produktion", wie: "Claude nach Merge: Staging mit Testkonto (Block anlegen, Vorträge zuordnen, veröffentlichen, zurücksetzen); nach Release Produktion ohne Anmeldung (1440 und 390 px)"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-391 | 2026-12-22 | claude-dev | bestanden | `php tools/tests/lauf.php` mit Testdatenbank → **1476 ok, 0 Fehler** | Die Bescheinigung ließ bisher jeden Vortrag mit Block-Zuordnung aus; Vorträge im Vortragsblock zählen jetzt zum Plenum |
+| T-392 | 2026-12-22 | claude-dev | teilweise | Stufe 3, je Engine ein eigener Lauf, gleichzeitig: Chromium **3428 ok, 0 Fehler**; Firefox **3411 ok, 1 Fehler**; WebKit **3356 ok, dann abgebrochen**. Die Prüfungen zum Vortragsblock sind in allen drei Engines grün. Fotos angesehen (Chromium): Startseite Handy, Tablet, breiter Desktop und Tagesplan wie Entwurf A | Firefox: „team-startseite: Vorschau folgt dem Tippen“ (Text stand in der Vorschau, vermutlich zu spät unter Last). WebKit: interner Fehler des Browsers bei „tablet start-ohne-va“, die Seiten danach sind ungeprüft. Beide nicht im geänderten Bereich; Ursache noch nicht belegt, Wiederholung läuft |
+
+### Noch zu prüfen
+
+1. **T-392 (Claude):** Firefox und WebKit wiederholen, Ergebnis nachtragen; Eintrag „Vortragsblock“ im Komponentenblatt ansehen (kam während des Laufs dazu).
+2. **T-393 (Claude):** Staging nach Merge, Produktion nach Release.
