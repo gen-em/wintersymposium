@@ -4,7 +4,8 @@ declare(strict_types=1);
 /*
  * Programm-Anzeige (AP-3 Schritt 3, E-39, E-40) nach den Mockups: Liste nach
  * Uhrzeit; Workshop-Blöcke als Zeitraster auf dem Desktop (assets/programm.js
- * setzt die Positionen) und als Liste auf dem Handy; Popups (<dialog>) für
+ * setzt die Positionen) und als Liste auf dem Handy; Vortragsblöcke (E-94) als
+ * Kasten mit den Vorträgen untereinander; Popups (<dialog>) für
  * Vorträge, Fallbesprechungen, Workshops und Stationen.
  *
  * Vorlage von programm_html() (V-27): sieht nur deren Parameter $punkte
@@ -90,13 +91,42 @@ $duZeile = function (array $termine) use ($meine): string {
 // Abweichende Dozierende eines Termins (Rückmeldung 2026-10-30), sonst die des Workshops
 $terminNamen = fn(array $p, array $t) => isset($t['dozenten']) ? implode(', ', array_column($t['dozenten'], 'name')) : $namen($p);
 
+// Eine Zeile (Vortrag, Fall, Pause, Station); im Vortragsblock (E-94) mit h4 unter dessen Titel
+$punktZeile = function (array $p, string $h = 'h3') use ($format, $hatPopup, $ausloeser, $namen): string {
+    $meta = array_filter([$namen($p), $p['typ'] === 'station' ? 'ohne Anmeldung' : '', $p['ort']]);
+    return '    <li class="pp' . ($p['typ'] === 'pause' ? ' pause' : '') . '">
+        <div class="zeit">' . e($p['beginn']) . '<small>' . e($p['ende']) . '</small></div>
+        <div>
+            <div class="titelzeile">' . $format($p) . '<' . $h . '>' . ($hatPopup($p) ? $ausloeser($p, e($p['titel']) . ' <span class="pp-mehr">Infos</span>') : e($p['titel'])) . '</' . $h . '></div>'
+        . ($p['untertitel'] !== '' ? '<p>' . e($p['untertitel']) . '</p>' : '')
+        . ($meta !== [] ? '<p class="meta klein">' . e(implode(' · ', $meta)) . '</p>' : '') . '
+        </div>
+    </li>';
+};
+
 if ($gliederung === []): ?>
 <div class="kasten"><p class="hinweis-leer">Das Programm erscheint hier, sobald es veröffentlicht ist.</p></div>
 <?php return; endif; ?>
 <ol class="programm">
 <?php foreach ($gliederung as $g):
     $p = $g['punkt'];
-    if ($g['art'] === 'block'): ?>
+    if ($p['typ'] === 'vblock'): ?>
+    <li class="pp wsblock">
+        <div class="zeit"><?= e($p['beginn']) ?><small><?= e($p['ende']) ?></small></div>
+        <div>
+            <div class="titelzeile"><h3><?= e($p['titel']) ?></h3></div>
+            <?php if ($p['untertitel'] !== ''): ?><p><?= e($p['untertitel']) ?></p><?php endif; ?>
+            <?php if ($g['kinder'] === []): ?><p class="meta klein">Vorträge folgen.</p><?php else: ?>
+            <ol class="vb-liste">
+            <?php foreach ($g['kinder'] as $k): ?>
+<?= $punktZeile($k['punkt'], 'h4') ?>
+
+            <?php endforeach; ?>
+            </ol>
+            <?php endif; ?>
+        </div>
+    </li>
+    <?php elseif ($g['art'] === 'block'): ?>
     <li class="pp wsblock">
         <div class="zeit"><?= e($p['beginn']) ?><small><?= e($p['ende']) ?></small></div>
         <div>
@@ -157,16 +187,8 @@ if ($gliederung === []): ?>
             <p class="meta klein"><?= e(implode(' · ', array_filter([$terminNamen($p, $t), $p['ort']]))) ?> <?= $chipFrei($t) ?> <?= $schild($t) ?></p>
         </div>
     </li>
-    <?php elseif ($p['typ'] !== 'workshop'):
-        $klasse = $p['typ'] === 'pause' ? ' pause' : ''; ?>
-    <li class="pp<?= $klasse ?>">
-        <div class="zeit"><?= e($p['beginn']) ?><small><?= e($p['ende']) ?></small></div>
-        <div>
-            <div class="titelzeile"><?= $format($p) ?><h3><?= $hatPopup($p) ? $ausloeser($p, e($p['titel']) . ' <span class="pp-mehr">Infos</span>') : e($p['titel']) ?></h3></div>
-            <?php if ($p['untertitel'] !== ''): ?><p><?= e($p['untertitel']) ?></p><?php endif; ?>
-            <?php $meta = array_filter([$namen($p), $p['typ'] === 'station' ? 'ohne Anmeldung' : '', $p['ort']]); if ($meta !== []): ?><p class="meta klein"><?= e(implode(' · ', $meta)) ?></p><?php endif; ?>
-        </div>
-    </li>
+    <?php elseif ($p['typ'] !== 'workshop'): ?>
+<?= $punktZeile($p) ?>
     <?php endif;
 endforeach; ?>
 </ol>

@@ -724,6 +724,12 @@ function migration_katalog(): array
                 "ALTER TABLE konto_veranstaltung ADD CONSTRAINT fk_konto_veranstaltung_konto FOREIGN KEY (konto_id) REFERENCES konto (id) ON DELETE CASCADE",
             ],
         ],
+        27 => [
+            'beschreibung' => 'Programm: Typ Vortragsblock (E-94)',
+            'sql' => [
+                "ALTER TABLE programmpunkt MODIFY typ ENUM('vortrag','fall','workshop','station','block','pause','vblock') NOT NULL",
+            ],
+        ],
     ];
 }
 

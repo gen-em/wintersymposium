@@ -2,6 +2,30 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.0] – 2026-12-22
+
+Vortragsblock im Programm (E-94).
+
+### Neu
+
+- **Vortragsblock:** neuer Typ im Programm, eine Überschrift (mit optionalem Untertitel) über mehrere Vorträge und Fallbesprechungen. Auf der Startseite stehen sie im Kasten untereinander, je mit Uhrzeit, Kürzel, Titel, Untertitel, Dozierenden, Ort und „Infos“ – statt im Zeitraster des Workshop-Blocks.
+- **Zeit automatisch:** vom Beginn des ersten bis zum Ende des letzten Vortrags; keine eigenen Zeitfelder.
+- **Pflege:** Vorträge im Plan auf den Block ziehen oder beim Vortrag „Gehört zu Block“ wählen; der Block ist im Plan lila umrandet. Beim Ziehen im Block und beim Verschieben des Blocks rücken die folgenden Punkte nach. Ein vorhandener Workshop-Block lässt sich über den Typ umstellen, zugeordnete Vorträge bleiben (Workshops und Stationen werden gelöst).
+- Hinweis im Plan, wenn ein Vortrag oder eine Pause in der Zeit eines Vortragsblocks liegt, aber nicht dazugehört.
+
+### Geändert
+
+- Feld „Gehört zu Workshop-Block“ heißt „Gehört zu Block“ und nennt je Block die Art.
+- **Bescheinigung:** Vorträge in einem Vortragsblock zählen zum Plenum (Vorträge in einem Workshop-Block wie bisher nicht).
+
+### Technik
+
+- Migration 27: Typ `vblock` in `programmpunkt`.
+
+### Doku
+
+- Konzept E-94; Prüfprotokoll T-391 bis T-393 (T-393 nach Merge); Betrieb Abschnitt 11; README; Komponentenblatt.
+
 ## [1.7.2] – 2026-12-17
 
 Programm auf der Startseite eingerahmt (E-93).

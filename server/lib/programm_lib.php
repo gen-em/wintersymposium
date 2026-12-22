@@ -13,7 +13,8 @@ declare(strict_types=1);
  *
  * Typen: Vortrag (VT), Fallbesprechung (FB), Workshop (WS, mit Terminen und
  * Plätzen), Offene Station (ohne Anmeldung), Workshop-Block (Zeitfenster, sammelt
- * Termine und Stationen in seiner Zeit), Pause/Info.
+ * Termine und Stationen in seiner Zeit), Vortragsblock (Überschrift über Vorträge
+ * und Fallbesprechungen nacheinander, Zeit ergibt sich aus ihnen, E-94), Pause/Info.
  */
 
 const PROGRAMM_TYPEN = [
@@ -22,7 +23,13 @@ const PROGRAMM_TYPEN = [
     'workshop' => ['kurz' => 'WS', 'name' => 'Workshop', 'farbe' => 'rot', 'zeit' => false],
     'station' => ['kurz' => '', 'name' => 'Offene Station', 'farbe' => 'offen', 'zeit' => true],
     'block' => ['kurz' => '', 'name' => 'Workshop-Block (Zeitfenster)', 'farbe' => '', 'zeit' => true],
+    'vblock' => ['kurz' => '', 'name' => 'Vortragsblock (Überschrift)', 'farbe' => '', 'zeit' => false],
     'pause' => ['kurz' => '', 'name' => 'Pause / Info', 'farbe' => '', 'zeit' => true],
+];
+/** Typen, denen andere Punkte zugeordnet werden, mit den Typen, die hineinpassen (Vortragsblock: E-94). */
+const PROGRAMM_BLOECKE = [
+    'block' => ['vortrag', 'fall', 'workshop', 'station'],
+    'vblock' => ['vortrag', 'fall'],
 ];
 /** Höchstzahl Termine je Workshop und Plätze je Termin (technische Grenzen gegen Tippfehler). */
 const PROGRAMM_MAX_TERMINE = 12;
@@ -91,7 +98,26 @@ function programm_arbeitsstand(): array
             $punkte[(int)$d['punkt_id']]['dozenten'][] = ['id' => (int)$d['id'], 'name' => $d['name'], 'funktion' => $d['funktion'], 'kurzbio' => $d['kurzbio'], 'foto' => $d['foto']];
         }
     }
-    return array_values($punkte);
+    return programm_vblock_zeiten(array_values($punkte));
+}
+
+/** Beginn und Ende jedes Vortragsblocks aus seinen Vorträgen (E-94): erster Beginn bis letztes Ende, leer ohne Vortrag mit Uhrzeit. */
+function programm_vblock_zeiten(array $punkte): array
+{
+    $zeiten = [];
+    foreach ($punkte as $p) {
+        if (isset($p['block_id']) && $p['beginn'] !== '' && in_array($p['typ'], PROGRAMM_BLOECKE['vblock'], true)) {
+            $z = $zeiten[$p['block_id']] ?? [$p['beginn'], $p['ende']];
+            $zeiten[$p['block_id']] = [min($z[0], $p['beginn']), max($z[1], $p['ende'])];
+        }
+    }
+    foreach ($punkte as &$p) {
+        if ($p['typ'] === 'vblock') {
+            [$p['beginn'], $p['ende']] = $zeiten[$p['id']] ?? ['', ''];
+        }
+    }
+    unset($p);
+    return $punkte;
 }
 
 /** Veröffentlichter Stand: ['punkte' => [...], 'am' => UTC] oder null. */
@@ -152,7 +178,7 @@ function programm_sortieren(array $punkte): array
             return [$x !== '', $a['id']] <=> [$y !== '', $b['id']];
         }
         // Blöcke vor ihren Inhalten, sonst nach Beginn, dann nach id
-        return [$x, $a['typ'] === 'block' ? 0 : 1, $a['id']] <=> [$y, $b['typ'] === 'block' ? 0 : 1, $b['id']];
+        return [$x, isset(PROGRAMM_BLOECKE[$a['typ']]) ? 0 : 1, $a['id']] <=> [$y, isset(PROGRAMM_BLOECKE[$b['typ']]) ? 0 : 1, $b['id']];
     });
     return $punkte;
 }
@@ -161,16 +187,16 @@ function programm_sortieren(array $punkte): array
  * Gliederung für Plan und Startseite: Liste von Einträgen
  *   ['art' => 'punkt', 'punkt' => p]               Vortrag, Fall, Pause, Station/Workshop außerhalb von Blöcken
  *   ['art' => 'block', 'punkt' => p, 'kinder' => [['art' => 'termin'|'punkt', 'punkt' => p, 'termin' => t|null]]]
- *   (art 'punkt' im Block: Station, Vortrag oder Fallbesprechung)
+ *   (art 'punkt' im Block: Station, Vortrag oder Fallbesprechung; Vortragsblock: ebenfalls art 'block', punkt.typ 'vblock')
  * Ein Workshop-Termin oder eine Station gehört zum ersten Block, in dessen Zeit er ganz liegt.
  */
 function programm_gliederung(array $punkte): array
 {
     $punkte = programm_sortieren($punkte);
     $bloecke = array_values(array_filter($punkte, fn($p) => $p['typ'] === 'block' && $p['beginn'] !== '' && $p['ende'] !== ''));
-    $blockIds = array_column(array_filter($punkte, fn($p) => $p['typ'] === 'block'), 'id');
+    $blockTyp = array_column(array_filter($punkte, fn($p) => isset(PROGRAMM_BLOECKE[$p['typ']])), 'typ', 'id');
     // Ausdrücklich zugeordnet (Rückmeldung 2026-10-30) geht vor der Uhrzeit
-    $zugeordnet = fn(array $p): ?int => isset($p['block_id']) && in_array($p['block_id'], $blockIds, true) ? (int)$p['block_id'] : null;
+    $zugeordnet = fn(array $p): ?int => isset($p['block_id'], $blockTyp[$p['block_id']]) && in_array($p['typ'], PROGRAMM_BLOECKE[$blockTyp[$p['block_id']]], true) ? (int)$p['block_id'] : null;
     $imBlock = function (string $von, string $bis) use ($bloecke): ?int {
         foreach ($bloecke as $b) {
             if ($von >= $b['beginn'] && $bis <= $b['ende']) {
@@ -208,7 +234,7 @@ function programm_gliederung(array $punkte): array
     }
     $liste = [];
     foreach ($punkte as $p) {
-        if ($p['typ'] === 'block') {
+        if (isset(PROGRAMM_BLOECKE[$p['typ']])) {
             $k = $kinder[$p['id']] ?? [];
             usort($k, fn($a, $b) => [($a['termin']['beginn'] ?? $a['punkt']['beginn']), $a['art'] === 'punkt' ? 1 : 0] <=> [($b['termin']['beginn'] ?? $b['punkt']['beginn']), $b['art'] === 'punkt' ? 1 : 0]);
             $liste[] = ['art' => 'block', 'punkt' => $p, 'kinder' => $k, 'beginn' => $p['beginn']];
@@ -279,9 +305,12 @@ function programm_punkt_pruefen(array $e, ?int $id = null): array
         'ende' => trim((string)($e['ende'] ?? '')),
         'block_id' => (int)($e['block_id'] ?? 0) ?: null,
     ];
-    // Zuordnung zu einem Block nur für Inhalte (PROGRAMM_IM_BLOCK), nur zu einem vorhandenen Block
-    if (!in_array($typ, PROGRAMM_IM_BLOCK, true) || ($w['block_id'] !== null && db_wert("SELECT COUNT(*) FROM programmpunkt WHERE id = ? AND typ = 'block' AND veranstaltung_id = ?", [$w['block_id'], va_id()]) != 1)) {
+    // Zuordnung nur für Inhalte (PROGRAMM_BLOECKE), nur zu einem vorhandenen Block
+    $blockTyp = in_array($typ, PROGRAMM_IM_BLOCK, true) && $w['block_id'] !== null ? programm_block_typ($w['block_id']) : null;
+    if ($blockTyp === null) {
         $w['block_id'] = null;
+    } elseif (!in_array($typ, PROGRAMM_BLOECKE[$blockTyp], true)) {
+        $f['block_id'] = 'In einen Vortragsblock passen nur Vorträge und Fallbesprechungen.';
     }
     foreach (['kuerzel' => 12, 'titel' => 160, 'untertitel' => 200, 'beschreibung' => 4000, 'ort' => 120, 'bring' => 160, 'notiz' => 300] as $k => $max) {
         // Beschreibung: Länge des sichtbaren Texts (gespeichert als HTML aus dem Editor, E-54)
@@ -295,19 +324,19 @@ function programm_punkt_pruefen(array $e, ?int $id = null): array
     // Felder, die der Typ nicht hat, leeren
     if (!in_array($typ, ['vortrag', 'fall', 'workshop'], true)) {
         $w['kuerzel'] = '';
-        $w['untertitel'] = '';
+        $w['untertitel'] = $typ === 'vblock' ? $w['untertitel'] : '';
     }
     if ($typ !== 'workshop') {
         $w['bring'] = '';
         $w['notiz'] = '';
     }
-    if (in_array($typ, ['block'], true)) {
+    if (isset(PROGRAMM_BLOECKE[$typ])) {
         $w['beschreibung'] = '';
         $w['ort'] = '';
     }
-    // Zeiten (Workshop: keine eigene Zeit, nur Termine)
+    // Zeiten (Workshop: nur Termine; Vortragsblock: aus seinen Vorträgen)
     $zeitOk = fn(string $z) => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $z) === 1;
-    if ($typ === 'workshop') {
+    if (in_array($typ, ['workshop', 'vblock'], true)) {
         $w['beginn'] = '';
         $w['ende'] = '';
     } else {
@@ -377,25 +406,27 @@ function programm_punkt_pruefen(array $e, ?int $id = null): array
     return ['werte' => $w, 'termine' => $termine, 'dozenten' => $dozenten, 'fehler' => $f];
 }
 
-/** Was einem Workshop-Block zugeordnet werden kann (Rückmeldung 2026-10-30: auch Vorträge und Fallbesprechungen). */
-const PROGRAMM_IM_BLOCK = ['vortrag', 'fall', 'workshop', 'station'];
+/** Was sich einem Block zuordnen lässt; was in welchen passt, steht in PROGRAMM_BLOECKE. */
+const PROGRAMM_IM_BLOCK = PROGRAMM_BLOECKE['block'];
 
 /** Punkte nacheinander im Ablauf; offene Stationen und Workshop-Termine laufen parallel im Block. */
-const PROGRAMM_HAUPTSPUR = ['vortrag', 'fall', 'pause', 'block'];
+const PROGRAMM_HAUPTSPUR = ['vortrag', 'fall', 'pause', 'block', 'vblock'];
 
 /**
  * Nach dem Einfügen (Ziehen zwischen zwei Punkte, Admin 2026-10-29): Punkte
  * der Hauptspur, die jetzt mit dem eingefügten überlappen, rücken nach hinten,
  * jeweils direkt an das Ende des vorigen, bis eine Lücke reicht. Dauer bleibt;
- * ein Block nimmt seine Termine und Stationen mit. Gibt die Zahl zurück.
+ * ein Block nimmt seine Termine und Stationen mit. Vorträge in einem
+ * Vortragsblock gehören zur Hauptspur und rücken einzeln (E-94); $ohneBlock:
+ * die eines verschobenen Vortragsblocks nicht. Gibt die Zahl zurück.
  */
-function programm_nachruecken_kette(int $id, string $beginn, string $ende, ?int $kontoId): int
+function programm_nachruecken_kette(int $id, string $beginn, string $ende, ?int $kontoId, int $ohneBlock = 0): int
 {
     $n = 0;
     $cursor = minuten($ende);
     $folgende = db_zeilen(
-        "SELECT id, beginn, ende FROM programmpunkt WHERE veranstaltung_id = " . va_id() . " AND id <> ? AND beginn IS NOT NULL AND beginn >= ? AND block_id IS NULL AND typ IN ('" . implode("','", PROGRAMM_HAUPTSPUR) . "') ORDER BY beginn, id",
-        [$id, $beginn . ':00']
+        "SELECT id, beginn, ende FROM programmpunkt WHERE veranstaltung_id = " . va_id() . " AND id <> ? AND beginn IS NOT NULL AND beginn >= ? AND (block_id IS NULL OR (block_id <> ? AND block_id IN (SELECT id FROM programmpunkt WHERE typ = 'vblock'))) AND typ IN ('" . implode("','", PROGRAMM_HAUPTSPUR) . "') ORDER BY beginn, id",
+        [$id, $beginn . ':00', $ohneBlock]
     );
     foreach ($folgende as $f) {
         $b = minuten(hm($f['beginn']));
@@ -417,7 +448,7 @@ function programm_hinweise(array $punkte): array
 {
     $belegung = [];
     foreach ($punkte as $p) {
-        if ($p['ort'] === '' || $p['typ'] === 'block' || $p['typ'] === 'pause') {
+        if ($p['ort'] === '' || isset(PROGRAMM_BLOECKE[$p['typ']]) || $p['typ'] === 'pause') {
             continue;
         }
         $zeiten = $p['typ'] === 'workshop' ? $p['termine'] : ($p['beginn'] !== '' ? [['beginn' => $p['beginn'], 'ende' => $p['ende']]] : []);
@@ -457,6 +488,17 @@ function programm_hinweise(array $punkte): array
             }
         }
     }
+    // Vortragsblock (E-94): etwas anderes aus dem Hauptprogramm liegt in seiner Zeit
+    foreach ($punkte as $b) {
+        if ($b['typ'] !== 'vblock' || $b['beginn'] === '') {
+            continue;
+        }
+        foreach ($punkte as $p) {
+            if (in_array($p['typ'], ['vortrag', 'fall', 'pause'], true) && !isset($p['block_id']) && $p['beginn'] !== '' && $p['beginn'] < $b['ende'] && $p['ende'] > $b['beginn']) {
+                $h[] = trim($p['kuerzel'] . ' ' . $p['titel']) . ' (' . $p['beginn'] . '–' . $p['ende'] . ') liegt in der Zeit von „' . $b['titel'] . '“ (' . $b['beginn'] . '–' . $b['ende'] . '), gehört aber nicht dazu.';
+            }
+        }
+    }
     return array_values(array_unique($h));
 }
 
@@ -479,6 +521,10 @@ function programm_punkt_speichern(?int $id, array $r, ?int $kontoId): int
                 'UPDATE programmpunkt SET typ = ?, block_id = ?, kuerzel = ?, titel = ?, untertitel = ?, beschreibung = ?, ort = ?, beginn = ?, ende = ?, bring = ?, notiz = ?, geaendert_am = ? WHERE id = ? AND veranstaltung_id = ?',
                 array_merge($felder, [$jetzt, $id, va_id()])
             );
+        }
+        // Aus einem Workshop-Block wird ein Vortragsblock (E-94): Vorträge und Fälle bleiben, Workshops und Stationen lösen sich
+        if ($w['typ'] === 'vblock') {
+            db_ausfuehren("UPDATE programmpunkt SET block_id = NULL, geaendert_am = ? WHERE block_id = ? AND typ NOT IN ('" . implode("','", PROGRAMM_BLOECKE['vblock']) . "')", [$jetzt, $id]);
         }
         // Termine: vorhandene aktualisieren, neue anlegen, fehlende entfernen
         $behalten = [];
@@ -526,7 +572,7 @@ function programm_punkt_loeschen(int $id, ?int $kontoId): bool
 /**
  * Verschieben im Plan (Ziehen): neuer Beginn, die Dauer bleibt. Art 'punkt' oder 'termin'.
  * Ein Block nimmt alle Termine und Stationen in seiner Zeit mit. Punkte ohne Uhrzeit
- * bekommen 30 Minuten. Gibt den neuen Zeitraum als Text zurück oder null;
+ * bekommen 30 Minuten. Ein Vortragsblock verschiebt alle seine Vorträge (E-94). Gibt den neuen Zeitraum als Text zurück oder null;
  * $nachgerueckt bekommt die Zahl der Punkte, die dahinter nach hinten rückten.
  */
 function programm_verschieben(string $art, int $id, string $beginn, ?int $kontoId, bool $nachruecken = false, ?int &$nachgerueckt = null): ?string
@@ -552,6 +598,9 @@ function programm_verschieben(string $art, int $id, string $beginn, ?int $kontoI
         if ($p === null || $p['typ'] === 'workshop') {
             return null;
         }
+        if ($p['typ'] === 'vblock') {
+            return programm_vblock_verschieben($id, $beginn, $kontoId, $nachruecken, $nachgerueckt);
+        }
         $alt = hm($p['beginn']);
         $dauer = $alt !== '' ? minuten(hm($p['ende'])) - minuten($alt) : 30;
         $ende = hm_aus_minuten(minuten($beginn) + $dauer);
@@ -576,12 +625,33 @@ function programm_verschieben(string $art, int $id, string $beginn, ?int $kontoI
         }
         db_ausfuehren('UPDATE programmpunkt SET beginn = ?, ende = ?, geaendert_am = ? WHERE id = ?', [$beginn, $ende, db_jetzt(), $id]);
         audit_schreiben('programm', audit_text('programmpunkt', $id, 'verschoben auf ' . $beginn), $kontoId, ['programmpunkt' => $id]);
-        // Im Block läuft ein Punkt parallel: dann rückt die Hauptspur nicht nach
-        if ($nachruecken && $p['block_id'] === null && in_array($p['typ'], PROGRAMM_HAUPTSPUR, true)) {
+        // Im Workshop-Block läuft ein Punkt parallel: dann rückt die Hauptspur nicht nach
+        if ($nachruecken && ($p['block_id'] === null || programm_block_typ((int)$p['block_id']) === 'vblock') && in_array($p['typ'], PROGRAMM_HAUPTSPUR, true)) {
             $nachgerueckt = programm_nachruecken_kette($id, $beginn, $ende, $kontoId);
         }
         return "{$beginn}–{$ende}";
     });
+}
+
+/** Vortragsblock verschieben (E-94): alle Vorträge um denselben Versatz; ohne Vortrag mit Uhrzeit null. */
+function programm_vblock_verschieben(int $id, string $beginn, ?int $kontoId, bool $nachruecken, ?int &$nachgerueckt): ?string
+{
+    $kinder = db_zeilen('SELECT id, beginn, ende FROM programmpunkt WHERE block_id = ? AND veranstaltung_id = ? AND beginn IS NOT NULL ORDER BY beginn, id', [$id, va_id()]);
+    if ($kinder === []) {
+        return null;
+    }
+    $versatz = minuten($beginn) - minuten(hm($kinder[0]['beginn']));
+    $ende = $beginn;
+    foreach ($kinder as $k) {
+        $bis = hm_aus_minuten(minuten(hm($k['ende'])) + $versatz);
+        db_ausfuehren('UPDATE programmpunkt SET beginn = ?, ende = ?, geaendert_am = ? WHERE id = ?', [hm_aus_minuten(minuten(hm($k['beginn'])) + $versatz), $bis, db_jetzt(), $k['id']]);
+        $ende = max($ende, $bis);
+    }
+    audit_schreiben('programm', audit_text('programmpunkt', $id, 'verschoben auf ' . $beginn), $kontoId, ['programmpunkt' => $id]);
+    if ($nachruecken) {
+        $nachgerueckt = programm_nachruecken_kette($id, $beginn, $ende, $kontoId, $id);
+    }
+    return "{$beginn}–{$ende}";
 }
 
 /* ---- Veröffentlichen und Verwerfen --------------------------------------- */
@@ -594,6 +664,8 @@ function programm_vor_veroeffentlichen(array $punkte): array
         $name = trim($p['kuerzel'] . ' ' . $p['titel']);
         if ($p['typ'] === 'workshop' && $p['termine'] === []) {
             $f[] = "„{$name}“ hat noch keinen Termin.";
+        } elseif ($p['typ'] === 'vblock' && $p['beginn'] === '') {
+            $f[] = "„{$name}“ hat noch keinen Vortrag mit Uhrzeit – im Plan Vorträge auf den Block ziehen.";
         } elseif ($p['typ'] !== 'workshop' && $p['beginn'] === '') {
             $f[] = "„{$name}“ hat noch keine Uhrzeit – im Plan an seine Stelle ziehen oder Beginn und Ende eintragen.";
         }
@@ -640,8 +712,15 @@ function programm_veroeffentlichen(?int $kontoId): array
     });
 }
 
+/** Typ eines Blocks der Veranstaltung ('block', 'vblock') oder null, wenn es keiner ist. */
+function programm_block_typ(int $id): ?string
+{
+    $t = (string)db_wert('SELECT typ FROM programmpunkt WHERE id = ? AND veranstaltung_id = ?', [$id, va_id()]);
+    return isset(PROGRAMM_BLOECKE[$t]) ? $t : null;
+}
+
 /**
- * Workshop oder Station einem Block zuordnen (null: lösen). Rückmeldung
+ * Workshop, Station, Vortrag oder Fallbesprechung einem Block zuordnen (null: lösen). Rückmeldung
  * 2026-10-30: im Plan auf den Block ziehen. Gibt false zurück, wenn es nicht geht.
  */
 function programm_zuordnen(int $punktId, ?int $blockId, ?int $kontoId): bool
@@ -650,7 +729,7 @@ function programm_zuordnen(int $punktId, ?int $blockId, ?int $kontoId): bool
     if ($p === null || !in_array($p['typ'], PROGRAMM_IM_BLOCK, true)) {
         return false;
     }
-    if ($blockId !== null && db_wert("SELECT COUNT(*) FROM programmpunkt WHERE id = ? AND typ = 'block' AND veranstaltung_id = ?", [$blockId, va_id()]) != 1) {
+    if ($blockId !== null && !in_array($p['typ'], PROGRAMM_BLOECKE[programm_block_typ($blockId) ?? ''] ?? [], true)) {
         return false;
     }
     db_ausfuehren('UPDATE programmpunkt SET block_id = ?, geaendert_am = ? WHERE id = ?', [$blockId, db_jetzt(), $punktId]);
@@ -669,7 +748,7 @@ function programm_verwerfen(?int $kontoId): void
         foreach ($punkte as $p) {
             db_ausfuehren(
                 'INSERT INTO programmpunkt (id, veranstaltung_id, typ, block_id, kuerzel, titel, untertitel, beschreibung, ort, beginn, ende, bring, notiz, erstellt_am, geaendert_am) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                [$p['id'], va_id(), $p['typ'], $p['block_id'] ?? null, $p['kuerzel'], $p['titel'], $p['untertitel'], $p['beschreibung'], $p['ort'], $p['beginn'] ?: null, $p['ende'] ?: null, $p['bring'], $p['notiz'], $jetzt, $jetzt]
+                [$p['id'], va_id(), $p['typ'], $p['block_id'] ?? null, $p['kuerzel'], $p['titel'], $p['untertitel'], $p['beschreibung'], $p['ort'], $p['typ'] === 'vblock' ? null : ($p['beginn'] ?: null), $p['typ'] === 'vblock' ? null : ($p['ende'] ?: null), $p['bring'], $p['notiz'], $jetzt, $jetzt]
             );
             foreach ($p['termine'] as $t) {
                 db_ausfuehren('INSERT INTO workshop_termin (id, punkt_id, beginn, ende, plaetze) VALUES (?, ?, ?, ?, ?)', [$t['id'], $p['id'], $t['beginn'], $t['ende'], $t['plaetze']]);
@@ -830,7 +909,7 @@ function programm_vorschau_punkte(array $e, ?int $id): array
     }
     $punkte = array_values(array_filter(programm_arbeitsstand(), fn($p) => $p['id'] !== $pid));
     $punkte[] = $punkt;
-    return ['punkte' => $punkte, 'id' => $pid];
+    return ['punkte' => programm_vblock_zeiten($punkte), 'id' => $pid];
 }
 
 /**

@@ -5,7 +5,8 @@
  *   unter dem Zeiger eingefügt wird. Neuer Beginn = Ende des Punkts darüber
  *   (als erster Punkt in einem Workshop-Block: dessen Beginn; ganz oben:
  *   Beginn des ersten Punkts minus Dauer). Mitte eines Blocks:
- *   Workshop, Station, Vortrag oder Fallbesprechung zuordnen (Rückmeldung 2026-10-30). Die Dauer
+ *   Workshop, Station, Vortrag oder Fallbesprechung zuordnen (Rückmeldung 2026-10-30);
+ *   in einen Vortragsblock nur Vorträge und Fallbesprechungen (E-94). Die Dauer
  *   bleibt; nachfolgende Punkte rücken auf dem Server nach hinten, bis eine
  *   Lücke reicht. Gespeichert wird über das versteckte Formular „verschieben“.
  * - Felder je Typ ein- und ausblenden (data-fuer), Kürzel-Vorschlag beim Typwechsel.
@@ -31,6 +32,9 @@
     function kopfVonLi(li) { return li ? li.querySelector(":scope > .pg-zeile") : null; }
     // Rückmeldung 2026-10-30 (2): auch Vorträge und Fallbesprechungen in Blöcke
     function zuordenbar() { var t = gezogen && gezogen.getAttribute("data-typ"); return ["vortrag", "fall", "workshop", "station"].indexOf(t) !== -1; }
+    function istBlock(zeile) { return zeile.classList.contains("block") || zeile.classList.contains("vblock"); }
+    /** Passt der gezogene Punkt in diesen Block? */
+    function passtIn(block) { return zuordenbar() && (block.classList.contains("block") || ["vortrag", "fall"].indexOf(gezogen.getAttribute("data-typ")) !== -1); }
     function imBlock(zeile) { var ol = zeile.closest("ol"); return ol && ol.classList.contains("pg-kinder") ? kopfVonLi(ol.closest("li")) : null; }
     function dauer() { return gezogen.getAttribute("data-beginn") && gezogen.getAttribute("data-ende") ? min(gezogen.getAttribute("data-ende")) - min(gezogen.getAttribute("data-beginn")) : 30; }
     /** Beginn für das Einfügen vor bzw. nach der Zeile. */
@@ -49,11 +53,13 @@
         if (block) { return block.getAttribute("data-beginn"); }
         return hm(min(zeile.getAttribute("data-beginn")) - dauer());
     }
-    /** Zone unter dem Zeiger: vor, nach oder in (nur Workshop/Station auf einen Block). */
+    /** Zone unter dem Zeiger: vor, nach oder in (nur was in den Block passt). */
     function zone(zeile, y) {
+        // Vortragsblock noch ohne Vorträge hat keine Uhrzeit: nur hinein
+        if (!zeile.getAttribute("data-beginn")) { return "in"; }
         var r = zeile.getBoundingClientRect();
         var anteil = (y - r.top) / r.height;
-        if (zeile.classList.contains("block") && zuordenbar() && anteil > 0.25 && anteil < 0.75) { return "in"; }
+        if (istBlock(zeile) && passtIn(zeile) && anteil > 0.25 && anteil < 0.75) { return "in"; }
         return anteil < 0.5 ? "vor" : "nach";
     }
     /** Die Linie hängt am Listeneintrag: „nach“ einem Block steht sie unter dem ganzen Block. */
@@ -67,7 +73,7 @@
     function zielAn(x, y) {
         var el = document.elementFromPoint(x, y);
         var z = el && liste.contains(el) ? el.closest(".pg-zeile") : null;
-        if (!z || z === gezogen || !z.getAttribute("data-beginn")) {
+        if (!z || z === gezogen || (!z.getAttribute("data-beginn") && !(istBlock(z) && passtIn(z)))) {
             return;
         }
         ziel = z;
@@ -106,7 +112,7 @@
         if (zuordenbar()) {
             var b = imBlock(z);
             // „nach“ einem Block = hinter den ganzen Block, nicht hinein
-            block = b ? b.getAttribute("data-punkt") : "0";
+            block = b && passtIn(b) ? b.getAttribute("data-punkt") : "0";
         }
         form.elements.art.value = g.getAttribute("data-art");
         form.elements.id.value = g.getAttribute("data-id");
