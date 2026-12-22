@@ -1239,8 +1239,8 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       // Die Bedienungsprüfung klappt jede Kachel einmal auf (eine zur Zeit): Grunddaten wieder öffnen
       if (!await p.locator('#veranstaltung details').evaluate(d => d.open)) await p.click('#veranstaltung summary');
       await p.fill('#veranstaltung_ende', '17:00');
-      await p.click('#veranstaltung button[type=submit]');
-      await p.waitForLoadState('load');
+      // Auf die neue Seite warten: waitForLoadState allein gilt schon für die alte (E-94, WebKit unter Last)
+      await Promise.all([p.waitForNavigation(), p.click('#veranstaltung button[type=submit]')]);
       notiere(engine, 'handy', 'team-einstellungen', 'Fehler markiert, Kachel offen, Eingabe bleibt', await p.isVisible('#veranstaltung_ende[aria-invalid="true"]') && await p.inputValue('#veranstaltung_ende') === '17:00');
       await pruefeSeite(p, fehler, engine, 'handy', 'team-einstellungen-fehler', null);
       await p.fill('#veranstaltung_ende', '22:00');
