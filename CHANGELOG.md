@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.1] – 2026-12-22
+
+Nur Prüfung und Doku, keine Änderung an der Anwendung (E-94).
+
+### Behoben
+
+- **Browser-Durchlauf:** Nach dem Speichern ungültiger Zeiten in den Einstellungen wartet das Skript jetzt sicher auf die neue Seite; vorher konnte die Prüfung unter Last fälschlich rot werden (WebKit).
+
+### Doku
+
+- **Prüfprotokoll:** Ergebnisse zum Vortragsblock nachgetragen (T-392 Browser, T-393 Staging und Produktion).
+
 ## [1.8.0] – 2026-12-22
 
 Vortragsblock im Programm (E-94).

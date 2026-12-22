@@ -58,7 +58,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-91 | Strukturierte Daten für Google vervollständigt (ohne AP) | 1.6.0 auf Staging und Produktion geprüft | lokal T-382; Browser Stufe 2 T-383; Staging und Produktion T-384 | Search Console „Fehlerbehebung überprüfen“ (Admin) |
 | E-92 | Adresse des Orts getrennt vom angezeigten Ort (ohne AP) | 1.7.0 auf Staging und Produktion geprüft | lokal T-385; Browser Stufe 2 T-386; Staging und Produktion T-387 | – |
 | E-93 | Programm auf der Startseite im Kasten (ohne AP) | umgesetzt (1.7.2), lokal geprüft | lokal T-388; Browser Stufe 2 T-389 | Staging und Produktion T-390 (Claude nach Merge bzw. Release) |
-| E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), lokal geprüft; Browser: Firefox und WebKit werden wiederholt | lokal T-391; Browser Stufe 3 T-392 (Chromium grün) | Wiederholung Firefox/WebKit (T-392), Staging und Produktion T-393 (Claude) |
+| E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | voller WebKit-Lauf mit berichtigtem Skript (T-392, beim nächsten Stufe-3-Lauf) |
 
 ## Wie geprüft wird
 
@@ -1363,8 +1363,9 @@ Nichts.
 |---|---|---|---|---|---|
 | T-391 | 2026-12-22 | claude-dev | bestanden | `php tools/tests/lauf.php` mit Testdatenbank → **1476 ok, 0 Fehler** | Die Bescheinigung ließ bisher jeden Vortrag mit Block-Zuordnung aus; Vorträge im Vortragsblock zählen jetzt zum Plenum |
 | T-392 | 2026-12-22 | claude-dev | teilweise | Stufe 3, je Engine ein eigener Lauf, gleichzeitig: Chromium **3428 ok, 0 Fehler**; Firefox **3411 ok, 1 Fehler**; WebKit **3356 ok, dann abgebrochen**. Die Prüfungen zum Vortragsblock sind in allen drei Engines grün. Fotos angesehen (Chromium): Startseite Handy, Tablet, breiter Desktop und Tagesplan wie Entwurf A | Firefox: „team-startseite: Vorschau folgt dem Tippen“ (Text stand in der Vorschau, vermutlich zu spät unter Last). WebKit: interner Fehler des Browsers bei „tablet start-ohne-va“, die Seiten danach sind ungeprüft. Beide nicht im geänderten Bereich; Ursache noch nicht belegt, Wiederholung läuft |
+| T-392 | 2026-12-22 | claude-dev | bestanden, kein voller WebKit-Lauf ganz ohne Fehler | Wiederholung: Firefox **3412 ok, 0 Fehler**; WebKit **3411 ok, 1 Fehler** (bis zum Ende durchgelaufen, kein Absturz mehr); danach WebKit gezielt (`WS_SEITEN=team-einstellungen,start`) **524 ok, 0 Fehler**, mit berichtigtem Skript (`team-einstellungen`, 1.8.1) **428 ok, 0 Fehler**; Chromium gezielt `team-komponenten` **332 ok, 0 Fehler** | WebKit: „team-einstellungen: Fehler markiert, Kachel offen“ – der Durchlauf wartete nach dem Absenden nicht sicher auf die neue Seite; wahrscheinliche Ursache, im Skript behoben; voller WebKit-Lauf damit steht aus. Erster gezielter Chromium-Lauf neben zwei anderen Läufen: 2 Fehler bei der Passkey-Abfrage im Adressfeld (E-75), ohne Nebenlast nicht wieder aufgetreten, Ursache nicht belegt |
+| T-393 | 2026-12-22 | claude-dev | bestanden | Staging 1.8.0, Testkonto der BetreiberIn: Vortragsblock angelegt, VT 01 zugeordnet → Zeit des Blocks 18:15–18:45, Vorschau mit Kasten bei 1440 und 390 px, kein seitliches Scrollen, keine Konsolenfehler; danach verworfen, nichts veröffentlicht. Produktion ohne Anmeldung: `site.css?v=1.8.0`, Startseite, Anmeldung, robots.txt, sitemap.xml 200 in 0,5–0,7 s, kein seitliches Scrollen, keine Konsolenfehler Nach dem Umstellen durch den Admin: „Präklinische Notfallnarkose“ 18:45–19:35 mit 3 Vorträgen untereinander, Fotos bei 1440 und 390 px angesehen | – |
 
 ### Noch zu prüfen
 
-1. **T-392 (Claude):** Firefox und WebKit wiederholen, Ergebnis nachtragen; Eintrag „Vortragsblock“ im Komponentenblatt ansehen (kam während des Laufs dazu).
-2. **T-393 (Claude):** Staging nach Merge, Produktion nach Release.
+1. **T-392 (Claude):** voller WebKit-Lauf mit dem berichtigten Skript beim nächsten Stufe-3-Lauf.
