@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.3] – 2026-12-23
+
+Altes Design archiviert (AP-26), keine Änderung an der Anwendung.
+
+### Neu
+
+- **Archiv „Plakat“** in `docs/designsystem/alt-plakat/`: Komponentenblatt zum Öffnen ohne Server, Fotos der wichtigsten Seiten auf Handy und Desktop, Beispiel-Mail und Teilnahmebescheinigung, Originaldateien und Anleitung zum Zurückholen. Übersicht in `docs/designsystem/README.md`.
+- **`tools/browser/design_archiv.js`** erzeugt ein solches Archiv aus dem Beispieldatensatz.
+
 ## [1.8.2] – 2026-12-23
 
 Nur Doku, keine Änderung an der Anwendung (E-95).

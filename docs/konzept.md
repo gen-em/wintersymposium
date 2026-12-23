@@ -853,9 +853,14 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   abnahmekriterien:
     - "Komponentenblatt im Archiv öffnet ohne Server mit Schriften und Logos"
     - "Keine echten Personendaten, keine Interna (R-10)"
-  status: geplant
+  status: umgesetzt
+  ergebnis:
+    - "docs/designsystem/alt-plakat/ (rund 4 MB): komponenten.html als eine Datei mit eingebetteten Schriften, Bildern und Skripten; 24 Fotos (11 Seiten je auf Handy und Desktop, Mail, Bescheinigung); Mail und Bescheinigung als Beispiel; 37 Originaldateien; Anleitung. Übersicht über alt und neu in docs/designsystem/README.md"
+    - "tools/browser/design_archiv.js erzeugt das Archiv aus dem Beispieldatensatz und prüft, dass das Komponentenblatt ohne Server steht; überschreibt nichts; auch für spätere Designs"
   probleme:
     - {problem: "Der Push des Tags aus der Cloud-Umgebung wurde abgelehnt (403), Claude darf dort nur den Arbeits-Branch pushen", loesung: "Der Admin hat den Tag selbst gesetzt (2026-12-23)"}
+    - {problem: "Symbole der Meldungen sind CSS-Masken; Browser laden sie aus einer lokalen Datei nicht nach", loesung: "Alles in komponenten.html eingebettet statt daneben gelegt"}
+    - {problem: "Das Komponentenblatt öffnete in der Mitte: basis.js springt beim Laden zur ersten Fehlermeldung, dort ein Beispiel", loesung: "Im Archiv beginnt die Seite oben; in der App unverändert"}
 
 - id: AP-25
   titel: Programm-Pflege und Dozierende übersichtlich, Vorschau beim Bearbeiten
@@ -1635,6 +1640,7 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-23 | AP-26 umgesetzt (Archiv in docs/designsystem/alt-plakat/). |
 | 2026-12-23 | E-96 (neues Design für die ganze Marke, Branding-Repo führend, Start zum Symposium) und K-11 neu; AP-28, AP-29, O-56 angepasst; Name des Branding-Repos berichtigt. |
 | 2026-12-23 | E-95 (neues Designsystem, altes Design als Archiv), AP-26 bis AP-29 und O-55 bis O-58 neu. |
 | 2026-12-22 | E-94 (Vortragsblock im Programm, Variante A; ohne AP). |
