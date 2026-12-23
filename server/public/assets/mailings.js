@@ -50,11 +50,14 @@
     if (!form.querySelector("input[name=id]")) { postfachWaehlen(); } // neues Mailing; gespeicherte behalten ihr Postfach
     artZeigen();
     zielZeigen();
+    var anfrage = 0; // laufende Nummer: nur die Antwort auf die neueste Auswahl zählt
     function zaehlen() {
+        var nr = ++anfrage;
         if (/^nl:(;|$)/.test(auswahlWert())) { zahl.textContent = "0"; zahl2.textContent = "0"; senden.textContent = "An 0 senden"; return; }
         var q = "auswahl=" + encodeURIComponent(auswahlWert()) + "&bg=" + encodeURIComponent(art() === "newsletter" ? "" : form.berufsgruppe.value);
         ws.get("/team/mailings/empfaenger?" + q)
             .then(function (d) {
+                if (nr !== anfrage) { return; } // überholt: inzwischen ist etwas anderes ausgewählt
                 if (!d.ok) { return; } // Zahl bleibt beim gespeicherten Stand
                 zahl.textContent = d.zahl;
                 zahl2.textContent = d.zahl;

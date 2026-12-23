@@ -895,6 +895,25 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       // Mailings: Editor bedienen (Desktop)
       await p.setViewportSize({ width: 1440, height: 900 });
       await p.goto(basis + '/team/mailings?id=' + vor.mailing_entwurf);
+      // Schnell umgestellt: Die verspätete Antwort auf eine frühere Auswahl darf Zahl und Liste nicht überschreiben
+      const auswahlVorher = await p.inputValue('#auswahl');
+      const zahlVorher = await p.textContent('#rm-zahl');
+      const anders = (await p.locator('#auswahl option').evaluateAll(o => o.map(x => x.value))).filter(x => x !== auswahlVorher).pop();
+      let ersteAntwort = true; let spaetDa;
+      const spaet = new Promise(ok => { spaetDa = ok; });
+      await p.route('**/team/mailings/empfaenger*', async r => {
+        if (!ersteAntwort) return r.continue();
+        ersteAntwort = false;
+        await new Promise(ok => setTimeout(ok, 700));
+        await r.fulfill({ json: { ok: true, zahl: 987, namen: ['Veraltet'] } });
+        spaetDa();
+      });
+      await p.selectOption('#auswahl', anders);
+      await p.selectOption('#auswahl', auswahlVorher);
+      await spaet;
+      await p.waitForTimeout(200);
+      await p.unroute('**/team/mailings/empfaenger*');
+      notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Empfängerzahl gehört zur letzten Auswahl', await p.textContent('#rm-zahl') === zahlVorher && !(await p.textContent('#rm-liste')).includes('Veraltet'), await p.textContent('#rm-zahl'));
       notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Schreibfeld statt HTML-Feld', await p.isVisible('#rm-html-feld') && !await p.isVisible('#rm-html') && await p.isVisible(RM_LEISTE));
       const vorschau = p.frameLocator('iframe.ml-vorschau-frame');
       notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Vorschau mit Name und Bild', (await vorschau.locator('body').textContent({ timeout: 5000 }).catch(() => '')).includes('Hallo Lea') && await vorschau.locator('img[alt=Lageplan]').evaluate(i => i.complete && i.naturalWidth > 0).catch(() => false));

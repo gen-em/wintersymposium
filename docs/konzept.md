@@ -846,6 +846,8 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   probleme:
     - {problem: "Die Vorschau eines Mailings soll über der Mail „Von“, „An“ und Betreff zeigen. Seit der Farbänderung des Mail-Hintergrunds (2026-11-01) findet sie die Einfügestelle nicht, die Zeile fehlt", loesung: "Nicht nebenbei geändert, weil es sichtbar wäre; Entscheidung in O-59"}
     - {problem: "Erster Bildvergleich mit Scheinabweichungen: Erstellungszeit in Excel, Einmal-Meldung in geteilter Sitzung, Ordnerpfad im Cron-Befehl", loesung: "Im Werkzeug ausgeglichen; Gegenprobe mit zwei absichtlich geänderten Farben schlägt an"}
+    - {problem: "Firefox-Lauf zu Teil 2: „Liste ansehen“ im Mailing leer. Nach schnellem Umstellen der Auswahl überschrieb eine verspätete Antwort die neuere (Fehler der App, älter als AP-27)", loesung: "mailings.js wertet nur die Antwort auf die neueste Auswahl aus; eigene Prüfung im Browser-Durchlauf, ohne die Korrektur rot"}
+    - {problem: "Firefox: „Vorschau folgt dem Tippen“ gelegentlich rot (schon in T-392), Titel laut Diagnose aber richtig", loesung: "Das Prüfskript liest direkt aus dem Dokument im iframe"}
     - {problem: "Schriftdateien in server/pdf/ und im Branding-Repo sind nicht bytegleich (Anton, IBM Plex Mono, Tajawal)", loesung: "Gleiche Versionen und gleiche Zeichenbreiten, nur anders exportiert (die App hat bei Anton und IBM Plex Mono einige Zeichen mehr); kein Handlungsbedarf vor AP-29"}
 
 - id: AP-26

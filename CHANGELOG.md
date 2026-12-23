@@ -4,7 +4,7 @@ Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://sem
 
 ## [1.8.5] – 2026-12-23
 
-Vorbereitung auf das neue Design (AP-27, Teil 2): Knöpfe und Kästen der öffentlichen Seiten, der Anmeldung und des Kontos kommen aus gemeinsamen Bausteinen. Sichtbar ändert sich nur das Komponentenblatt, das die neuen Aufrufe zeigt.
+Vorbereitung auf das neue Design (AP-27, Teil 2): Knöpfe und Kästen der öffentlichen Seiten, der Anmeldung und des Kontos kommen aus gemeinsamen Bausteinen. Am Aussehen ändert sich nichts, nur das Komponentenblatt zeigt die neuen Aufrufe.
 
 ### Neu
 
@@ -14,6 +14,11 @@ Vorbereitung auf das neue Design (AP-27, Teil 2): Knöpfe und Kästen der öffen
 ### Geändert
 
 - `aktion_knopf()` und `bestaetigung_html()` nehmen die Art des Knopfs (`'zweit klein'`) statt CSS-Klassen; die alte Schreibweise gilt, bis der Team-Bereich umgestellt ist.
+
+### Behoben
+
+- **Mailings:** Wer die Empfänger-Auswahl schnell umstellte, sah manchmal Zahl und Liste einer früheren Auswahl. Der Versand war nicht betroffen, die Empfänger ermittelt der Server.
+- **Browser-Durchlauf:** Die Prüfung der Startseiten-Vorschau liest den Titel direkt aus dem iframe; in Firefox schlug sie gelegentlich fehl, obwohl der Titel stimmte.
 
 ## [1.8.4] – 2026-12-23
 
