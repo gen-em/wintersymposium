@@ -4,7 +4,7 @@ Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://sem
 
 ## [1.8.5] – 2026-12-23
 
-Vorbereitung auf das neue Design (AP-27, Teil 2): Knöpfe und Kästen der öffentlichen Seiten, der Anmeldung und des Kontos kommen aus gemeinsamen Bausteinen. Am Aussehen ändert sich nichts, nur das Komponentenblatt zeigt die neuen Aufrufe.
+Vorbereitung auf das neue Design (AP-27, Teil 2): Knöpfe und Kästen der öffentlichen Seiten, der Anmeldung und des Kontos kommen aus gemeinsamen Bausteinen. Sichtbar neu ist nur die wieder vorhandene Kopfzeile in der Vorschau eines Mailings; das Komponentenblatt zeigt die neuen Aufrufe.
 
 ### Neu
 
@@ -17,6 +17,7 @@ Vorbereitung auf das neue Design (AP-27, Teil 2): Knöpfe und Kästen der öffen
 
 ### Behoben
 
+- **Vorschau eines Mailings:** Die Zeile mit Von, An und Betreff steht wieder über der Mail (O-59). Sie fehlte seit einer Farbänderung am 2026-11-01.
 - **Mailings:** Wer die Empfänger-Auswahl schnell umstellte, sah manchmal Zahl und Liste einer früheren Auswahl. Der Versand war nicht betroffen, die Empfänger ermittelt der Server.
 - **Browser-Durchlauf:** Die Prüfung der Startseiten-Vorschau liest den Titel direkt aus dem iframe; in Firefox schlug sie gelegentlich fehl, obwohl der Titel stimmte.
 

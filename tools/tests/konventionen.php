@@ -253,7 +253,6 @@ const KONV_PRAEFIX_GETEILT = [
 /** AP-27: feste Farben oder die Marke außerhalb von gestaltung_lib, mit Grund. Schlüssel: Dateiname. */
 const KONV_GESTALTUNG_ERLAUBT = [
     'migration_lib.php' => 'alte Migrationen bleiben unverändert',
-    'team_mailings_vorschau.php' => 'Kopfzeile „Von/An“ erscheint seit einer Farbänderung nicht mehr; Entscheidung des Admins offen (O-59)',
 ];
 
 /** AP-27: Farben und Marke nur in gestaltung_lib; gemeinsame Farben wie in site.css. */

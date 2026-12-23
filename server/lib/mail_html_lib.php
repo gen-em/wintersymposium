@@ -237,3 +237,19 @@ function mail_logo_einsetzen(string $html, string $quelle): string
 {
     return str_replace(MAIL_LOGO_PLATZHALTER, e($quelle), $html);
 }
+
+/**
+ * Vorschau im Browser: über der Mail eine Zeile mit Von, An und Betreff (O-59),
+ * Links öffnen in einem neuen Fenster. Hängt an den Tags head und body, nicht
+ * an ihren Farben. Fehlt eines davon, ist das ein Fehler.
+ */
+function mail_vorschau_html(string $html, string $von, string $an, string $betreff): string
+{
+    $kopf = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:' . farbe('blau-500') . ';background:' . farbe('weiss') . ';padding:8px 12px;border-bottom:1px solid ' . farbe('mail-rahmen') . ';">'
+        . 'Von: ' . e($von) . ' · An: ' . e($an) . '<br><strong style="color:' . farbe('nachtblau') . ';font-size:14px;">' . e($betreff !== '' ? $betreff : '(ohne Betreff)') . '</strong></div>';
+    $html = preg_replace_callback('/<head>|<body\b[^>]*>/', fn($m) => $m[0] . ($m[0] === '<head>' ? '<base target="_blank">' : $kopf), $html, -1, $anzahl);
+    if ($anzahl !== 2) {
+        throw new RuntimeException('Mail-Vorschau: head oder body fehlt.');
+    }
+    return (string)$html;
+}

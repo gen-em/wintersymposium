@@ -916,6 +916,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Empfängerzahl gehört zur letzten Auswahl', await p.textContent('#rm-zahl') === zahlVorher && !(await p.textContent('#rm-liste')).includes('Veraltet'), await p.textContent('#rm-zahl'));
       notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Schreibfeld statt HTML-Feld', await p.isVisible('#rm-html-feld') && !await p.isVisible('#rm-html') && await p.isVisible(RM_LEISTE));
       const vorschau = p.frameLocator('iframe.ml-vorschau-frame');
+      notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Vorschau: Zeile mit Von, An und Betreff (O-59)', /^\s*Von: .+ · An: .+/.test(await vorschau.locator('body > div').first().textContent({ timeout: 5000 }).catch(() => '')) && await vorschau.locator('body > div strong').first().isVisible());
       notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Vorschau mit Name und Bild', (await vorschau.locator('body').textContent({ timeout: 5000 }).catch(() => '')).includes('Hallo Lea') && await vorschau.locator('img[alt=Lageplan]').evaluate(i => i.complete && i.naturalWidth > 0).catch(() => false));
       await p.click('#rm-html-feld p:last-child');
       await p.keyboard.press('End');
