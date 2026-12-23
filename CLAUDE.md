@@ -30,7 +30,7 @@ Verbindliche Quelle ist [`docs/konzept.md`](docs/konzept.md) (Entscheidungen E-x
 - Nach jedem Arbeitspaket: im Konzept `status`, `ergebnis` und `probleme` (Problem und Lösung) eintragen; im Prüfprotokoll, was geprüft wurde und was noch wie zu prüfen ist.
 - Alles Veranstaltungsspezifische (Fristen, Limits, Kapazitäten) ist eine Einstellung in der Oberfläche, kein fester Wert im Code (R-11).
 - Code aus `gen-em/einsatzdoku-luftrettung` (NAdoku) darf übernommen werden (gleicher Urheber, beide AGPL-3.0); welche Bausteine, steht in E-18.
-- Erscheinungsbild: Farben, Schriften, Logo und Ton aus dem Branding-Repo Allgäu Akut (`chodid/zina-branding`); Lila als Hauptakzent, einzelne Seiten in Signalrot (E-23).
+- Erscheinungsbild: Farben, Schriften, Logo und Ton aus dem Branding-Repo Allgäu Akut (`chodid/allgaeu-akut_branding`); Lila als Hauptakzent, einzelne Seiten in Signalrot (E-23).
 - Meldungen an fremde Projekte in Commit-Nachrichten, PR-Texten und Kommentaren nur als Text („Kaneo-Issue 123“), nie als `owner/repo#nummer` oder Link.
 - **PRs verlinken:** Jeden erstellten oder geänderten PR im Chat mit vollständigem Link nennen (`https://github.com/gen-em/wintersymposium/pull/<nr>`), damit der Admin nicht suchen muss – auch nach jedem Nachschieben von Commits.
 - **PRs überwachen:** jeden selbst erstellten PR bis zum Merge beobachten (`subscribe_pr_activity`); bei Konflikt mit `main` den Branch selbst aktualisieren (`main` hineinmergen, kein Rebase, kein Force-Push), Version und CHANGELOG einordnen, danach pushen.

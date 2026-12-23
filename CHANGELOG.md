@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.2] – 2026-12-23
+
+Nur Doku, keine Änderung an der Anwendung (E-95).
+
+### Doku
+
+- **Konzept:** neues Designsystem geplant (E-95) mit vier Arbeitspaketen: altes Design archivieren (AP-26), Seiten ohne sichtbare Änderung auf zentrale Bausteine umstellen (AP-27), neues Design entwerfen (AP-28), umstellen (AP-29). Offene Punkte O-55 bis O-58. Das neue Design gilt für die ganze Marke und soll zum Symposium fertig sein (E-96).
+- **Branding-Repo:** neuer Name `chodid/allgaeu-akut_branding` in `CLAUDE.md` und Konzept.
+
 ## [1.8.1] – 2026-12-22
 
 Nur Prüfung und Doku, keine Änderung an der Anwendung (E-94).

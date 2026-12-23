@@ -70,7 +70,7 @@ mail_adressen:
   newsletter: newsletter@winter-notfallsymposium.de (Postfach)
   admin: admin@winter-notfallsymposium.de (Weiterleitung an den Admin)
 branding:
-  quelle: chodid/zina-branding (4 Regeln/Erscheinungsbild.md, 9 Technik/Gestaltungswerte, 9 Technik/farben-und-schriften.json)
+  quelle: chodid/allgaeu-akut_branding, früher zina-branding (4 Regeln/Erscheinungsbild.md, 9 Technik/Gestaltungswerte, 9 Technik/farben-und-schriften.json)
   farben: {nachtblau: "#001E3A", markenblau: "#003C71", lila: "#B48CFF", signalrot: "#FF5A5F", kva_gruen: "#B5BD00"}
   schriften: {titel: Anton, zwischenueberschrift: Antonio, text: Tajawal, zahlen: IBM Plex Mono}
   logo: "vorhanden: Bildzeichen und Logo (gestapelt, Lila/Rot/Nachtblau/Weiß, SVG und PNG) auf main des Branding-Repos unter `1 Logo/` (O-20 erledigt)"
@@ -176,6 +176,8 @@ mail:
 | E-89 | Programm-Pflege und Dozierende über die volle Breite, Vorschau beim Bearbeiten | Admin 2026-12-03 nach je drei klickbaren Entwürfen („Die Programmliste … links super schmal – viel verschwendeter Platz“; „Bei der Gelegenheit bitte auch die Dozierenden anders aufbauen“): **(1) Programm Variante A** – Tagesplan als Liste über die volle Breite mit Zeit, Titel, Ort, Dozierenden, Plätzen (Belegung je Termin) und Status; Workshop-Blöcke als grüne Zeile, Einträge eingerückt; Ziehen bleibt; Bearbeiten und Neu in der Schublade rechts (wie Personen, E-86). **(2) Dozierende Variante B** – Tabelle mit Person, Programmpunkten, Foto und Kurzbio; Bearbeiten in der Schublade. **(3) Vorschau beim Bearbeiten** unter dem Formular (Kommentare im Entwurf: „Hier kann eine Vorschau noch angezeigt werden wie es am Ende aussieht“, „… bei B Tabelle – Dozierende … darunter die Vorschau. Aber beim Programm ist es auch sehr gut“): **echte Seite im Rahmen** mit dem Code der Startseite (Admin: „Echte Seite im Rahmen“), folgt dem Tippen. **(4) Filter „Unvollständig“** (ohne Foto oder Kurzbio). **(5) Sortieren per Klick** nach Name oder Zahl der Programmpunkte. **(6) Release:** 1.4.3 (E-88) geht zusammen mit diesem AP auf Produktion | Admin 2026-12-03: „Programm A, Dozierende B“; Antworten zu Vorschau, Filter, Sortieren, Release |
 | E-90 | Helle Schrift auf Dunkelblau gedämpft (ohne AP) | Admin 2026-12-03: „Weiß auf dem dunklen Blau ist irgendwie heftig und man sieht es etwas verschwommen“ (Windows-Desktop, 100 %). Kein Unschärfe-Effekt im CSS; Ursache Überstrahlen bei reinem Weiß auf #001E3A (Kontrast etwa 16:1). Nach Mockup mit vier Varianten (A heute, B Text gedämpft, C gedämpft und Tajawal 500, D alles gedämpft) zuerst B, dann **Variante D**: Fließtext `--text` #E4EAF1, Titel, Zeiten und alles mit `--fg` #EEF2F7; `--weiss` (#FFFFFF) bleibt für Flächen und Markierungen. Kontrast weiterhin etwa 14:1. Gilt für alle Seiten | Admin 2026-12-03: „Variante D“ |
 | E-91 | Strukturierte Daten für Google vervollständigt (ohne AP) | Mail der Google Search Console 2026-12-04: „Events structured data issues“ – kritisch „Missing field location“, dazu Empfehlungen `price`, `priceCurrency` (in `offers`) und `performer`. Ursache für den kritischen Punkt: Auf Produktion war in den Einstellungen kein Ort eingetragen; ohne Ort lässt die Seite `location` weg. Admin 2026-12-04: **(1)** Ort eintragen genügt (der Admin trägt ihn ein); unter System → Technik im Kasten „Suchmaschinen“ ein Hinweis je öffentlicher Veranstaltung (nicht Entwurf) ohne Ort, mit Link zu deren Einstellungen – in allen Umgebungen, damit er auf Staging prüfbar ist; Hilfetext am Feld „Ort“ empfiehlt die Adresse. **(2)** Neue Einstellung **Teilnahmebeitrag (Euro)** in den Grunddaten (Typ `betrag`, bis zwei Nachkommastellen, Komma oder Punkt; leer = keine Angabe, 0 = kostenlos); daraus `price` und `priceCurrency` EUR im Angebot; auf der Seite nur in der Übersicht der Einstellungen („kostenlos“, „12,50 €“), der Aufkleber „Kostenlos“ bleibt ein eigener Text (R-11). **(3)** `performer`: Namen der Dozierenden im veröffentlichten Programm (Punkte und Termine), je Name einmal, in Programmfolge; ohne Dozierende entfällt die Angabe | Admin 2026-12-04: „Ort eintragen genügt“, „Neue Einstellung Teilnahmebeitrag“, „Ja, Namen aus dem Programm“; Umfang „Passt so, bitte umsetzen“ |
+| E-96 | Neues Design für die ganze Marke, Start zum Symposium | Admin 2026-12-23: „das neue Design ist auch für Allgäu akut“ und „das Symposium [soll] im neuen Design starten“. **(1) Führende Quelle ist das Branding-Repo** (`chodid/allgaeu-akut_branding`, privat; früher `zina-branding`, ältere Einträge nennen noch diesen Namen): Farben, Schriften, Logo, Formen, Bildsprache, Ton. Dieses Repo legt Bausteine, Seiten, Mails und Zertifikat fest und übernimmt die Werte von dort (ergänzt E-95 (3)). **(2) Alles darf sich ändern**, auch Farben, Schriften und der dunkle Modus; Name und Logo bleiben vorerst (E-95 (4)). **(3) Termin:** Zum Symposium am 2027-01-20 sind App und Vorlagen im neuen Design. **(4) Zwei Sitzungen parallel:** eine nur im Branding-Repo (altes Design dort archivieren, Grundlagen entwerfen), eine nur in diesem Repo (AP-26, AP-27). Übergabe sind die freigegebenen Werte und Regeln im Branding-Repo; erst dann beginnt AP-29. **(5)** Entwürfe zur Marke liegen nur im privaten Branding-Repo | Admin 2026-12-23 |
+| E-95 | Neues Designsystem, altes Design als Archiv (AP-26 bis AP-29) | Admin 2026-12-23: „Wir müssen fürs Wintersymposium ein neues Designsystem entwerfen“; das alte soll abrufbar bleiben, das neue ins selbe Repo. **(1) Altes Design „Plakat“ (Variante A, E-36): nur Archiv** unter `docs/designsystem/alt-plakat/`, nicht umschaltbar in der App (zwei Designs müssten bei jeder Änderung doppelt gepflegt und geprüft werden). **(2) Git-Tag `design-alt-plakat`** auf den letzten Stand vor dem neuen Designsystem (Commit `7242099`); löst keine Auslieferung aus (nur Tags mit `v`). **(3) Zentral definiert:** drei Ebenen – Werte (Farben, Schriftgrößen, Abstände, Rundungen) an einer Stelle für Website, Mails und PDF; Bausteine je genau einmal mit festen Varianten; Seiten setzen nur Bausteine zusammen, ein Test stellt das sicher. Grenze: Besondere Teile wie das Programmraster werden nicht in Standardbausteine gezwungen; ein anderer Seitenaufbau bleibt Arbeit an der Seite. **(4) Marke Allgäu Akut bleibt vorerst.** Name und Logo können sich später ändern, deshalb liegen auch sie zentral. **(5) Reihenfolge:** Archiv → Bausteine ohne sichtbare Änderung → neues Design → Umstellung. Bis zur Umstellung bleibt E-64 (1) gültig: `site.css` ist die verbindliche Vorlage | Admin 2026-12-23 |
 | E-94 | Vortragsblock im Programm (ohne AP) | Admin 2026-12-22: „eine Art ‚Vortragsblock‘ … ähnlich dem Workshop-Block aber einer dann vertikalen Darstellung der unterkategorisierten Vorträge. Also quasi eine Art ‚Überschrift‘ für ein paar Vorträge.“ Anlass: Auf Produktion diente ein Workshop-Block als Notbehelf; sein Ende lag vor dem Ende der Vorträge, im Zeitraster blieben zwei Zeilen leer. Entwürfe im Canvas „Vortragsblock im Programm“ (A Kasten wie beim Workshop-Block, B Überschrift mit Klammer, C farbiges Band); Admin: **Variante A**, Umfang wie vorgeschlagen: **(1)** eigener Typ mit Titel und optionalem Untertitel, nur für Vorträge und Fallbesprechungen; **(2)** Zeit automatisch aus erstem und letztem Vortrag; **(3)** Zuordnen wie bisher (Ziehen oder Auswahl beim Vortrag); **(4)** Untertitel, Dozierende und „Infos“ je Vortrag direkt sichtbar; **(5)** vorhandener Block umstellbar, Zuordnungen bleiben. Aus der Umsetzung: Vorträge im Vortragsblock gehören zur Hauptspur (rücken beim Ziehen nach) und auf der Bescheinigung zum Plenum | Admin 2026-12-22 |
 | E-93 | Programm auf der Startseite im Kasten (ohne AP) | Admin 2026-12-17 mit Bildschirmfoto der Startseite: „Sollen wir das Programm vielleicht doch einrahmen? Das steht einfach nur so auf dem Hintergrund und ist nicht wirklich hervorgehoben.“ Mockup mit drei Varianten (A Kasten um das ganze Programm mit Akzent oben, B Karte je Programmpunkt, C Band über die volle Breite mit Zeitleiste). **Variante A:** Zeile, Überschrift und Liste im vorhandenen `.kasten.akzent-kasten` (keine neue Klasse, Akzentfarbe der Seite); im Kasten die Trennlinien zwischen den Punkten in `--linie-hell`, der letzte Punkt ohne Abstand unten; Workshop-Raster und -Zeilen im Kasten auf `--bg` (sonst gleiche Fläche wie der Kasten), unter 760 px Kastenrand 16/12 px. Gilt für Startseite und Programm-Vorschau im Team-Bereich; der Kasten erscheint auch, wenn Zeile und Überschrift leer sind | Admin 2026-12-17: „Variante A umsetzen“ |
 | E-92 | Adresse des Orts getrennt vom angezeigten Ort (ohne AP) | Admin 2026-12-10 nach E-91: Der lange Ort mit Adresse („Vortragssaal, Ärztehaus am Klinikum Kempten, Robert-Weixler-Str. 48 a, 87439 Kempten“) bricht in den Eckdaten der Startseite in sechs Zeilen um; Ort für Google und angezeigter Ort sollen getrennt sein, **je Veranstaltung**. **(1)** Drei neue Felder in den Grunddaten: Straße und Hausnummer, PLZ (fünf Ziffern), Stadt – nur zusammen oder alle leer. „Ort“ bleibt der kurze Text für Startseite, Linkvorschau, Mails und Bescheinigung. **(2)** Google: `location.name` = Ort, `address` als `PostalAddress` mit Land fest `DE` (Ausnahme von R-11 mit Begründung: Google empfiehlt das Land, ein eigenes Feld wäre übertrieben); ohne Adresse wie bisher der Ort-Text; ohne Ort-Text, aber mit Adresse dient die Adresse als Name (dann kein Hinweis „ohne Ort“). **(3)** Startseite: unter dem Ort in den Eckdaten der Link „Route planen“ (Google-Maps-Suche mit der Adresse, neuer Tab, keine eingebettete Karte), nur mit vollständiger Adresse. **(4)** Mails: die Anmeldungsübersicht (Bitte um Bestätigung, Bestätigt, Geändert, Platz erhalten, Angebot abgelaufen) nennt unter „Datum“ die Zeile „Adresse: …“. **(5)** „Organisationsteam“ bleibt bei den Vortragenden (kein Filter, Admin hat es sich anders überlegt) | Admin 2026-12-10: „Drei Felder“, „Kartenlink und Mail“, „Nicht herausfiltern“, „die Adresse muss ja eigentlich auf Veranstaltungsebene festgelegt werden“; Land DE und Adresse in allen Mails mit Übersicht: „Passt so, bitte umsetzen“ |
@@ -773,6 +775,87 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {problem: "Seiten dürfen kein db_* aufrufen (K-d); die Auswahl der einzeln freigeschalteten Veranstaltungen brauchte eine Abfrage", loesung: "va_rechte_direkt() in veranstaltung_lib"}
     - {problem: "Einwilligungstext nannte öffentlich den internen Begriff „Dachmarke“; die Interessen standen nicht eingerückt (fieldset.feld überdeckte den Abstand)", loesung: "Text „beim Newsletter von Allgäu Akut“ (neue Fassung); Regel fieldset.feld.nl-interessen"}
     - {problem: "Erster Stufe-3-Lauf: Firefox brach einmal in der Startseiten-Vorschau ab (AP-18-Ablauf)", loesung: "allein wiederholt ohne Befund (Zeitproblem); die Prüfung wartet jetzt, bis das iframe den Titel zeigt; zweiter voller Lauf ohne Fehler"}
+
+- id: AP-29
+  titel: Umstellung auf das neue Design
+  ziel: "Website, Mails und PDF erscheinen im neuen Design; das alte ist nur noch Archiv"
+  abhaengig_von: [AP-27, AP-28]
+  entscheidungen: [E-95, E-96]
+  frist: 2027-01-20   # Symposium im neuen Design; davor Prüfung auf Staging und Puffer
+  unterpunkte:
+    - {nr: 29a, titel: "Zentrale Werte und Bausteine auf das neue Design umstellen, Komponentenblatt mitziehen"}
+    - {nr: 29b, titel: "Öffentliche Seiten, Anmeldung und Konto"}
+    - {nr: 29c, titel: "Team-Bereich"}
+    - {nr: 29d, titel: "Mails samt Vorschau, Zertifikat-PDF, Bild für die Linkvorschau, Favicon und App-Symbol, soweit das neue Design sie ändert"}
+    - {nr: 29e, titel: "Abschluss: nicht mehr verwendete Klassen, Schriften und Logos entfernen; README-Bilder neu; CLAUDE.md, betrieb.md und E-64 (1) an die neue Vorlage anpassen"}
+  abnahmekriterien:
+    - "Keine Reste des alten Designs in der App; Klassen-Test grün"
+    - "Browser Stufe 3 ohne Fehler; Kontraste und Bedienhöhe (R-06) eingehalten"
+    - "Probe-Mail und Probe-Zertifikat vom Admin angesehen"
+  status: geplant
+
+- id: AP-28
+  titel: Neues Design entwerfen
+  ziel: "Vom Admin freigegebenes Designsystem als Vorlage für die Umstellung; die App bleibt dabei unverändert"
+  abhaengig_von: []   # läuft parallel zu AP-26 und AP-27 in eigener Sitzung (E-96)
+  entscheidungen: [E-95, E-96]
+  offene_punkte: [O-56, O-57]
+  unterpunkte:
+    - {nr: 28a, titel: "Ziele klären: was am alten Design stört, was bleiben soll, Vorbilder (O-56)"}
+    - {nr: 28b, titel: "Zwei bis drei Richtungen, jede an Startseite (Handy und Desktop), Aushang, Social-Media-Bild und Folie; Auswahl durch den Admin"}
+    - {nr: 28c, titel: "Werte festlegen: Farben samt Kontrasten, eine kurze Reihe fester Schriftgrößen und Abstände, Rundungen, Linien, Schatten"}
+    - {nr: 28d, titel: "Bausteine mit Varianten und Zuständen (Fokus, Fehler, gesperrt, leer), Name und Zweck je Variante"}
+    - {nr: 28e, titel: "Typische Seiten als Entwurf (O-57), dazu eine Mail und das Zertifikat; Freigabe durch den Admin"}
+  ablage: "28a bis 28c im Branding-Repo (führende Quelle, E-96); 28d und 28e in docs/designsystem/neu/ (Bausteine und Seiten der App)"
+  nicht_teil_davon: "Umstellung der Marken-Vorlagen (PowerPoint, Word, Aushänge, Social Media, Leitfaden): eigenes Konzept im Branding-Repo"
+  abnahmekriterien:
+    - "Jeder Baustein der App hat eine Entsprechung oder ist ausdrücklich gestrichen"
+    - "Freigabe des Admins steht als Entscheidung in Abschnitt 4"
+  status: geplant
+
+- id: AP-27
+  titel: Seiten auf zentrale Bausteine umstellen, ohne sichtbare Änderung
+  ziel: "Das Aussehen steckt in zentralen Werten und Bausteinen statt in den Seiten; danach lässt sich ein neues Design an wenigen Stellen umsetzen"
+  abhaengig_von: [AP-26]
+  entscheidungen: [E-95]
+  offene_punkte: [O-58]
+  vorgehen: "Direkt nach dem Archiv (O-55), während die Anmeldung läuft: kleine Schritte, je PR ein abgeschlossener Teil mit Bildvergleich; main bleibt jederzeit auslieferbar"
+  ausgangslage:   # gezählt 2026-12-23, Stand 1.8.1
+    - "Zentral: Farben und Schriftarten der Website (keine festen Farbwerte außerhalb der Tokens); feld, chip, kachel mit rund 240 Aufrufen in den Seiten"
+    - "Nicht zentral: rund 140 Knöpfe und 80 Kästen direkt in den Seiten; 39 verschiedene Angaben für Schriftgrößen; knapp 1.000 einzelne Pixelwerte in site.css (nicht alle davon sind ein Problem)"
+    - "Mails, Mail-Vorschau und Zertifikat-PDF mit eigenen, fest eingetragenen Farben"
+  unterpunkte:
+    - {nr: 27a, titel: "Bildvergleich: Aufnahme aller Seiten vor dem Umbau und Vergleich danach (tools/browser/)"}
+    - {nr: 27b, titel: "Farben von Mails, Mail-Vorschau und PDF aus der zentralen Stelle, gleiche Werte wie bisher (O-58)"}
+    - {nr: 27c, titel: "Name und Logo der Marke an einer Stelle; gespeicherte Einstellungen wie die Dachmarke bleiben, alte Migrationen bleiben unverändert"}
+    - {nr: 27d, titel: "Bausteine für Knopf, Kasten, Tabelle und weitere direkt geschriebene Teile; Eintrag im Komponentenblatt"}
+    - {nr: 27e, titel: "Öffentliche Seiten, Anmeldung und Konto umstellen"}
+    - {nr: 27f, titel: "Team-Bereich umstellen, je Seitengruppe ein Schritt"}
+    - {nr: 27g, titel: "Test in konventionen.php: Knöpfe, Kästen usw. nur über Bausteine; Ausnahmen mit Begründung"}
+  nicht_teil_davon: "Neue Reihe fester Schriftgrößen und Abstände: verändert das Aussehen, gehört zu AP-28"
+  abnahmekriterien:
+    - "Bildvergleich ohne ungeklärte Abweichung; Mails und PDF unverändert"
+    - "lauf.php und Browser Stufe 3 ohne Fehler"
+  status: geplant
+
+- id: AP-26
+  titel: Altes Design archivieren
+  ziel: "Das Design „Plakat“ bleibt dauerhaft ansehbar und lässt sich zurückholen"
+  abhaengig_von: []
+  entscheidungen: [E-95]
+  unterpunkte:
+    - {nr: 26a, titel: "Git-Tag design-alt-plakat auf Commit 7242099", stand: "erledigt 2026-12-23 (vom Admin gesetzt, T-395)"}
+    - {nr: 26b, titel: "docs/designsystem/alt-plakat/: site.css, Schriften mit Lizenzen, Logos, Symbole, Vorlagen für Mail und PDF als Kopie"}
+    - {nr: 26c, titel: "Komponentenblatt als HTML-Seite, die ohne Server im Browser aufgeht"}
+    - {nr: 26d, titel: "Bildschirmfotos der wichtigsten Seiten (Handy und Desktop), eine Mail und das Zertifikat, nur mit Beispieldaten"}
+    - {nr: 26e, titel: "README im Archiv: was wo liegt, einzelne Teile übernehmen, ganzen Stand zurückholen, Grenzen; docs/designsystem/README.md mit alt und neu; docs/mockups/ bleibt, wo es ist"}
+  hinweis: "Zurückkehren heißt nicht nur site.css tauschen: Klassen stehen im PHP-Markup, ein Test verlangt den Abgleich. Funktionen, die nach der Umstellung dazukommen, sind dann an das alte Design anzupassen"
+  abnahmekriterien:
+    - "Komponentenblatt im Archiv öffnet ohne Server mit Schriften und Logos"
+    - "Keine echten Personendaten, keine Interna (R-10)"
+  status: geplant
+  probleme:
+    - {problem: "Der Push des Tags aus der Cloud-Umgebung wurde abgelehnt (403), Claude darf dort nur den Arbeits-Branch pushen", loesung: "Der Admin hat den Tag selbst gesetzt (2026-12-23)"}
 
 - id: AP-25
   titel: Programm-Pflege und Dozierende übersichtlich, Vorschau beim Bearbeiten
@@ -1506,6 +1589,10 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
 - {id: O-52, thema: "Wer verschickt Reihen-Newsletter", frage: "Newsletter-Mailings verschicken heute nur BetreiberInnen (E-60). Dürfen Admins mit Recht auf eine Reihe deren Newsletter verschicken (Vorschlag: ja, nur an diese Reihen-Liste; Allgäu Akut bleibt bei BetreiberInnen)?", zustaendig: Admin, benoetigt_fuer: AP-19, status: "entschieden: ja, Admins mit Recht auf eine Reihe verschicken deren Newsletter; Allgäu Akut bleibt bei BetreiberInnen (Admin 2026-11-01, wie vorgeschlagen)"}
 - {id: O-53, thema: "Zuordnung bestehender Veranstaltungen zu Reihen", frage: "Vorschlag: Die Migration legt je Kurzname eine Reihe an (Wintersymposium, Fortbildungsabend …) und ordnet die Veranstaltungen zu; danach prüfst du unter Betrieb → Veranstaltungen. Passt das, oder sollen alle zunächst „einzeln“ sein?", zustaendig: Admin, benoetigt_fuer: AP-19, status: "entschieden: Migration legt je Kurzname eine Reihe an, Admin prüft danach (Admin 2026-11-01, wie vorgeschlagen)"}
 - {id: O-54, thema: "Bestätigungsmail bei zwei Newsletter-Häkchen", frage: "Kreuzt jemand bei der Anmeldung beide Newsletter an: eine gemeinsame Bestätigungsmail für beide (Vorschlag) oder je Liste eine?", zustaendig: Admin, benoetigt_fuer: AP-19, status: "entschieden: eine gemeinsame Bestätigungsmail für beide (Admin 2026-11-01, wie vorgeschlagen)"}
+- {id: O-55, thema: "Umbau vor oder nach dem Symposium", frage: "Das Symposium ist am 2027-01-20, die Anmeldung läuft. AP-27 und AP-29 ändern fast alle Seiten. Vorschlag: AP-26 und AP-28 sofort (keine Änderung an der App); AP-27 erst nach dem Symposium und den Bescheinigungen, damit eilige Korrekturen auf Produktion nicht mit dem Umbau vermischt werden. Dann läuft AP-28 vor AP-27, abweichend von E-95 (5)", zustaendig: Admin, benoetigt_fuer: AP-27, status: "entschieden (Admin 2026-12-23): direkt nach dem Archiv, Reihenfolge nach E-95 (5) bleibt. Folge für AP-27: jeder PR ist für sich fertig und geprüft, damit main jederzeit auslieferbar bleibt"}
+- {id: O-56, thema: "Ziele des neuen Designs", frage: "Was stört am alten Design, was soll bleiben, gibt es Vorbilder? Bleibt es beim dunklen Modus? Bleiben Lila als Hauptakzent und Signalrot für Workshops (E-23)?", zustaendig: Admin, benoetigt_fuer: AP-28, status: "teilweise entschieden → E-96 (2): alles darf sich ändern (Admin 2026-12-23); Ziele und Vorbilder klärt die Sitzung im Branding-Repo"}
+- {id: O-57, thema: "Seiten für die Entwürfe", frage: "Vorschlag: Startseite mit Programm, Anmeldung, Meine Anmeldung, Team-Übersicht, Personen, Programm-Pflege. Passt die Auswahl?", zustaendig: Admin, benoetigt_fuer: AP-28, status: offen}
+- {id: O-58, thema: "Ort der zentralen Werte", frage: "CSS, Mails und PDF können nicht dieselbe Datei lesen. Vorschlag: eine Datei mit den Werten in PHP, aus der Mails und PDF lesen; site.css behält seine Tokens, ein Test in konventionen.php meldet jede Abweichung. Kein zusätzlicher Bauschritt bei der Auslieferung", zustaendig: Admin, benoetigt_fuer: AP-27, status: offen}
 ```
 
 ## 8. Bekannte Risiken und Einschränkungen
@@ -1520,6 +1607,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
 | K-07 | Nachrück-Kette mit 48-h-Fristen ist langsam: bei n Absagen dauert die Vergabe bis zu n × 48 h | Team kann jederzeit manuell vergeben; Frist einstellbar; Angebot wird bei Ablehnung sofort weitergegeben |
 | K-08 | Öffentliches Repo: versehentlich eingecheckte Interna | R-10; Prüfung vor jedem PR; Secrets nur in config.php und GitHub-Secrets |
 | K-09 | Der Hoster hängt an seine eigenen Fehlerseiten (403/404) ein Skript an; die Content-Security-Policy blockiert es (Konsolenfehler, sonst ohne Wirkung) (E-74 (e)) | Admin fragt beim Hoster nach; kein Eingriff in der App |
+| K-11 | Neues Design zum 2027-01-20 (E-96) bei laufender Anmeldung: rund vier Wochen über die Feiertage | Design parallel zum Umbau; kleine, einzeln auslieferbare PRs; zuerst die öffentlichen Seiten, Mails und das Zertifikat, der Team-Bereich notfalls danach |
 | K-10 | Eine einzelne BetreiberIn kann die Adresse des eigenen Kontos nicht ändern (O-48 nur für andere Konten, E-63 (2)) | Bei Bedarf zweite BetreiberIn anlegen, die die Adresse ändert; Notweg: neues Konto anlegen, altes sperren |
 
 ## 9. Checkliste Anmeldestart (2026-11-25)
@@ -1547,6 +1635,8 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-23 | E-96 (neues Design für die ganze Marke, Branding-Repo führend, Start zum Symposium) und K-11 neu; AP-28, AP-29, O-56 angepasst; Name des Branding-Repos berichtigt. |
+| 2026-12-23 | E-95 (neues Designsystem, altes Design als Archiv), AP-26 bis AP-29 und O-55 bis O-58 neu. |
 | 2026-12-22 | E-94 (Vortragsblock im Programm, Variante A; ohne AP). |
 | 2026-12-17 | E-93 (Programm auf der Startseite im Akzent-Kasten, Variante A; ohne AP). |
 | 2026-12-10 | E-92 mit 1.7.0 auf Staging und Produktion geprüft (T-387); Hilfetext am Ort angepasst. |
