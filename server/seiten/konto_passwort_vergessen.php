@@ -33,7 +33,7 @@ seite_kopf('Passwort vergessen', ['aktiv' => '/deine-anmeldung']);
         <?= csrf_feld() ?>
         <div class="honig" aria-hidden="true"><?= feld('website', 'Website (bitte leer lassen)', ['ohne_rahmen' => true, 'attr' => ['tabindex' => '-1', 'autocomplete' => 'off']]) ?></div>
         <?= feld('email', 'E-Mail', ['typ' => 'email', 'pflicht' => true, 'fehler' => $fehler, 'attr' => ['autocomplete' => 'email']]) ?>
-        <div><button class="knopf" type="submit">Link schicken</button></div>
+        <div><?= knopf('Link schicken') ?></div>
     </form>
 </div>
 <?php

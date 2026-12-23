@@ -149,7 +149,7 @@ function nl_listen_html(array $gewaehlt, string $interessen, array $abos = []): 
         $lid = (int)$l['id'];
         $dm = $l['art'] === 'dachmarke';
         // Allgäu Akut hervorgehoben in einem Akzent-Kasten (Rückmeldung nach AP-19)
-        $h .= ($dm ? '<div class="kasten akzent-kasten stapel">' : '') . feld('listen[]', $l['name'], ['typ' => 'haken', 'wert_haken' => $lid, 'wert' => in_array($lid, $gewaehlt, true),
+        $h .= ($dm ? kasten_auf('akzent', ['klasse' => 'stapel']) : '') . feld('listen[]', $l['name'], ['typ' => 'haken', 'wert_haken' => $lid, 'wert' => in_array($lid, $gewaehlt, true),
             'label_html' => '<strong>' . e($l['name']) . '</strong>' . ($dm ? ' ' . chip('rolle', 'alle Fortbildungen') : '') . (($abos[$lid] ?? '') === 'offen' ? ' ' . chip('offen', 'wartet auf Bestätigung') : '')
                 . ($l['beschreibung'] !== '' ? '<br><span class="meta klein">' . editor_html($l['beschreibung'], 'inline') . '</span>' : '')]);
         if ($dm) {
@@ -157,7 +157,7 @@ function nl_listen_html(array $gewaehlt, string $interessen, array $abos = []): 
             foreach (NL_INTERESSEN as $ik => $it) {
                 $h .= '<label><input type="checkbox" name="nl_interesse[]" value="' . e($ik) . '"' . (in_array($ik, $iw, true) ? ' checked' : '') . '><span>' . e($it) . '</span></label>';
             }
-            $h .= '</div></fieldset></div>';
+            $h .= '</div></fieldset>' . kasten_zu();
         }
     }
     return $h;

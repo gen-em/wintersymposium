@@ -40,12 +40,12 @@ $link = anm_link_finden($token);
 seite_kopf('Weiter', ['nav' => false]);
 if ($link === null) {
     echo seiten_kopfzeile('Link abgelaufen', 'Wintersymposium', 'Dieser Link gilt nicht mehr: Er war schon benutzt oder ist abgelaufen.', true)
-        . '<p><a class="knopf" href="/deine-anmeldung">Neuen Link anfordern</a></p></div>';
+        . '<p>' . knopf_link('/deine-anmeldung', 'Neuen Link anfordern') . '</p></div>';
     seite_ende();
 }
 [$titel, $text, $knopf] = ['bestaetigen' => ['Anmeldung bestätigen', 'Ein Klick, und deine Anmeldung gilt.', 'Anmeldung bestätigen'],
     'zugang' => ['Deine Anmeldung', 'Weiter zu deiner Anmeldung. Der Link gilt nur einmal.', 'Weiter'],
     'email' => ['Neue Adresse bestätigen', 'Bestätige, dass deine Anmeldung künftig an diese Adresse gehen soll.', 'Adresse bestätigen'],
     'uebernehmen' => ['Wieder dabei', 'Weiter zur Anmeldung – deine Angaben vom letzten Mal sind schon eingetragen.', 'Zur Anmeldung']][$link['zweck']];
-echo seiten_kopfzeile($titel, 'Wintersymposium', $text, true) . aktion_knopf('/link', 'einloesen', ['t' => $token], $knopf, 'knopf gruen') . '</div>';
+echo seiten_kopfzeile($titel, 'Wintersymposium', $text, true) . aktion_knopf('/link', 'einloesen', ['t' => $token], $knopf, 'gruen') . '</div>';
 seite_fuss();

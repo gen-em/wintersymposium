@@ -91,12 +91,12 @@ seite_kopf('Anmelden', ['aktiv' => '/anmelden', 'skripte' => ['anmelden.js', 'po
 $kicker = va_kurz() . ' · ' . tag_text(va('veranstaltung_datum'));
 if ($danke) {
     echo seiten_kopfzeile('Anmelden', $kicker, '', true); ?>
-    <div class="kasten danke" role="status">
+    <?= kasten_auf('', ['klasse' => 'danke', 'attr' => ['role' => 'status']]) ?>
         <p class="kicker">Fast geschafft</p>
         <h2 class="zwischen">Schau in dein Postfach.</h2>
         <p>Wir haben dir eine Mail mit einem Bestätigungslink geschickt. <strong>Erst mit dem Klick darauf gilt deine Anmeldung.</strong> Der Link gilt <?= va_zahl('anmeldung_bestaetigung_h') ?> Stunden; so lange halten wir deine Plätze frei.</p>
         <p class="meta">Keine Mail da? Schau auch im Spam-Ordner. Hast du dich mit dieser Adresse schon einmal angemeldet, bekommst du stattdessen einen Link zu deiner bestehenden Anmeldung.</p>
-    </div>
+    <?= kasten_zu() ?>
 </div>
 <?php
     seite_ende();
@@ -163,7 +163,7 @@ echo seiten_kopfzeile('Anmelden', $kicker, 'Dauert zwei Minuten. Danach bekommst
                 'label_html' => 'Ich habe die <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben für die Organisation des Symposiums verarbeitet werden.']) ?>
         </div>
         <?= spam_felder() ?>
-        <div class="absenden"><button class="knopf gruen" type="submit" data-pow-knopf>Anmelden</button>
+        <div class="absenden"><?= knopf('Anmelden', 'gruen', ['attr' => ['data-pow-knopf' => true]]) ?>
             <p class="meta klein zustand" data-pow-zustand>Ohne JavaScript lässt sich die Anmeldung nicht absenden (Sicherheitsprüfung gegen Spam).</p></div>
     </form>
 </div>

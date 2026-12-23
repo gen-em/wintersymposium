@@ -62,10 +62,10 @@ seite_kopf('Zwei-Faktor', ['aktiv' => '/konto', 'konto' => $konto] + ($appEinric
 echo '<div class="innen seitenkopf"><p class="kicker"><a href="/konto">Mein Konto</a> ›</p><h1 class="titel">Zwei-Faktor</h1></div><div class="innen">' . meldung_html(flash_holen());
 echo fehler_html($fehler);
 if ($neueCodes !== null): ?>
-<div class="kasten">
+<?= kasten_auf() ?>
     <p><strong>Deine neuen Wiederherstellungscodes.</strong> Die alten gelten nicht mehr. Sie werden nur jetzt angezeigt: Speichere sie im Passwortmanager oder drucke sie aus.</p>
     <ul class="codes"><?php foreach ($neueCodes as $c): ?><li class="mono"><?= e(totp_code_anzeige($c)) ?></li><?php endforeach; ?></ul>
-</div>
+<?= kasten_zu() ?>
 <?php endif; ?>
 <div class="team-raster">
     <section class="zf">
@@ -79,7 +79,7 @@ if ($neueCodes !== null): ?>
             <div><dt>Letzte Anmeldung</dt><dd><?= e(datum_zeit_text($konto['letzte_anmeldung'])) ?></dd></div>
         </dl>
         <?php if ($appEinrichtung !== null): ?>
-        <div class="kasten" id="app">
+        <?= kasten_auf('', ['attr' => ['id' => 'app']]) ?>
             <p><strong>Authenticator-App einrichten:</strong> QR-Code scannen oder Schlüssel abtippen, dann den Code aus der App eingeben.</p>
             <div class="einrichtung">
                 <svg class="qr" xmlns="http://www.w3.org/2000/svg" data-qr="<?= e($appEinrichtung['otpauth']) ?>" role="img" aria-label="QR-Code für die Authenticator-App" hidden></svg>
@@ -87,17 +87,17 @@ if ($neueCodes !== null): ?>
             </div>
             <form method="post" action="/konto/zweitfaktor" class="formular"><?= csrf_feld() ?><input type="hidden" name="aktion" value="app_fertig">
                 <?= feld('totp', 'Code aus der App', ['id' => 'app-code', 'pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['inputmode' => 'numeric', 'autocomplete' => 'one-time-code', 'maxlength' => 8]]) ?>
-                <button type="submit" class="knopf">App einrichten</button></form>
-        </div>
+                <?= knopf('App einrichten') ?></form>
+        <?= kasten_zu() ?>
         <?php endif; ?>
         <details class="tabelle-details"><summary>Einstellungen ändern</summary>
             <div class="zf-aktionen">
             <?php if (!$zf['an'] && $appEinrichtung === null): ?>
-            <form method="post" action="/konto/zweitfaktor" class="formular"><?= csrf_feld() ?><input type="hidden" name="aktion" value="app_start"><?= $pwFeld('app') ?><button type="submit" class="knopf zweit">Authenticator-App einrichten</button></form>
+            <form method="post" action="/konto/zweitfaktor" class="formular"><?= csrf_feld() ?><input type="hidden" name="aktion" value="app_start"><?= $pwFeld('app') ?><?= knopf('Authenticator-App einrichten', 'zweit') ?></form>
             <?php endif; ?>
-            <form method="post" action="/konto/zweitfaktor" class="formular"><?= csrf_feld() ?><input type="hidden" name="aktion" value="<?= $zf['mail'] ? 'mail_aus' : 'mail_an' ?>"><?= $pwFeld('mail') ?><button type="submit" class="knopf zweit"><?= $zf['mail'] ? 'Code per E-Mail ausschalten' : 'Jedes Mal einen Code per E-Mail schicken' ?></button>
+            <form method="post" action="/konto/zweitfaktor" class="formular"><?= csrf_feld() ?><input type="hidden" name="aktion" value="<?= $zf['mail'] ? 'mail_aus' : 'mail_an' ?>"><?= $pwFeld('mail') ?><?= knopf($zf['mail'] ? 'Code per E-Mail ausschalten' : 'Jedes Mal einen Code per E-Mail schicken', 'zweit') ?>
                 <?php if ($zf['mail'] && !$zf['an'] && $zf['passkeys'] === 0): ?><p class="hilfe">Ausschalten geht erst, wenn die Authenticator-App oder ein Passkey eingerichtet ist.</p><?php endif; ?></form>
-            <form method="post" action="/konto/zweitfaktor" class="formular"><?= csrf_feld() ?><input type="hidden" name="aktion" value="codes"><?= $pwFeld('codes') ?><button type="submit" class="knopf zweit">Neue Wiederherstellungscodes erzeugen</button></form>
+            <form method="post" action="/konto/zweitfaktor" class="formular"><?= csrf_feld() ?><input type="hidden" name="aktion" value="codes"><?= $pwFeld('codes') ?><?= knopf('Neue Wiederherstellungscodes erzeugen', 'zweit') ?></form>
             </div>
         </details>
         <p class="meta klein">Handy gewechselt und kein Code mehr? Logg dich mit einem Wiederherstellungscode ein und richte die App hier neu ein – oder bitte eine BetreiberIn, deinen zweiten Faktor zurückzusetzen.</p>

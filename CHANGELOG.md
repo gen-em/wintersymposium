@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.5] – 2026-12-23
+
+Vorbereitung auf das neue Design (AP-27, Teil 2): Knöpfe und Kästen der öffentlichen Seiten, der Anmeldung und des Kontos kommen aus gemeinsamen Bausteinen. Sichtbar ändert sich nur das Komponentenblatt, das die neuen Aufrufe zeigt.
+
+### Neu
+
+- **Bausteine `knopf()`, `knopf_link()`, `kasten_auf()` und `kasten_zu()`** in `formular_lib.php`; eine unbekannte Art ist ein Fehler statt eines falsch aussehenden Knopfs.
+- **Bildvergleich:** prüft zusätzlich eingelöste Einmal-Links, das Nachrück-Angebot und den zweiten Login-Schritt; `WS_BILDER=1` legt alle Fotos ab.
+
+### Geändert
+
+- `aktion_knopf()` und `bestaetigung_html()` nehmen die Art des Knopfs (`'zweit klein'`) statt CSS-Klassen; die alte Schreibweise gilt, bis der Team-Bereich umgestellt ist.
+
 ## [1.8.4] – 2026-12-23
 
 Vorbereitung auf das neue Design (AP-27, Teil 1): Farben, Name und Logo der Marke stehen an einer Stelle. Keine sichtbare Änderung.

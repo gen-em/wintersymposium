@@ -239,6 +239,73 @@ function feld_va_rechte(string $id, ?array $werte, ?string $fehler = null, array
         . '</fieldset>';
 }
 
+/* ---- Knopf und Kasten (AP-27) --------------------------------------------- */
+
+/** Arten eines Knopfs: '' = Haupt-Knopf (Akzent gefüllt), sonst Ring, Grün (Anmelden) oder Rot (folgenreich). */
+const KNOPF_ARTEN = ['zweit', 'gruen', 'gefahr'];
+/** Aktionen, die wie ein Link aussehen (für aktion_knopf und bestaetigung_html). */
+const KNOPF_ALS_LINK = ['klein-link', 'link-knopf'];
+/** Arten eines Kastens; '' = Standardfläche. */
+const KASTEN_ARTEN = ['akzent' => 'akzent-kasten', 'gefahr' => 'gefahr-kasten'];
+
+/**
+ * Klassen eines Knopfs aus seiner Art: '', 'zweit', 'gruen', 'gefahr', dazu
+ * 'klein' (z. B. 'zweit klein'). Die Schreibweise 'knopf zweit klein' gilt
+ * noch, bis der Team-Bereich umgestellt ist (27f).
+ */
+function knopf_klasse(string $art, string $klasse = ''): string
+{
+    if (in_array($art, KNOPF_ALS_LINK, true)) {
+        return trim($art . ' ' . $klasse);
+    }
+    $teile = array_values(array_diff(explode(' ', $art), ['', 'knopf']));
+    if (array_diff($teile, KNOPF_ARTEN, ['klein']) !== []) {
+        throw new InvalidArgumentException('Knopf-Art unbekannt: ' . $art);
+    }
+    return trim(implode(' ', ['knopf', ...$teile]) . ' ' . $klasse);
+}
+
+/**
+ * Knopf im Formular oder für Skripte: knopf('Speichern'), knopf('Löschen', 'gefahr').
+ * $opt: html (Inhalt roh statt $text), typ (submit | button), klasse (weitere
+ * Klassen), attr (weitere Attribute), tag 'summary' (Auslöser in <details>),
+ * gesperrt (true = nur Text, nicht bedienbar).
+ */
+function knopf(string $text, string $art = '', array $opt = []): string
+{
+    $gesperrt = !empty($opt['gesperrt']);
+    $tag = $gesperrt ? 'span' : (string)($opt['tag'] ?? 'button');
+    $attr = $gesperrt ? ['aria-disabled' => 'true'] : ($tag === 'button' ? ['type' => $opt['typ'] ?? 'submit'] : []);
+    return '<' . $tag . attr_html(['class' => knopf_klasse($art, trim(($opt['klasse'] ?? '') . ($gesperrt ? ' gesperrt' : '')))] + $attr + ($opt['attr'] ?? [])) . '>'
+        . ($opt['html'] ?? e($text)) . '</' . $tag . '>';
+}
+
+/** Link, der wie ein Knopf aussieht: knopf_link('/anmelden', 'Zur Anmeldung', 'gruen'). $opt: html, klasse, attr. */
+function knopf_link(string $ziel, string $text, string $art = '', array $opt = []): string
+{
+    return '<a' . attr_html(['class' => knopf_klasse($art, (string)($opt['klasse'] ?? '')), 'href' => $ziel] + ($opt['attr'] ?? [])) . '>'
+        . ($opt['html'] ?? e($text)) . '</a>';
+}
+
+/**
+ * Kasten öffnen; schließen immer mit kasten_zu(). $art: '', 'akzent' oder
+ * 'gefahr'. $opt: tag (Standard div), klasse (weitere Klassen), attr.
+ */
+function kasten_auf(string $art = '', array $opt = []): string
+{
+    if ($art !== '' && !isset(KASTEN_ARTEN[$art])) {
+        throw new InvalidArgumentException('Kasten-Art unbekannt: ' . $art);
+    }
+    $klasse = implode(' ', array_filter(['kasten', KASTEN_ARTEN[$art] ?? '', (string)($opt['klasse'] ?? '')]));
+    return '<' . ($opt['tag'] ?? 'div') . attr_html(['class' => $klasse] + ($opt['attr'] ?? [])) . '>';
+}
+
+/** Kasten schließen; $tag wie bei kasten_auf(). */
+function kasten_zu(string $tag = 'div'): string
+{
+    return '</' . $tag . '>';
+}
+
 /* ---- Aktionen und Bestätigungen ------------------------------------------- */
 
 /** Versteckte Felder: ['a' => 12, 'q' => ''] (null wird weggelassen). */
@@ -255,15 +322,14 @@ function versteckt_html(array $felder): string
 
 /**
  * Formular mit einem Knopf (V-20): POST an $ziel mit CSRF, aktion und den
- * versteckten Feldern. $opt: text_html (Knopf-Inhalt roh), form_klasse, vor_html
+ * versteckten Feldern. $art wie bei knopf(), dazu 'klein-link' und 'link-knopf'. $opt: text_html (Knopf-Inhalt roh), form_klasse, vor_html
  * (vor dem Knopf, z. B. ein Chip), titel (title-Attribut des Knopfs).
  */
-function aktion_knopf(string $ziel, string $aktion, array $felder, string $text, string $klasse = 'knopf zweit klein', array $opt = []): string
+function aktion_knopf(string $ziel, string $aktion, array $felder, string $text, string $art = 'zweit klein', array $opt = []): string
 {
     return '<form method="post" action="' . e($ziel) . '"' . (isset($opt['form_klasse']) ? ' class="' . e($opt['form_klasse']) . '"' : '') . '>'
         . csrf_feld() . versteckt_html(['aktion' => $aktion] + $felder) . ($opt['vor_html'] ?? '')
-        . '<button class="' . e($klasse) . '" type="submit"' . (isset($opt['titel']) ? ' title="' . e($opt['titel']) . '"' : '') . '>'
-        . ($opt['text_html'] ?? e($text)) . '</button></form>';
+        . knopf($text, $art, ['html' => $opt['text_html'] ?? null, 'attr' => ['title' => $opt['titel'] ?? null]]) . '</form>';
 }
 
 /**
@@ -280,8 +346,8 @@ function aktion_knopf(string $ziel, string $aktion, array $felder, string $text,
  *   art         rot (Standard) | gruen | lila – Farbe des Dialogs
  *   titel       Überschrift im Dialog (Standard in basis.js: Auslöser mit „?“)
  *   ausloeser   id eines anderen Knopfs, der den Dialog öffnet
- *   knopfklasse Klasse des Auslösers (Standard: knopf zweit klein)
- *   ja_klasse   Klasse des Ja-Knopfs (Standard: rot → knopf gefahr, sonst knopf)
+ *   knopfklasse Art des Auslösers wie bei aktion_knopf() (Standard: 'zweit klein')
+ *   ja_klasse   Art des Ja-Knopfs (Standard: rot → 'gefahr', sonst '')
  *   klasse      weitere Klassen am details (inline-details, gefahrzone, senden)
  *   inhalt_html weiteres HTML vor dem Ja-Knopf (Felder, Haken)
  *   vor_frage   true = inhalt_html vor der Frage statt danach
@@ -296,20 +362,20 @@ function bestaetigung_html(string $knopf, string $frage, string $jaText, array $
     $frageHtml = $frageHtml !== '' ? '<p>' . $frageHtml . '</p>' : '';
     $inhalt = (string)($opt['inhalt_html'] ?? '');
     $mitte = !empty($opt['vor_frage']) ? $inhalt . $frageHtml : $frageHtml . $inhalt;
-    $jaKlasse = (string)($opt['ja_klasse'] ?? ($art === 'rot' ? 'knopf gefahr' : 'knopf'));
+    $jaKlasse = (string)($opt['ja_klasse'] ?? ($art === 'rot' ? 'gefahr' : ''));
     $h = '<details class="' . e(trim('bestaetigen ' . ($opt['klasse'] ?? ''))) . '"'
         . ($art !== 'rot' ? ' data-art="' . e($art) . '"' : '')
         . (isset($opt['ausloeser']) ? ' data-ausloeser="' . e($opt['ausloeser']) . '"' : '')
         . (isset($opt['titel']) ? ' data-titel="' . e($opt['titel']) . '"' : '')
         . (!empty($opt['offen']) ? ' open' : '') . '>'
-        . '<summary class="' . e($opt['knopfklasse'] ?? 'knopf zweit klein') . '"' . (isset($opt['knopf_id']) ? ' id="' . e($opt['knopf_id']) . '"' : '') . '>' . ($opt['knopf_html'] ?? e($knopf)) . '</summary>';
+        . knopf($knopf, $opt['knopfklasse'] ?? 'zweit klein', ['tag' => 'summary', 'html' => $opt['knopf_html'] ?? null, 'attr' => ['id' => $opt['knopf_id'] ?? null]]);
     if (!empty($opt['im_formular'])) {
         $aktion = (string)($felder['aktion'] ?? '');
-        return $h . '<div class="bestaetigen-feld">' . $mitte . '<button class="' . e($jaKlasse) . '" type="submit" name="aktion" value="' . e($aktion) . '">' . e($jaText) . '</button></div></details>';
+        return $h . '<div class="bestaetigen-feld">' . $mitte . knopf($jaText, $jaKlasse, ['attr' => ['name' => 'aktion', 'value' => $aktion]]) . '</div></details>';
     }
     $ziel = (string)($opt['ziel'] ?? strtok((string)($_SERVER['REQUEST_URI'] ?? '/'), '?'));
     return $h . '<form method="post" action="' . e($ziel) . '">' . csrf_feld() . versteckt_html($felder)
-        . $mitte . '<button type="submit" class="' . e($jaKlasse) . '">' . e($jaText) . '</button></form></details>';
+        . $mitte . knopf($jaText, $jaKlasse) . '</form></details>';
 }
 
 /* ---- Bausteine ------------------------------------------------------------ */
@@ -368,7 +434,7 @@ function filter_leiste(array $opt): string
     $knopf = (string)($opt['knopf'] ?? 'Suchen');
     return '<form class="filterzeile" method="get" action="' . e($opt['ziel']) . '"' . (!empty($opt['suche']) ? ' role="search"' : '') . '>'
         . versteckt_html($versteckt) . ($opt['felder'] ?? '')
-        . ($knopf !== '' ? '<button class="knopf zweit klein" type="submit">' . e($knopf) . '</button>' : '')
+        . ($knopf !== '' ? knopf($knopf, 'zweit klein') : '')
         . ($opt['nach_html'] ?? '') . '</form>';
 }
 

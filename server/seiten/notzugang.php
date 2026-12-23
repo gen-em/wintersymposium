@@ -39,18 +39,18 @@ seite_kopf('Notzugang', ['nav' => false]);
 echo seiten_kopfzeile('Notzugang', 'Team-Bereich') . '<div class="innen schmal">';
 echo fehler_html($fehler);
 if ($link !== null): ?>
-<div class="kasten">
+<?= kasten_auf() ?>
     <p><strong>Zweiter Faktor zurückgesetzt.</strong> Öffne diesen Link, setze ein neues Passwort und richte den zweiten Faktor neu ein. Er gilt <?= e(dauer_text(KONTO_LINK_GUELTIG_S)) ?> und einmal und wird nur jetzt angezeigt.</p>
     <p class="mono umbruch"><a href="<?= e($link) ?>"><?= e($link) ?></a></p>
     <p class="meta klein">Danach empfohlen: den Installationsschlüssel in der config.php durch einen neuen ersetzen.</p>
-</div>
+<?= kasten_zu() ?>
 <?php else: ?>
 <p>Nur für BetreiberInnen, die Handy und Wiederherstellungscodes verloren haben. Du brauchst den Installationsschlüssel aus der <span class="mono">config.php</span> auf dem Webspace.</p>
 <form method="post" action="/notzugang" class="formular">
     <?= csrf_feld() ?>
     <?= feld('schluessel', 'Installationsschlüssel', ['typ' => 'passwort', 'pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['autocomplete' => 'off']]) ?>
     <?= feld('email', 'E-Mail-Adresse des BetreiberIn-Kontos', ['typ' => 'email', 'pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['maxlength' => 254, 'autocomplete' => 'username']]) ?>
-    <button type="submit" class="knopf">Zweiten Faktor zurücksetzen</button>
+    <?= knopf('Zweiten Faktor zurücksetzen') ?>
 </form>
 <?php endif;
 echo '</div>';

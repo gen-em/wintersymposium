@@ -159,43 +159,43 @@ if ($a === null) {
 <div class="innen">
     <?= meldung_html($meldung) ?>
 <?php if (($ich = tk_aktuell() ?? team_gesehen()) !== null): // Eingeloggt, aber noch nicht angemeldet (E-54): kein Login-Feld ?>
-    <div class="kasten zg schmal-kasten">
+    <?= kasten_auf('', ['klasse' => 'zg schmal-kasten']) ?>
         <p class="kicker">Eingeloggt als <?= e($ich['name']) ?></p>
         <h2 class="zwischen"><?= $zr === 'vorher' ? 'Anmeldung noch nicht möglich' : 'Noch nicht angemeldet' ?></h2>
         <?php if ($zr === 'vorher'): ?>
             <p>Die Anmeldung öffnet am <strong><?= e(datum_zeit_text(va('anmeldung_start'))) ?> Uhr</strong>. Dann meldest du dich hier mit deinem Konto an – Name und Adresse sind schon ausgefüllt.</p>
         <?php elseif ($zr === 'offen'): ?>
             <p>Mit deinem Konto sind Name und Adresse schon ausgefüllt, eine Bestätigung per Mail entfällt.</p>
-            <a class="knopf gruen" href="/anmelden">Jetzt anmelden</a>
+            <?= knopf_link('/anmelden', 'Jetzt anmelden', 'gruen') ?>
             <p class="meta klein"><?= $kap !== null ? 'Noch ' . anm_frei(0) . ' von ' . $kap . ' Plätzen frei · ' : '' ?>Anmeldeschluss <?= e(datum_text(anm_schluss_utc())) ?></p>
         <?php else: ?>
             <p class="meta"><?= $zr === 'geschlossen' ? 'Derzeit gibt es keine Veranstaltung.' : 'Die Anmeldung ist geschlossen.' ?></p>
         <?php endif; ?>
-    </div>
+    <?= kasten_zu() ?>
 </div>
 <?php
     seite_ende();
 endif; ?>
     <div class="zg-raster drei-spalten">
 <?php if ($zr === 'vorher'): ?>
-        <div class="kasten zg zg-zwei">
+        <?= kasten_auf('', ['klasse' => 'zg zg-zwei']) ?>
             <p class="kicker">Noch nicht möglich</p>
             <h2 class="zwischen">Anmeldung noch nicht möglich</h2>
             <p>Die Anmeldung öffnet am <strong><?= e(datum_zeit_text(va('anmeldung_start'))) ?> Uhr</strong>. Dann kannst du dich hier anmelden.</p>
-        </div>
+        <?= kasten_zu() ?>
 <?php else: ?>
-        <div class="kasten zg">
+        <?= kasten_auf('', ['klasse' => 'zg']) ?>
             <p class="kicker">Noch nicht angemeldet</p>
             <h2 class="zwischen">Neu anmelden</h2>
             <p>Name, Berufsgruppe, Workshops, Essen – zwei Minuten.</p>
             <?php if ($zr === 'offen'): ?>
-                <a class="knopf gruen" href="/anmelden">Zur Anmeldung</a>
+                <?= knopf_link('/anmelden', 'Zur Anmeldung', 'gruen') ?>
                 <p class="meta klein"><?= $kap !== null ? 'Noch ' . anm_frei(0) . ' von ' . $kap . ' Plätzen frei · ' : '' ?>Anmeldeschluss <?= e(datum_text(anm_schluss_utc())) ?></p>
             <?php else: ?>
                 <p class="meta"><?= $zr === 'geschlossen' ? 'Derzeit gibt es keine Veranstaltung.' : 'Die Anmeldung ist geschlossen.' ?></p>
             <?php endif; ?>
-        </div>
-        <div class="kasten zg">
+        <?= kasten_zu() ?>
+        <?= kasten_auf('', ['klasse' => 'zg']) ?>
             <p class="kicker">Schon angemeldet</p>
             <h2 class="zwischen">Link per Mail</h2>
             <p>Gib deine Adresse ein. Wenn wir sie kennen, schicken wir dir einen Link, mit dem du deine Anmeldung ansiehst und änderst. Er gilt <?= e(dauer_text(ANM_LINK_GUELTIG_S)) ?> und nur einmal.</p>
@@ -204,11 +204,11 @@ endif; ?>
                 <?php // Honigtopf von Hand: Rahmen mit aria-hidden, ohne Klasse feld ?>
                 <div class="honig" aria-hidden="true"><label for="website">Website (bitte leer lassen)</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
                 <?= feld('email', 'E-Mail', ['typ' => 'email', 'id' => 'zg-mail', 'pflicht' => true, 'fehler' => $fehler['email'] ?? null, 'attr' => ['autocomplete' => 'email']]) ?>
-                <button class="knopf" type="submit">Link schicken</button>
+                <?= knopf('Link schicken') ?>
             </form>
-        </div>
+        <?= kasten_zu() ?>
 <?php endif; ?>
-        <div class="kasten zg">
+        <?= kasten_auf('', ['klasse' => 'zg']) ?>
             <p class="kicker">Mit Konto</p>
             <h2 class="zwischen">Einloggen</h2>
             <form method="post" action="/deine-anmeldung" class="zg-form" novalidate>
@@ -216,10 +216,10 @@ endif; ?>
                 <?php if (isset($fehler['login'])): // Fehler zum ganzen Login, keinem Feld zugeordnet ?><p class="feldfehler" role="alert"><?= e($fehler['login']) ?></p><?php endif; ?>
                 <?= feld('email', 'E-Mail', ['typ' => 'email', 'id' => 'zg-lmail', 'pflicht' => true, 'attr' => ['autocomplete' => 'username']]) ?>
                 <?= feld('passwort', 'Passwort', ['typ' => 'passwort', 'id' => 'zg-pw', 'pflicht' => true, 'attr' => ['autocomplete' => 'current-password']]) ?>
-                <div class="aktionen"><button class="knopf" type="submit">Einloggen</button><a class="klein-link" href="/konto/passwort-vergessen">Passwort vergessen?</a></div>
+                <div class="aktionen"><?= knopf('Einloggen') ?><a class="klein-link" href="/konto/passwort-vergessen">Passwort vergessen?</a></div>
             </form>
             <p class="meta klein">Noch kein Konto? <a href="/konto/neu">Konto anlegen</a></p>
-        </div>
+        <?= kasten_zu() ?>
     </div>
 </div>
 <?php
@@ -262,7 +262,7 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
             <?= fehler_html($fehler) ?>
             <?= anm_workshopwahl_html($wahl, $bisher) ?>
         </fieldset>
-        <div class="aktionen"><button class="knopf" type="submit">Speichern</button><a class="knopf zweit" href="/deine-anmeldung">Abbrechen</a></div>
+        <div class="aktionen"><?= knopf('Speichern') ?><?= knopf_link('/deine-anmeldung', 'Abbrechen', 'zweit') ?></div>
     </form>
 </div>
 <?php seite_ende(); endif; ?>
@@ -272,7 +272,7 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
     <form class="form" method="post" action="/deine-anmeldung">
         <?= csrf_feld() ?><?= versteckt_html(['aktion' => 'essen']) ?>
         <?= feld('essen', 'Essen ändern', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'wert' => $a['essen']]) ?>
-        <div class="aktionen"><button class="knopf" type="submit">Speichern</button><a class="knopf zweit" href="/deine-anmeldung">Abbrechen</a></div>
+        <div class="aktionen"><?= knopf('Speichern') ?><?= knopf_link('/deine-anmeldung', 'Abbrechen', 'zweit') ?></div>
     </form>
 </div>
 <?php seite_ende(); endif; ?>
@@ -291,7 +291,7 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
         <?= csrf_feld() ?><?= versteckt_html(['aktion' => 'daten']) ?>
         <h2 class="zwischen">Deine Daten</h2>
         <?= $profil ?>
-        <div class="aktionen"><button class="knopf" type="submit">Speichern</button><a class="knopf zweit" href="/deine-anmeldung">Abbrechen</a></div>
+        <div class="aktionen"><?= knopf('Speichern') ?><?= knopf_link('/deine-anmeldung', 'Abbrechen', 'zweit') ?></div>
     </form>
 </div>
 <?php seite_ende(); endif; ?>
@@ -322,20 +322,20 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
                 </ul>
                 <p class="meta klein">Das lässt sich nicht rückgängig machen: Die freigegebenen Plätze werden sofort weitervergeben.</p>
                 <div class="aktionen">
-                    <?= aktion_knopf('/deine-anmeldung', 'annehmen', ['platz' => (int)$o['id'], 'tausch' => 1], 'Ja, so tauschen', 'knopf') ?>
-                    <a class="knopf zweit" href="/deine-anmeldung">Abbrechen</a>
+                    <?= aktion_knopf('/deine-anmeldung', 'annehmen', ['platz' => (int)$o['id'], 'tausch' => 1], 'Ja, so tauschen', '') ?>
+                    <?= knopf_link('/deine-anmeldung', 'Abbrechen', 'zweit') ?>
                 </div>
             </div>
             <?php else: ?>
             <div class="aktionen">
-                <?= aktion_knopf('/deine-anmeldung', 'annehmen', ['platz' => (int)$o['id']], 'Platz annehmen', 'knopf') ?>
-                <?= aktion_knopf('/deine-anmeldung', 'ablehnen', ['platz' => (int)$o['id']], 'Ablehnen', 'knopf zweit') ?>
+                <?= aktion_knopf('/deine-anmeldung', 'annehmen', ['platz' => (int)$o['id']], 'Platz annehmen', '') ?>
+                <?= aktion_knopf('/deine-anmeldung', 'ablehnen', ['platz' => (int)$o['id']], 'Ablehnen', 'zweit') ?>
             </div>
             <?php endif; ?>
         </div>
         <?php endforeach; ?>
 
-        <div class="kasten">
+        <?= kasten_auf() ?>
             <h2 class="zwischen klein-zwischen"><?= va_an('mit_essen') ? 'Workshops und Essen' : 'Workshops' ?></h2>
             <dl class="liste-def">
                 <?php if ($sym !== 'fest'):
@@ -352,13 +352,13 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
             </dl>
             <div class="aktionen abstand">
                 <?php if ($sym === 'fest' && anm_workshops() !== []): ?>
-                <div class="aktion-frist"><?php if (anm_frist_offen('stichtag_workshop')): ?><a class="knopf" href="/deine-anmeldung?aendern=workshops">Workshops ändern</a><?php else: ?><span class="knopf gesperrt" aria-disabled="true">Workshops ändern</span><?php endif; ?><span class="frist"><?= $fristText('stichtag_workshop') ?></span></div>
+                <div class="aktion-frist"><?php if (anm_frist_offen('stichtag_workshop')): ?><?= knopf_link('/deine-anmeldung?aendern=workshops', 'Workshops ändern') ?><?php else: ?><?= knopf('Workshops ändern', '', ['gesperrt' => true]) ?><?php endif; ?><span class="frist"><?= $fristText('stichtag_workshop') ?></span></div>
                 <?php endif; ?>
-                <?php if (va_an('mit_essen')): ?><div class="aktion-frist"><?php if (anm_frist_offen('stichtag_essen')): ?><a class="knopf zweit" href="/deine-anmeldung?aendern=essen">Essen ändern</a><?php else: ?><span class="knopf zweit gesperrt" aria-disabled="true">Essen ändern</span><?php endif; ?><span class="frist"><?= $fristText('stichtag_essen') ?></span></div><?php endif; ?>
+                <?php if (va_an('mit_essen')): ?><div class="aktion-frist"><?php if (anm_frist_offen('stichtag_essen')): ?><?= knopf_link('/deine-anmeldung?aendern=essen', 'Essen ändern', 'zweit') ?><?php else: ?><?= knopf('Essen ändern', 'zweit', ['gesperrt' => true]) ?><?php endif; ?><span class="frist"><?= $fristText('stichtag_essen') ?></span></div><?php endif; ?>
             </div>
-        </div>
+        <?= kasten_zu() ?>
 
-        <div class="kasten">
+        <?= kasten_auf() ?>
             <h2 class="zwischen klein-zwischen">Deine Daten</h2>
             <dl class="liste-def">
                 <div><dt>Name</dt><dd><?= e(person_name($a)) ?></dd></div>
@@ -370,31 +370,31 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
                 $nlWunsch = array_filter([(int)$a['newsletter'] === 1 ? 'Newsletter der Reihe' : '', (string)$a['nl_interessen'] !== '' ? MARKE_NAME . ' (' . nl_interessen_text((string)$a['nl_interessen']) . ')' : '']); ?>
                 <div><dt>Newsletter</dt><dd><?= $nlWunsch === [] ? 'nein' : e(implode(', ', $nlWunsch)) . ' <span class="meta">– bestätigst du per Mail</span>' ?></dd></div>
             </dl>
-            <div class="aktionen abstand"><div class="aktion-frist"><a class="knopf zweit" href="<?= $a['konto_id'] !== null && tk_aktuell() !== null ? '/konto?aendern=profil' : '/deine-anmeldung?aendern=daten' ?>">Daten bearbeiten</a><span class="frist">jederzeit · neue E-Mail erst nach Bestätigung</span></div></div>
-        </div>
+            <div class="aktionen abstand"><div class="aktion-frist"><?= knopf_link($a['konto_id'] !== null && tk_aktuell() !== null ? '/konto?aendern=profil' : '/deine-anmeldung?aendern=daten', 'Daten bearbeiten', 'zweit') ?><span class="frist">jederzeit · neue E-Mail erst nach Bestätigung</span></div></div>
+        <?= kasten_zu() ?>
     </div>
     <div class="spalte">
         <?php $tk = tk_aktuell(); if ($tk !== null): ?>
-        <div class="kasten"><strong>Mit Konto eingeloggt</strong><p class="meta klein">Profil, Adresse und Passwort änderst du unter „Mein Konto“. Bist du <?= e(dauer_text(SITZUNG_LEERLAUF_S)) ?> nicht aktiv, loggst du dich neu ein.</p><p><a class="knopf zweit" href="/konto">Mein Konto</a></p></div>
+        <?= kasten_auf() ?><strong>Mit Konto eingeloggt</strong><p class="meta klein">Profil, Adresse und Passwort änderst du unter „Mein Konto“. Bist du <?= e(dauer_text(SITZUNG_LEERLAUF_S)) ?> nicht aktiv, loggst du dich neu ein.</p><p><?= knopf_link('/konto', 'Mein Konto', 'zweit') ?></p><?= kasten_zu() ?>
         <?php else: ?>
-        <div class="kasten"><strong>Wie du hierher kommst</strong><p class="meta klein">Du hast einen Link aus deiner Mail geöffnet. Er funktioniert nur einmal. Bist du <?= e(dauer_text(SITZUNG_LEERLAUF_S)) ?> nicht aktiv, lass dir unter „Deine Anmeldung“ einen neuen schicken.</p></div>
+        <?= kasten_auf() ?><strong>Wie du hierher kommst</strong><p class="meta klein">Du hast einen Link aus deiner Mail geöffnet. Er funktioniert nur einmal. Bist du <?= e(dauer_text(SITZUNG_LEERLAUF_S)) ?> nicht aktiv, lass dir unter „Deine Anmeldung“ einen neuen schicken.</p><?= kasten_zu() ?>
         <?php if ($a['status'] === 'bestaetigt' && $a['konto_id'] === null && (konto_per_email($a['email'])['rolle'] ?? 'teilnehmend') === 'teilnehmend'): ?>
-        <div class="kasten"><strong>Konto anlegen?</strong><p>Mit Konto brauchst du keinen Link per Mail mehr. Deine Anmeldung wird übernommen; du legst nur ein Passwort fest.</p>
-            <?= aktion_knopf('/deine-anmeldung', 'konto_anlegen', [], 'Konto anlegen', 'knopf zweit') ?></div>
+        <?= kasten_auf() ?><strong>Konto anlegen?</strong><p>Mit Konto brauchst du keinen Link per Mail mehr. Deine Anmeldung wird übernommen; du legst nur ein Passwort fest.</p>
+            <?= aktion_knopf('/deine-anmeldung', 'konto_anlegen', [], 'Konto anlegen', 'zweit') ?><?= kasten_zu() ?>
         <?php endif; endif; ?>
         <?php if ($a['status'] === 'bestaetigt' && zertifikat_verfuegbar($a)): ?>
-        <div class="kasten akzent-kasten"><strong>Deine Teilnahmebescheinigung</strong><p>Danke, dass du dabei warst! Hier ist dein Zertifikat als PDF – mit deinen Workshops<?= va('cme_punkte') !== '' ? ' und den Fortbildungspunkten' : '' ?>.</p>
-            <p><a class="knopf" href="/deine-anmeldung/zertifikat">Zertifikat herunterladen (PDF)</a></p></div>
+        <?= kasten_auf('akzent') ?><strong>Deine Teilnahmebescheinigung</strong><p>Danke, dass du dabei warst! Hier ist dein Zertifikat als PDF – mit deinen Workshops<?= va('cme_punkte') !== '' ? ' und den Fortbildungspunkten' : '' ?>.</p>
+            <p><?= knopf_link('/deine-anmeldung/zertifikat', 'Zertifikat herunterladen (PDF)') ?></p><?= kasten_zu() ?>
         <?php else: ?>
-        <div class="kasten"><strong>Teilnahmebescheinigung</strong><p class="meta klein">Gibt es nach dem Symposium. Sobald sie freigeschaltet ist, bekommst du eine Mail und lädst sie hier herunter.</p></div>
+        <?= kasten_auf() ?><strong>Teilnahmebescheinigung</strong><p class="meta klein">Gibt es nach dem Symposium. Sobald sie freigeschaltet ist, bekommst du eine Mail und lädst sie hier herunter.</p><?= kasten_zu() ?>
         <?php endif; ?>
-        <div class="kasten"><strong>Doch nicht dabei?</strong><p>Sag bitte ab – dein Platz geht an jemanden von der Warteliste.</p>
+        <?= kasten_auf() ?><strong>Doch nicht dabei?</strong><p>Sag bitte ab – dein Platz geht an jemanden von der Warteliste.</p>
             <?php if (anm_frist_offen('stichtag_storno')): ?>
             <?= bestaetigung_html('Anmeldung stornieren', 'Deine Anmeldung und alle Plätze werden gelöscht. Das lässt sich nicht rückgängig machen.', 'Ja, stornieren',
-                ['aktion' => 'storno'], ['ziel' => '/deine-anmeldung', 'knopfklasse' => 'knopf gefahr']) ?>
+                ['aktion' => 'storno'], ['ziel' => '/deine-anmeldung', 'knopfklasse' => 'gefahr']) ?>
             <?php endif; ?>
             <p class="frist"><?= $fristText('stichtag_storno') ?></p>
-        </div>
+        <?= kasten_zu() ?>
     </div>
 </div>
 <?php

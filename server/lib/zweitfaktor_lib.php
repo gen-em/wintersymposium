@@ -154,11 +154,11 @@ function zweitfaktor_mailcode_aktion(array $konto, string $ziel): void
 function zweitfaktor_feld_html(array $konto, string $id): string
 {
     $pk = pk_zahl((int)$konto['id']) > 0
-        ? ' <button type="button" class="knopf zweit klein" data-zf-passkey hidden>Mit Passkey bestätigen</button>'
+        ? ' ' . knopf('Mit Passkey bestätigen', 'zweit klein', ['typ' => 'button', 'attr' => ['data-zf-passkey' => true, 'hidden' => true]])
         : '';
     return '<div class="feld"><label for="' . e($id) . '">' . e(ZWEITFAKTOR_FELD_TEXT) . '</label>'
         . '<input id="' . e($id) . '" name="totp" type="text" required autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12"></div>'
-        . '<p class="aktionen" data-zf-wege hidden><button type="button" class="knopf zweit klein" data-zf-mailcode>Code per E-Mail schicken</button>' . $pk . '</p>'
+        . '<p class="aktionen" data-zf-wege hidden>' . knopf('Code per E-Mail schicken', 'zweit klein', ['typ' => 'button', 'attr' => ['data-zf-mailcode' => true]]) . $pk . '</p>'
         . '<p class="hilfe" data-zf-meldung role="status" hidden></p>';
 }
 
@@ -171,6 +171,6 @@ function zweitfaktor_codes_seite(array $codes): never
         . '<p>Mit einem dieser Codes kommst du rein, wenn du keinen anderen Code bekommst (Handy weg, Postfach nicht erreichbar). Jeder Code gilt einmal. '
         . '<strong>Sie werden nur jetzt angezeigt</strong>: Speichere sie in deinem Passwortmanager oder drucke sie aus.</p>'
         . '<ul class="codes">' . implode('', array_map(fn($c) => '<li class="mono">' . e(totp_code_anzeige($c)) . '</li>', $codes)) . '</ul>'
-        . '<p><a class="knopf" href="/team">Codes gesichert – weiter zum Team-Bereich</a></p></div>';
+        . '<p>' . knopf_link('/team', 'Codes gesichert – weiter zum Team-Bereich') . '</p></div>';
     seite_ende();
 }

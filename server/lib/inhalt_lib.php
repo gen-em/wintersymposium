@@ -524,14 +524,14 @@ function start_html(array $w): string
         $h .= '<p class="mono meta klein anmeldung-ab">' . e('Anmeldung ab ' . datum_text(va('anmeldung_start'))) . '</p>';
     }
     if (anm_zeitraum() === 'offen') {
-        $h .= '<div class="held-knoepfe"><a class="knopf gruen" href="/anmelden">Jetzt anmelden</a><a class="knopf zweit" href="/deine-anmeldung">Anmeldung ändern</a></div>';
+        $h .= '<div class="held-knoepfe">' . knopf_link('/anmelden', 'Jetzt anmelden', 'gruen') . knopf_link('/deine-anmeldung', 'Anmeldung ändern', 'zweit') . '</div>';
     }
     $h .= '</div>';
 
     $kacheln = [];
     for ($i = 1; $i <= 3; $i++) {
         if ($w["start_kachel_{$i}_titel"] !== '' || $w["start_kachel_{$i}_text"] !== '') {
-            $kacheln[] = '<div class="kasten">' . ($w["start_kachel_{$i}_titel"] !== '' ? '<strong>' . e($w["start_kachel_{$i}_titel"]) . '</strong>' : '') . editor_html($w["start_kachel_{$i}_text"]) . '</div>';
+            $kacheln[] = kasten_auf() . ($w["start_kachel_{$i}_titel"] !== '' ? '<strong>' . e($w["start_kachel_{$i}_titel"]) . '</strong>' : '') . editor_html($w["start_kachel_{$i}_text"]) . kasten_zu();
         }
     }
     if ($kacheln !== []) {
@@ -540,7 +540,7 @@ function start_html(array $w): string
     }
     if (!$keine) {
         $h .= start_abschnitt_kopf_html('programm', $w['start_programm_kicker'], $w['start_programm_titel'], ' id="programm"', true)
-            . programm_html(programm_veroeffentlicht()['punkte'] ?? []) . '</div></div></section>';
+            . programm_html(programm_veroeffentlicht()['punkte'] ?? []) . kasten_zu() . '</div></section>';
     }
     if ($w['start_cme'] !== '') {
         $h .= '<section class="abschnitt"><div class="innen"><div class="merke">' . ($w['start_cme_titel'] !== '' ? '<p class="kicker">' . e($w['start_cme_titel']) . '</p>' : '') . editor_html($w['start_cme']) . '</div></div></section>';
@@ -551,11 +551,11 @@ function start_html(array $w): string
 }
 
 /** Anfang eines Abschnitts der Startseite mit Zeile und Überschrift (beide nur, wenn ausgefüllt).
- *  $kasten: Inhalt im Kasten mit Akzent oben (Programm, Admin 2026-12-17); der Aufrufer schließt ein div mehr. */
+ *  $kasten: Inhalt im Kasten mit Akzent oben (Programm, Admin 2026-12-17); der Aufrufer schließt ihn mit kasten_zu(). */
 function start_abschnitt_kopf_html(string $id, string $kicker, string $titel, string $attr = '', bool $kasten = false): string
 {
     $h = '<section class="abschnitt"' . $attr . ($titel !== '' ? ' aria-labelledby="' . $id . '-titel"' : '') . '><div class="innen">'
-        . ($kasten ? '<div class="kasten akzent-kasten">' : '');
+        . ($kasten ? kasten_auf('akzent') : '');
     if ($kicker !== '') {
         $h .= '<p class="kicker">' . e($kicker) . '</p>';
     }

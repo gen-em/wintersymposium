@@ -105,7 +105,7 @@ $punktZeile = function (array $p, string $h = 'h3') use ($format, $hatPopup, $au
 };
 
 if ($gliederung === []): ?>
-<div class="kasten"><p class="hinweis-leer">Das Programm erscheint hier, sobald es veröffentlicht ist.</p></div>
+<?= kasten_auf() ?><p class="hinweis-leer">Das Programm erscheint hier, sobald es veröffentlicht ist.</p><?= kasten_zu() ?>
 <?php return; endif; ?>
 <ol class="programm">
 <?php foreach ($gliederung as $g):
@@ -230,7 +230,7 @@ endforeach; ?>
         <?php if (in_array($p['typ'], ['vortrag', 'fall'], true)): ?><p class="meta klein">Vorträge und Fallbesprechungen brauchen keine eigene Anmeldung – sie gehören zur Anmeldung zum Symposium.</p><?php endif; ?>
         <?php if ($p['typ'] === 'station'): ?><p class="meta klein">Offene Station: ohne Anmeldung, komm einfach vorbei.</p><?php endif; ?>
         <?php if ($p['typ'] === 'workshop' && $anmeldungHinweis !== ''): ?><p class="meta klein"><?= e($anmeldungHinweis) ?></p><?php endif; ?>
-        <?php if ($p['typ'] === 'workshop' && anm_zeitraum() === 'offen'): ?><div class="aktionen"><a class="knopf gruen" href="/anmelden#workshops">Zur Anmeldung</a><a class="knopf zweit" href="/deine-anmeldung">Schon angemeldet?</a></div><?php endif; ?>
+        <?php if ($p['typ'] === 'workshop' && anm_zeitraum() === 'offen'): ?><div class="aktionen"><?= knopf_link('/anmelden#workshops', 'Zur Anmeldung', 'gruen') ?><?= knopf_link('/deine-anmeldung', 'Schon angemeldet?', 'zweit') ?></div><?php endif; ?>
     </div>
 </dialog>
 <?php endforeach;

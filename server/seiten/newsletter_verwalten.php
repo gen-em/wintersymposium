@@ -32,7 +32,7 @@ echo seiten_kopfzeile('Deine Newsletter', 'Newsletter');
     <?= meldung_html(flash_holen()) ?>
 <?php if ($p === null): ?>
     <p class="text">Für diesen Link gibt es keine Newsletter mehr<?= $f === null ? ' oder er ist abgelaufen' : '' ?>.</p>
-    <p><a class="knopf zweit" href="/newsletter">Newsletter bestellen</a></p>
+    <p><?= knopf_link('/newsletter', 'Newsletter bestellen', 'zweit') ?></p>
 <?php else: $abos = nl_abos((int)$p['id']); ?>
     <p class="text">Für <?= e($p['email']) ?>. Häkchen setzen oder entfernen und speichern.</p>
     <form class="form" method="post" action="/newsletter/verwalten">
@@ -42,8 +42,8 @@ echo seiten_kopfzeile('Deine Newsletter', 'Newsletter');
         </fieldset>
         <p class="meta klein"><?= e(NL_EINWILLIGUNG) ?></p>
         <div class="aktionen">
-            <button class="knopf" type="submit" name="aktion" value="speichern">Speichern</button>
-            <button class="knopf gefahr" type="submit" name="aktion" value="alle">Von allen abmelden</button>
+            <?= knopf('Speichern', '', ['attr' => ['name' => 'aktion', 'value' => 'speichern']]) ?>
+            <?= knopf('Von allen abmelden', 'gefahr', ['attr' => ['name' => 'aktion', 'value' => 'alle']]) ?>
         </div>
     </form>
 <?php endif; ?>

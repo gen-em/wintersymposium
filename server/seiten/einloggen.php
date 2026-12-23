@@ -141,11 +141,11 @@ if ($halb === null): ?>
     <input type="hidden" name="aktion" value="passwort">
     <?= feld('email', 'E-Mail-Adresse', ['typ' => 'email', 'pflicht' => true, 'wert' => $email, 'ohne_rahmen' => true, 'attr' => ['maxlength' => 254, 'autocomplete' => 'username webauthn']]) ?>
     <?= feld('passwort', 'Passwort', ['typ' => 'passwort', 'pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['autocomplete' => 'current-password']]) ?>
-    <button type="submit" class="knopf">Weiter</button>
+    <?= knopf('Weiter') ?>
 </form>
 <div class="pk-login" data-passkey-login<?= pk_ursprung() !== null ? ' data-passkey-direkt' : '' ?> hidden>
     <p class="trenner-text"><span>oder</span></p>
-    <button type="button" class="knopf zweit pk-knopf" data-passkey-los><?= icon('key', 18) ?>Mit Passkey einloggen</button>
+    <?= knopf('Mit Passkey einloggen', 'zweit', ['html' => icon('key', 18) . 'Mit Passkey einloggen', 'klasse' => 'pk-knopf', 'typ' => 'button', 'attr' => ['data-passkey-los' => true]]) ?>
     <p class="meta klein">Ohne Passwort, mit Fingerabdruck, Gesicht oder Geräte-PIN – wenn du unter „Mein Konto“ einen Passkey angelegt hast.</p>
     <p class="feldfehler" data-passkey-meldung role="alert" hidden></p>
 </div>
@@ -156,11 +156,11 @@ if ($halb === null): ?>
     <input type="hidden" name="aktion" value="mail_einrichten">
     <p>Hallo <?= e($halb['name']) ?>. Wir haben dir einen sechsstelligen Code an <strong><?= e($halb['email']) ?></strong> geschickt. Gib ihn hier ein – damit ist der Code per E-Mail eingerichtet, und du bekommst ihn ab jetzt bei jedem Einloggen.</p>
     <?= feld('totp', 'Code aus der Mail', ['pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['inputmode' => 'numeric', 'autocomplete' => 'one-time-code', 'maxlength' => 8, 'autofocus' => true]]) ?>
-    <button type="submit" class="knopf">Einrichten</button>
+    <?= knopf('Einrichten') ?>
 </form>
 <div class="aktionen abstand-oben-klein">
-    <?= aktion_knopf('/einloggen', 'mailcode', [], 'Neuen Code schicken', 'knopf zweit') ?>
-    <?= aktion_knopf('/einloggen', 'app_waehlen', [], 'Doch lieber mit App', 'knopf zweit') ?>
+    <?= aktion_knopf('/einloggen', 'mailcode', [], 'Neuen Code schicken', 'zweit') ?>
+    <?= aktion_knopf('/einloggen', 'app_waehlen', [], 'Doch lieber mit App', 'zweit') ?>
 </div>
 <?php elseif ($einrichtung === null): ?>
 <form method="post" action="/einloggen" class="formular">
@@ -175,15 +175,15 @@ if ($halb === null): ?>
     <?php endif; ?>
 
     <?= feld('totp', 'Code', ['pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['inputmode' => 'text', 'autocomplete' => 'one-time-code', 'maxlength' => 12, 'autofocus' => true]]) ?>
-    <button type="submit" class="knopf">Einloggen</button>
+    <?= knopf('Einloggen') ?>
 </form>
 <?php if ($zs['mail']): ?>
-<?= aktion_knopf('/einloggen', 'mailcode', [], 'Neuen Code schicken', 'knopf zweit', ['form_klasse' => 'abstand-oben-klein']) ?>
+<?= aktion_knopf('/einloggen', 'mailcode', [], 'Neuen Code schicken', 'zweit', ['form_klasse' => 'abstand-oben-klein']) ?>
 <?php endif; ?>
 <?php if ($zs['passkeys'] > 0): ?>
 <div class="pk-login" data-passkey-login hidden>
     <p class="trenner-text"><span>oder</span></p>
-    <button type="button" class="knopf pk-knopf" data-passkey-los>Mit Passkey bestätigen</button>
+    <?= knopf('Mit Passkey bestätigen', '', ['klasse' => 'pk-knopf', 'typ' => 'button', 'attr' => ['data-passkey-los' => true]]) ?>
     <p class="feldfehler" data-passkey-meldung role="alert" hidden></p>
 </div>
 <?php endif; ?>
@@ -191,22 +191,22 @@ if ($halb === null): ?>
 <div class="text">
     <p>Hallo <?= e($halb['name']) ?>. Für den Team-Bereich brauchst du einen zweiten Nachweis nach dem Passwort (Zwei-Faktor-Authentifizierung). Du hast die Wahl:</p>
 </div>
-<div class="kasten zf-wahl" data-passkey-anlage data-einrichtung hidden>
+<?= kasten_auf('', ['klasse' => 'zf-wahl', 'attr' => ['data-passkey-anlage' => true, 'data-einrichtung' => true, 'hidden' => true]]) ?>
     <p class="kicker">Möglichkeit 1 (am einfachsten und sichersten)</p>
     <h2 class="zwischen">Passkey</h2>
     <p>Dein Handy oder Computer wird zum Schlüssel: Fingerabdruck, Gesicht oder Geräte-PIN genügt. Danach loggst du dich damit ganz ohne Passwort ein.</p>
     <form class="formular" data-passkey-anlegen>
         <?= feld('bezeichnung', 'Name für den Passkey (freiwillig)', ['id' => 'pk-bez', 'ohne_rahmen' => true, 'attr' => ['maxlength' => 40, 'placeholder' => 'z. B. Handy', 'autocomplete' => 'off']]) ?>
-        <button type="submit" class="knopf">Passkey anlegen</button>
+        <?= knopf('Passkey anlegen') ?>
         <p class="feldfehler" data-passkey-meldung role="alert" hidden></p>
     </form>
-</div>
-<div class="kasten zf-wahl">
+<?= kasten_zu() ?>
+<?= kasten_auf('', ['klasse' => 'zf-wahl']) ?>
     <p class="kicker">Möglichkeit 2</p>
     <h2 class="zwischen">Code per E-Mail</h2>
     <p>Bei jedem Einloggen schicken wir dir einen Code an <?= e($halb['email']) ?>. Einfach, aber nur so sicher wie dein Postfach.</p>
-    <?= aktion_knopf('/einloggen', 'mail_waehlen', [], 'Code per E-Mail nutzen', 'knopf zweit') ?>
-</div>
+    <?= aktion_knopf('/einloggen', 'mail_waehlen', [], 'Code per E-Mail nutzen', 'zweit') ?>
+<?= kasten_zu() ?>
 <div class="text abstand-oben-klein">
     <p class="kicker">Möglichkeit 3</p>
     <p><strong>Authenticator-App</strong> – einmalig einrichten:</p>
@@ -228,11 +228,11 @@ if ($halb === null): ?>
     <?= csrf_feld() ?>
     <input type="hidden" name="aktion" value="einrichten">
     <?= feld('totp', 'Code aus der App', ['pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['inputmode' => 'numeric', 'autocomplete' => 'one-time-code', 'maxlength' => 8, 'pattern' => '[0-9 ]{6,8}']]) ?>
-    <button type="submit" class="knopf">Einrichten</button>
+    <?= knopf('Einrichten') ?>
 </form>
 <?php endif;
 if ($halb !== null): ?>
-<?= aktion_knopf('/einloggen', 'abbrechen', [], 'Abbrechen', 'knopf zweit', ['form_klasse' => 'abbrechen']) ?>
+<?= aktion_knopf('/einloggen', 'abbrechen', [], 'Abbrechen', 'zweit', ['form_klasse' => 'abbrechen']) ?>
 <?php endif;
 echo '</div>';
 seite_fuss();
