@@ -90,6 +90,7 @@ Alles Weitere – Auslieferung per GitHub Actions, Staging und Produktion, Siche
 
 - [`docs/betrieb.md`](docs/betrieb.md) – Einrichtung, Auslieferung, Bedienung, Wartung, Tests
 - [`docs/konzept.md`](docs/konzept.md) – Entscheidungen, Regeln, Arbeitspakete, offene Punkte
+- [`docs/designsystem/`](docs/designsystem/README.md) – archiviertes und neues Designsystem
 - [`docs/pruefprotokoll.md`](docs/pruefprotokoll.md) – geplante und durchgeführte Prüfungen
 - [`CHANGELOG.md`](CHANGELOG.md) – Änderungen je Version
 - [`CLAUDE.md`](CLAUDE.md) – Hinweise für die KI-gestützte Entwicklung

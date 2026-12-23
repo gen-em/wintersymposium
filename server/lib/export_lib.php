@@ -132,9 +132,9 @@ function export_xlsx(array $x): string
     $stile = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
         . '<numFmts count="2"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/><numFmt numFmtId="165" formatCode="dd.mm.yyyy hh:mm"/></numFmts>'
-        . '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>'
+        . '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF' . substr(farbe('weiss'), 1) . '"/><name val="Calibri"/></font></fonts>'
         . '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
-        . '<fill><patternFill patternType="solid"><fgColor rgb="FF6F52A8"/><bgColor indexed="64"/></patternFill></fill></fills>'
+        . '<fill><patternFill patternType="solid"><fgColor rgb="FF' . substr(farbe('lila-600'), 1) . '"/><bgColor indexed="64"/></patternFill></fill></fills>'
         . '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
         . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
         . '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
@@ -207,14 +207,8 @@ function export_pdf_laden(): void
     require_once __DIR__ . '/vendor/tfpdf/tfpdf.php';
 }
 
-/** Farben (Branding, heller Modus für Papier). */
-const PDF_FARBEN = [
-    'text' => [0, 30, 58],       // blue-900 Nachtblau
-    'meta' => [51, 99, 141],     // blue-500
-    'akzent' => [111, 82, 168],  // lila-600
-    'linie' => [204, 216, 227],  // blue-200
-    'zebra' => [246, 248, 250],  // blue-50
-];
+/** Rollen der Farben im PDF (heller Grund) → Name in gestaltung_lib. */
+const PDF_FARBEN = ['text' => 'nachtblau', 'meta' => 'blau-500', 'akzent' => 'lila-600', 'linie' => 'blau-200', 'zebra' => 'papier'];
 
 /** Neues A4-Dokument mit den Schriften des Brandings und Fußzeile (Hinweis links, Seitenzahl rechts). */
 function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
@@ -272,7 +266,7 @@ function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
             }
             $this->SetY(-12);
             $this->SetFont('mono', '', 7.5);
-            $this->SetTextColor(...PDF_FARBEN['meta']);
+            $this->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
             $this->Cell(0, 5, $this->fuss, 0, 0, 'L');
             if ($this->seitenzahl) {
                 $this->SetX($this->lMargin);
@@ -298,20 +292,20 @@ function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
 /** Kopf einer Listenseite: Logo, Stand rechts, Kicker, Titel, Unterzeile. */
 function export_pdf_seitenkopf(tFPDF $pdf, string $kicker, string $titel, string $sub, string $stand): void
 {
-    $pdf->Image(export_pdf_ordner() . '/ALLGAEU-AKUT_Logo_quer_farbig-lila.png', 16, 12, 46);
+    $pdf->Image(export_pdf_ordner() . '/' . MARKE_LOGO_PDF, 16, 12, 46);
     $pdf->SetFont('mono', '', 8);
-    $pdf->SetTextColor(...PDF_FARBEN['meta']);
+    $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
     $pdf->SetXY(16, 14);
     $pdf->Cell(0, 5, $stand, 0, 0, 'R');
     $pdf->SetY(30);
     $pdf->SetFont('antonio', 'B', 10);
-    $pdf->SetTextColor(...PDF_FARBEN['akzent']);
+    $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['akzent']));
     $pdf->Cell(0, 5, mb_strtoupper($kicker), 0, 1);
     $pdf->SetFont('anton', '', 22);
-    $pdf->SetTextColor(...PDF_FARBEN['text']);
+    $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['text']));
     $pdf->MultiCell(0, 10, mb_strtoupper($titel), 0, 'L');
     $pdf->SetFont('tajawal', '', 9.5);
-    $pdf->SetTextColor(...PDF_FARBEN['meta']);
+    $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
     $pdf->MultiCell(0, 5, $sub, 0, 'L');
 }
 
@@ -352,8 +346,8 @@ function export_pdf(array $x): string
 
     $kopfzeile = function () use ($pdf, $spalten, $x, $w): void {
         $pdf->SetFont('antonio', 'B', 8);
-        $pdf->SetFillColor(...PDF_FARBEN['text']);
-        $pdf->SetTextColor(255, 255, 255);
+        $pdf->SetFillColor(...farbe_rgb(PDF_FARBEN['text']));
+        $pdf->SetTextColor(...farbe_rgb('weiss'));
         foreach ($spalten as $s) {
             $pdf->Cell($w[$s], 7, mb_strtoupper((string)$x['kopf'][$s]), 0, 0, 'L', true);
         }
@@ -370,7 +364,7 @@ function export_pdf(array $x): string
         $kopfzeile();
         if ($zeilen === []) {
             $pdf->SetFont('tajawal', '', 9.5);
-            $pdf->SetTextColor(...PDF_FARBEN['meta']);
+            $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
             $pdf->Cell(0, 8, 'Niemand eingetragen.', 0, 1);
             continue;
         }
@@ -391,10 +385,10 @@ function export_pdf(array $x): string
             $y = $pdf->GetY();
             $x0 = $pdf->GetX();
             if ($n % 2 === 1) {
-                $pdf->SetFillColor(...PDF_FARBEN['zebra']);
+                $pdf->SetFillColor(...farbe_rgb(PDF_FARBEN['zebra']));
                 $pdf->Rect($x0, $y, array_sum(array_intersect_key($w, array_flip($spalten))), $h, 'F');
             }
-            $pdf->SetTextColor(...PDF_FARBEN['text']);
+            $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['text']));
             $xx = $x0;
             foreach ($spalten as $s) {
                 $wert = (string)($z[$s] ?? '');
@@ -403,7 +397,7 @@ function export_pdf(array $x): string
                 $pdf->MultiCell($w[$s] - 2, 5.2, $wert, 0, 'L');
                 $xx += $w[$s];
             }
-            $pdf->SetDrawColor(...PDF_FARBEN['linie']);
+            $pdf->SetDrawColor(...farbe_rgb(PDF_FARBEN['linie']));
             $pdf->Line($x0, $y + $h, $xx, $y + $h);
             $pdf->SetXY($x0, $y + $h);
         }

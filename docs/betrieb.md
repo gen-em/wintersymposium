@@ -43,12 +43,14 @@ server/                 → wird in den Zielordner der Umgebung übertragen
                           wird nie ausgeliefert
 tools/tests/            → Testlauf (lokal und im Prüf-Workflow); lauf/ mit einem Bereich je
                           Datei, jeder beginnt mit frischer DB und dem Beispieldatensatz
-tools/browser/          → Browser-Durchlauf (R-12)
+tools/browser/          → Browser-Durchlauf (R-12), Bilder der README, Design-Archiv
 ```
 
 **Seiten und Bausteine (AP-17):** Seiten in `server/seiten/` rufen keine `db_*`-Funktionen, sondern Lib-Funktionen (Konzept 5a K-d). Formulare und Seitenbausteine kommen aus `server/lib/formular_lib.php` (`feld`, `profil_felder_html`, `aktion_knopf`, `bestaetigung_html`, `kachel`, `chip` mit den Status-Maps, `filter_leiste`, `filter_chips`, `leer_hinweis`, `seiten_kopfzeile`) und dem Seitenablauf `ist_post()`, `aktion()`, `post_text()`/`post_zahl()`/`post_haken()`, `fertig()`/`fertig_oder_fehler()`; Meldungen über `meldung_html()`/`fehler_html()` (`html_lib`), Frühausstieg über `seite_ende()`. Kleine Helfer: `db_zeit`/`db_ts`/`db_tag`/`db_zahl`/`db_gibt_es` (`db_lib`), `dauer_text`, `bytes_text`, `person_name`, `hm`/`minuten`, `jetzt_text` (`format_lib`), `rate_text` (`ratelimit_lib`), `anm_nummer`. Die Code-Konventionen stehen im Konzept, Abschnitt 5a.
 
-**Gestaltung:** `assets/site.css` ist die einzige Quelle (E-64), nach Komponenten gegliedert (Inhaltsverzeichnis am Dateianfang), Farben und Maße als Tokens in `:root`, Umbruchpunkte 760 px und 1000 px. Das Komponentenblatt unter `/team/komponenten` (nur BetreiberInnen; nicht in der Navigation, Rückmeldung nach AP-19) zeigt jede Komponente mit Varianten und Aufruf; der Browser-Durchlauf fotografiert es in allen Engines und Breiten. `docs/mockups/` ist Archiv.
+**Farben, Name und Logo der Marke (AP-27):** `server/lib/gestaltung_lib.php` – Name, Unterzeile, Logodateien (`MARKE_*`) und die Farben für alles, was kein CSS lesen kann: Mails, PDF, Excel, Browserleiste (`farbe('lila')`, `farbe_rgb('lila')`). Farben, die auch die Website nutzt, stehen dort unter demselben Namen wie der Token in `site.css`; wer eine ändert, ändert beide, sonst wird `konventionen.php` rot. In Seiten und anderen Libs stehen keine festen Farben und kein Markenname.
+
+**Gestaltung der Seiten:** `assets/site.css` ist die einzige Quelle (E-64), nach Komponenten gegliedert (Inhaltsverzeichnis am Dateianfang), Farben und Maße als Tokens in `:root`, Umbruchpunkte 760 px und 1000 px. Das Komponentenblatt unter `/team/komponenten` (nur BetreiberInnen; nicht in der Navigation, Rückmeldung nach AP-19) zeigt jede Komponente mit Varianten und Aufruf; der Browser-Durchlauf fotografiert es in allen Engines und Breiten. `docs/mockups/` ist Archiv. Das Design „Plakat“ ist unter `docs/designsystem/alt-plakat/` festgehalten (AP-26); `node tools/browser/design_archiv.js <zielordner>` erzeugt ein solches Archiv (Testdatenbank wie beim Browser-Durchlauf, wird geleert).
 
 Zielordner auf dem Webspace (E-32): je Umgebung ein eigener Ordner (`<Zielordner Staging>`, `<Zielordner Produktion>`); die Domain zeigt jeweils auf dessen Unterordner `public/` (E-34) – Staging `test.winter-notfallsymposium.de`, Produktion `winter-notfallsymposium.de`. Die echten Ordnernamen stehen nur in der Verwaltung des Hosters und als Repository-Variablen `FTP_ZIEL_STAGING` und `FTP_ZIEL_PRODUKTION` (Pfad vom FTP-Login aus, mit `/` am Anfang und Ende; GitHub → Settings → Secrets and variables → Actions → Variables), nicht im Repo (R-10). Fehlt eine Variable, bricht die Auslieferung vor jeder Übertragung ab.
 
@@ -158,6 +160,14 @@ bash tools/browser/einrichten.sh
 ```bash
 node tools/browser/durchlauf.js <Ausgabeordner>
 ```
+
+**Bildvergleich (AP-27):** Soll eine Änderung am Code nicht sichtbar sein, prüft das
+
+```bash
+node tools/browser/bildvergleich.js <git-stand> [Ausgabeordner]
+```
+
+(gleiche Einrichtung und Testdatenbank wie der Durchlauf; die Testdatenbank wird geleert). Es vergleicht den Arbeitsstand mit dem genannten Stand, z. B. `origin/main`: alle Seiten auf Handy und Desktop, zu- und aufgeklappt, dazu Mails, PDFs und Excel-Listen; unter einer Minute. Bei Abweichungen endet es mit Fehler und legt je Seite alt, neu und den Unterschied ab. `WS_SEITEN=team-konten,konto` begrenzt auf einzelne Seiten. Grenzen: nur Chromium, keine Klickwege, kein Vergleich über eine Datenbank-Migration hinweg; der Browser-Durchlauf bleibt nötig.
 
 **Bilder der README** (E-77): `node tools/browser/readme_bilder.js` (gleiche Einrichtung und Testdatenbank) erzeugt die Bilder in `docs/bilder/` neu – mit dem Beispieldatensatz in neutraler Fassung (`beispieldaten_neutral()`), Logo und Markennamen nur im Bild ersetzt. Das Skript bricht ab, wenn irgendwo noch „Allgäu“ steht. Neu erzeugen, wenn sich die gezeigten Seiten deutlich ändern; die Bilder danach ansehen.
 

@@ -2082,7 +2082,7 @@ function http_bereich_vorschau(array $u): void
     $r = http_anfrage($basis, 'GET', '/', $h, ['User-Agent: WhatsApp/2.24'], null, "$tmp/kekse-vorschau.txt");
     $t = $r['text'];
     pruefe(substr_count($t, 'property="og:title"') === 1 && str_contains($t, 'property="og:title" content="' . e(vorschau_va_titel()) . ' – Allgäu Akut"'), 'Startseite: og:title mit Name und Jahr');
-    pruefe(str_contains($t, 'property="og:image" content="' . url(VORSCHAU_BILD)) && str_contains($t, '<link rel="canonical" href="' . url('/') . '">'), 'Standard-Vorschaubild und canonical');
+    pruefe(str_contains($t, 'property="og:image" content="' . url(MARKE_BILD_VORSCHAU)) && str_contains($t, '<link rel="canonical" href="' . url('/') . '">'), 'Standard-Vorschaubild und canonical');
     pruefe(str_contains($t, '<script type="application/ld+json">') && str_contains($t, '"@type":"EducationEvent"'), 'strukturierte Daten auf der Startseite');
     pruefe(str_contains($t, 'name="robots" content="noindex"'), 'Schalter aus: weiter noindex (Vorschau trotzdem da)');
     pruefe(stripos($t, '<meta charset="utf-8">') < 300, 'charset bleibt ganz vorne');

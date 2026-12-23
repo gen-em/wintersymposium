@@ -32,13 +32,13 @@ const VA_ARTEN = ['symposium' => 'Symposium', 'vortrag' => 'Vortragsabend', 'jou
 const VA_GRUPPEN = [
     'veranstaltung' => ['Grunddaten', 'Erscheint in den Eckdaten auf der Startseite.'],
     'bausteine' => ['Bausteine', 'Was diese Veranstaltung braucht. Workshops gibt es, sobald das Programm welche enthält (E-58).'],
-    'reihe' => ['Reihe & Zielgruppe', 'Die Reihe bestimmt den Newsletter, den die Anmeldung anbietet (E-71); ändern können sie BetreiberInnen. Die Zielgruppe bestimmt, wer ein Mailing an „Allgäu Akut“ zu dieser Veranstaltung bekommt.'],
+    'reihe' => ['Reihe & Zielgruppe', 'Die Reihe bestimmt den Newsletter, den die Anmeldung anbietet (E-71); ändern können sie BetreiberInnen. Die Zielgruppe bestimmt, wer ein Mailing an „' . MARKE_NAME . '“ zu dieser Veranstaltung bekommt.'],
     'anmeldung' => ['Anmeldung', 'Zeitraum und Regeln des Anmeldeformulars.'],
     'nachruecken' => ['Warteliste', 'Ein frei gewordener Platz wird der ersten Person der Warteliste angeboten (E-19).'],
     'stichtage' => ['Stichtage', 'Bis einschließlich dieses Tages können Teilnehmende selbst ändern; danach nur noch das Team (E-31). Leer: bis zur Veranstaltung.'],
     'cme' => ['Fortbildungspunkte', 'Die Anzeige erscheint auf der Startseite; Punkte, Kategorie, Kammer und Nummer stehen auf der Teilnahmebescheinigung (AP-10).'],
     'zertifikat' => ['Bescheinigung', 'Steht auf der Teilnahmebescheinigung (AP-10, E-57). Die Unterschrift als Bild lädst du unter „Teilnahme“ hoch.'],
-    'listen' => ['Berufsgruppen', 'Je Zeile ein Eintrag; die Reihenfolge gilt im Formular. Darunter je Berufsgruppe die Vorauswahl bei „Allgäu Akut“ in der Anmeldung (O-50).'],
+    'listen' => ['Berufsgruppen', 'Je Zeile ein Eintrag; die Reihenfolge gilt im Formular. Darunter je Berufsgruppe die Vorauswahl bei „' . MARKE_NAME . '“ in der Anmeldung (O-50).'],
 ];
 
 /**
@@ -80,9 +80,9 @@ const VA_KATALOG = [
     'stichtag_workshop' => ['gruppe' => 'stichtage', 'typ' => 'datum', 'titel' => 'Workshops ändern bis', 'start' => ''],
     'stichtag_essen' => ['gruppe' => 'stichtage', 'typ' => 'datum', 'titel' => 'Essen ändern bis', 'start' => ''],
     'stichtag_storno' => ['gruppe' => 'stichtage', 'typ' => 'datum', 'titel' => 'Selbst stornieren bis', 'start' => ''],
-    'zielgruppe' => ['gruppe' => 'reihe', 'typ' => 'auswahl', 'titel' => 'Zielgruppe', 'start' => 'beide', 'optionen' => VA_ZIELGRUPPEN, 'hilfe' => 'Ein Mailing an „Allgäu Akut“ mit Bezug auf diese Veranstaltung geht nur an Abonnierende mit passendem Interesse; „Klinik und Präklinik“ = an alle.'],
+    'zielgruppe' => ['gruppe' => 'reihe', 'typ' => 'auswahl', 'titel' => 'Zielgruppe', 'start' => 'beide', 'optionen' => VA_ZIELGRUPPEN, 'hilfe' => 'Ein Mailing an „' . MARKE_NAME . '“ mit Bezug auf diese Veranstaltung geht nur an Abonnierende mit passendem Interesse; „Klinik und Präklinik“ = an alle.'],
     'berufsgruppen' => ['gruppe' => 'listen', 'typ' => 'liste', 'titel' => 'Berufsgruppen', 'start' => "ÄrztIn\nNotfallsanitäterIn\nRettungssanitäterIn\nPflege/MFA\nStudentIn\nSonstige", 'max_zeilen' => 30, 'hilfe' => 'Die erste Zeile fragt die EFN ab (ÄrztInnen, E-22); „Sonstige“ erlaubt einen Freitext (E-21).'],
-    VA_BG_INTERESSE => ['gruppe' => 'listen', 'typ' => 'zuordnung', 'titel' => 'Vorauswahl „Allgäu Akut“ je Berufsgruppe', 'start' => ''],
+    VA_BG_INTERESSE => ['gruppe' => 'listen', 'typ' => 'zuordnung', 'titel' => 'Vorauswahl „' . MARKE_NAME . '“ je Berufsgruppe', 'start' => ''],
 ];
 
 /** Ein Baustein (mit_essen, mit_cme, mit_zertifikat) ist eingeschaltet; leer gilt der Startwert. */
@@ -694,7 +694,7 @@ function va_zusammenfassung(string $gruppe): array
         'zertifikat' => [['Unterschrift', implode(', ', array_filter([va('zertifikat_leitung'), va('zertifikat_leitung_rolle')], fn($x) => $x !== '')) ?: '–']],
         'reihe' => [['Reihe', ($r = va_reihe_von(va_id())) !== null ? $r['name'] : 'einzeln'], ['Zielgruppe', VA_ZIELGRUPPEN[va('zielgruppe')] ?? VA_ZIELGRUPPEN['beide']]],
         'listen' => [['Berufsgruppen', implode(' · ', va_liste('berufsgruppen'))],
-            ['Allgäu Akut', implode(' · ', array_map(fn($bg) => $bg . ': ' . VA_INTERESSEN[va_interesse($bg)], va_liste('berufsgruppen')))]],
+            [MARKE_NAME, implode(' · ', array_map(fn($bg) => $bg . ': ' . VA_INTERESSEN[va_interesse($bg)], va_liste('berufsgruppen')))]],
         default => [],
     };
 }

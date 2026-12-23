@@ -87,7 +87,7 @@ function seite_kopf(string $titel, array $opt = []): void
             ? '<link rel="icon" href="/bild/' . e($icon) . '" type="image/png" sizes="512x512">'
             : '<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml">')
         . '<link rel="apple-touch-icon" href="' . ($touch !== null ? '/bild/' . e($touch) : '/apple-touch-icon.png') . '">'
-        . '<meta name="theme-color" content="#001E3A">'
+        . '<meta name="theme-color" content="' . farbe('nachtblau') . '">'
         // CSRF für Skripte (ws.post in basis.js), nur mit Sitzung
         . (session_status() === PHP_SESSION_ACTIVE ? '<meta name="csrf" content="' . e(csrf_token()) . '">' : '')
         // basis.js zuerst (AP-17, V-42): window.ws, Bestätigungsdialoge, Kopfleiste
@@ -99,8 +99,8 @@ function seite_kopf(string $titel, array $opt = []): void
         // Logo kompakt ohne Unterzeile (E-80); mit Icon der Veranstaltung nur dieses (E-79, Variante a)
         . ($icon !== null
             ? '<img class="logo logo-icon" src="/bild/' . e($icon) . '" alt="' . e(va_kurz()) . '" width="46" height="46">'
-            : '<img class="logo logo-lila" src="' . e(seite_asset('logo/ALLGAEU-AKUT_Logo_kompakt_negativ-lila.svg')) . '" alt="ALLGÄU AKUT" width="170" height="46">'
-            . '<img class="logo logo-rot" src="' . e(seite_asset('logo/ALLGAEU-AKUT_Logo_kompakt_negativ-rot.svg')) . '" alt="ALLGÄU AKUT" width="170" height="46">')
+            : '<img class="logo logo-lila" src="' . e(seite_asset(MARKE_LOGO_SEITE['lila'])) . '" alt="' . MARKE_WORTMARKE . '" width="170" height="46">'
+            . '<img class="logo logo-rot" src="' . e(seite_asset(MARKE_LOGO_SEITE['rot'])) . '" alt="' . MARKE_WORTMARKE . '" width="170" height="46">')
         . '</a>';
     if ($nav) {
         $a = fn(string $href, string $text, string $pfad, string $klasse = '') => '<li><a' . ($klasse !== '' ? ' class="' . $klasse . '"' : '') . ' href="' . e($href) . '"'
@@ -163,7 +163,7 @@ function seite_ende(): never
 function seite_fuss(): void
 {
     echo '</main><footer class="fuss"><div class="innen">'
-        . '<span>ALLGÄU AKUT – Fortbildung Notfallmedizin</span>'
+        . '<span>' . MARKE_ZEILE . '</span>'
         // Version außerhalb der Produktion sichtbar (Admin 2026-10-29), damit klar ist, welcher Stand läuft
         . (umgebung() !== 'produktion' ? '<span class="version mono">Version ' . e(app_version()) . ' · ' . e(ucfirst(umgebung())) . '</span>' : '')
         . '<nav aria-label="Rechtliches"><ul>'

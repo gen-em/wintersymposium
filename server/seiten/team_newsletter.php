@@ -100,7 +100,7 @@ team_seite_kopf($konto, 'Newsletter', '/team/newsletter');
                 <?= feld('name', 'Name', ['id' => 'l-name', 'wert' => (string)$lf['name'], 'fehler' => $fehler['name'] ?? null, 'attr' => ['maxlength' => 80]]) ?>
                 <div class="feld"><label for="l-beschreibung">Beschreibung (öffentlich)</label><textarea id="l-beschreibung" name="beschreibung" rows="2"<?= editor_attribute('inline') ?>><?= e((string)$lf['beschreibung']) ?></textarea></div>
                 <?php endif; ?>
-                <?= feld('absender_name', 'Absendername', ['id' => 'l-absender', 'wert' => (string)$lf['absender_name'], 'attr' => ['maxlength' => 80, 'placeholder' => 'z. B. Allgäu Akut'],
+                <?= feld('absender_name', 'Absendername', ['id' => 'l-absender', 'wert' => (string)$lf['absender_name'], 'attr' => ['maxlength' => 80, 'placeholder' => 'z. B. ' . MARKE_NAME],
                     'hilfe' => 'Adresse bleibt newsletter@ (bzw. anmeldung@, solange newsletter@ fehlt).']) ?>
                 <?= feld('sichtbar', 'Öffentlich wählbar (Seite „Newsletter“)', ['typ' => 'haken', 'wert' => !empty($lf['sichtbar'])]) ?>
                 <div class="aktionen"><button class="knopf" type="submit">Speichern</button><?php if ($bearbeiten !== null): ?><a class="knopf zweit" href="/team/newsletter">Abbrechen</a><?php endif; ?></div>

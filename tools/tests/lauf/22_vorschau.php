@@ -14,7 +14,7 @@ function test_vorschau(): void
     pruefe(str_starts_with($v['titel'], va('veranstaltung_name')) && str_contains($v['titel'], $jahr) && str_ends_with($v['titel'], ' – Allgäu Akut'), 'Startseite: Titel „<Name> <Jahr> – Allgäu Akut“');
     pruefe(str_contains($v['beschreibung'], tag_text(va('veranstaltung_datum'))) && str_contains($v['beschreibung'], 'Fortbildung Notfallmedizin'), 'Beschreibung mit Datum und Unterzeile');
     pruefe($v['url'] === url('/') && $v['kanonisch'], 'Startseite: kanonische Adresse /');
-    pruefe($v['bild'] === url(VORSCHAU_BILD), 'ohne Icon: Standard-Vorschaubild');
+    pruefe($v['bild'] === url(MARKE_BILD_VORSCHAU), 'ohne Icon: Standard-Vorschaubild');
     va_speichern(['veranstaltung_ort' => 'Kempten, Hörsaal 1', 'veranstaltung_auflage' => '4. Auflage'], $f['betreiber']);
     va_zwischenspeicher_leeren();
     $v = vorschau_angaben('veranstaltung', ['titel' => 'Start', 'start' => true]);
@@ -168,7 +168,7 @@ function test_vorschau(): void
     $ordner = foto_ordner();
     $groesse = fn(string $art) => getimagesize($ordner . '/' . va_icon_datei($art));
     pruefe($groesse('icon')[0] === 512 && $groesse('touch')[0] === 180 && $groesse('vorschau')[0] === 1200 && $groesse('vorschau')[1] === 630, 'drei Dateien: 512, 180, 1200 × 630');
-    pruefe(vorschau_bild_url(true) === url('/bild/' . $name . '-vorschau.png') && vorschau_bild_url(false) === url(VORSCHAU_BILD), 'Vorschaubild der Veranstaltung nur bei Seiten der Veranstaltung');
+    pruefe(vorschau_bild_url(true) === url('/bild/' . $name . '-vorschau.png') && vorschau_bild_url(false) === url(MARKE_BILD_VORSCHAU), 'Vorschaubild der Veranstaltung nur bei Seiten der Veranstaltung');
     $farbe = imagecolorat(imagecreatefrompng($ordner . '/' . va_icon_datei('vorschau')), 5, 5);
     pruefe((($farbe >> 16) & 0xFF) === 0x00 && (($farbe >> 8) & 0xFF) === 0x1E && ($farbe & 0xFF) === 0x3A, 'Vorschaubild: Rand in Nachtblau');
     // Sicherung nimmt die Icons mit (sonst fehlten sie nach dem Wiederherstellen)
