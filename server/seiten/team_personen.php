@@ -168,14 +168,14 @@ team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.j
     <?php foreach ($kacheln as $f => $meta): if ($zahlen[$f] === 0) continue; ?>
     <?= kachel(TEAM_FILTER[$f], $zahlen[$f], $meta, $filter === $f ? [$listeUrl(['f' => null]), 'Alle zeigen'] : [$listeUrl(['f' => $f]), 'Zeigen'],
         $f === 'unbestaetigt' && $unbestaetigtAnm > 0 ? bestaetigung_html('Erinnerung senden …', ($unbestaetigtAnm === 1 ? 'Eine Person mit unbestätigter Anmeldung bekommt' : $unbestaetigtAnm . ' Personen mit unbestätigter Anmeldung bekommen') . ' die Bestätigungs-Mail noch einmal, mit neuem Link. Die Frist zum Bestätigen (' . va_zahl('anmeldung_bestaetigung_h') . ' Stunden) läuft ab jetzt neu; der bisherige Link gilt nicht mehr.',
-            'Ja, senden', ['aktion' => 'erinnern'], ['ziel' => $listeUrl(), 'art' => 'gruen', 'titel' => 'Erinnerung senden?', 'knopfklasse' => 'knopf zweit klein']) : '') ?>
+            'Ja, senden', ['aktion' => 'erinnern'], ['ziel' => $listeUrl(), 'art' => 'gruen', 'titel' => 'Erinnerung senden?', 'knopfklasse' => 'zweit klein']) : '') ?>
     <?php endforeach; ?>
 </div>
 <?php endif; ?>
 <?= filter_leiste(['ziel' => '/team/personen', 'suche' => true, 'versteckt' => ['f' => $filter !== 'alle' ? $filter : null], 'knopf' => 'Zeigen',
     'felder' => feld('q', 'Suchen', ['typ' => 'search', 'id' => 'suche', 'sr' => true, 'ohne_rahmen' => true, 'wert' => $q, 'attr' => ['placeholder' => 'Name, Adresse, Institution']])
         . feld('g', 'Gruppieren nach', ['typ' => 'auswahl', 'id' => 'gruppe', 'sr' => true, 'ohne_rahmen' => true, 'optionen' => array_map(fn($t) => 'Gruppieren: ' . $t, TEAM_GRUPPIEREN), 'wert' => $gruppe, 'attr' => ['data-auto-senden' => '1']]),
-    'nach_html' => '<a class="knopf klein" href="/team/personen?neu=1">+ Person anlegen</a>']) ?>
+    'nach_html' => knopf_link('/team/personen?neu=1', '+ Person anlegen', 'klein')]) ?>
 <p class="legende meta klein"><?php if ($filter !== 'alle'): ?><strong>Nur: <?= e(TEAM_FILTER[$filter]) ?></strong> (<?= count($zeigen) ?>) · <a href="<?= e($listeUrl(['f' => null])) ?>">alle zeigen</a> · <?php endif; ?><strong>Angemeldet</strong> = Mail bestätigt, Platz beim Symposium · <strong>Mail nicht bestätigt</strong> = Link noch nicht geklickt, Platz nur vorgemerkt · <strong>Warteliste</strong> = bestätigt, wartet auf einen Platz beim Symposium · Workshops: grün fest, rot <strong>(W)</strong> Warteliste, <strong>(A)</strong> Angebot offen</p>
 
 <?php if ($zeigen === []): ?>
@@ -200,9 +200,8 @@ foreach ($gruppen as $g):
         <?php if ($n === 0): ?>
         <p class="pz-mehr meta klein">Noch niemand.</p>
         <?php else: ?>
-        <div class="tabelle-wrap"><table class="t personen pz-tabelle">
-            <thead><tr><th>Name</th><th class="pz-breit">Adresse</th><th class="pz-tablet">Institution</th><th class="pz-tablet">Berufsgruppe</th><th class="pz-breit">Essen</th><th>Workshops</th><?php if ($gruppe !== 'status'): ?><th>Status</th><?php endif; ?></tr></thead>
-            <tbody>
+        <?= tabelle_auf(['Name', 'Adresse' => 'pz-breit', 'Institution' => 'pz-tablet', 'Berufsgruppe' => 'pz-tablet', 'Essen' => 'pz-breit', 'Workshops', $gruppe !== 'status' ? 'Status' : null], '', ['klasse' => 'personen pz-tabelle']) ?>
+
             <?php foreach ($liste as $p):
                 $anker = 'p-' . $p['art'] . '-' . $p['id'];
                 $href = $listeUrl([$p['art'] === 'anm' ? 'a' : 'k' => $p['id']]) . '#' . $anker;
@@ -221,10 +220,9 @@ foreach ($gruppen as $g):
                     <?php if ($gruppe !== 'status'): ?><td><?= chip($farbe, $st) . $zusatz ?></td><?php endif; ?>
                 </tr>
             <?php $schonAnker[$anker] = true; endforeach; ?>
-            </tbody>
-        </table></div>
+        <?= tabelle_zu() ?>
         <?php if (count($liste) < $n): ?>
-        <p class="pz-mehr"><a class="knopf zweit klein" href="<?= e($listeUrl(['ganz' => $k]) . '#gruppe-' . $k) ?>">Alle <?= $n ?> zeigen</a></p>
+        <p class="pz-mehr"><?= knopf_link($listeUrl(['ganz' => $k]) . '#gruppe-' . $k, 'Alle ' . $n . ' zeigen', 'zweit klein') ?></p>
         <?php endif; ?>
         <?php endif; ?>
     </details>
@@ -234,10 +232,10 @@ foreach ($gruppen as $g):
 
 <?php if ($modus === 'neu' || $auswahl !== null): ?>
 <a class="schublade-grund" href="<?= e($zu) ?>" tabindex="-1" aria-hidden="true"></a>
-<aside class="kasten detail schublade" aria-labelledby="schublade-titel" data-zu="<?= e($zu) ?>">
+<?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'detail schublade', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => $zu]]) ?>
 <?php endif; ?>
 <?php if ($modus === 'neu'): ?>
-            <div class="schublade-kopf"><p class="kicker">Neu</p><a class="knopf zweit klein" href="<?= e($zu) ?>">Schließen</a></div>
+            <div class="schublade-kopf"><p class="kicker">Neu</p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
             <h2 class="zwischen klein-zwischen" id="schublade-titel">Person anlegen</h2>
             <p class="meta klein">Gilt sofort als bestätigt (keine Bestätigungsmail). Workshops wählst du danach.</p>
             <form class="form" method="post" action="/team/personen" novalidate>
@@ -246,13 +244,13 @@ foreach ($gruppen as $g):
                 <?= feld('essen', 'Essen', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'wert' => wert($eingabe, [], 'essen') ?: 'egal', 'fehler' => $fehler['essen'] ?? null]) ?>
                 <?= feld('ueberbuchen', 'Ist das Symposium voll: überbuchen statt Warteliste', ['typ' => 'haken']) ?>
                 <?= feld('ohne_mail', 'ohne Mail an die Person', ['typ' => 'haken']) ?>
-                <div class="aktionen"><button class="knopf" type="submit">Anlegen</button><a class="knopf zweit" href="<?= e($zu) ?>">Abbrechen</a></div>
+                <div class="aktionen"><?= knopf('Anlegen') ?><?= knopf_link($zu, 'Abbrechen', 'zweit') ?></div>
             </form>
 <?php elseif ($auswahl !== null):
     $a = $auswahl['anmeldung'];
     $k = $auswahl['konto'];
     [$st, $farbe] = TEAM_STATUS[$auswahl['status']]; ?>
-            <div class="schublade-kopf"><p class="kicker">Ausgewählt</p><a class="knopf zweit klein" href="<?= e($zu) ?>">Schließen</a></div>
+            <div class="schublade-kopf"><p class="kicker">Ausgewählt</p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
             <h2 class="zwischen" id="schublade-titel"><?= e($auswahl['name']) ?></h2>
             <p class="meta klein"><?= e(implode(' · ', array_filter([$a['berufsgruppe'] ?? $k['berufsgruppe'] ?? '', $a['institution'] ?? $k['institution'] ?? '', ($a['efn'] ?? $k['efn'] ?? null) !== null ? 'EFN ' . efn_text($a['efn'] ?? $k['efn']) : '']))) ?> <?= chip($farbe, $st) ?><?= $auswahl['mailfehler'] ? ' ' . chip('wl', 'Mail nicht zugestellt') : '' ?></p>
             <p class="meta klein"><?= e($auswahl['email']) ?></p>
@@ -262,8 +260,8 @@ foreach ($gruppen as $g):
                 <p class="kicker">Bitte bestätigen</p>
                 <ul class="tausch"><?php foreach ($frage['texte'] as $t): ?><li><?= e($t) ?></li><?php endforeach; ?></ul>
                 <div class="aktionen">
-                    <?= aktion_knopf($ziel(), 'platz', ['a' => $aId, 't' => (int)$frage['t'], 'bestaetigt' => 1, 'ohne_mail' => $frage['mail'] ? null : 1], 'Ja, Platz geben', 'knopf') ?>
-                    <a class="knopf zweit" href="<?= e($ziel()) ?>">Abbrechen</a>
+                    <?= aktion_knopf($ziel(), 'platz', ['a' => $aId, 't' => (int)$frage['t'], 'bestaetigt' => 1, 'ohne_mail' => $frage['mail'] ? null : 1], 'Ja, Platz geben', '') ?>
+                    <?= knopf_link($ziel(), 'Abbrechen', 'zweit') ?>
                 </div>
             </div>
 <?php endif; ?>
@@ -291,9 +289,9 @@ foreach ($gruppen as $g):
                 </fieldset>
                 <?php endif; ?>
                 <?= feld('ohne_mail', 'ohne Mail an die Person', ['typ' => 'haken']) ?>
-                <div class="aktionen"><button class="knopf" type="submit">Speichern</button></div>
+                <div class="aktionen"><?= knopf('Speichern') ?></div>
             </form>
-            <?= aktion_knopf($ziel(), 'link', ['a' => (int)$a['id']], 'Einmal-Link senden', 'knopf zweit klein', ['form_klasse' => 'abstand-oben-klein']) ?>
+            <?= aktion_knopf($ziel(), 'link', ['a' => (int)$a['id']], 'Einmal-Link senden', 'zweit klein', ['form_klasse' => 'abstand-oben-klein']) ?>
 
             <p class="unterkopf">Plätze, Wartelisten und Angebote</p>
             <dl class="liste-def">
@@ -301,7 +299,7 @@ foreach ($gruppen as $g):
                 <div><dt class="mono klein"><?= e($tid === 0 ? 'Symposium' : (anm_termin($tid)['beginn'] ?? '') . '–' . (anm_termin($tid)['ende'] ?? '')) ?></dt><dd><?= e($tid === 0 ? '' : trim((anm_termin($tid)['workshop']['kuerzel'] ?? '') . ' ' . (anm_termin($tid)['workshop']['titel'] ?? ''))) ?> <?= chip($p['status'] === 'fest' ? 'ok' : 'wl', $r['status']) ?>
                     <span class="zellen-aktionen">
                     <?php if ($p['status'] !== 'fest'): ?>
-                        <?= aktion_knopf($ziel(), 'platz', ['a' => (int)$a['id'], 't' => $tid], 'Platz geben', 'knopf klein') ?>
+                        <?= aktion_knopf($ziel(), 'platz', ['a' => (int)$a['id'], 't' => $tid], 'Platz geben', 'klein') ?>
                         <?= $p['status'] === 'warte' && anm_frei($tid) > 0 ? aktion_knopf($ziel(), 'angebot', ['a' => (int)$a['id'], 'platz' => (int)$p['id']], 'Angebot schicken') : '' ?>
                     <?php endif; ?>
                     <?= $tid !== 0 ? aktion_knopf($ziel(), 'entfernen', ['a' => (int)$a['id'], 'platz' => (int)$p['id']], 'Entfernen') : '' ?>
@@ -335,11 +333,11 @@ foreach ($gruppen as $g):
                 <div class="zellen-aktionen">
                 <?php if ($a !== null): ?>
                     <?= bestaetigung_html('Anmeldung stornieren', 'Die Anmeldung und alle Plätze von ' . $auswahl['name'] . ' werden gelöscht.', 'Ja, stornieren', ['aktion' => 'storno', 'a' => (int)$a['id']],
-                        ['ziel' => $ziel(), 'knopfklasse' => 'knopf gefahr klein', 'inhalt_html' => feld('ohne_mail', 'ohne Mail', ['typ' => 'haken'])]) ?>
+                        ['ziel' => $ziel(), 'knopfklasse' => 'gefahr klein', 'inhalt_html' => feld('ohne_mail', 'ohne Mail', ['typ' => 'haken'])]) ?>
                 <?php endif; ?>
                 <?php if ($k !== null && $k['rolle'] === 'teilnehmend'): ?>
                     <?php // Auswahl ohne Rahmen und Legende (feld() radio bringt ein fieldset mit) bleibt von Hand ?>
-                    <?= bestaetigung_html('Konto löschen', 'Das Konto wird gelöscht.', 'Ja, löschen', ['aktion' => 'konto_loeschen', 'k' => (int)$k['id']], ['ziel' => $ziel(), 'knopfklasse' => 'knopf gefahr klein', 'vor_frage' => true,
+                    <?= bestaetigung_html('Konto löschen', 'Das Konto wird gelöscht.', 'Ja, löschen', ['aktion' => 'konto_loeschen', 'k' => (int)$k['id']], ['ziel' => $ziel(), 'knopfklasse' => 'gefahr klein', 'vor_frage' => true,
                         'inhalt_html' => $a !== null ? '<div class="wahl"><label><input type="radio" name="anmeldung" value="behalten" checked><span>Anmeldung behalten</span></label><label><input type="radio" name="anmeldung" value="stornieren"><span>Anmeldung auch stornieren</span></label></div>' : '']) ?>
                 <?php endif; ?>
                 </div>
@@ -350,7 +348,7 @@ foreach ($gruppen as $g):
             <?php endif; ?>
 <?php endif; ?>
 <?php if ($modus === 'neu' || $auswahl !== null): ?>
-</aside>
+<?= kasten_zu('aside') ?>
 <?php endif; ?>
 <?php
 team_seite_fuss();

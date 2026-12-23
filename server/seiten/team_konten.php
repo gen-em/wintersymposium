@@ -132,14 +132,12 @@ unset($_SESSION[SITZUNG_SCHLUESSEL_NEUER_LINK]);
 team_seite_kopf($konto, 'Team-Konten', '/team/konten', ['skripte' => ['zweitfaktor.js', 'rechte.js']]);
 echo fehler_html($fehler);
 if (is_array($link)): ?>
-<div class="kasten">
+<?= kasten_auf() ?>
     <p><strong>Link für <?= e($link['name']) ?></strong> – gib ihn persönlich oder über einen sicheren Weg weiter. Er gilt <?= e(dauer_text(KONTO_LINK_GUELTIG_S)) ?> und nur einmal und wird nur jetzt angezeigt.</p>
     <p class="mono umbruch"><?= e($link['url']) ?></p>
-</div>
+<?= kasten_zu() ?>
 <?php endif; ?>
-<div class="tabelle-wrap"><table class="t karten">
-    <thead><tr><th>Name</th><th>Rolle</th><th>Veranstaltungen</th><th>Status</th><th>Letzte Anmeldung</th><th>Aktionen</th></tr></thead>
-    <tbody>
+<?= tabelle_auf(['Name', 'Rolle', 'Veranstaltungen', 'Status', 'Letzte Anmeldung', 'Aktionen']) ?>
     <?php foreach (konto_team_liste() as $k):
         $eigen = (int)$k['id'] === $ich;
         $status = (int)$k['aktiv'] !== 1 ? 'gesperrt' : ($k['hat_passwort'] ? (zweitfaktor_da($k) ? 'aktiv' : 'zweiter Faktor fehlt') : 'Einrichtung offen'); ?>
@@ -152,7 +150,7 @@ if (is_array($link)): ?>
             <td<?= $eigen ? '' : ' data-label="Aktionen"' ?>><div class="aktionen-zelle">
             <?php if (!$eigen): $kid = (int)$k['id']; $erlaubt = va_erlaubte_ids($k); ?>
                 <?php /* Ein Knopf je Zeile (AP-13, Entwurf 9): Menü, jede Aktion als Dialog */ ?>
-                <details class="zeilen-menue"><summary class="knopf zweit klein">Bearbeiten <?= icon('caret-down', 14) ?></summary>
+                <details class="zeilen-menue"><?= knopf('Bearbeiten ', 'zweit klein', ['html' => 'Bearbeiten ' . icon('caret-down', 14), 'tag' => 'summary']) ?>
                     <div class="menue-karte zeilen-liste" role="menu">
                         <?php if ($k['rolle'] === 'admin'): ?><button type="button" hidden class="menue-punkt" role="menuitem" id="m-va-<?= $kid ?>">Veranstaltungen …</button><?php endif; ?>
                         <button type="button" hidden class="menue-punkt" role="menuitem" id="m-rolle-<?= $kid ?>">Rolle ändern …</button>
@@ -171,7 +169,7 @@ if (is_array($link)): ?>
                         <?= csrf_feld() ?><input type="hidden" name="id" value="<?= $kid ?>"><input type="hidden" name="aktion" value="veranstaltungen">
                         <?= feld_va_rechte('rechte-' . $kid, $erlaubt === null ? ['alle' => true] : ['alle' => false, 'reihen' => va_erlaubte_reihen($k) ?? [], 'va' => va_rechte_direkt($kid)], null, ['behalten' => va_rechte_abgeschlossen($kid)]) ?>
                         <p class="hilfe">Sieht dann im Wechsler, in allen Listen und im Protokoll nur diese Veranstaltungen. Mit einer Reihe verschickt die Person auch deren Newsletter; „<?= MARKE_NAME ?>“ bleibt bei den BetreiberInnen.</p>
-                        <button class="knopf" type="submit">Speichern</button>
+                        <?= knopf('Speichern') ?>
                     </form>
                 </details>
                 <?php endif; ?>
@@ -181,7 +179,7 @@ if (is_array($link)): ?>
                         <label for="rolle-<?= $kid ?>">Neue Rolle</label>
                         <select id="rolle-<?= $kid ?>" name="rolle"><?php foreach (TEAM_ROLLEN as $r): if ($r !== $k['rolle']): ?><option value="<?= e($r) ?>"><?= e(ROLLEN[$r]) ?></option><?php endif; endforeach; ?></select>
                         <?= zweitfaktor_feld_html($konto, 'totp-' . $kid) ?>
-                        <button class="knopf" type="submit">Rolle ändern</button>
+                        <?= knopf('Rolle ändern') ?>
                     </form>
                 </details>
                 <details class="bestaetigen" data-art="lila" data-ausloeser="m-adresse-<?= $kid ?>" data-titel="<?= e($k['name']) ?> · Adresse ändern"><summary class="klein-link">Adresse ändern</summary>
@@ -190,7 +188,7 @@ if (is_array($link)): ?>
                         <?= feld('email', 'Neue E-Mail-Adresse', ['typ' => 'email', 'id' => 'adresse-' . $kid, 'pflicht' => true, 'attr' => ['maxlength' => 254, 'autocomplete' => 'off'], 'ohne_rahmen' => true,
                             'hilfe' => 'Gilt sofort für Login und Anmeldungen. Die alte Adresse ' . $k['email'] . ' bekommt einen Hinweis; offene Einladungs- und Passwort-Links verfallen.']) ?>
                         <?= zweitfaktor_feld_html($konto, 'totp-ad-' . $kid) ?>
-                        <button class="knopf" type="submit">Adresse ändern</button>
+                        <?= knopf('Adresse ändern') ?>
                     </form>
                 </details>
                 <?php if (zweitfaktor_da($k)): ?>
@@ -213,8 +211,7 @@ if (is_array($link)): ?>
             </div></td>
         </tr>
     <?php endforeach; ?>
-    </tbody>
-</table></div>
+<?= tabelle_zu() ?>
 
 <section class="abschnitt">
     <h2 class="zwischen">Neues Team-Konto</h2>
@@ -230,7 +227,7 @@ if (is_array($link)): ?>
         <?= feld_va_rechte('rechte-neu', $neuRechte, $neuRechteFehler, ['rolle_feld' => 'rolle', 'versteckt' => $werte['rolle'] === 'betreiber']) ?>
         <p class="meta klein" id="rechte-neu-betreiber"<?= $werte['rolle'] === 'betreiber' ? '' : ' hidden' ?>>BetreiberInnen sehen und bearbeiten immer alle Veranstaltungen.</p>
         <?= feld('nur_anzeigen', 'Keine Mail – Link nur hier anzeigen (ich gebe ihn selbst weiter)', ['typ' => 'haken']) ?>
-        <button type="submit" class="knopf">Konto anlegen und einladen</button>
+        <?= knopf('Konto anlegen und einladen') ?>
     </form>
     <p class="meta klein">Die Einladung kommt per Mail mit einem Link zum Festlegen des Passworts (<?= e(dauer_text(KONTO_LINK_GUELTIG_S)) ?>, einmal). Beim ersten Einloggen richtet die Person den zweiten Faktor ein.</p>
 </section>

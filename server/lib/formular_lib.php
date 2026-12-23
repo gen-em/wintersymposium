@@ -250,15 +250,14 @@ const KASTEN_ARTEN = ['akzent' => 'akzent-kasten', 'gefahr' => 'gefahr-kasten'];
 
 /**
  * Klassen eines Knopfs aus seiner Art: '', 'zweit', 'gruen', 'gefahr', dazu
- * 'klein' (z. B. 'zweit klein'). Die Schreibweise 'knopf zweit klein' gilt
- * noch, bis der Team-Bereich umgestellt ist (27f).
+ * 'klein' (z. B. 'zweit klein').
  */
 function knopf_klasse(string $art, string $klasse = ''): string
 {
     if (in_array($art, KNOPF_ALS_LINK, true)) {
         return trim($art . ' ' . $klasse);
     }
-    $teile = array_values(array_diff(explode(' ', $art), ['', 'knopf']));
+    $teile = array_values(array_diff(explode(' ', $art), ['']));
     if (array_diff($teile, KNOPF_ARTEN, ['klein']) !== []) {
         throw new InvalidArgumentException('Knopf-Art unbekannt: ' . $art);
     }
@@ -304,6 +303,40 @@ function kasten_auf(string $art = '', array $opt = []): string
 function kasten_zu(string $tag = 'div'): string
 {
     return '</' . $tag . '>';
+}
+
+/* ---- Tabelle (AP-27) ------------------------------------------------------- */
+
+/** Arten einer Tabelle: '' = immer Tabelle, 'karten' = unter 1000 px je Zeile eine Karte, 'immer' = in jeder Breite Karten. */
+const TABELLE_ARTEN = ['' => 't', 'karten' => 't karten', 'immer' => 't karten karten-immer'];
+
+/**
+ * Tabelle öffnen (Rahmen, Kopfzeile, tbody); schließen mit tabelle_zu().
+ * $spalten: 'Text', 'Text' => 'klasse', ['html' => roh] oder null (weglassen);
+ * [] = ohne Kopfzeile. Zellen bekommen data-label="Spalte" für die Karten.
+ * $opt: klasse (weitere Klassen), rahmen_klasse, ohne_rahmen (true = ohne
+ * Rahmen zum Scrollen; dann tabelle_zu(true)).
+ */
+function tabelle_auf(array $spalten, string $art = 'karten', array $opt = []): string
+{
+    if (!isset(TABELLE_ARTEN[$art])) {
+        throw new InvalidArgumentException('Tabellen-Art unbekannt: ' . $art);
+    }
+    $kopf = '';
+    foreach ($spalten as $text => $s) {
+        if ($s !== null) {
+            $kopf .= is_string($text) ? '<th class="' . e($s) . '">' . e($text) . '</th>' : '<th>' . (is_array($s) ? $s['html'] : e($s)) . '</th>';
+        }
+    }
+    return (empty($opt['ohne_rahmen']) ? '<div class="' . e(trim('tabelle-wrap ' . ($opt['rahmen_klasse'] ?? ''))) . '">' : '')
+        . '<table class="' . e(trim(TABELLE_ARTEN[$art] . ' ' . ($opt['klasse'] ?? ''))) . '">'
+        . ($kopf !== '' ? '<thead><tr>' . $kopf . '</tr></thead>' : '') . '<tbody>';
+}
+
+/** Tabelle schließen; $ohneRahmen wie bei tabelle_auf(). */
+function tabelle_zu(bool $ohneRahmen = false): string
+{
+    return '</tbody></table>' . ($ohneRahmen ? '' : '</div>');
 }
 
 /* ---- Aktionen und Bestätigungen ------------------------------------------- */
@@ -401,6 +434,15 @@ function chip(string $ton, string $text): string
     return '<span class="chip ' . e($ton) . '">' . e($text) . '</span>';
 }
 
+/** Ein Filter als Knopf: gefüllt, wenn er gilt ($an), sonst Ring; $zahl dahinter in Mono. */
+function filter_knopf(string $ziel, string $text, string|int|null $zahl, bool $an): string
+{
+    return knopf_link($ziel, $text, $an ? 'klein' : 'zweit klein', [
+        'html' => e($text) . ($zahl !== null ? ' <span class="mono">' . e($zahl) . '</span>' : ''),
+        'attr' => ['aria-current' => $an ? 'true' : null],
+    ]);
+}
+
 /**
  * Filter als Knopfreihe (V-21): $optionen [schluessel => text] oder
  * [schluessel => [text, zahl]]; $href(schluessel) liefert den Link.
@@ -411,8 +453,7 @@ function filter_chips(array $optionen, string $aktiv, callable $href, string $la
     foreach ($optionen as $k => $t) {
         [$text, $zahl] = is_array($t) ? [$t[0], $t[1] ?? null] : [$t, null];
         $an = (string)$k === $aktiv;
-        $h .= '<a class="knopf klein' . ($an ? '' : ' zweit') . '" href="' . e($href((string)$k)) . '"' . ($an ? ' aria-current="true"' : '') . '>'
-            . e($text) . ($zahl !== null ? ' <span class="mono">' . e($zahl) . '</span>' : '') . '</a>';
+        $h .= filter_knopf($href((string)$k), $text, $zahl, $an);
     }
     return $h . '</div>';
 }

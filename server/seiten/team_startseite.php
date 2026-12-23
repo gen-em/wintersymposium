@@ -49,15 +49,15 @@ team_seite_kopf($konto, 'Startseite', '/team/startseite', ['skripte' => ['starts
 <form method="post" action="/team/startseite" class="st-raster" id="st-form" data-vorschau="/team/startseite/vorschau" novalidate>
     <?= csrf_feld() ?>
     <div class="st-felder stapel">
-        <section class="kasten stapel">
+        <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'stapel']) ?>
             <h2 class="zwischen klein-titel">Kopf</h2>
             <fieldset class="st-gruppe stapel"<?= $nurLesen ? ' disabled' : '' ?>>
             <?= $startFeld('start_kicker', ['attr' => ['maxlength' => START_TEXT_MAX, 'placeholder' => reihe_name() . ' · ' . va_kurz()]]) ?>
             <?= $startFeld('start_titel') ?>
             <?= $startFeld('start_unter') ?>
             <?= $startFeld('start_sticker') ?>
-        </fieldset></section>
-        <section class="kasten stapel">
+        </fieldset><?= kasten_zu('section') ?>
+        <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'stapel']) ?>
             <h2 class="zwischen klein-titel">Worum es geht</h2>
             <fieldset class="st-gruppe stapel"<?= $nurLesen ? ' disabled' : '' ?>>
             <div class="paar"><?= $startFeld('start_infos_kicker') . $startFeld('start_infos_titel') ?></div>
@@ -68,24 +68,24 @@ team_seite_kopf($konto, 'Startseite', '/team/startseite', ['skripte' => ['starts
             </div>
             <?php endfor; ?>
             <p class="hilfe">Leere Kacheln erscheinen nicht; ohne Kachel fehlt der ganze Abschnitt.</p>
-        </fieldset></section>
-        <section class="kasten stapel">
+        </fieldset><?= kasten_zu('section') ?>
+        <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'stapel']) ?>
             <h2 class="zwischen klein-titel">Programm</h2>
             <fieldset class="st-gruppe stapel"<?= $nurLesen ? ' disabled' : '' ?>>
             <div class="paar"><?= $startFeld('start_programm_kicker') . $startFeld('start_programm_titel') ?></div>
             <p class="hilfe">Darunter das veröffentlichte Programm.</p>
-        </fieldset></section>
-        <section class="kasten stapel">
+        </fieldset><?= kasten_zu('section') ?>
+        <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'stapel']) ?>
             <h2 class="zwischen klein-titel">Merke · Fortbildungspunkte</h2>
             <fieldset class="st-gruppe stapel"<?= $nurLesen ? ' disabled' : '' ?>>
             <?= $startFeld('start_cme_titel') ?>
             <?= $startFeld('start_cme') ?>
-        </fieldset></section>
+        </fieldset><?= kasten_zu('section') ?>
         <p class="meta klein st-fest">Fest, nicht hier zu ändern: <strong>Eckdaten</strong> (aus den <a href="/team/einstellungen">Einstellungen</a>) und <strong>Newsletter-Hinweis</strong>.</p>
         <?php if (!$nurLesen): // Schwebende Leiste (Rückmeldung nach AP-19): Speichern ohne Herunterscrollen ?>
         <div class="aktionen st-knoepfe">
-            <a class="knopf zweit" href="/team/startseite">Verwerfen</a>
-            <button class="knopf" type="submit">Speichern</button>
+            <?= knopf_link('/team/startseite', 'Verwerfen', 'zweit') ?>
+            <?= knopf('Speichern') ?>
         </div>
         <?php endif; ?>
     </div>
@@ -107,7 +107,7 @@ team_seite_kopf($konto, 'Startseite', '/team/startseite', ['skripte' => ['starts
                     <button type="button" data-zoom="0.75" aria-pressed="false">75 %</button>
                     <button type="button" data-zoom="1" aria-pressed="false">100 %</button>
                 </div>
-                <button type="button" class="knopf zweit klein" id="st-gross" aria-pressed="false">Groß ansehen</button>
+                <?= knopf('Groß ansehen', 'zweit klein', ['typ' => 'button', 'attr' => ['id' => 'st-gross', 'aria-pressed' => 'false']]) ?>
             </div>
             <div class="vorschau-rahmen"><div class="vorschau-flaeche"><iframe name="st-vorschau-frame" class="vorschau-frame" title="Vorschau der Startseite" src="about:blank" tabindex="-1"></iframe></div></div>
         </div>

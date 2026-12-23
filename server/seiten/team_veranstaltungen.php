@@ -75,9 +75,8 @@ team_seite_kopf($konto, 'Veranstaltungen', '/team/veranstaltungen');
 ?>
 <p class="meta klein">Immer eine Veranstaltung ist <strong>aktuell</strong>: Sie steht auf der Startseite, unter „Anmelden“ und „Meine Anmeldung“. Jede ist zusätzlich unter ihrem Kürzel erreichbar (z. B. <span class="mono"><?= e(parse_url(url('/'), PHP_URL_HOST) . '/' . ($alle[0]['kuerzel'] ?? 'kuerzel')) ?></span>). Abgeschlossene sind nur noch zum Ansehen da.</p>
 <?= fehler_html(array_values($fehler)) ?>
-<div class="tabelle-wrap"><table class="t karten">
-    <thead><tr><th>Veranstaltung</th><th>Reihe</th><th>Datum</th><th>Status</th><th>Anmeldungen</th><th>Aktionen</th></tr></thead>
-    <tbody>
+<?= tabelle_auf(['Veranstaltung', 'Reihe', 'Datum', 'Status', 'Anmeldungen', 'Aktionen']) ?>
+
     <?php $zahlen = va_bestaetigte_zahlen(); foreach ($alle as $v): $n = $zahlen[(int)$v['id']] ?? 0; ?>
         <tr<?= $v['id'] === va_id() ? ' class="gewaehlt"' : '' ?>>
             <td data-label="Veranstaltung"><strong><?= e($v['name']) ?></strong><br><a class="mono klein" href="/<?= e($v['kuerzel']) ?>">/<?= e($v['kuerzel']) ?></a></td>
@@ -86,10 +85,10 @@ team_seite_kopf($konto, 'Veranstaltungen', '/team/veranstaltungen');
             <td data-label="Status"><?= chip(VA_STATUS_CHIP[$v['status']], VA_STATUS[$v['status']]) ?></td>
             <td data-label="Anmeldungen" class="mono"><?= $n ?></td>
             <td data-label="Aktionen"><span class="zellen-aktionen">
-                <a class="knopf zweit klein" href="/team?va=<?= $v['id'] ?>">Öffnen</a>
+                <?= knopf_link('/team?va=' . $v['id'], 'Öffnen', 'zweit klein') ?>
                 <?php if ($v['status'] === 'entwurf'): ?>
                 <?= bestaetigung_html('Aktuell machen', $v['name'] . ' erscheint dann auf der Startseite; die Anmeldung öffnet zum eingestellten Zeitpunkt. Es darf keine andere aktuelle geben.', 'Ja, aktuell machen', ['aktion' => 'aktuell', 'id' => $v['id']],
-                    ['ziel' => '/team/veranstaltungen', 'klasse' => 'inline-details', 'titel' => 'Zur aktuellen machen?', 'knopfklasse' => 'knopf klein', 'ja_klasse' => 'knopf']) ?>
+                    ['ziel' => '/team/veranstaltungen', 'klasse' => 'inline-details', 'titel' => 'Zur aktuellen machen?', 'knopfklasse' => 'klein', 'ja_klasse' => '']) ?>
                 <?php endif; ?>
                 <?php if ($v['status'] !== 'abgeschlossen'): ?>
                 <?= bestaetigung_html('Abschließen', 'Danach lässt sich an ' . $v['name'] . ' nichts mehr ändern: keine Anmeldungen, kein Programm, keine Anwesenheit, keine Freischaltungen. Ansehen, Exporte und bereits freigeschaltete Zertifikate bleiben. Erst Anwesenheit eintragen und Zertifikate freischalten.', 'Ja, abschließen', ['aktion' => 'abschliessen', 'id' => $v['id']],
@@ -104,10 +103,9 @@ team_seite_kopf($konto, 'Veranstaltungen', '/team/veranstaltungen');
             </span></td>
         </tr>
     <?php endforeach; ?>
-    </tbody>
-</table></div>
+<?= tabelle_zu() ?>
 
-<div class="kasten abstand-oben" id="neu">
+<?= kasten_auf('', ['klasse' => 'abstand-oben', 'attr' => ['id' => 'neu']]) ?>
     <h2 class="zwischen klein-zwischen">Neue Veranstaltung</h2>
     <form class="formular" method="post" action="/team/veranstaltungen"><?= csrf_feld() ?><input type="hidden" name="aktion" value="anlegen">
         <?php /* Fehlertexte stehen oben in der Liste; die Felder sind nur markiert */ ?>
@@ -121,17 +119,15 @@ team_seite_kopf($konto, 'Veranstaltungen', '/team/veranstaltungen');
         <?= feld('reihe', 'Reihe', ['typ' => 'auswahl', 'id' => 'va-reihe', 'wert' => (string)($eingabe['reihe'] ?? ''),
             'optionen' => ['' => 'wie die Vorlage (leer beginnen: einzeln)', '0' => 'einzeln (keine Reihe)'] + array_map(fn($r) => $r['name'], array_column($reihen, null, 'id')),
             'hilfe' => 'Eine gewählte Reihe belegt den Kurznamen mit ihrem vor. Die Anmeldung bietet den Newsletter der Reihe an.']) ?>
-        <button class="knopf" type="submit">Anlegen (Entwurf)</button>
+        <?= knopf('Anlegen (Entwurf)') ?>
     </form>
-</div>
+<?= kasten_zu() ?>
 
 <h2 class="zwischen" id="reihen">Reihen</h2>
 <p class="meta klein">Eine Reihe fasst die Ausgaben einer Veranstaltung über die Jahre zusammen (z. B. Wintersymposium). Jede Reihe hat ihren Newsletter; die Liste entsteht mit der Reihe und heißt wie sie. Admins lassen sich für eine Reihe freischalten (Team-Konten) – das gilt auch für ihre künftigen Veranstaltungen.</p>
 <?= fehler_html(array_values($reiheFehler)) ?>
 <?php if ($reihen === []): ?><?= leer_hinweis('Reihen') ?><?php else: ?>
-<div class="tabelle-wrap"><table class="t karten">
-    <thead><tr><th>Reihe</th><th>Kurzname</th><th>Veranstaltungen</th><th>Newsletter</th><th>Aktionen</th></tr></thead>
-    <tbody>
+<?= tabelle_auf(['Reihe', 'Kurzname', 'Veranstaltungen', 'Newsletter', 'Aktionen']) ?>
     <?php foreach ($reihen as $r): $rw = $reiheEingabe !== null && (int)($reiheEingabe['reihe_id'] ?? 0) === $r['id'] ? $reiheEingabe : $r; ?>
         <tr>
             <td data-label="Reihe"><strong><?= e($r['name']) ?></strong><?= $r['beschreibung'] !== '' ? '<br><span class="meta klein">' . editor_html($r['beschreibung'], 'inline') . '</span>' : '' ?></td>
@@ -139,12 +135,12 @@ team_seite_kopf($konto, 'Veranstaltungen', '/team/veranstaltungen');
             <td data-label="Veranstaltungen" class="mono"><?= $r['veranstaltungen'] ?></td>
             <td data-label="Newsletter"><span class="mono"><?= $r['abonnierende'] ?></span> <span class="meta klein">bestätigt</span></td>
             <td data-label="Aktionen"><span class="zellen-aktionen">
-                <details class="bestaetigen" data-art="lila" data-titel="Reihe bearbeiten"<?= $reiheEingabe !== null && (int)($reiheEingabe['reihe_id'] ?? 0) === $r['id'] ? ' open' : '' ?>><summary class="knopf zweit klein">Bearbeiten</summary>
+                <details class="bestaetigen" data-art="lila" data-titel="Reihe bearbeiten"<?= $reiheEingabe !== null && (int)($reiheEingabe['reihe_id'] ?? 0) === $r['id'] ? ' open' : '' ?>><?= knopf('Bearbeiten', 'zweit klein', ['tag' => 'summary']) ?>
                     <form class="formular" method="post" action="/team/veranstaltungen#reihen"><?= csrf_feld() ?><?= versteckt_html(['aktion' => 'reihe', 'reihe_id' => $r['id']]) ?>
                         <?= feld('name', 'Name', ['id' => 'rn-' . $r['id'], 'wert' => (string)$rw['name'], 'pflicht' => true, 'attr' => ['maxlength' => 80]]) ?>
                         <?= feld('kurz', 'Kurzname', ['id' => 'rk-' . $r['id'], 'wert' => (string)$rw['kurz'], 'pflicht' => true, 'attr' => ['maxlength' => 40], 'hilfe' => 'Vorbelegung für neue Veranstaltungen der Reihe; in der Anmeldung „Infos zum nächsten …“.']) ?>
                         <?= feld('beschreibung', 'Beschreibung (öffentlich, beim Newsletter)', ['typ' => 'textarea', 'id' => 'rb-' . $r['id'], 'wert' => (string)$rw['beschreibung'], 'attr' => ['rows' => 2] + editor_attr('inline')]) ?>
-                        <button class="knopf" type="submit">Speichern</button>
+                        <?= knopf('Speichern') ?>
                     </form>
                 </details>
                 <?php if ($r['veranstaltungen'] === 0): ?>
@@ -154,18 +150,17 @@ team_seite_kopf($konto, 'Veranstaltungen', '/team/veranstaltungen');
             </span></td>
         </tr>
     <?php endforeach; ?>
-    </tbody>
-</table></div>
+<?= tabelle_zu() ?>
 <?php endif; ?>
-<div class="kasten abstand-oben" id="neue-reihe">
+<?= kasten_auf('', ['klasse' => 'abstand-oben', 'attr' => ['id' => 'neue-reihe']]) ?>
     <h3 class="zwischen klein-zwischen">Neue Reihe</h3>
     <form class="formular" method="post" action="/team/veranstaltungen#reihen"><?= csrf_feld() ?><input type="hidden" name="aktion" value="reihe">
         <?php $rn = $reiheEingabe !== null && empty($reiheEingabe['reihe_id']) ? $reiheEingabe : []; ?>
         <?= feld('name', 'Name', ['id' => 'reihe-name', 'wert' => wert($rn, [], 'name'), 'pflicht' => true, 'attr' => ['maxlength' => 80, 'placeholder' => 'z. B. Fortbildungsabend']]) ?>
         <?= feld('kurz', 'Kurzname', ['id' => 'reihe-kurz', 'wert' => wert($rn, [], 'kurz'), 'pflicht' => true, 'attr' => ['maxlength' => 40, 'placeholder' => 'z. B. Fortbildungsabend']]) ?>
         <?= feld('beschreibung', 'Beschreibung (öffentlich, beim Newsletter)', ['typ' => 'textarea', 'id' => 'reihe-beschreibung', 'wert' => wert($rn, [], 'beschreibung'), 'attr' => ['rows' => 2] + editor_attr('inline')]) ?>
-        <button class="knopf" type="submit">Reihe anlegen</button>
+        <?= knopf('Reihe anlegen') ?>
     </form>
-</div>
+<?= kasten_zu() ?>
 <?php
 team_seite_fuss();

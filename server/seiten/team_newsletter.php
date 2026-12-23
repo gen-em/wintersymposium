@@ -55,12 +55,12 @@ team_seite_kopf($konto, 'Newsletter', '/team/newsletter');
     <?php foreach ($zahlen as $lid => $z): ?>
     <div class="kachel"><div class="lbl"><?= e($z['liste']['name']) ?><?= (int)$z['liste']['sichtbar'] === 0 ? ' · ausgeblendet' : '' ?></div><div class="zahl"><?= $z['bestaetigt'] ?></div>
         <p class="meta klein"><?= $z['offen'] ?> warten auf Bestätigung · <?= $z['abgemeldet'] ?> abgemeldet<br><?= ($r = $reiheVon($z['liste'])) !== null ? 'gehört zur Reihe „' . e($r['name']) . '“' : ($z['liste']['art'] === 'dachmarke' ? 'Dachmarke · mit Interessen Klinik/Präklinik' : 'weitere Liste') ?></p>
-        <p class="aktionen"><a class="knopf zweit klein" href="/team/newsletter?bearbeiten=<?= $lid ?>#liste">Bearbeiten</a> <?= export_knoepfe(['art' => 'newsletter', 't' => $lid]) ?></p></div>
+        <p class="aktionen"><?= knopf_link('/team/newsletter?bearbeiten=' . $lid . '#liste', 'Bearbeiten', 'zweit klein') ?> <?= export_knoepfe(['art' => 'newsletter', 't' => $lid]) ?></p></div>
     <?php endforeach; ?>
 </div>
 
 <div class="team-raster abstand-oben">
-    <div class="kasten">
+    <?= kasten_auf() ?>
         <h2 class="zwischen">Abonnierende</h2>
         <?= filter_leiste(['ziel' => '/team/newsletter', 'suche' => true, 'felder' =>
             feld('q', 'Suchen', ['typ' => 'search', 'id' => 'nl-q', 'wert' => $q, 'attr' => ['placeholder' => 'Adresse oder Vorname'], 'sr' => true, 'ohne_rahmen' => true])
@@ -76,9 +76,9 @@ team_seite_kopf($konto, 'Newsletter', '/team/newsletter');
             <?php endforeach; ?>
         </ul>
         <?php endif; ?>
-    </div>
+    <?= kasten_zu() ?>
     <div class="stapel">
-        <div class="kasten">
+        <?= kasten_auf() ?>
             <h2 class="zwischen">Einladen</h2>
             <p class="meta klein">Die Person bekommt eine Bestätigungsmail und ist erst nach dem Klick eingetragen.</p>
             <form class="form" method="post" action="/team/newsletter"><?= csrf_feld() ?><input type="hidden" name="aktion" value="einladen">
@@ -86,10 +86,10 @@ team_seite_kopf($konto, 'Newsletter', '/team/newsletter');
                 <?= feld('vorname', 'Vorname (freiwillig)', ['id' => 'ein-vorname', 'attr' => ['maxlength' => 80]]) ?>
                 <fieldset class="feld nl-listen"><legend>Listen</legend><?php foreach ($zahlen as $lid => $z): ?><label class="haken"><input type="checkbox" name="listen[]" value="<?= $lid ?>"><span><?= e($z['liste']['name']) ?></span></label><?php endforeach; ?></fieldset>
                 <?= isset($fehler['einladen']) ? '<p class="feldfehler">' . e($fehler['einladen']) . '</p>' : '' ?>
-                <div><button class="knopf zweit" type="submit">Bestätigungsmail schicken</button></div>
+                <div><?= knopf('Bestätigungsmail schicken', 'zweit') ?></div>
             </form>
-        </div>
-        <div class="kasten" id="liste">
+        <?= kasten_zu() ?>
+        <?= kasten_auf('', ['attr' => ['id' => 'liste']]) ?>
             <h2 class="zwischen"><?= $bearbeiten !== null ? 'Liste bearbeiten' : 'Neue Liste' ?></h2>
             <?php if ($bearbeiten === null): ?><p class="meta klein">Für eine weitere Liste (z. B. intern). Die Listen der Reihen entstehen mit der Reihe unter <a href="/team/veranstaltungen#reihen">System → Veranstaltungen</a>.</p><?php endif; ?>
             <form class="form" method="post" action="/team/newsletter"><?= csrf_feld() ?><input type="hidden" name="aktion" value="liste"><?php if ($bearbeiten !== null): ?><input type="hidden" name="id" value="<?= (int)$bearbeiten['id'] ?>"><?php endif; ?>
@@ -103,9 +103,9 @@ team_seite_kopf($konto, 'Newsletter', '/team/newsletter');
                 <?= feld('absender_name', 'Absendername', ['id' => 'l-absender', 'wert' => (string)$lf['absender_name'], 'attr' => ['maxlength' => 80, 'placeholder' => 'z. B. ' . MARKE_NAME],
                     'hilfe' => 'Adresse bleibt newsletter@ (bzw. anmeldung@, solange newsletter@ fehlt).']) ?>
                 <?= feld('sichtbar', 'Öffentlich wählbar (Seite „Newsletter“)', ['typ' => 'haken', 'wert' => !empty($lf['sichtbar'])]) ?>
-                <div class="aktionen"><button class="knopf" type="submit">Speichern</button><?php if ($bearbeiten !== null): ?><a class="knopf zweit" href="/team/newsletter">Abbrechen</a><?php endif; ?></div>
+                <div class="aktionen"><?= knopf('Speichern') ?><?php if ($bearbeiten !== null): ?><?= knopf_link('/team/newsletter', 'Abbrechen', 'zweit') ?><?php endif; ?></div>
             </form>
-        </div>
+        <?= kasten_zu() ?>
     </div>
 </div>
 <?php

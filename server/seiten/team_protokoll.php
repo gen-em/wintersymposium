@@ -50,21 +50,18 @@ foreach (array_keys($zahlen + ($art !== '' ? [$art => 0] : [])) as $a) {
 <?= filter_chips($artFilter, $art, fn(string $k) => $link(['art' => $k !== '' ? $k : null]), 'Art') ?>
 <p class="meta klein"><?= $gesamt ?> Einträge<?= $gesamt > $proSeite ? ' · Seite ' . $seite . ' von ' . (int)ceil($gesamt / $proSeite) : '' ?></p>
 <?php if ($zeilen === []): ?><?= leer_hinweis('Einträge') ?><?php else: ?>
-<div class="tabelle-wrap"><table class="t karten">
-    <thead><tr><th>Zeit</th><th>Art</th><th>Veranstaltung</th><th>Was</th><th>Wer</th><?= $betreiber ? '<th>Sichtbar</th>' : '' ?></tr></thead>
-    <tbody>
+<?= tabelle_auf(['Zeit', 'Art', 'Veranstaltung', 'Was', 'Wer', $betreiber ? 'Sichtbar' : null]) ?>
     <?php foreach ($zeilen as $z): $weg = $z['ausgeblendet_am'] !== null; ?>
         <tr<?= $weg ? ' class="ausgeblendet"' : '' ?>><td data-label="Zeit" class="mono klein"><?= e(datum_zeit_text($z['zeit'])) ?></td><td data-label="Art"><?= chip('offen', $titel($z['art'])) ?></td><td data-label="Veranstaltung" class="klein"><?= isset($z['veranstaltung_id']) ? e($vaNamen[(int)$z['veranstaltung_id']] ?? 'gelöscht') : '<span class="meta">–</span>' ?></td><td data-label="Was"><?= e($z['text']) ?></td><td data-label="Wer"><?= e(audit_wer_text($z) ?? 'System / Teilnehmende') ?></td>
         <?php if ($betreiber): ?><td data-label="Sichtbar"><?php if ($z['art'] !== 'protokoll'): ?>
             <?= aktion_knopf('/team/protokoll', $weg ? 'einblenden' : 'ausblenden', ['id' => (int)$z['id'], 'art' => $art, 'q' => $q, 's' => $seite > 1 ? $seite : '', 'v' => $vf, 'o' => $o],
-                $weg ? 'Einblenden' : 'Ausblenden', 'knopf zweit klein', ['form_klasse' => 'inline-form', 'vor_html' => $weg ? chip('gesperrt', 'nur BetreiberInnen') . ' ' : '']) ?>
+                $weg ? 'Einblenden' : 'Ausblenden', 'zweit klein', ['form_klasse' => 'inline-form', 'vor_html' => $weg ? chip('gesperrt', 'nur BetreiberInnen') . ' ' : '']) ?>
             <?php else: ?><span class="meta klein">nur BetreiberInnen</span><?php endif; ?></td><?php endif; ?></tr>
     <?php endforeach; ?>
-    </tbody>
-</table></div>
+<?= tabelle_zu() ?>
 <div class="aktionen abstand-oben-klein">
-    <?php if ($seite > 1): ?><a class="knopf zweit klein" href="<?= e($link(['s' => $seite - 1 > 1 ? $seite - 1 : null])) ?>">Neuere</a><?php endif; ?>
-    <?php if ($seite * $proSeite < $gesamt): ?><a class="knopf zweit klein" href="<?= e($link(['s' => $seite + 1])) ?>">Ältere</a><?php endif; ?>
+    <?php if ($seite > 1): ?><?= knopf_link($link(['s' => $seite - 1 > 1 ? $seite - 1 : null]), 'Neuere', 'zweit klein') ?><?php endif; ?>
+    <?php if ($seite * $proSeite < $gesamt): ?><?= knopf_link($link(['s' => $seite + 1]), 'Ältere', 'zweit klein') ?><?php endif; ?>
 </div>
 <?php endif; ?>
 <?php

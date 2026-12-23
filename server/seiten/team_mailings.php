@@ -86,7 +86,7 @@ if (ist_post()) {
 
 $stand = mail_stand();
 $versandKasten = function () use ($stand): void { ?>
-    <div class="kasten">
+    <?= kasten_auf() ?>
         <h2 class="zwischen klein-titel">Versand</h2>
         <ul class="schlicht">
         <?php foreach ($stand['postfaecher'] as $p => $pf): ?>
@@ -94,32 +94,31 @@ $versandKasten = function () use ($stand): void { ?>
         <?php endforeach; ?>
         </ul>
         <p class="meta klein">Mailings gehen über ein Postfach bis zu seinem Tageslimit (über anmeldung@ bis <?= (int)round((1 - MAIL_SYSTEM_RESERVE) * 100) ?> %), der Rest am nächsten Tag. Bestätigungen und Einmal-Links haben immer Vorrang.</p>
-    </div>
+    <?= kasten_zu() ?>
 <?php };
 $liste = rm_liste();
 $zuletzt = array_slice(array_values(array_filter($liste, fn($r) => in_array($r['status'], ['gesendet', 'versand', 'abgebrochen'], true))), 0, 5);
 $zuletztKasten = function () use ($zuletzt, $id): void { ?>
-    <div class="kasten">
+    <?= kasten_auf() ?>
         <h2 class="zwischen klein-titel">Zuletzt gesendet</h2>
         <?php if ($zuletzt === []): ?><?= leer_hinweis('Noch nichts gesendet.') ?><?php else: ?>
         <ul class="schlicht zuletzt">
             <?php foreach ($zuletzt as $r): ?><li><a href="/team/mailings?id=<?= (int)$r['id'] ?>"<?= $id === (int)$r['id'] ? ' aria-current="true"' : '' ?>><?= e($r['betreff'] !== '' ? $r['betreff'] : '(ohne Betreff)') ?></a> <span class="mono meta"><?= (int)$r['empfaenger_zahl'] ?> · <?= e(datum_text($r['gesendet_am'])) ?></span></li><?php endforeach; ?>
         </ul>
         <?php endif; ?>
-    </div>
+    <?= kasten_zu() ?>
 <?php };
 
 team_seite_kopf($konto, 'Mailings', '/team/mailings', ['skripte' => ['mailings.js']]);
 
 /* ---- Übersicht ---- */
 if ($rm === null && !$neu && $eingabe === null): ?>
-<div class="aktionen abstand-unten"><a class="knopf" href="/team/mailings?neu=1">+ Neues Mailing</a></div>
+<div class="aktionen abstand-unten"><?= knopf_link('/team/mailings?neu=1', '+ Neues Mailing') ?></div>
 <div class="personen-raster">
     <div class="spalte">
         <?php if ($liste === []): ?><?= leer_hinweis('Noch keine Mailings.') ?><?php else: ?>
-        <div class="tabelle-wrap"><table class="t karten karten-immer">
-            <thead><tr><th>Betreff</th><th>Status</th><th>Empfänger</th><th>Datum</th></tr></thead>
-            <tbody>
+        <?= tabelle_auf(['Betreff', 'Status', 'Empfänger', 'Datum'], 'immer') ?>
+
             <?php foreach ($liste as $r):
                 $datum = $r['status'] === 'geplant' ? $r['geplant_fuer'] : ($r['gesendet_am'] ?? $r['geaendert_am']); ?>
                 <tr>
@@ -129,8 +128,7 @@ if ($rm === null && !$neu && $eingabe === null): ?>
                     <td data-label="Datum" class="mono klein"><?= e(datum_zeit_text($datum)) ?><?= $r['von'] !== null ? '<br><span class="meta">' . e($r['von']) . '</span>' : '' ?></td>
                 </tr>
             <?php endforeach; ?>
-            </tbody>
-        </table></div>
+        <?= tabelle_zu() ?>
         <?php endif; ?>
     </div>
     <div class="spalte stapel">
@@ -144,7 +142,7 @@ elseif ($rm !== null && $rm['status'] !== 'entwurf'):
     $empf = rm_empfaenger_archiv($id); ?>
 <p><a href="/team/mailings">← Alle Mailings</a></p>
 <div class="ml-raster">
-    <div class="kasten detail">
+    <?= kasten_auf('', ['klasse' => 'detail']) ?>
         <p class="kicker"><?= e(RM_STATUS[$rm['status']]) ?><?= $rm['gesendet_am'] !== null ? ' · ' . e(datum_zeit_text($rm['gesendet_am'])) : '' ?><?= $rm['status'] === 'geplant' ? ' · für ' . e(datum_zeit_text($rm['geplant_fuer'])) : '' ?></p>
         <h2 class="zwischen"><?= e($rm['betreff']) ?></h2>
         <dl class="liste-def">
@@ -166,16 +164,16 @@ elseif ($rm !== null && $rm['status'] !== 'entwurf'):
         <form method="post" action="/team/mailings?id=<?= $id ?>" class="aktionen">
             <?= csrf_feld() ?>
             <?php if (in_array($rm['status'], ['geplant', 'versand'], true)): ?>
-            <button class="knopf gefahr" type="submit" name="aktion" value="abbrechen"><?= $rm['status'] === 'geplant' ? 'Planung aufheben' : 'Restlichen Versand abbrechen' ?></button>
+            <?= knopf($rm['status'] === 'geplant' ? 'Planung aufheben' : 'Restlichen Versand abbrechen', 'gefahr', ['attr' => ['name' => 'aktion', 'value' => 'abbrechen']]) ?>
             <?php endif; ?>
-            <button class="knopf zweit" type="submit" name="aktion" value="kopieren">Als neue Mail kopieren</button>
+            <?= knopf('Als neue Mail kopieren', 'zweit', ['attr' => ['name' => 'aktion', 'value' => 'kopieren']]) ?>
         </form>
-    </div>
+    <?= kasten_zu() ?>
     <div class="stapel">
-        <div class="kasten">
+        <?= kasten_auf() ?>
             <div class="stat-kopf"><h2 class="zwischen klein-titel">So sah die Mail aus</h2></div>
             <div class="ml-vorschau-rahmen"><iframe class="ml-vorschau-frame" title="Vorschau der Mail" src="/team/mailings/vorschau?id=<?= $id ?>" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
-        </div>
+        <?= kasten_zu() ?>
         <?php $zuletztKasten(); ?>
     </div>
 </div>
@@ -189,7 +187,7 @@ $jetztLokal = (new DateTimeImmutable('now', new DateTimeZone(ANZEIGE_ZEITZONE)))
 <p><a href="/team/mailings">← Alle Mailings</a></p>
 <?= meldung_html($fehler['senden'] ?? null, 'fehler') ?>
 <div class="ml-raster">
-    <form class="kasten form ml-editor rm-form" method="post" action="/team/mailings<?= $id !== null ? '?id=' . $id : '' ?>" enctype="multipart/form-data" novalidate>
+    <?= kasten_auf('', ['tag' => 'form', 'klasse' => 'form ml-editor rm-form', 'attr' => ['method' => 'post', 'action' => '/team/mailings' . ($id !== null ? '?id=' . $id : ''), 'enctype' => 'multipart/form-data', 'novalidate' => true]]) ?>
         <?= csrf_feld() ?>
         <?php if ($id !== null): ?><input type="hidden" name="id" value="<?= $id ?>"><?php endif; ?>
         <?php $nlAuswahl = rm_nl_listen($w['auswahl']); ?>
@@ -231,31 +229,31 @@ $jetztLokal = (new DateTimeImmutable('now', new DateTimeZone(ANZEIGE_ZEITZONE)))
             <p class="hilfe"><strong>Platzhalter</strong> ersetzt die App beim Versand für jede Person: <code>{vorname}</code> und <code>{nachname}</code> aus der Anmeldung; <code>{workshops}</code> die Workshops mit festem Platz (je Zeile Titel und Uhrzeit); <code>{link}</code> ein persönlicher Link zu „Deine Anmeldung“ (48 Stunden gültig), auch als Ziel eines Knopfs. Im Newsletter bleiben <code>{nachname}</code> und <code>{workshops}</code> leer, <code>{link}</code> führt zur Abo-Verwaltung.</p>
             <p class="hilfe">Bilder (JPG/PNG, höchstens <?= RM_BILD_MAX_KANTE ?> px) werden auf dieser Webseite gespeichert und in die Mail eingebettet – keine fremden Server. Klick aufs Bild schaltet zwischen voller und halber Breite. Impressum und Datenschutz hängt die App an.</p>
         </div>
-        <div class="feld rm-bild-feld"><label for="rm-bild">Bild hochladen</label><input id="rm-bild" name="bild" type="file" accept="image/jpeg,image/png"><button class="knopf zweit klein" type="submit" name="aktion" value="bild">Bild ans Ende setzen</button></div>
+        <div class="feld rm-bild-feld"><label for="rm-bild">Bild hochladen</label><input id="rm-bild" name="bild" type="file" accept="image/jpeg,image/png"><?= knopf('Bild ans Ende setzen', 'zweit klein', ['attr' => ['name' => 'aktion', 'value' => 'bild']]) ?></div>
         <div class="aktionen">
-            <button class="knopf zweit" type="submit" name="aktion" value="test">Testmail an mich</button>
-            <button class="knopf zweit" type="submit" name="aktion" value="speichern">Entwurf speichern</button>
-            <details class="planen"<?= isset($fehler['geplant']) ? ' open' : '' ?>><summary class="knopf zweit">Planen …</summary>
+            <?= knopf('Testmail an mich', 'zweit', ['attr' => ['name' => 'aktion', 'value' => 'test']]) ?>
+            <?= knopf('Entwurf speichern', 'zweit', ['attr' => ['name' => 'aktion', 'value' => 'speichern']]) ?>
+            <details class="planen"<?= isset($fehler['geplant']) ? ' open' : '' ?>><?= knopf('Planen …', 'zweit', ['tag' => 'summary']) ?>
                 <div class="planen-feld feld"><?= feld('geplant', 'Senden am', ['typ' => 'datetime-local', 'wert' => isset($_POST['geplant']) ? post_text('geplant') : $jetztLokal, 'fehler' => $fehler['geplant'] ?? null, 'ohne_rahmen' => true]) ?>
-                    <button class="knopf klein" type="submit" name="aktion" value="planen">Planen</button></div>
+                    <?= knopf('Planen', 'klein', ['attr' => ['name' => 'aktion', 'value' => 'planen']]) ?></div>
             </details>
             <?= bestaetigung_html('An ' . count($empfaenger) . ' senden', '', 'Ja, jetzt senden', ['aktion' => 'senden'], [
-                'im_formular' => true, 'art' => 'gruen', 'titel' => 'Mailing senden?', 'klasse' => 'senden', 'knopfklasse' => 'knopf', 'knopf_id' => 'rm-senden',
+                'im_formular' => true, 'art' => 'gruen', 'titel' => 'Mailing senden?', 'klasse' => 'senden', 'knopfklasse' => '', 'knopf_id' => 'rm-senden',
                 'frage_html' => 'Jetzt an <strong id="rm-zahl2">' . count($empfaenger) . '</strong> Empfänger senden? Das lässt sich nur für noch nicht versandte Mails abbrechen.']) ?>
         </div>
         <?php if ($id !== null): ?>
         <?= bestaetigung_html('Entwurf löschen', 'Diesen Entwurf löschen?', 'Ja, löschen', ['aktion' => 'loeschen'], ['im_formular' => true, 'titel' => 'Entwurf löschen?', 'knopfklasse' => 'klein-link']) ?>
         <?php endif; ?>
-    </form>
+    <?= kasten_zu('form') ?>
     <div class="stapel">
-        <div class="kasten">
+        <?= kasten_auf() ?>
             <div class="stat-kopf"><h2 class="zwischen klein-titel">Vorschau</h2>
-                <?php if ($id !== null): ?><div class="filter" role="group" aria-label="Vorschau-Breite"><button type="button" class="knopf klein" data-breite="handy" aria-pressed="true">Handy</button><button type="button" class="knopf klein zweit" data-breite="desktop" aria-pressed="false">Desktop</button></div><?php endif; ?></div>
+                <?php if ($id !== null): ?><div class="filter" role="group" aria-label="Vorschau-Breite"><?= knopf('Handy', 'klein', ['typ' => 'button', 'attr' => ['data-breite' => 'handy', 'aria-pressed' => 'true']]) ?><?= knopf('Desktop', 'klein zweit', ['typ' => 'button', 'attr' => ['data-breite' => 'desktop', 'aria-pressed' => 'false']]) ?></div><?php endif; ?></div>
             <?php if ($id === null): ?><?= leer_hinweis('Die Vorschau erscheint nach dem ersten Speichern.') ?><?php else: ?>
             <p class="meta klein">Gespeicherter Stand<?= $empfaenger !== [] ? ', mit den Daten von ' . e(person_name($empfaenger[0])) : '' ?>. „Entwurf speichern“ aktualisiert sie.</p>
             <div class="ml-vorschau-rahmen handy" id="rm-vorschau"><iframe class="ml-vorschau-frame" title="Vorschau der Mail" src="/team/mailings/vorschau?id=<?= $id ?>&amp;v=<?= e(substr(hash('sha256', (string)$rm['geaendert_am'] . $rm['html']), 0, 8)) ?>" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
             <?php endif; ?>
-        </div>
+        <?= kasten_zu() ?>
         <?php $versandKasten(); $zuletztKasten(); ?>
     </div>
 </div>

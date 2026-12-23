@@ -109,14 +109,14 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
 ?>
 <?= fehler_html($fehler) ?>
 <div class="team-raster">
-    <div class="kasten">
+    <?= kasten_auf() ?>
         <h2 class="zwischen">Sicherung</h2>
         <p>Eine Sicherung enthält alle Daten: Einstellungen, Programm, Fotos, Anmeldungen und Team-Konten. Sie liegt auf dem Server außerhalb des Webs. Herunterladen und Wiederherstellen verlangen deinen Code.</p>
         <p class="meta klein"><strong>Automatisch</strong> alle <?= e(dauer_text(DS_SICHERUNG_ABSTAND_S)) ?> (über den Cron). Es bleiben alle der letzten 3 Tage, bis 7 Tage eine je Tag, bis 14 Tage eine je 3 Tage, bis 28 Tage eine je Woche. Von Hand angelegte werden nach <?= DS_SICHERUNG_HAND_TAGE ?> Tagen gelöscht (E-59). Für länger: herunterladen und verschlüsselt aufbewahren.</p>
-        <?= aktion_knopf('/team/daten', 'anlegen', [], 'Sicherung anlegen', 'knopf') ?>
-    </div>
+        <?= aktion_knopf('/team/daten', 'anlegen', [], 'Sicherung anlegen', '') ?>
+    <?= kasten_zu() ?>
     <?php if (testdaten_moeglich()): ?>
-    <div class="kasten gefahr-kasten">
+    <?= kasten_auf('gefahr') ?>
         <h2 class="zwischen">Testdaten <?= chip('offen', umgebung()) ?></h2>
         <p>Ersetzt Programm, Dozierende, Anmeldungen und Veranstaltungs-Einstellungen durch den Beispieldatensatz: Veranstaltung in 60 Tagen, Anmeldung offen, Workshops mit vollem Termin, Warteliste und offenem Angebot. Team-Konten bleiben. Vorher wird automatisch gesichert.</p>
         <p class="meta klein">Die Testpersonen haben Adressen bei example.org. Damit keine Mails dorthin gehen, in der config.php unter mail den Eintrag umleiten_an setzen.</p>
@@ -124,41 +124,41 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
         <p class="meta klein">Feste Testkonten aus der config.php (testkonten): Testdaten laden setzt sie mit; einzeln hier.</p>
         <?= aktion_knopf('/team/daten', 'testkonten', [], 'Testkonten anlegen') ?>
         <?php endif; ?>
-        <?= bestaetigung_html('Testdaten laden', 'Programm, Anmeldungen und Einstellungen werden ersetzt. Zurück geht es über die Sicherung, die dabei entsteht.', 'Ja, Testdaten laden', ['aktion' => 'testdaten'], ['ziel' => '/team/daten', 'knopfklasse' => 'knopf gefahr']) ?>
+        <?= bestaetigung_html('Testdaten laden', 'Programm, Anmeldungen und Einstellungen werden ersetzt. Zurück geht es über die Sicherung, die dabei entsteht.', 'Ja, Testdaten laden', ['aktion' => 'testdaten'], ['ziel' => '/team/daten', 'knopfklasse' => 'gefahr']) ?>
         <p class="meta klein abstand-oben-klein">Zurücksetzen: Staging wie nach der Installation, ohne Beispieldaten und Testkonten. Es bleiben die übrigen Team-Konten, die Einstellungen unter Technik, die Hostnamen sowie Impressum und Datenschutz. Vorher wird automatisch gesichert.</p>
         <?= bestaetigung_html('Staging zurücksetzen', 'Veranstaltungen, Programm, Anmeldungen, Teilnehmenden-Konten, Newsletter, Mailings und Protokoll werden gelöscht; es bleibt eine leere Veranstaltung in der Reihe Wintersymposium. Zurück geht es über die Sicherung, die dabei entsteht.', 'Ja, zurücksetzen', ['aktion' => 'zuruecksetzen'],
-            ['ziel' => '/team/daten', 'titel' => 'Staging zurücksetzen?', 'knopfklasse' => 'knopf gefahr', 'inhalt_html' => (konfig('testkonten', []) !== [] ? feld('testkonten', 'Testkonten aus der config.php danach neu anlegen', ['typ' => 'haken', 'id' => 'zr-testkonten']) : '') . $codeFeld('totp-zr')]) ?>
-    </div>
+            ['ziel' => '/team/daten', 'titel' => 'Staging zurücksetzen?', 'knopfklasse' => 'gefahr', 'inhalt_html' => (konfig('testkonten', []) !== [] ? feld('testkonten', 'Testkonten aus der config.php danach neu anlegen', ['typ' => 'haken', 'id' => 'zr-testkonten']) : '') . $codeFeld('totp-zr')]) ?>
+    <?= kasten_zu() ?>
     <?php endif; ?>
 </div>
 
-<div class="kasten abstand-oben">
+<?= kasten_auf('', ['klasse' => 'abstand-oben']) ?>
     <h2 class="zwischen">Mailversand</h2>
     <p>Eingerichtet, Warteschlange, Tagesstand je Postfach und letzter Fehler stehen unter <a href="/team/status#zeile-mail">Status</a>.</p>
     <?php if ($ms['umleiten'] !== ''): ?><p>Umleitung: alle Mails gehen an <span class="mono"><?= e($ms['umleiten']) ?></span>.</p><?php endif; ?>
-    <?= aktion_knopf('/team/daten', 'testmail', [], 'Testmail an mich', 'knopf zweit', ['form_klasse' => 'abstand-oben-klein']) ?>
+    <?= aktion_knopf('/team/daten', 'testmail', [], 'Testmail an mich', 'zweit', ['form_klasse' => 'abstand-oben-klein']) ?>
     <p class="meta klein">Versendet sofort an <?= e($konto['email']) ?> und zeigt den Fehler des Mailservers, falls er die Mail ablehnt. Das Passwort wird nie angezeigt.</p>
-</div>
+<?= kasten_zu() ?>
 
 <?php $sm = betrieb_suchmaschinen_schalter(); $prod = umgebung() === 'produktion'; ?>
-<div class="kasten abstand-oben" id="suchmaschinen">
+<?= kasten_auf('', ['klasse' => 'abstand-oben', 'attr' => ['id' => 'suchmaschinen']]) ?>
     <h2 class="zwischen">Suchmaschinen <?= $prod && $sm ? chip('ok', 'erlaubt') : chip('offen', 'gesperrt') ?></h2>
     <?php if ($prod): ?>
     <p>Startseite, Anmeldung, Newsletter, Impressum und Datenschutz <?= $sm ? 'dürfen in Suchmaschinen erscheinen.' : 'tragen „noindex“ und erscheinen nicht in Suchmaschinen.' ?> Team-Bereich, Login, Konto und Links sind immer gesperrt.</p>
     <p class="meta klein">Zum Anmeldestart einschalten (Checkliste). Bis eine Suchmaschine die Seite aufnimmt, vergehen meist einige Tage.</p>
     <?= $sm
-        ? bestaetigung_html('Suchmaschinen sperren …', 'Die öffentlichen Seiten tragen wieder „noindex“. Schon aufgenommene Seiten verschwinden erst nach und nach aus den Ergebnissen.', 'Ja, sperren', ['aktion' => 'suchmaschinen', 'wert' => '0'], ['ziel' => '/team/daten', 'art' => 'lila', 'titel' => 'Suchmaschinen sperren?', 'knopfklasse' => 'knopf zweit'])
-        : bestaetigung_html('Suchmaschinen erlauben …', 'Startseite, Anmeldung, Newsletter, Impressum und Datenschutz dürfen dann in Suchmaschinen erscheinen.', 'Ja, erlauben', ['aktion' => 'suchmaschinen', 'wert' => '1'], ['ziel' => '/team/daten', 'art' => 'gruen', 'titel' => 'Suchmaschinen erlauben?', 'knopfklasse' => 'knopf zweit']) ?>
+        ? bestaetigung_html('Suchmaschinen sperren …', 'Die öffentlichen Seiten tragen wieder „noindex“. Schon aufgenommene Seiten verschwinden erst nach und nach aus den Ergebnissen.', 'Ja, sperren', ['aktion' => 'suchmaschinen', 'wert' => '0'], ['ziel' => '/team/daten', 'art' => 'lila', 'titel' => 'Suchmaschinen sperren?', 'knopfklasse' => 'zweit'])
+        : bestaetigung_html('Suchmaschinen erlauben …', 'Startseite, Anmeldung, Newsletter, Impressum und Datenschutz dürfen dann in Suchmaschinen erscheinen.', 'Ja, erlauben', ['aktion' => 'suchmaschinen', 'wert' => '1'], ['ziel' => '/team/daten', 'art' => 'gruen', 'titel' => 'Suchmaschinen erlauben?', 'knopfklasse' => 'zweit']) ?>
     <?php else: ?>
     <p>Auf <?= umgebung() === 'staging' ? 'Staging' : 'der Entwicklung' ?> tragen alle Seiten „noindex“. Den Schalter gibt es nur auf Produktion.</p>
     <?php endif; ?>
     <?php foreach (vorschau_ohne_ort() as $ohneId => $ohneOrt): ?>
     <p class="meldung fehler">Ohne Ort zeigt Google „<?= e($ohneOrt) ?>“ nicht als Veranstaltung an. Ort eintragen unter <a href="/team/einstellungen?va=<?= $ohneId ?>#veranstaltung">Einstellungen → Veranstaltung</a>.</p>
     <?php endforeach; ?>
-</div>
+<?= kasten_zu() ?>
 
 <div class="team-raster abstand-oben">
-    <div class="kasten">
+    <?= kasten_auf() ?>
         <h2 class="zwischen">Hostnamen</h2>
         <p class="meta klein">Unter diesen Namen antwortet die Webseite. Links in Mails nutzen den Haupt-Host (E-27).</p>
         <ul class="team-liste">
@@ -172,9 +172,9 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
         </ul>
         <form method="post" action="/team/daten" class="form abstand-oben-klein"><?= csrf_feld() ?><input type="hidden" name="aktion" value="host_neu">
             <?= feld('host', 'Weiterer Hostname', ['attr' => ['placeholder' => 'www.winter-notfallsymposium.de', 'autocomplete' => 'off']]) ?>
-            <div><button class="knopf zweit" type="submit">Hinzufügen</button></div></form>
-    </div>
-    <div class="kasten">
+            <div><?= knopf('Hinzufügen', 'zweit') ?></div></form>
+    <?= kasten_zu() ?>
+    <?= kasten_auf() ?>
         <h2 class="zwischen">Absender</h2>
         <p class="meta klein">Leer: aus der config.php. Die Adresse muss zum Postfach passen, über das versendet wird – sonst lehnt der Mailserver ab.</p>
         <?php foreach (['system' => ['', 'System-Mails (Anmeldung, Links, Angebote)'], 'newsletter' => ['_newsletter', 'Mailings über newsletter@']] as $pf => [$suf, $titel]): ?>
@@ -187,26 +187,24 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
             <?php else: ?>
             <?= feld('mail_absender_name', 'Absendername', ['id' => 'mail_absender_name' . $suf, 'wert' => (string)(einstellung('mail_absender_name' . $suf) ?? ''), 'attr' => ['maxlength' => 80, 'placeholder' => reihe_name()]]) ?>
             <?php endif; ?>
-            <div><button class="knopf zweit" type="submit">Speichern</button></div></form>
+            <div><?= knopf('Speichern', 'zweit') ?></div></form>
         <?php endforeach; ?>
-    </div>
+    <?= kasten_zu() ?>
 </div>
 
 <?php $cme = ds_cme_liste(); ?>
-<div class="kasten abstand-oben" id="cme-nachweise">
+<?= kasten_auf('', ['klasse' => 'abstand-oben', 'attr' => ['id' => 'cme-nachweise']]) ?>
     <h2 class="zwischen">CME-Nachweise</h2>
     <p class="meta klein">Name, EFN und Punkte der anwesenden ÄrztInnen, abgelegt, wenn die Anmeldung <?= DS_LEEREN_MONATE ?> Monate nach der Veranstaltung geleert wird; gelöscht 10 Jahre nach der Veranstaltung (E-24, E-59). Nur für BetreiberInnen.</p>
     <p><?= count($cme) ?> <?= count($cme) === 1 ? 'Nachweis' : 'Nachweise' ?><?= $cme !== [] ? ' · älteste Veranstaltung ' . e(tag_text((string)end($cme)['datum'])) : '' ?></p>
     <?php if ($cme !== []): ?><p class="aktionen"><?= export_knoepfe(['art' => 'cme_nachweise']) ?></p><?php endif; ?>
-</div>
+<?= kasten_zu() ?>
 
 <h2 class="zwischen abstand-oben">Vorhandene Sicherungen</h2>
 <?php if ($liste === []): ?>
 <?= leer_hinweis('Noch keine Sicherung.') ?>
 <?php else: ?>
-<div class="tabelle-wrap"><table class="t karten">
-    <thead><tr><th>Angelegt</th><th>Anlass</th><th>Größe</th><th>Aktionen</th></tr></thead>
-    <tbody>
+<?= tabelle_auf(['Angelegt', 'Anlass', 'Größe', 'Aktionen']) ?>
     <?php foreach ($liste as $i => $s): $k = $s['kopf']; ?>
         <tr>
             <td data-label="Angelegt" class="mono"><?= $k !== null ? e(datum_zeit_text($k['erstellt'])) : '–' ?><br><span class="meta klein"><?= e($s['name']) ?></span></td>
@@ -216,13 +214,12 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
                 <?= bestaetigung_html('Herunterladen', 'Die Datei enthält personenbezogene Daten. Nur verschlüsselt aufbewahren.', 'Herunterladen', ['aktion' => 'herunterladen', 'name' => $s['name']],
                     ['ziel' => '/team/daten', 'art' => 'gruen', 'titel' => 'Sicherung herunterladen?', 'inhalt_html' => $codeFeld('totp-dl-' . $i)]) ?>
                 <?= bestaetigung_html('Wiederherstellen', 'Alle Daten werden durch diesen Stand ersetzt, auch die Team-Konten. Der jetzige Stand wird vorher gesichert.', 'Ja, wiederherstellen', ['aktion' => 'wiederherstellen', 'name' => $s['name']],
-                    ['ziel' => '/team/daten', 'titel' => 'Sicherung wiederherstellen?', 'knopfklasse' => 'knopf gefahr klein', 'inhalt_html' => $codeFeld('totp-wh-' . $i)]) ?>
+                    ['ziel' => '/team/daten', 'titel' => 'Sicherung wiederherstellen?', 'knopfklasse' => 'gefahr klein', 'inhalt_html' => $codeFeld('totp-wh-' . $i)]) ?>
                 <?= bestaetigung_html('Löschen', 'Diese Sicherung wird endgültig gelöscht.', 'Ja, löschen', ['aktion' => 'loeschen', 'name' => $s['name']], ['ziel' => '/team/daten', 'titel' => 'Sicherung löschen?']) ?>
             </div></td>
         </tr>
     <?php endforeach; ?>
-    </tbody>
-</table></div>
+<?= tabelle_zu() ?>
 <?php endif; ?>
 <?php
 team_seite_fuss();

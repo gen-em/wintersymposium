@@ -33,34 +33,31 @@ if ($zf['codes_offen'] <= 2) {
 </div>
 
 <div class="team-raster abstand-oben">
-    <div class="kasten">
+    <?= kasten_auf() ?>
         <h2 class="zwischen">Zu erledigen</h2>
         <?php if ($aufgaben === []): ?><?= leer_hinweis('Nichts offen.') ?><?php else: ?>
         <ul class="aufgaben">
             <?php foreach ($aufgaben as $af): ?>
-            <li><?= chip(in_array($af['art'], ['Manuell', 'System'], true) ? 'wl' : 'offen', $af['art']) ?> <span><?= e($af['text']) ?></span> <a class="knopf zweit klein" href="<?= e($af['link']) ?>"><?= e($af['knopf']) ?></a></li>
+            <li><?= chip(in_array($af['art'], ['Manuell', 'System'], true) ? 'wl' : 'offen', $af['art']) ?> <span><?= e($af['text']) ?></span> <?= knopf_link($af['link'], $af['knopf'], 'zweit klein') ?></li>
             <?php endforeach; ?>
         </ul>
         <?php endif; ?>
-    </div>
-    <div class="kasten">
+    <?= kasten_zu() ?>
+    <?= kasten_auf() ?>
         <h2 class="zwischen">Essen</h2>
         <dl class="liste-def">
             <?php foreach (ANM_ESSEN as $k => $t): ?><div><dt><?= e($t) ?></dt><dd class="mono"><?= $essen[$k] ?? 0 ?></dd></div><?php endforeach; ?>
         </dl>
         <p class="meta klein">Bestätigte Anmeldungen · Essens-Stichtag <?= e(tag_text(anm_stichtag('stichtag_essen'))) ?></p>
-    </div>
+    <?= kasten_zu() ?>
 </div>
 
 <h2 class="zwischen">Workshop-Termine</h2>
-<div class="tabelle-wrap"><table class="t karten">
-    <thead><tr><th>Termin</th><th>Belegt</th><th>Frei</th><th>Warteliste</th></tr></thead>
-    <tbody>
+<?= tabelle_auf(['Termin', 'Belegt', 'Frei', 'Warteliste']) ?>
     <?php foreach ($termine as $t): if ($t['id'] === 0) continue; ?>
         <tr><td data-label="Termin"><a href="/team/workshops?t=<?= $t['id'] ?>"><?= e($t['text']) ?></a></td><td data-label="Belegt" class="mono"><?= $t['belegt'] ?> / <?= $t['kap'] ?></td><td data-label="Frei" class="mono"><?= $t['frei'] ?></td><td data-label="Warteliste" class="mono"><?= $t['warte'] ?></td></tr>
     <?php endforeach; ?>
     <?php if (count($termine) === 1): ?><tr><td colspan="4" class="meta">Noch kein veröffentlichtes Programm mit Workshops.</td></tr><?php endif; ?>
-    </tbody>
-</table></div>
+<?= tabelle_zu() ?>
 <?php
 team_seite_fuss();

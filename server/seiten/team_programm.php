@@ -123,12 +123,12 @@ if ($st['offen']):
 <div class="entwurf-banner" role="status">
     <span><strong>Gespeichert, aber nicht veröffentlicht.</strong> <?= count($namen) + count($weg) ?> <?= count($namen) + count($weg) === 1 ? 'Programmpunkt ist' : 'Programmpunkte sind' ?> geändert und noch nicht auf der Startseite: <?= e(implode(', ', array_merge($namen, $weg))) ?>.</span>
     <span class="eb-knoepfe">
-        <a class="knopf zweit" href="/team/programm/vorschau">Vorschau</a>
+        <?= knopf_link('/team/programm/vorschau', 'Vorschau', 'zweit') ?>
         <?php if ($pub !== null): ?>
         <?= bestaetigung_html('Verwerfen', 'Alle Änderungen seit dem letzten Veröffentlichen gehen verloren.', 'Ja, verwerfen', ['aktion' => 'verwerfen'],
-            ['ziel' => '/team/programm', 'titel' => 'Änderungen verwerfen?', 'knopfklasse' => 'knopf zweit']) ?>
+            ['ziel' => '/team/programm', 'titel' => 'Änderungen verwerfen?', 'knopfklasse' => 'zweit']) ?>
         <?php endif; ?>
-        <?= aktion_knopf('/team/programm', 'veroeffentlichen', [], 'Jetzt veröffentlichen', 'knopf gruen') ?>
+        <?= aktion_knopf('/team/programm', 'veroeffentlichen', [], 'Jetzt veröffentlichen', 'gruen') ?>
     </span>
 </div>
 <?php elseif ($pub !== null): ?>
@@ -136,11 +136,11 @@ if ($st['offen']):
 <?php endif; ?>
 
 <div class="filterzeile">
-    <a class="knopf" href="/team/programm?neu=vortrag">+ Programmpunkt</a>
-    <a class="knopf zweit" href="/team/dozierende">Dozierende verwalten</a>
+    <?= knopf_link('/team/programm?neu=vortrag', '+ Programmpunkt') ?>
+    <?= knopf_link('/team/dozierende', 'Dozierende verwalten', 'zweit') ?>
 </div>
 
-<div class="kasten pg-plan">
+<?= kasten_auf('', ['klasse' => 'pg-plan']) ?>
         <p class="unterkopf"><?= e(tag_text(va('veranstaltung_datum'))) ?> · Tagesplan</p>
         <p class="meta klein">Sortiert nach Uhrzeit. Zeile anklicken zum Bearbeiten. Am Griff ⋮⋮ zwischen zwei Punkte ziehen – die weiße Linie zeigt, wo: Der Punkt beginnt, wo der darüber endet, nachfolgende Punkte rücken bis zur nächsten Lücke nach hinten. Auf die Mitte eines Blocks ziehen ordnet ihn dem Block zu (grün umrandet). Punkte ohne Uhrzeit stehen oben hell-lila.</p>
         <?= $gliederung === [] ? leer_hinweis('Noch keine Programmpunkte. Lege mit „+ Programmpunkt“ den ersten an.') : '' ?>
@@ -216,14 +216,14 @@ if ($st['offen']):
             <?= csrf_feld() . versteckt_html(['aktion' => 'zuordnen', 'id' => '', 'block' => '']) ?>
         </form>
         <?php foreach ($hinweise as $h): ?><p class="pruef"><?= chip('offen', 'Hinweis') ?> <?= e($h) ?></p><?php endforeach; ?>
-</div>
+<?= kasten_zu() ?>
 
 <?php if ($zeigeForm):
     $s = $bearbeiten !== null ? ($st['status'][$bearbeiten['id']] ?? 'veroeffentlicht') : 'neu';
     $zu = '/team/programm' . ($bearbeiten !== null ? '#pg-' . (int)$bearbeiten['id'] : ''); ?>
 <a class="schublade-grund" href="<?= e($zu) ?>" tabindex="-1" aria-hidden="true"></a>
-<aside class="kasten pg-form schublade breit" aria-labelledby="schublade-titel" data-zu="<?= e($zu) ?>">
-        <div class="schublade-kopf"><p class="kicker"><?= $bearbeiten !== null ? 'Programmpunkt' : 'Neu' ?></p><a class="knopf zweit klein" href="<?= e($zu) ?>">Schließen</a></div>
+<?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'pg-form schublade breit', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => $zu]]) ?>
+        <div class="schublade-kopf"><p class="kicker"><?= $bearbeiten !== null ? 'Programmpunkt' : 'Neu' ?></p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
         <div class="stat-kopf"><h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e(trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel'])) . ' bearbeiten' : 'Neuer Programmpunkt' ?></h2><span class="st <?= $statusText[$s][0] ?>"><?= $statusText[$s][1] ?></span></div>
         <?= $fehler !== [] ? meldung_html(NICHT_GESPEICHERT_TEXT, 'fehler') : '' ?>
         <form method="post" action="/team/programm" class="pg-formular" id="pg-formular" data-vorschau="/team/programm/punkt-vorschau" data-vorschau-ziel="pg-vorschau" data-vorschlaege="<?= e(json_encode($vorschlaege, JSON_UNESCAPED_UNICODE)) ?>" novalidate>
@@ -300,14 +300,14 @@ if ($st['offen']):
                 <button type="button" class="mini" id="pg-termin-neu">+ Termin</button>
             </div>
             <div class="aktionen">
-                <button type="submit" class="knopf">Speichern</button>
-                <a class="knopf zweit" href="<?= e($zu) ?>">Abbrechen</a>
-                <?php if ($bearbeiten !== null): ?><button type="button" class="knopf gefahr rechts" id="pg-loeschen" hidden>Programmpunkt löschen</button><?php endif; ?>
+                <?= knopf('Speichern') ?>
+                <?= knopf_link($zu, 'Abbrechen', 'zweit') ?>
+                <?php if ($bearbeiten !== null): ?><?= knopf('Programmpunkt löschen', 'gefahr', ['klasse' => 'rechts', 'typ' => 'button', 'attr' => ['id' => 'pg-loeschen', 'hidden' => true]]) ?><?php endif; ?>
             </div>
         </form>
         <?php if ($bearbeiten !== null): ?>
         <?= bestaetigung_html('Programmpunkt löschen', '„' . trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel']) . '“ wird gelöscht. Auf der Startseite bleibt er, bis du veröffentlichst.', 'Ja, löschen',
-            ['aktion' => 'loeschen', 'id' => $bearbeiten['id']], ['ziel' => '/team/programm', 'ausloeser' => 'pg-loeschen', 'klasse' => 'gefahrzone', 'knopfklasse' => 'knopf gefahr']) ?>
+            ['aktion' => 'loeschen', 'id' => $bearbeiten['id']], ['ziel' => '/team/programm', 'ausloeser' => 'pg-loeschen', 'klasse' => 'gefahrzone', 'knopfklasse' => 'gefahr']) ?>
         <?php endif; ?>
         <?php // Vorschau mit dem Code der Startseite (AP-25, E-89); erscheint mit JavaScript (vorschau.js) ?>
         <div class="sb-vorschau" data-vorschau-box hidden>
@@ -315,7 +315,7 @@ if ($st['offen']):
             <p class="meta klein">Folgt dem Tippen, noch vor dem Speichern. Links ohne Wirkung.</p>
             <iframe name="pg-vorschau" class="sb-vorschau-frame" title="Vorschau des Programmpunkts" src="about:blank" tabindex="-1"></iframe>
         </div>
-</aside>
+<?= kasten_zu('aside') ?>
 <?php endif; ?>
 <?php
 team_seite_fuss();
