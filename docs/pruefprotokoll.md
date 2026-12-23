@@ -60,7 +60,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-93 | Programm auf der Startseite im Kasten (ohne AP) | umgesetzt (1.7.2), lokal geprüft | lokal T-388; Browser Stufe 2 T-389 | Staging und Produktion T-390 (Claude nach Merge bzw. Release) |
 | E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | – (voller WebKit-Lauf mit T-399 nachgeholt) |
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
-| AP-27 | Umbau auf zentrale Bausteine (E-95), Teil 1 (Farben, Name, Logo), 2 (öffentliche Seiten) und 3 (Team-Bereich) von 4 | in Arbeit; Teil 1 und 2 auf Staging, Teil 3 lokal geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: lokal T-406, T-407, Browser Stufe 3 T-408 | Teil 3 auf Staging T-409 (Claude nach Merge) |
+| AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt; Teil 1 bis 3 auf Staging, Teil 4 lokal geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411 | Teil 4 auf Staging T-412 (Claude nach Merge) |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
 
 ## Wie geprüft wird
@@ -1394,6 +1394,9 @@ Nichts.
 - {id: T-407, ap: AP-27, was: "Teil 3: keine sichtbare Änderung, gleiche Bedienelemente", wie: "bildvergleich.js gegen main, neu mit Vergleich der Bedienelemente; Gegenprobe mit dem gefundenen Fehler"}
 - {id: T-408, ap: AP-27, was: "Teil 3: Browser", wie: "Stufe 3, weil alle Team-Seiten betroffen sind; je Engine ein Lauf; Fotos ansehen"}
 - {id: T-409, ap: AP-27, was: "Teil 3 auf Staging", wie: "Claude nach dem Merge: alle Team-Seiten als BetreiberIn, Einstellungs-Kachel aufklappen, Schublade bei Personen und Programm"}
+- {id: T-410, ap: AP-27, was: "Teil 4: Test für direkt geschriebene Bausteine", wie: "lauf.php mit Testdatenbank; Gegenprobe mit falschen und richtigen Beispielen im Test selbst"}
+- {id: T-411, ap: AP-27, was: "Teil 4: keine sichtbare Änderung, Browser", wie: "bildvergleich.js gegen main; Stufe 3, weil das Arbeitspaket endet; Fotos ansehen"}
+- {id: T-412, ap: AP-27, was: "Teil 4 auf Staging", wie: "Claude nach dem Merge: Umfang wie T-409, dazu Chips im Programm und Kacheln der Newsletter-Seite"}
 ```
 
 ### Ergebnisse
@@ -1415,7 +1418,10 @@ Nichts.
 | T-406 | 2026-12-23 | claude-dev | bestanden | `lauf.php` in zwei Teilen auf zwei Datenbanken: alle Bereiche und Installer **906 ok**, HTTP **711 ok**, je 0 Fehler | – |
 | T-407 | 2026-12-23 | claude-dev | bestanden | `bildvergleich.js` gegen `f7adfdf` → 281 verglichen, 6 Abweichungen, alle auf dem Komponentenblatt (neue Aufrufe, gewollt); Gegenprobe schlägt an | – |
 | T-408 | 2026-12-23 | claude-dev | bestanden | Stufe 3: Chromium **3430 ok**, Firefox **3414 ok**, WebKit **3414 ok**, je 0 Fehler; Fotos angesehen | Erster Lauf brach in allen drei Engines bei den Einstellungen ab: Schild „Bearbeiten“ war ein Knopf geworden; behoben, siehe AP-27 `probleme`, danach voller Lauf neu |
+| T-409 | 2026-12-23 | claude-dev | bestanden | 1.8.6 auf Staging: wie T-404, dazu alle Team-Seiten, Schubladen bei Personen und Programm, Einstellungs-Kachel öffnet beim Klick auf „Bearbeiten“ → **43 ok, 0 Fehler** | – |
+| T-410 | 2026-12-23 | claude-dev | bestanden | `lauf.php` in zwei Teilen auf zwei Datenbanken: alle Bereiche und Installer **910 ok**, HTTP **715 ok**, je 0 Fehler | – |
+| T-411 | 2026-12-23 | claude-dev | bestanden | Bildvergleich gegen `886ac9f` → 281 verglichen, 4 Abweichungen, alle auf dem Komponentenblatt (Text der Aufrufe, gewollt); Stufe 3: Chromium **3430 ok**, Firefox **3414 ok**, WebKit **3414 ok**, je 0 Fehler; Fotos angesehen | – |
 
 ### Noch zu prüfen
 
-T-409 (Teil 3 auf Staging, Claude nach dem Merge). Die Prüfungen zu den weiteren Teilen von AP-27 und zu AP-28, AP-29 kommen mit der Umsetzung dazu.
+T-412 (Teil 4 auf Staging, Claude nach dem Merge). Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung dazu.
