@@ -9,6 +9,7 @@ Vorbereitung auf das neue Design (AP-27, Teil 3): Knöpfe, Kästen, Filter und T
 ### Neu
 
 - **Bausteine `tabelle_auf()`, `tabelle_zu()` und `filter_knopf()`** in `formular_lib.php`; die Art einer Tabelle (`''`, `'karten'`, `'immer'`) steht als Wort, eine unbekannte ist ein Fehler.
+- **Bildvergleich:** vergleicht auch die Bedienelemente mit ihren Attributen, nicht nur das Aussehen.
 
 ### Geändert
 

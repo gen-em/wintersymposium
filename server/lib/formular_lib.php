@@ -267,7 +267,8 @@ function knopf_klasse(string $art, string $klasse = ''): string
 /**
  * Knopf im Formular oder für Skripte: knopf('Speichern'), knopf('Löschen', 'gefahr').
  * $opt: html (Inhalt roh statt $text), typ (submit | button), klasse (weitere
- * Klassen), attr (weitere Attribute), tag 'summary' (Auslöser in <details>),
+ * Klassen), attr (weitere Attribute), tag 'summary' (Auslöser in <details>)
+ * oder 'span' (nur Schild in einem <summary>, das selbst klickbar ist),
  * gesperrt (true = nur Text, nicht bedienbar).
  */
 function knopf(string $text, string $art = '', array $opt = []): string

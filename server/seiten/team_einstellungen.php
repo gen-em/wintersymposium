@@ -142,7 +142,7 @@ $kachel = function (string $g) use ($formular, $zusammenfassung, $nurLesen, $ist
     }
     // Eine Kachel zur Zeit (name); nach einem Fehler dürfen mehrere offen sein
     return kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel', 'attr' => ['id' => $g]]) . '<details class="einst-auf"' . ($eingabe === null ? ' name="einstellungen"' : '') . ($istOffen($g) ? ' open' : '') . '>'
-        . '<summary class="einst-kopf"><h2 class="zwischen klein-titel">' . e($titel) . '</h2>' . knopf('Bearbeiten', 'zweit klein', ['klasse' => 'einst-zu', 'attr' => ['aria-hidden' => 'true']]) . '<span class="meta klein einst-offen">wird bearbeitet</span></summary>'
+        . '<summary class="einst-kopf"><h2 class="zwischen klein-titel">' . e($titel) . '</h2>' . knopf('Bearbeiten', 'zweit klein', ['tag' => 'span', 'klasse' => 'einst-zu', 'attr' => ['aria-hidden' => 'true']]) . '<span class="meta klein einst-offen">wird bearbeitet</span></summary>'
         . $formular($g, $hilfe) . '</details>' . $zusammenfassung($g) . kasten_zu('section');
 };
 
