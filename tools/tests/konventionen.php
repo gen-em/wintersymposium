@@ -204,7 +204,7 @@ const KONV_PRAEFIXE = [
     'db_lib' => ['db', 'einstellung'],
     'export_lib' => ['csv', 'export', 'xlsx'],
     'format_lib' => ['bytes', 'datum', 'dauer', 'efn', 'hm', 'iso', 'jetzt', 'lokal', 'minuten', 'person', 'tag', 'zahl', 'zeit'],
-    'formular_lib' => ['aktion', 'attr', 'bestaetigung', 'chip', 'feld', 'fertig', 'filter', 'ist', 'kachel', 'leer', 'post', 'profil', 'seiten', 'versteckt', 'wert'],
+    'formular_lib' => ['aktion', 'attr', 'bestaetigung', 'chip', 'feld', 'fertig', 'filter', 'ist', 'kachel', 'kasten', 'knopf', 'leer', 'post', 'profil', 'seiten', 'versteckt', 'wert'],
     'host_lib' => ['basis', 'host', 'url'],
     'html_lib' => ['e', 'fehler', 'icon', 'json', 'meldung', 'nicht', 'seite', 'seiten', 'team', 'umleiten'],
     'inhalt_lib' => ['editor', 'html', 'inhalt', 'start'],
@@ -253,7 +253,6 @@ const KONV_PRAEFIX_GETEILT = [
 /** AP-27: feste Farben oder die Marke außerhalb von gestaltung_lib, mit Grund. Schlüssel: Dateiname. */
 const KONV_GESTALTUNG_ERLAUBT = [
     'migration_lib.php' => 'alte Migrationen bleiben unverändert',
-    'team_mailings_vorschau.php' => 'Kopfzeile „Von/An“ erscheint seit einer Farbänderung nicht mehr; Entscheidung des Admins offen (O-59)',
 ];
 
 /** AP-27: Farben und Marke nur in gestaltung_lib; gemeinsame Farben wie in site.css. */

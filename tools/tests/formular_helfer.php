@@ -36,8 +36,22 @@ pruefe(feld('q', 'Suchen', ['typ' => 'search', 'sr' => true, 'ohne_rahmen' => tr
 pruefe(wert([], ['a' => 'x'], 'a') === 'x' && wert(['a' => 'y'], ['a' => 'x'], 'a') === 'y' && wert(['b' => '1'], ['a' => 'x'], 'a') === '' && wert(['a' => ['z']], [], 'a') === '', 'wert: Eingabe vor Datensatz, Listen leer');
 $h = aktion_knopf('/team/x?a=1&b=2', 'loeschen', ['id' => 5, 'q' => null], 'Löschen <jetzt>');
 pruefe($h === '<form method="post" action="/team/x?a=1&amp;b=2"><input type="hidden" name="csrf" value="' . csrf_token() . '"><input type="hidden" name="aktion" value="loeschen"><input type="hidden" name="id" value="5"><button class="knopf zweit klein" type="submit">Löschen &lt;jetzt&gt;</button></form>', 'aktion_knopf: CSRF, aktion, Felder, null fällt weg, Escaping');
+pruefe(knopf('A & B') === '<button class="knopf" type="submit">A &amp; B</button>' && knopf('X', 'zweit klein', ['typ' => 'button', 'klasse' => 'pk-knopf', 'attr' => ['data-x' => true, 'hidden' => false]]) === '<button class="knopf zweit klein pk-knopf" type="button" data-x>X</button>', 'knopf: Art, Typ, Klasse, Attribute, Escaping');
+pruefe(knopf('X', 'zweit', ['gesperrt' => true]) === '<span class="knopf zweit gesperrt" aria-disabled="true">X</span>' && knopf('X', '', ['tag' => 'summary']) === '<summary class="knopf">X</summary>', 'knopf: gesperrt und Auslöser');
+pruefe(knopf_link('/a?b=1&c=2', '<X>', 'gruen') === '<a class="knopf gruen" href="/a?b=1&amp;c=2">&lt;X&gt;</a>', 'knopf_link');
+pruefe(knopf_klasse('knopf zweit klein') === 'knopf zweit klein' && knopf_klasse('klein-link') === 'klein-link', 'knopf_klasse: bisherige Schreibweise, Aktion als Link');
+$wirft = function (callable $f): bool {
+    try {
+        $f();
+    } catch (InvalidArgumentException) {
+        return true;
+    }
+    return false;
+};
+pruefe($wirft(fn() => knopf('X', 'rot')) && $wirft(fn() => kasten_auf('rot')) && $wirft(fn() => farbe('gibt-es-nicht')), 'knopf, kasten_auf, farbe: unbekannter Name ist ein Fehler');
+pruefe(kasten_auf() . kasten_zu() === '<div class="kasten"></div>' && kasten_auf('gefahr', ['tag' => 'section', 'klasse' => 'x', 'attr' => ['id' => 'a"b']]) . kasten_zu('section') === '<section class="kasten gefahr-kasten x" id="a&quot;b"></section>', 'kasten_auf und kasten_zu');
 $h = bestaetigung_html('Löschen', 'Name <x> wird gelöscht.', 'Ja, löschen', ['aktion' => 'loeschen', 'id' => 3], ['ziel' => '/team/y', 'titel' => 'Wirklich?']);
-pruefe($h === '<details class="bestaetigen" data-titel="Wirklich?"><summary class="knopf zweit klein">Löschen</summary><form method="post" action="/team/y"><input type="hidden" name="csrf" value="' . csrf_token() . '"><input type="hidden" name="aktion" value="loeschen"><input type="hidden" name="id" value="3"><p>Name &lt;x&gt; wird gelöscht.</p><button type="submit" class="knopf gefahr">Ja, löschen</button></form></details>', 'bestaetigung_html: Standard rot');
+pruefe($h === '<details class="bestaetigen" data-titel="Wirklich?"><summary class="knopf zweit klein">Löschen</summary><form method="post" action="/team/y"><input type="hidden" name="csrf" value="' . csrf_token() . '"><input type="hidden" name="aktion" value="loeschen"><input type="hidden" name="id" value="3"><p>Name &lt;x&gt; wird gelöscht.</p><button class="knopf gefahr" type="submit">Ja, löschen</button></form></details>', 'bestaetigung_html: Standard rot');
 $h = bestaetigung_html('Senden', 'Jetzt?', 'Ja, senden', ['aktion' => 'senden'], ['art' => 'gruen', 'im_formular' => true, 'knopfklasse' => 'knopf', 'offen' => true]);
 pruefe($h === '<details class="bestaetigen" data-art="gruen" open><summary class="knopf">Senden</summary><div class="bestaetigen-feld"><p>Jetzt?</p><button class="knopf" type="submit" name="aktion" value="senden">Ja, senden</button></div></details>', 'bestaetigung_html: grün, offen, im umgebenden Formular');
 pruefe(kachel('Warte<liste>', 3, '2 Termine', ['/team/x', 'Ansehen']) === '<div class="kachel"><div class="lbl">Warte&lt;liste&gt;</div><div class="zahl">3</div><p class="meta klein">2 Termine</p><p><a href="/team/x">Ansehen</a></p></div>', 'kachel');

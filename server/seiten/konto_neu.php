@@ -50,12 +50,12 @@ if (ist_post()) {
 seite_kopf('Konto anlegen', ['aktiv' => '/deine-anmeldung', 'skripte' => ['pow.js']]);
 if ($danke) {
     echo seiten_kopfzeile('Konto anlegen', 'Konto', '', true); ?>
-    <div class="kasten danke" role="status">
+    <?= kasten_auf('', ['klasse' => 'danke', 'attr' => ['role' => 'status']]) ?>
         <p class="kicker">Fast geschafft</p>
         <h2 class="zwischen">Schau in dein Postfach.</h2>
         <p>Wir haben dir eine Mail mit einem Link geschickt. Damit bestätigst du deine Adresse und legst dein Passwort fest. Der Link gilt <?= e(dauer_text(TK_LINK_GUELTIG_S)) ?>.</p>
         <p class="meta">Gibt es für die Adresse schon ein Konto, bekommst du stattdessen einen Hinweis zum Einloggen.</p>
-    </div>
+    <?= kasten_zu() ?>
 </div>
 <?php
     seite_ende();
@@ -76,7 +76,7 @@ echo seiten_kopfzeile('Konto anlegen', 'Konto', 'Ein Konto brauchst du nicht –
                 'label_html' => 'Ich habe die <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben für mein Konto gespeichert werden.']) ?>
         </div>
         <?= spam_felder() ?>
-        <div class="absenden"><button class="knopf" type="submit" data-pow-knopf>Konto anlegen</button>
+        <div class="absenden"><?= knopf('Konto anlegen', '', ['attr' => ['data-pow-knopf' => true]]) ?>
             <p class="meta klein zustand" data-pow-zustand>Ohne JavaScript lässt sich das Formular nicht absenden (Sicherheitsprüfung gegen Spam).</p></div>
     </form>
     <p class="meta klein">Schon ein Konto? <a href="/einloggen">Einloggen</a></p>

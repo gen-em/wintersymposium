@@ -60,7 +60,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-93 | Programm auf der Startseite im Kasten (ohne AP) | umgesetzt (1.7.2), lokal geprüft | lokal T-388; Browser Stufe 2 T-389 | Staging und Produktion T-390 (Claude nach Merge bzw. Release) |
 | E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | – (voller WebKit-Lauf mit T-399 nachgeholt) |
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
-| AP-27 | Umbau auf zentrale Bausteine (E-95), Teil 1 von 4: Farben, Name und Logo | in Arbeit; Teil 1 lokal geprüft | lokal T-397, T-398; Browser Stufe 3 T-399 | Staging T-400 (Claude nach Merge) |
+| AP-27 | Umbau auf zentrale Bausteine (E-95), Teil 1 (Farben, Name, Logo) und 2 (öffentliche Seiten) von 4 | in Arbeit; Teil 1 auf Staging, Teil 2 lokal geprüft | Teil 1: T-397 bis T-400; Teil 2: lokal T-401, T-402, Browser Stufe 3 T-403 | Teil 2 auf Staging T-404 (Claude nach Merge) |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
 
 ## Wie geprüft wird
@@ -1385,6 +1385,11 @@ Nichts.
 - {id: T-398, ap: AP-27, was: "Teil 1: keine sichtbare Änderung", wie: "bildvergleich.js gegen den Stand davor (Seiten, Mails, PDF, Excel); Gegenprobe mit zwei absichtlich geänderten Farben"}
 - {id: T-399, ap: AP-27, was: "Teil 1: Browser", wie: "Stufe 3, weil Kopfleiste und Seitenrahmen betroffen sind; je Engine ein Lauf mit eigener Datenbank"}
 - {id: T-400, ap: AP-27, was: "Teil 1 auf Staging", wie: "Claude nach dem Merge: Startseite, Linkvorschau, Team-Bereich, Vorschau eines Mailings, Bescheinigung"}
+- {id: T-401, ap: AP-27, was: "Teil 2: Bausteine Knopf und Kasten", wie: "lauf.php mit Testdatenbank, neue Prüfungen der Bausteine in formular_helfer.php"}
+- {id: T-402, ap: AP-27, was: "Teil 2: keine sichtbare Änderung", wie: "bildvergleich.js gegen main, mit Einmal-Links, Nachrück-Angebot und zweitem Login-Schritt; Fotos ansehen"}
+- {id: T-403, ap: AP-27, was: "Teil 2: Browser", wie: "Stufe 3, weil Knöpfe, Formulare und Login betroffen sind; je Engine ein Lauf"}
+- {id: T-404, ap: AP-27, was: "Teil 2 auf Staging", wie: "Claude nach dem Merge: öffentliche Seiten, Anmeldung, Konto und Login mit den Testkonten"}
+- {id: T-405, ap: AP-27, was: "Kopfzeile in der Mailing-Vorschau (O-59)", wie: "HTTP-Test und Browser Stufe 2 (nur die Mailing-Seiten betroffen); Foto ansehen; Bildvergleich: nur Mailing-Vorschau und Komponentenblatt weichen ab"}
 ```
 
 ### Ergebnisse
@@ -1397,7 +1402,12 @@ Nichts.
 | T-397 | 2026-12-23 | claude-dev | bestanden | `lauf.php` mit Testdatenbank → **1478 ok, 0 Fehler**; beide neuen Tests melden eine abweichende Farbe in `site.css` und eine feste Farbe in einer Lib | – |
 | T-398 | 2026-12-23 | claude-dev | bestanden | `bildvergleich.js` gegen `6ebeaf7` → **249 verglichen, 0 Abweichungen**; Gegenprobe mit zwei geänderten Farben → 214 Abweichungen | Kopfzeile „Von/An“ in der Mailing-Vorschau fehlt schon vorher (O-59) |
 | T-399 | 2026-12-23 | claude-dev | bestanden | Stufe 3: Chromium 159 **3428 ok**, Firefox 155 **3412 ok**, WebKit 26.6 **3412 ok**, je 0 Fehler, 4 Breiten | Drei getrennte Läufe parallel auf demselben Stand; damit ist auch der volle WebKit-Lauf aus T-392 nachgeholt. Fotos stichprobenweise angesehen: Auf WebKit-Gesamtfotos der Startseite steht die mitlaufende Kopfleiste an der gescrollten Stelle; im Fenster ist sie oben, alt und neu 0 abweichende Pixel |
+| T-400 | 2026-12-23 | claude-dev | bestanden | 1.8.4 auf Staging: vier öffentliche Seiten mit Logo, Linkvorschau, neun Team-Seiten als BetreiberIn, Vorschau eines Mailings, Beispiel-Bescheinigung → **21 ok, 0 Fehler** | – |
+| T-401 | 2026-12-23 | claude-dev | bestanden | `lauf.php` mit Testdatenbank → **1484 ok, 0 Fehler** | – |
+| T-402 | 2026-12-23 | claude-dev | bestanden | `bildvergleich.js` gegen `b48c964` → 281 verglichen, 4 Abweichungen, alle auf dem Komponentenblatt (dort stehen die neuen Aufrufe, gewollt); Fotos der Zwischenzustände angesehen | – |
+| T-403 | 2026-12-23 | claude-dev | bestanden | Stufe 3: Chromium **3428 ok**, WebKit **3412 ok**, je 0 Fehler; Firefox im dritten Lauf **3413 ok, 0 Fehler**; nach der Korrektur in `mailings.js` Chromium und WebKit gezielt für die Mailings: **363** und **547 ok, 0 Fehler** | Firefox, 1. Lauf 1 Fehler (Startseiten-Vorschau, Prüfskript), 2. Lauf 1 Fehler (Empfängerliste im Mailing, Fehler der App); beide behoben, siehe AP-27 `probleme` |
+| T-405 | 2026-12-23 | claude-dev | bestanden | `lauf.php` in zwei Teilen auf zwei Datenbanken (alle Bereiche **903 ok**, HTTP und Installer **707 ok**, je 0 Fehler); Browser Stufe 2 `team-mailing` **364 ok, 0 Fehler**; Bildvergleich: 16 Abweichungen, alle auf Mailing-Seiten (Zeile mit Von, An und Betreff, gewollt) und Komponentenblatt; Foto vorher/nachher angesehen | Kein neuer voller Durchlauf: nur die Vorschau im iframe ist betroffen |
 
 ### Noch zu prüfen
 
-T-400 (Staging, Claude nach dem Merge). Die Prüfungen zu den weiteren Teilen von AP-27 und zu AP-28, AP-29 kommen mit der Umsetzung dazu.
+T-404 (Teil 2 auf Staging, Claude nach dem Merge). Die Prüfungen zu den weiteren Teilen von AP-27 und zu AP-28, AP-29 kommen mit der Umsetzung dazu.

@@ -62,7 +62,7 @@ echo seiten_kopfzeile('Newsletter', reihe_name(), 'Termine und Neuigkeiten per M
         <?= feld('einwilligung', '', ['typ' => 'haken', 'wert' => post_haken('einwilligung'), 'fehler' => $fehler['einwilligung'] ?? null,
             'label_html' => e(NL_EINWILLIGUNG) . ' Mehr in der <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.']) ?>
         <?= spam_felder() ?>
-        <div class="aktionen"><button class="knopf" type="submit">Newsletter bestellen</button></div>
+        <div class="aktionen"><?= knopf('Newsletter bestellen') ?></div>
         <p class="meta klein">Schon eingetragen? Über den Link „Abmelden oder Listen ändern“ in jeder Newsletter-Mail änderst du deine Listen.</p>
     </form>
 </div>

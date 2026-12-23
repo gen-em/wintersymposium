@@ -23,7 +23,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') { // ohne CSRF: Mailprogra
     }
     seite_kopf('Abgemeldet', ['nav' => false]);
     echo seiten_kopfzeile('Abgemeldet', 'Newsletter', 'Du bekommst keine Newsletter mehr. Deine Adresse ist gelöscht.', true)
-        . '<p><a class="knopf zweit" href="/">Zur Startseite</a></p></div>';
+        . '<p>' . knopf_link('/', 'Zur Startseite', 'zweit') . '</p></div>';
     seite_ende();
 }
 seite_kopf('Abmelden', ['nav' => false]);
@@ -33,6 +33,6 @@ if ($f === null) {
 }
 // Formular von Hand: ohne Sitzung und CSRF-Token (aktion_knopf setzt beides voraus)
 echo seiten_kopfzeile('Abmelden', 'Newsletter', $f['person']['email'] . ' von allen Newslettern abmelden?', true)
-    . '<form method="post" action="/newsletter/abmelden">' . versteckt_html(['t' => $token]) . '<button class="knopf gefahr" type="submit">Ja, abmelden</button></form>'
+    . '<form method="post" action="/newsletter/abmelden">' . versteckt_html(['t' => $token]) . knopf('Ja, abmelden', 'gefahr') . '</form>'
     . '<p class="meta klein"><a href="/newsletter/verwalten?t=' . e($token) . '">Nur einzelne Listen ändern</a></p></div>';
 seite_fuss();

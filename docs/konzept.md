@@ -288,7 +288,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
 | `db_lib` | `db`, `einstellung` | Datenbank, Einstellungen |
 | `export_lib` | `csv`, `export`, `xlsx` | Exporte (CSV, xlsx, PDF) |
 | `format_lib` | `bytes`, `datum`, `dauer`, `efn`, `hm`, `iso`, `jetzt`, `lokal`, `minuten`, `person`, `tag`, `zahl`, `zeit` | Formatieren, Ortszeit, Dauern, Größen, Namen, EFN |
-| `formular_lib` | `aktion`, `attr`, `bestaetigung`, `chip`, `feld`, `fertig`, `filter`, `ist`, `kachel`, `leer`, `post`, `profil`, `seiten`, `versteckt`, `wert` | Formulare und Seitenbausteine, Seitenablauf |
+| `formular_lib` | `aktion`, `attr`, `bestaetigung`, `chip`, `feld`, `fertig`, `filter`, `ist`, `kachel`, `kasten`, `knopf`, `leer`, `post`, `profil`, `seiten`, `versteckt`, `wert` | Formulare und Seitenbausteine, Seitenablauf |
 | `gestaltung_lib` | `farbe` | Name, Logos und Farben der Marke (AP-27) |
 | `host_lib` | `basis`, `host`, `url` | Hostnamen |
 | `html_lib` | `e`, `fehler`, `icon`, `json`, `meldung`, `nicht`, `seite`, `seiten`, `team`, `umleiten` | Seitengerüst, Meldungen, Icons |
@@ -819,7 +819,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   ziel: "Das Aussehen steckt in zentralen Werten und Bausteinen statt in den Seiten; danach lässt sich ein neues Design an wenigen Stellen umsetzen"
   abhaengig_von: [AP-26]
   entscheidungen: [E-95]
-  offene_punkte: [O-59]   # O-58 entschieden
+  offene_punkte: []   # O-58, O-59 entschieden
   vorgehen: "Direkt nach dem Archiv (O-55), während die Anmeldung läuft: kleine Schritte, je PR ein abgeschlossener Teil mit Bildvergleich; main bleibt jederzeit auslieferbar"
   ausgangslage:   # gezählt 2026-12-23, Stand 1.8.1
     - "Zentral: Farben und Schriftarten der Website (keine festen Farbwerte außerhalb der Tokens); feld, chip, kachel mit rund 240 Aufrufen in den Seiten"
@@ -827,10 +827,10 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - "Mails, Mail-Vorschau und Zertifikat-PDF mit eigenen, fest eingetragenen Farben"
   unterpunkte:
     - {nr: 27a, titel: "Bildvergleich: Aufnahme aller Seiten vor dem Umbau und Vergleich danach (tools/browser/)", stand: "erledigt 2026-12-23"}
-    - {nr: 27b, titel: "Farben von Mails, Mail-Vorschau und PDF aus der zentralen Stelle, gleiche Werte wie bisher (O-58)", stand: "erledigt 2026-12-23, außer Kopfzeile der Mailing-Vorschau (O-59)"}
+    - {nr: 27b, titel: "Farben von Mails, Mail-Vorschau und PDF aus der zentralen Stelle, gleiche Werte wie bisher (O-58)", stand: "erledigt 2026-12-23"}
     - {nr: 27c, titel: "Name und Logo der Marke an einer Stelle; gespeicherte Einstellungen wie die Dachmarke bleiben, alte Migrationen bleiben unverändert", stand: "erledigt 2026-12-23"}
-    - {nr: 27d, titel: "Bausteine für Knopf, Kasten, Tabelle und weitere direkt geschriebene Teile; Eintrag im Komponentenblatt"}
-    - {nr: 27e, titel: "Öffentliche Seiten, Anmeldung und Konto umstellen"}
+    - {nr: 27d, titel: "Bausteine für Knopf, Kasten, Tabelle und weitere direkt geschriebene Teile; Eintrag im Komponentenblatt", stand: "Knopf und Kasten erledigt 2026-12-23; Tabellen mit 27f, weil es sie nur im Team-Bereich gibt"}
+    - {nr: 27e, titel: "Öffentliche Seiten, Anmeldung und Konto umstellen", stand: "erledigt 2026-12-23"}
     - {nr: 27f, titel: "Team-Bereich umstellen, je Seitengruppe ein Schritt"}
     - {nr: 27g, titel: "Test in konventionen.php: Knöpfe, Kästen usw. nur über Bausteine; Ausnahmen mit Begründung"}
   nicht_teil_davon: "Neue Reihe fester Schriftgrößen und Abstände: verändert das Aussehen, gehört zu AP-28"
@@ -842,9 +842,12 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   ergebnis:
     - "27a: tools/browser/bildvergleich.js <git-stand> stellt den alten Stand in einem eigenen Worktree neben den aktuellen, beide mit derselben Testdatenbank und Sitzung; alle Seiten für Gäste, Teilnehmende und BetreiberInnen auf Handy und Desktop, zugeklappt und mit offenen Aufklapp-Elementen und Popups; dazu alle Mails, PDFs und Excel-Listen (vergleich_dateien.php). Dauer unter einer Minute"
     - "27b, 27c: server/lib/gestaltung_lib.php mit FARBEN (auch in site.css, gleiche Namen), FARBEN_PAPIER (nur Mails und PDF), farbe(), farbe_rgb() und MARKE_*; zwei Tests in konventionen.php (Abgleich mit site.css; keine festen Farben und keine Marke in Seiten und Libs)"
+    - "27d, 27e: knopf(), knopf_link(), kasten_auf(), kasten_zu() in formular_lib; alle Knöpfe und Kästen der Seiten ohne team_* und der gemeinsamen Teile (Startseite, Newsletter-Auswahl, zweiter Faktor) kommen daraus. Die Art steht als Wort ('zweit klein', 'gefahr'), nicht als CSS-Klasse. Bildvergleich um eingelöste Links, Nachrück-Angebot und zweiten Login-Schritt erweitert"
   probleme:
-    - {problem: "Die Vorschau eines Mailings soll über der Mail „Von“, „An“ und Betreff zeigen. Seit der Farbänderung des Mail-Hintergrunds (2026-11-01) findet sie die Einfügestelle nicht, die Zeile fehlt", loesung: "Nicht nebenbei geändert, weil es sichtbar wäre; Entscheidung in O-59"}
+    - {problem: "Die Vorschau eines Mailings soll über der Mail „Von“, „An“ und Betreff zeigen. Seit der Farbänderung des Mail-Hintergrunds (2026-11-01) findet sie die Einfügestelle nicht, die Zeile fehlt", loesung: "Vom Admin entschieden (O-59): Zeile ist wieder da; mail_vorschau_html hängt an den Tags statt an der Farbe, ein Test prüft die Zeile"}
     - {problem: "Erster Bildvergleich mit Scheinabweichungen: Erstellungszeit in Excel, Einmal-Meldung in geteilter Sitzung, Ordnerpfad im Cron-Befehl", loesung: "Im Werkzeug ausgeglichen; Gegenprobe mit zwei absichtlich geänderten Farben schlägt an"}
+    - {problem: "Firefox-Lauf zu Teil 2: „Liste ansehen“ im Mailing leer. Nach schnellem Umstellen der Auswahl überschrieb eine verspätete Antwort die neuere (Fehler der App, älter als AP-27)", loesung: "mailings.js wertet nur die Antwort auf die neueste Auswahl aus; eigene Prüfung im Browser-Durchlauf, ohne die Korrektur rot"}
+    - {problem: "Firefox: „Vorschau folgt dem Tippen“ gelegentlich rot (schon in T-392), Titel laut Diagnose aber richtig", loesung: "Das Prüfskript liest direkt aus dem Dokument im iframe"}
     - {problem: "Schriftdateien in server/pdf/ und im Branding-Repo sind nicht bytegleich (Anton, IBM Plex Mono, Tajawal)", loesung: "Gleiche Versionen und gleiche Zeichenbreiten, nur anders exportiert (die App hat bei Anton und IBM Plex Mono einige Zeichen mehr); kein Handlungsbedarf vor AP-29"}
 
 - id: AP-26
@@ -1607,7 +1610,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
 - {id: O-56, thema: "Ziele des neuen Designs", frage: "Was stört am alten Design, was soll bleiben, gibt es Vorbilder? Bleibt es beim dunklen Modus? Bleiben Lila als Hauptakzent und Signalrot für Workshops (E-23)?", zustaendig: Admin, benoetigt_fuer: AP-28, status: "teilweise entschieden → E-96 (2): alles darf sich ändern (Admin 2026-12-23); Ziele und Vorbilder klärt die Sitzung im Branding-Repo"}
 - {id: O-57, thema: "Seiten für die Entwürfe", frage: "Vorschlag: Startseite mit Programm, Anmeldung, Meine Anmeldung, Team-Übersicht, Personen, Programm-Pflege. Passt die Auswahl?", zustaendig: Admin, benoetigt_fuer: AP-28, status: offen}
 - {id: O-58, thema: "Ort der zentralen Werte", frage: "CSS, Mails und PDF können nicht dieselbe Datei lesen. Vorschlag: eine Datei mit den Werten in PHP, aus der Mails und PDF lesen; site.css behält seine Tokens, ein Test in konventionen.php meldet jede Abweichung. Kein zusätzlicher Bauschritt bei der Auslieferung", zustaendig: Admin, benoetigt_fuer: AP-27, status: "entschieden (Admin 2026-12-23): wie vorgeschlagen → server/lib/gestaltung_lib.php"}
-- {id: O-59, thema: "Kopfzeile in der Vorschau eines Mailings", frage: "Die Zeile mit Von, An und Betreff über der Vorschau fehlt seit 2026-11-01 durch einen Fehler. Wieder einblenden (Vorschlag) oder ganz entfernen?", zustaendig: Admin, benoetigt_fuer: AP-27, status: offen}
+- {id: O-59, thema: "Kopfzeile in der Vorschau eines Mailings", frage: "Die Zeile mit Von, An und Betreff über der Vorschau fehlt seit 2026-11-01 durch einen Fehler. Wieder einblenden (Vorschlag) oder ganz entfernen?", zustaendig: Admin, benoetigt_fuer: AP-27, status: "entschieden (Admin 2026-12-23): wieder einblenden; umgesetzt mit Teil 2 von AP-27"}
 ```
 
 ## 8. Bekannte Risiken und Einschränkungen
@@ -1650,6 +1653,7 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-23 | AP-27 Teil 2: 27e umgesetzt, 27d für Knopf und Kasten. |
 | 2026-12-23 | AP-27 begonnen: 27a bis 27c umgesetzt, O-58 entschieden, O-59 neu. |
 | 2026-12-23 | AP-26 umgesetzt (Archiv in docs/designsystem/alt-plakat/). |
 | 2026-12-23 | E-96 (neues Design für die ganze Marke, Branding-Repo führend, Start zum Symposium) und K-11 neu; AP-28, AP-29, O-56 angepasst; Name des Branding-Repos berichtigt. |

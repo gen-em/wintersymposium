@@ -27,11 +27,11 @@ $gueltig = $f !== null && $f['konto']['rolle'] === 'teilnehmend' && in_array($f[
 seite_kopf('Weiter', ['nav' => false]);
 if (!$gueltig) {
     echo seiten_kopfzeile('Link abgelaufen', 'Konto', 'Dieser Link gilt nicht mehr: Er war schon benutzt oder ist abgelaufen.', true)
-        . '<p><a class="knopf" href="/konto/passwort-vergessen">Neuen Link anfordern</a></p></div>';
+        . '<p>' . knopf_link('/konto/passwort-vergessen', 'Neuen Link anfordern') . '</p></div>';
     seite_ende();
 }
 [$titel, $text, $knopf] = ['bestaetigen' => ['Adresse bestätigen', 'Ein Klick, dann legst du dein Passwort fest.', 'Bestätigen'],
     'passwort' => ['Neues Passwort', 'Weiter zum neuen Passwort. Der Link gilt nur einmal.', 'Weiter'],
     'email' => ['Neue Adresse bestätigen', 'Bestätige, dass dein Konto künftig diese Adresse nutzt.', 'Adresse bestätigen']][$f['link']['zweck']];
-echo seiten_kopfzeile($titel, 'Konto', $text, true) . aktion_knopf('/konto/link', 'einloesen', ['t' => $token], $knopf, 'knopf gruen') . '</div>';
+echo seiten_kopfzeile($titel, 'Konto', $text, true) . aktion_knopf('/konto/link', 'einloesen', ['t' => $token], $knopf, 'gruen') . '</div>';
 seite_fuss();

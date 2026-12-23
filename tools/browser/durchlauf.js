@@ -895,8 +895,28 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       // Mailings: Editor bedienen (Desktop)
       await p.setViewportSize({ width: 1440, height: 900 });
       await p.goto(basis + '/team/mailings?id=' + vor.mailing_entwurf);
+      // Schnell umgestellt: Die verspätete Antwort auf eine frühere Auswahl darf Zahl und Liste nicht überschreiben
+      const auswahlVorher = await p.inputValue('#auswahl');
+      const zahlVorher = await p.textContent('#rm-zahl');
+      const anders = (await p.locator('#auswahl option').evaluateAll(o => o.map(x => x.value))).filter(x => x !== auswahlVorher).pop();
+      let ersteAntwort = true; let spaetDa;
+      const spaet = new Promise(ok => { spaetDa = ok; });
+      await p.route('**/team/mailings/empfaenger*', async r => {
+        if (!ersteAntwort) return r.continue();
+        ersteAntwort = false;
+        await new Promise(ok => setTimeout(ok, 700));
+        await r.fulfill({ json: { ok: true, zahl: 987, namen: ['Veraltet'] } });
+        spaetDa();
+      });
+      await p.selectOption('#auswahl', anders);
+      await p.selectOption('#auswahl', auswahlVorher);
+      await spaet;
+      await p.waitForTimeout(200);
+      await p.unroute('**/team/mailings/empfaenger*');
+      notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Empfängerzahl gehört zur letzten Auswahl', await p.textContent('#rm-zahl') === zahlVorher && !(await p.textContent('#rm-liste')).includes('Veraltet'), await p.textContent('#rm-zahl'));
       notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Schreibfeld statt HTML-Feld', await p.isVisible('#rm-html-feld') && !await p.isVisible('#rm-html') && await p.isVisible(RM_LEISTE));
       const vorschau = p.frameLocator('iframe.ml-vorschau-frame');
+      notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Vorschau: Zeile mit Von, An und Betreff (O-59)', /^\s*Von: .+ · An: .+/.test(await vorschau.locator('body > div').first().textContent({ timeout: 5000 }).catch(() => '')) && await vorschau.locator('body > div strong').first().isVisible());
       notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Vorschau mit Name und Bild', (await vorschau.locator('body').textContent({ timeout: 5000 }).catch(() => '')).includes('Hallo Lea') && await vorschau.locator('img[alt=Lageplan]').evaluate(i => i.complete && i.naturalWidth > 0).catch(() => false));
       await p.click('#rm-html-feld p:last-child');
       await p.keyboard.press('End');
@@ -1166,7 +1186,9 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       // Diagnose 2026-12-03). Daher bis 30 s wiederholt lesen, bis der getippte Titel dasteht.
       let vorschauText = '';
       for (const bis = Date.now() + 30000; Date.now() < bis;) {
-        vorschauText = await vorschauH1().textContent({ timeout: 2000 }).catch(() => '');
+        // Direkt aus dem Dokument im iframe: Playwrights Rahmen-Bezug bleibt in Firefox nach mehrfachem Neuladen
+        // manchmal hängen und liefert nichts, obwohl der Titel dasteht (Diagnose 2026-12-23)
+        vorschauText = await p.evaluate(() => { const f = document.querySelector('iframe.vorschau-frame'); const h = f && f.contentDocument && f.contentDocument.querySelector('.held .titel'); return h ? h.textContent : ''; }).catch(() => '');
         if (vorschauText.trim() === 'Kurzer Testtitel') break;
         await p.waitForTimeout(300);
       }

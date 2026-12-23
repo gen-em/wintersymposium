@@ -48,7 +48,7 @@ echo fehler_html($fehler);
     <input type="text" name="email" value="<?= e($k['email']) ?>" autocomplete="username" hidden>
     <?= feld('passwort', 'Passwort (mindestens ' . PASSWORT_MIN_LAENGE . ' Zeichen)', ['typ' => 'passwort', 'pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['minlength' => PASSWORT_MIN_LAENGE, 'autocomplete' => 'new-password']]) ?>
     <?= feld('passwort2', 'Passwort wiederholen', ['typ' => 'passwort', 'pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['minlength' => PASSWORT_MIN_LAENGE, 'autocomplete' => 'new-password']]) ?>
-    <button type="submit" class="knopf">Passwort speichern</button>
+    <?= knopf('Passwort speichern') ?>
 </form>
 <?php
 echo '</div>';

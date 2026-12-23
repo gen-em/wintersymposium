@@ -39,7 +39,7 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
 <?= $muster('<div class="aktionen"><button class="knopf" type="button">Speichern</button><button class="knopf zweit" type="button">Abbrechen</button><button class="knopf gefahr" type="button">Löschen …</button><a class="knopf gruen" href="#knoepfe">Anmelden</a><button class="knopf gesperrt" type="button" disabled>Gesperrt</button></div>'
     . '<div class="aktionen abstand"><button class="knopf klein" type="button">Klein</button><button class="knopf zweit klein" type="button">Zweit klein</button><button class="knopf gefahr klein" type="button">Gefahr klein</button><a class="klein-link" href="#knoepfe">Klein-Link</a><button class="link-knopf" type="button">Link-Knopf</button></div>'
     . '<div class="aktionen abstand">' . aktion_knopf($ziel, 'beispiel', ['id' => 1], 'Aktion (aktion_knopf)') . '</div>',
-    '<button class="knopf [zweit|gefahr|gruen|gesperrt] [klein]">' . "\n" . 'aktion_knopf($ziel, \'aktion\', [\'id\' => 1], \'Text\', \'knopf zweit klein\')') ?>
+    "knopf('Speichern')   knopf('Löschen …', 'gefahr')   knopf_link('/ziel', 'Abbrechen', 'zweit')   // Art: '', zweit, gefahr, gruen, dazu klein\nknopf('Gesperrt', '', ['gesperrt' => true])   // \$opt: html, typ, klasse, attr, tag 'summary'\naktion_knopf(\$ziel, 'aktion', ['id' => 1], 'Text', 'zweit klein')   // auch klein-link, link-knopf") ?>
 
 <?= $abschnitt('felder', 'Felder', 'Ein Markup für alle Felder: Label, Element, Hilfe, Fehler; aria-describedby zeigt auf Hilfe und Fehler.') ?>
 <?= $muster('<form class="form" method="post" action="' . e($ziel) . '" novalidate>' . csrf_feld()
@@ -74,7 +74,7 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
     . '<div class="gefahrenzone"><p class="unterkopf">Gefahrenzone</p><p>Gestreifter Bereich für Löschen und Zurücksetzen.</p></div>'
     . '<div class="status-band"><span class="sticker">Angemeldet</span><span class="mono">Status-Band</span></div>'
     . '<div class="zettel"><p class="zettel-kopf">Notiz vom Team</p><p>Zettel auf Papier.</p></div></div>',
-    '<div class="kasten [akzent-kasten|gefahr-kasten]">   // Programm: start_abschnitt_kopf_html(…, true) – Zeile, Überschrift und Liste im Akzent-Kasten' . "\n" . '<div class="merke">, <div class="angebot">, <div class="ersetzt">,' . "\n" . '<div class="als-naechstes">, <div class="gefahrenzone">, <div class="status-band">, <div class="zettel">') ?>
+    'kasten_auf(\'\' | \'akzent\' | \'gefahr\', [\'tag\' => \'section\', \'klasse\' => …, \'attr\' => […]]) … kasten_zu(\'section\')   // Programm: start_abschnitt_kopf_html(…, true) – Zeile, Überschrift und Liste im Akzent-Kasten' . "\n" . '<div class="merke">, <div class="angebot">, <div class="ersetzt">,' . "\n" . '<div class="als-naechstes">, <div class="gefahrenzone">, <div class="status-band">, <div class="zettel">') ?>
 
 <?= $abschnitt('chips', 'Chips und Etiketten', 'chip() mit Ton; Status über VA_STATUS_CHIP, PLATZ_STATUS_CHIP, RM_STATUS_CHIP, ANM_STATUS_CHIP, BETRIEB_AMPEL_CHIP.') ?>
 <?= $muster('<p class="aktionen">' . chip('ok', 'ok') . chip('offen', 'offen') . chip('wl', 'wl') . chip('gesperrt', 'gesperrt') . chip('warnung', 'warnung') . chip('rolle', 'Rolle') . chip('rolle-leise', 'Rolle leise') . '</p>'

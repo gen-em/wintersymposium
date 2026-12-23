@@ -11,6 +11,7 @@
  *
  *   node tools/browser/bildvergleich.js <git-stand> [ausgabeordner]
  *   WS_SEITEN=team-konten,konto   nur Seiten, deren Name so beginnt
+ *   WS_BILDER=1                   auch Fotos ohne Abweichung ablegen (nur neuer Stand)
  *
  * Einrichtung wie beim Browser-Durchlauf, Testdatenbank über WS_TEST_DB_*
  * (wird geleert!). Endet mit Fehler, wenn etwas abweicht; im Ausgabeordner
@@ -52,9 +53,13 @@ function seitenliste(vor) {
   const liste = pfade => pfade.map(x => [name(x), x]);
   return {
     gast: [...liste(alle.oeffentlich), ['nicht-gefunden', '/gibt-es-nicht'], ['newsletter-verwalten', vor.nl_verwalten],
-      ['link-ungueltig', '/link?t=falsch'], ['konto-link-ungueltig', '/konto/link?t=falsch'], ['newsletter-bestaetigen-ungueltig', '/newsletter/bestaetigen?t=falsch']],
+      ['newsletter-abmelden', vor.nl_verwalten.replace('verwalten', 'abmelden')], ['newsletter-bestaetigen', vor.link_nl],
+      ['link', vor.wanda_links[0]], ['konto-link', vor.link_konto], ['einrichten', vor.link_team], ['link-ungueltig', '/link?t=falsch'], ['konto-link-ungueltig', '/konto/link?t=falsch'], ['newsletter-bestaetigen-ungueltig', '/newsletter/bestaetigen?t=falsch']],
     person: [['deine-anmeldung-lea', '/deine-anmeldung'], ['konto-lea', '/konto'], ['anmelden-lea', '/anmelden'],
       ...['workshops', 'essen', 'daten'].map(x => ['deine-anmeldung-' + x, '/deine-anmeldung?aendern=' + x])],
+    angebot: [['deine-anmeldung-angebot', '/deine-anmeldung']],
+    halb: [['einloggen-code', '/einloggen']],
+    einrichtung: [['einloggen-einrichtung', '/einloggen']],
     team: [...liste([...alle.team, ...alle.betreiber]),
       ['team-personen-person', '/team/personen?a=' + vor.lea_id], ['team-personen-neu', '/team/personen?neu=1'], ['team-personen-termin', '/team/personen?g=termin'],
       ['team-programm-neu', '/team/programm?neu=1'], ['team-programm-punkt', '/team/programm?id=' + vor.punkt_id], ['team-dozierende-person', '/team/dozierende?id=' + vor.dozent_id],
@@ -85,7 +90,10 @@ function aufklappen() {
     fs.copyFileSync(path.join(WURZEL, 'VERSION'), path.join(ALT, 'VERSION'));
     const vor = JSON.parse(php([path.join(WURZEL, 'tools/browser/vorbereiten.php'), TMP], ''));
     Object.assign(vor, JSON.parse(php(['-r', `require '${WURZEL}/server/bootstrap.php';
-      echo json_encode(['punkt_id' => (int)db_wert("SELECT MIN(id) FROM programmpunkt"), 'dozent_id' => (int)db_wert('SELECT MIN(id) FROM dozent')]);`], vor.config)));
+      echo json_encode(['punkt_id' => (int)db_wert("SELECT MIN(id) FROM programmpunkt"), 'dozent_id' => (int)db_wert('SELECT MIN(id) FROM dozent'),
+        'link_konto' => '/konto/link?t=' . konto_link_erzeugen((int)konto_per_email('${vor.lea.email}')['id'], 'passwort'),
+        'link_team' => '/einrichten?t=' . konto_link_erzeugen(${vor.admin_id}, 'einrichten'),
+        'link_nl' => '/newsletter/bestaetigen?t=' . nl_link_erzeugen((int)db_wert('SELECT MIN(id) FROM newsletter_person'), 'bestaetigen')]);`], vor.config)));
     php([path.join(WURZEL, 'server/cli/jobs.php')], vor.config);
     const wurzeln = { alt: ALT, neu: WURZEL };
 
@@ -124,7 +132,7 @@ function aufklappen() {
     browser = await pw.chromium.launch({ args: ['--lang=de-DE'], env: { ...process.env, LANG: 'de_DE.UTF-8', LANGUAGE: 'de_DE:de', LC_ALL: 'de_DE.UTF-8' } });
     const ctx = {};
     const OPT = { locale: 'de-DE', timezoneId: 'Europe/Berlin', reducedMotion: 'reduce' };
-    for (const wer of ['person', 'team']) ctx[wer] = await browser.newContext(OPT);
+    for (const wer of ['person', 'angebot', 'halb', 'einrichtung', 'team']) ctx[wer] = await browser.newContext(OPT);
     const einloggen = async (c, mail, passwort) => {
       const p = await c.newPage();
       await p.goto(basis.neu + '/einloggen');
@@ -140,6 +148,14 @@ function aufklappen() {
     await Promise.all([t.waitForNavigation(), t.click('form:has(input[value=einrichten]) button')]);
     await t.goto(basis.neu + '/team');
     await t.close();
+    // Zwischenzustände: Einmal-Link eingelöst (Nachrück-Angebot), zweiter Login-Schritt mit Code bzw. vor der Einrichtung
+    const ang = await ctx.angebot.newPage();
+    await ang.goto(basis.neu + vor.paula_links[0]);
+    await Promise.all([ang.waitForNavigation(), ang.click('form:has(input[value=einloesen]) button')]);
+    await ang.reload();
+    await ang.close();
+    await (await einloggen(ctx.halb, vor.betreiber, vor.passwort)).close();
+    await (await einloggen(ctx.einrichtung, vor.ada.email, vor.ada.passwort)).close();
 
     const aufnehmen = async (wer, adresse, groesse, s) => {
       // Gäste: je Foto eine eigene Sitzung, sonst verbraucht ein Stand die Einmal-Meldung des anderen
@@ -181,8 +197,9 @@ function aufklappen() {
         if (!anders.length) break;
       }
       verglichen += 2;
+      if (process.env.WS_BILDER) fs.writeFileSync(path.join(bilder, `${a.name}-${a.b}.png`), neu.zu);
       if (alt.status !== neu.status || alt.ziel !== neu.ziel) abweichungen.push(`${a.name} ${a.b}: Antwort ${alt.status} ${alt.ziel} → ${neu.status} ${neu.ziel}`);
-      if (a.wer !== 'gast' && neu.ziel.startsWith('/einloggen')) abweichungen.push(`${a.name}: nicht eingeloggt`);
+      if (['person', 'team'].includes(a.wer) && neu.ziel.startsWith('/einloggen')) abweichungen.push(`${a.name}: nicht eingeloggt`);
       if (neu.status >= 500) abweichungen.push(`${a.name}: HTTP ${neu.status}`);
       for (const z of anders) {
         const f = s => path.join(bilder, `${a.name}-${a.b}-${z}-${s}.png`);
