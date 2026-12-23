@@ -161,7 +161,7 @@ team_seite_kopf($konto, 'Einstellungen', '/team/einstellungen');
         <p><img class="einst-icon" src="/bild/<?= e($icon) ?>" alt="Icon der Veranstaltung" width="96" height="96"></p>
         <?php if (!$nurLesen): ?><?= aktion_knopf('/team/einstellungen#icon', 'icon_weg', [], 'Icon entfernen', 'klein-link') ?><?php endif; ?>
         <?php else: ?>
-        <p class="meta klein">Kein eigenes Icon: Links oben steht das Logo, im Browser-Tab das Allgäu-Akut-Zeichen.</p>
+        <p class="meta klein">Kein eigenes Icon: Links oben steht das Logo, im Browser-Tab das <?= str_replace(' ', '-', MARKE_NAME) ?>-Zeichen.</p>
         <?php endif; ?>
         <?php if (!$nurLesen): ?>
         <form class="formular" method="post" action="/team/einstellungen#icon" enctype="multipart/form-data"><?= csrf_feld() . versteckt_html(['aktion' => 'icon']) ?>

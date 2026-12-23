@@ -548,7 +548,7 @@ function mail_testen(string $an, ?int $durch = null): ?string
 
 function mail_gruss(bool $allgemein = false): string
 {
-    return "\n\nBis bald\nDein Team " . ($allgemein ? 'von ' . reihe_name() : 'vom ' . va_kurz()) . "\nALLGÄU AKUT – Fortbildung Notfallmedizin\n" . url('/');
+    return "\n\nBis bald\nDein Team " . ($allgemein ? 'von ' . reihe_name() : 'vom ' . va_kurz()) . "\n" . MARKE_ZEILE . "\n" . url('/');
 }
 
 /**
@@ -559,7 +559,7 @@ function mail_gruss(bool $allgemein = false): string
 function reihe_name(): string
 {
     $n = trim((string)(einstellung('reihe_name') ?? ''));
-    return $n !== '' ? $n : 'Allgäu Akut';
+    return $n !== '' ? $n : MARKE_NAME;
 }
 
 /** Vorlagen, die für alle Veranstaltungen gelten (E-67): Absender, Betreff, Kicker und Gruß mit dem Namen der Reihe. */

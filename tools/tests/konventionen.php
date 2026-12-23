@@ -195,6 +195,7 @@ function konv_klassen_im_code(string $wurzel): array
  * je Lib. Neue Präfixe nur mit Eintrag hier und im Konzept.
  */
 const KONV_PRAEFIXE = [
+    'gestaltung_lib' => ['farbe'],
     'anmeldung_lib' => ['anm'],
     'audit_lib' => ['audit'],
     'betrieb_lib' => ['betrieb'],
@@ -248,6 +249,52 @@ const KONV_PRAEFIX_GETEILT = [
     'seiten' => 'html_lib (seiten_name) und formular_lib (seiten_kopfzeile)',
     'mail' => 'mail_lib (Warteschlange, Versand) und mail_html_lib (HTML-Fassung) – ein Teilsystem in zwei Dateien',
 ];
+
+/** AP-27: feste Farben oder die Marke außerhalb von gestaltung_lib, mit Grund. Schlüssel: Dateiname. */
+const KONV_GESTALTUNG_ERLAUBT = [
+    'migration_lib.php' => 'alte Migrationen bleiben unverändert',
+    'team_mailings_vorschau.php' => 'Kopfzeile „Von/An“ erscheint seit einer Farbänderung nicht mehr; Entscheidung des Admins offen (O-59)',
+];
+
+/** AP-27: Farben und Marke nur in gestaltung_lib; gemeinsame Farben wie in site.css. */
+function konv_gestaltung(string $wurzel, string $css): void
+{
+    require_once "$wurzel/server/lib/gestaltung_lib.php";
+    preg_match('/:root\s*\{(.*?)\n\}/s', $css, $m);
+    preg_match_all('/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/', $m[1] ?? '', $t);
+    $token = array_combine($t[1], array_map('strtoupper', $t[2]));
+    $ab = [];
+    foreach (FARBEN as $name => $wert) {
+        if (($token[$name] ?? null) !== $wert) {
+            $ab[] = "$name: gestaltung_lib $wert, site.css " . ($token[$name] ?? 'fehlt');
+        }
+    }
+    foreach (FARBEN_PAPIER as $name => $wert) {
+        if (isset($token[$name]) || isset(FARBEN[$name])) {
+            $ab[] = "$name gibt es auch in site.css: gehört in FARBEN";
+        }
+    }
+    konv_melden($ab, 'AP-27: Farben in gestaltung_lib wie in site.css (' . count(FARBEN) . ' gemeinsame)');
+
+    $fest = [];
+    foreach (array_merge(glob("$wurzel/server/seiten/*.php") ?: [], glob("$wurzel/server/lib/*.php") ?: []) as $p) {
+        $datei = basename($p);
+        if ($datei === 'gestaltung_lib.php' || isset(KONV_GESTALTUNG_ERLAUBT[$datei])) {
+            continue;
+        }
+        // Ohne Kommentare; Zeilennummern bleiben erhalten
+        $code = '';
+        foreach (token_get_all((string)file_get_contents($p)) as $tok) {
+            $code .= is_array($tok) ? (in_array($tok[0], [T_COMMENT, T_DOC_COMMENT], true) ? str_repeat("\n", substr_count($tok[1], "\n")) : $tok[1]) : $tok;
+        }
+        foreach (explode("\n", $code) as $i => $zeile) {
+            if (preg_match('/(?<!&)#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?=[;"\'\s])|Set(?:Text|Fill|Draw)Color\(\s*\d|allgäu[ -]akut|ALLGAEU-AKUT/iu', $zeile)) {
+                $fest[] = "$datei:" . ($i + 1);
+            }
+        }
+    }
+    konv_melden($fest, 'AP-27: Farben und Marke nur in gestaltung_lib (' . count(KONV_GESTALTUNG_ERLAUBT) . ' Ausnahmen)');
+}
 
 function konventionen_pruefen(string $wurzel): void
 {
@@ -313,6 +360,7 @@ function konventionen_pruefen(string $wurzel): void
 
     // Unterpunkt 5 (V-29): jede Klasse in site.css kommt in PHP/JS vor und umgekehrt
     $css = (string)preg_replace('~/\*.*?\*/~s', '', (string)file_get_contents("$wurzel/server/public/assets/site.css"));
+    konv_gestaltung($wurzel, $css);
     $selektoren = (string)preg_replace(['/\{[^{}]*\}/', '/url\([^)]*\)/'], ['{}', ''], $css);
     preg_match_all('/\.([a-z][a-z0-9-]*)/', (string)preg_replace('/\d*\.\d+/', '', $selektoren), $m);
     $cssKlassen = array_unique($m[1]);

@@ -2,6 +2,20 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.4] – 2026-12-23
+
+Vorbereitung auf das neue Design (AP-27, Teil 1): Farben, Name und Logo der Marke stehen an einer Stelle. Keine sichtbare Änderung.
+
+### Neu
+
+- **`server/lib/gestaltung_lib.php`:** Name, Unterzeile und Logos der Marke sowie alle Farben für Mails, PDF, Excel und die Browserleiste (O-58).
+- **`tools/browser/bildvergleich.js`** vergleicht alle Seiten, Mails, PDFs und Excel-Listen mit einem früheren Stand und meldet jede Abweichung.
+- **Tests:** Farben in `gestaltung_lib.php` und `site.css` müssen übereinstimmen; feste Farben und der Name der Marke außerhalb von `gestaltung_lib.php` werden gemeldet.
+
+### Geändert
+
+- Seitenkopf, Fuß, Linkvorschau, Mails, Mailings, Exporte, Teilnahmebescheinigung und Hilfetexte nehmen Farben, Name und Logo aus dieser Datei.
+
 ## [1.8.3] – 2026-12-23
 
 Altes Design archiviert (AP-26), keine Änderung an der Anwendung.

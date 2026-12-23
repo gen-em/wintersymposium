@@ -13,12 +13,9 @@ declare(strict_types=1);
  * Namen, Inhalte oder die angefragte Adresse (die einen Link-Schlüssel tragen kann).
  */
 
-/** Standard-Vorschaubild (1200 × 630, lila Bildzeichen auf Nachtblau); ?v= bei jeder Änderung hochzählen. */
-const VORSCHAU_BILD = '/assets/logo/vorschau.png?v=1';
+/** Maße des Standard-Vorschaubilds (MARKE_BILD_VORSCHAU). */
 const VORSCHAU_BREITE = 1200;
 const VORSCHAU_HOEHE = 630;
-/** Unterzeile der Dachmarke (wie im Fuß der Seiten). */
-const VORSCHAU_UNTERZEILE = 'Fortbildung Notfallmedizin';
 /** Öffentliche Pfade für robots.txt und sitemap.xml (E-76 (3)); Startseiten der Veranstaltungen kommen dazu. */
 const VORSCHAU_OEFFENTLICH = ['/', '/anmelden', '/newsletter', '/impressum', '/datenschutz'];
 /** Nie aufnehmen: Team-Bereich, Konto, Einmal-Links, Login und Technik. */
@@ -43,8 +40,8 @@ function vorschau_angaben(string $art, array $opt = []): array
         // Keine Seiteninhalte nach außen: nur die Marke
         $titel = $marke;
     }
-    $beschreibung = $art === 'allgemein' ? $marke . ' – ' . VORSCHAU_UNTERZEILE
-        : (string)($opt['beschreibung'] ?? ($va ? vorschau_va_beschreibung() : $marke . ' – ' . VORSCHAU_UNTERZEILE . '. Fortbildungen für Ärztinnen, Ärzte und Rettungsdienst.'));
+    $beschreibung = $art === 'allgemein' ? $marke . ' – ' . MARKE_UNTERZEILE
+        : (string)($opt['beschreibung'] ?? ($va ? vorschau_va_beschreibung() : $marke . ' – ' . MARKE_UNTERZEILE . '. Fortbildungen für Ärztinnen, Ärzte und Rettungsdienst.'));
     return [
         'titel' => $titel,
         'beschreibung' => $beschreibung,
@@ -60,9 +57,9 @@ function vorschau_angaben(string $art, array $opt = []): array
 function vorschau_marke(): string
 {
     try {
-        return installiert() ? reihe_name() : 'Allgäu Akut';
+        return installiert() ? reihe_name() : MARKE_NAME;
     } catch (Throwable) {
-        return 'Allgäu Akut';
+        return MARKE_NAME;
     }
 }
 
@@ -98,7 +95,7 @@ function vorschau_va_beschreibung(): string
     if (va('veranstaltung_ort') !== '') {
         $teile[] = va('veranstaltung_ort');
     }
-    $teile[] = VORSCHAU_UNTERZEILE;
+    $teile[] = MARKE_UNTERZEILE;
     if (va_an('mit_cme') && va('cme_anzeige') !== '') {
         $teile[] = 'CME: ' . va('cme_anzeige');
     }
@@ -125,7 +122,7 @@ function vorschau_kanonisch(): string
 function vorschau_bild_url(bool $veranstaltung): string
 {
     $eigen = $veranstaltung && vorschau_va_da() ? va_icon_datei('vorschau') : null;
-    return url($eigen !== null ? '/bild/' . $eigen : VORSCHAU_BILD);
+    return url($eigen !== null ? '/bild/' . $eigen : MARKE_BILD_VORSCHAU);
 }
 
 /** Meta-Angaben für den Seitenkopf (nach <title>). */

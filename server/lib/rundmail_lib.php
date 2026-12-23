@@ -277,7 +277,7 @@ function rm_knoten(DOMNode $n, string $modus, array $k): string
                 return trim($innen) . "\n\n";
             }
             if ($modus === 'mail') {
-                $stil = ['p' => 'margin:0 0 16px;', 'h2' => 'margin:8px 0 12px;font-size:22px;line-height:1.25;color:#001E3A;', 'h3' => 'margin:8px 0 8px;font-size:18px;line-height:1.3;color:#001E3A;'][$tag];
+                $stil = ['p' => 'margin:0 0 16px;', 'h2' => 'margin:8px 0 12px;font-size:22px;line-height:1.25;color:' . farbe('nachtblau') . ';', 'h3' => 'margin:8px 0 8px;font-size:18px;line-height:1.3;color:' . farbe('nachtblau') . ';'][$tag];
                 return '<' . $tag . ' style="' . $stil . '">' . $innen . '</' . $tag . '>';
             }
             return '<' . $tag . '>' . $innen . '</' . $tag . '>';
@@ -311,8 +311,8 @@ function rm_knoten(DOMNode $n, string $modus, array $k): string
                 return trim($innen) . ': ' . $ziel . ($knopf ? "\n" : '');
             }
             $stil = $knopf
-                ? 'display:inline-block;background:' . MAIL_LILA . ';color:' . MAIL_NAVY . ';padding:13px 26px;border-radius:999px;text-decoration:none;font-weight:bold;'
-                : 'color:#6B3FD1;text-decoration:underline;';
+                ? 'display:inline-block;background:' . farbe('lila') . ';color:' . farbe('nachtblau') . ';padding:13px 26px;border-radius:999px;text-decoration:none;font-weight:bold;'
+                : 'color:' . farbe('mail-lila') . ';text-decoration:underline;';
             return '<a href="' . e($ziel) . '" style="' . $stil . '">' . $innen . '</a>';
         case 'img':
             $id = rm_bild_id($n->getAttribute('src'));
@@ -403,10 +403,10 @@ function rm_zusammensetzen(array $rm, array $werte, string $bildArt, string $dom
     $fuss = $nl === null ? 'Du bekommst diese Mail, weil du zum ' . va_kurz() . ' angemeldet bist.' : 'Du bekommst diese Mail, weil du den Newsletter „' . $nl['listen'] . '“ abonniert hast.';
     $text .= "\n\n-- \n" . $fuss . ($nl !== null ? "\nAbmelden oder Listen ändern: " . $nl['url'] : '') . "\nImpressum: " . url('/impressum') . "\nDatenschutz: " . url('/datenschutz') . "\n";
     // Rahmen wie alle Mails (O-40, Variante A); Fuß mit Grund, Abmelden, Impressum und Datenschutz
-    $fussHtml = mail_fuss_html(e($fuss) . ($nl !== null ? '<br><a href="' . e($nl['url']) . '" style="color:#B9C6D3;text-decoration:underline;">Abmelden oder Listen ändern</a>' : ''));
+    $fussHtml = mail_fuss_html(e($fuss) . ($nl !== null ? '<br><a href="' . e($nl['url']) . '" style="color:' . farbe('mail-fuss') . ';text-decoration:underline;">Abmelden oder Listen ändern</a>' : ''));
     $html = mail_rahmen($betreff, $nl === null ? mail_kicker() : mail_kicker('newsletter'), $betreff, $inhalt, $fussHtml);
     if ($bildArt === 'url') {
-        $html = mail_logo_einsetzen($html, '/' . MAIL_LOGO_DATEI);
+        $html = mail_logo_einsetzen($html, '/' . MARKE_LOGO_MAIL);
     }
     return ['betreff' => $betreff, 'html' => $html, 'text' => $text, 'bilder' => $bilder];
 }

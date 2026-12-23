@@ -210,17 +210,17 @@ function zertifikat_pdf(array $d): string
     $pdf->SetAutoPageBreak(false);
     $pdf->SetMargins(17, 14, 17);
     $pdf->AddPage();
-    $f = PDF_FARBEN;
+    $f = array_map(farbe_rgb(...), PDF_FARBEN);
     $links = 17.0;
     $breite = 176.0;
 
     // Grund: Papier hell (blue-50)
-    $pdf->SetFillColor(246, 248, 250);
+    $pdf->SetFillColor(...farbe_rgb('papier'));
     $pdf->Rect(0, 0, 210, 297, 'F');
 
     // Kopf: Logo, Name der Veranstaltung, Badge „3. Auflage · 2027“
     // Nur die Bildmarke (Admin 2026-10-30); die Datei hat eine Schutzzone von 7 % rundum
-    $pdf->Image(export_pdf_ordner() . '/ALLGAEU-AKUT_Bildzeichen_lila.png', $links - 1.35, 12.5, 19.0);
+    $pdf->Image(export_pdf_ordner() . '/' . MARKE_ZEICHEN_PDF, $links - 1.35, 12.5, 19.0);
     // Name der Veranstaltung groß über die ganze Breite neben der Bildmarke (Admin 2026-10-30)
     $name = mb_strtoupper(tn_name());
     $nb = $links + $breite - 38.5;
@@ -242,11 +242,11 @@ function zertifikat_pdf(array $d): string
     $bx = $links + $breite - $bw;
     $by = 31.0;
     $pdf->drehen(-3, $bx + $bw / 2, $by + 4.6);
-    $pdf->SetFillColor(181, 189, 0);
+    $pdf->SetFillColor(...farbe_rgb('gruen'));
     $pdf->Rect($bx + 1.6, $by + 1.6, $bw, 9.2, 'F');
     $pdf->SetFillColor(...$f['text']);
     $pdf->Rect($bx, $by, $bw, 9.2, 'F');
-    $pdf->SetTextColor(255, 255, 255);
+    $pdf->SetTextColor(...farbe_rgb('weiss'));
     $pdf->SetXY($bx, $by + 0.2);
     $pdf->Cell($bw, 9, $badge, 0, 0, 'C');
     $pdf->drehen_ende();
@@ -290,7 +290,7 @@ function zertifikat_pdf(array $d): string
     }
     $zh = 8.5 + 4.5 + 13.0 + ($d['efn'] !== '' ? 6.0 : 0) + 4.8 + array_sum($hoehen) + 2.6 * max(0, count($zeilen) - 1) + 7.5;
     $pdf->drehen(0.8, $links + $breite / 2, $zy + $zh / 2);
-    $pdf->SetFillColor(255, 255, 255);
+    $pdf->SetFillColor(...farbe_rgb('weiss'));
     $pdf->SetDrawColor(...$f['linie']);
     $pdf->SetLineWidth(0.26);
     $pdf->Rect($links, $zy, $breite, $zh, 'DF');
@@ -319,7 +319,7 @@ function zertifikat_pdf(array $d): string
     }
     $y += 4.8;
     foreach ($zeilen as $i => $z) {
-        $pdf->SetDrawColor(142, 108, 206);
+        $pdf->SetDrawColor(...farbe_rgb('lila-500'));
         $pdf->SetLineWidth(0.8);
         $pdf->linienzug([[$links + 9.0, $y + 2.9], [$links + 10.4, $y + 4.3], [$links + 12.8, $y + 1.5]]);
         $pdf->SetFont('mono', '', 9.75);
@@ -341,7 +341,7 @@ function zertifikat_pdf(array $d): string
     $pdf->drehen_ende();
     // Klebeband (Grün, 85 % auf Papier gemischt)
     $pdf->drehen(4, $links + 10.6 + 15.9, $zy);
-    $pdf->SetFillColor(191, 198, 38);
+    $pdf->SetFillColor(...farbe_rgb('klebeband'));
     $pdf->Rect($links + 10.6, $zy - 3.7, 31.8, 7.4, 'F');
     $pdf->drehen_ende();
 
@@ -410,7 +410,7 @@ function zertifikat_pdf(array $d): string
     $kammerHinweis = $punkte !== '' && $kammer !== '' ? '¹ anerkannt durch die ' . $kammer : '';
     $domain = (string)parse_url(url('/'), PHP_URL_HOST);
     $pdf->SetFont('mono', '', 8.25);
-    $pdf->SetTextColor(107, 112, 0);
+    $pdf->SetTextColor(...farbe_rgb('gruen-600'));
     $links_text = implode(' · ', array_filter([$kammerHinweis, 'Teilnahme vom Team erfasst', 'Nr. ' . $d['nr']]));
     if ($kammerHinweis !== '' && $pdf->GetStringWidth($links_text) + $pdf->GetStringWidth($domain) + 6 > $breite) {
         $pdf->SetXY($links, 276.5);
@@ -461,7 +461,7 @@ function code128_module(string $text): ?array
 function code128_zeichnen(tFPDF $pdf, string $text, float $x, float $y, float $modul, float $hoehe): float
 {
     $module = code128_module($text) ?? [];
-    $pdf->SetFillColor(0, 0, 0);
+    $pdf->SetFillColor(...farbe_rgb('schwarz'));
     $pos = $x;
     foreach ($module as $i => $b) {
         if ($i % 2 === 0) {
@@ -491,8 +491,8 @@ function unterschriftenliste_pdf(bool $nurAerzte, string $sortierung): string
     $zeile = $nurAerzte ? 15.0 : 11.0;
     $kopf = function () use ($pdf, $sp): void {
         $pdf->SetFont('antonio', 'B', 8);
-        $pdf->SetFillColor(...PDF_FARBEN['text']);
-        $pdf->SetTextColor(255, 255, 255);
+        $pdf->SetFillColor(...farbe_rgb(PDF_FARBEN['text']));
+        $pdf->SetTextColor(...farbe_rgb('weiss'));
         $pdf->SetX(16);
         foreach ($sp as [$t, $w]) {
             $pdf->Cell($w, 7, $t, 0, 0, 'L', true);
@@ -506,7 +506,7 @@ function unterschriftenliste_pdf(bool $nurAerzte, string $sortierung): string
     $kopf();
     if ($liste === []) {
         $pdf->SetFont('tajawal', '', 9.5);
-        $pdf->SetTextColor(...PDF_FARBEN['meta']);
+        $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
         $pdf->Cell(0, 8, 'Niemand eingetragen.', 0, 1);
     }
     foreach ($liste as $n => $e) {
@@ -517,7 +517,7 @@ function unterschriftenliste_pdf(bool $nurAerzte, string $sortierung): string
         }
         $y = $pdf->GetY();
         $a = $e['anm'];
-        $pdf->SetTextColor(...PDF_FARBEN['text']);
+        $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['text']));
         $pdf->SetX(16);
         $pdf->SetFont('mono', '', 9);
         $pdf->Cell($sp[0][1], $zeile, (string)($n + 1), 0, 0);
@@ -533,21 +533,21 @@ function unterschriftenliste_pdf(bool $nurAerzte, string $sortierung): string
                 $pdf->SetXY($x + 1.5, $y + 10.1);
                 $pdf->Cell($sp[3][1] - 3, 3.6, efn_text($a['efn']), 0, 0, 'L');
             } else {
-                $pdf->SetDrawColor(...PDF_FARBEN['linie']);
+                $pdf->SetDrawColor(...farbe_rgb(PDF_FARBEN['linie']));
                 $pdf->SetLineWidth(0.3);
                 $pdf->Rect($x + 1.5, $y + 1.5, $sp[3][1] - 4, $zeile - 3, 'D');
                 $pdf->SetFont('tajawal', '', 7.5);
-                $pdf->SetTextColor(...PDF_FARBEN['meta']);
+                $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
                 $pdf->SetXY($x + 3, $y + 2.2);
                 $pdf->Cell($sp[3][1] - 6, 4, 'EFN-Etikett hier aufkleben', 0, 0);
             }
             $pdf->SetXY($x + $sp[3][1], $y);
         } else {
             $pdf->SetFont('tajawal', '', 9.5);
-            $pdf->SetTextColor(...PDF_FARBEN['meta']);
+            $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
             $pdf->Cell($sp[3][1], $zeile, zertifikat_kuerzen($pdf, $a['berufsgruppe'] === 'Sonstige' && $a['beruf_sonstige'] !== '' ? $a['beruf_sonstige'] : $a['berufsgruppe'], $sp[3][1] - 2), 0, 0);
         }
-        $pdf->SetDrawColor(...PDF_FARBEN['linie']);
+        $pdf->SetDrawColor(...farbe_rgb(PDF_FARBEN['linie']));
         $pdf->SetLineWidth(0.26);
         $pdf->Line(16, $y + $zeile, 194, $y + $zeile);
         $pdf->SetXY(16, $y + $zeile);

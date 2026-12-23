@@ -170,7 +170,7 @@ if (is_array($link)): ?>
                     <form method="post" action="/team/konten" class="formular">
                         <?= csrf_feld() ?><input type="hidden" name="id" value="<?= $kid ?>"><input type="hidden" name="aktion" value="veranstaltungen">
                         <?= feld_va_rechte('rechte-' . $kid, $erlaubt === null ? ['alle' => true] : ['alle' => false, 'reihen' => va_erlaubte_reihen($k) ?? [], 'va' => va_rechte_direkt($kid)], null, ['behalten' => va_rechte_abgeschlossen($kid)]) ?>
-                        <p class="hilfe">Sieht dann im Wechsler, in allen Listen und im Protokoll nur diese Veranstaltungen. Mit einer Reihe verschickt die Person auch deren Newsletter; „Allgäu Akut“ bleibt bei den BetreiberInnen.</p>
+                        <p class="hilfe">Sieht dann im Wechsler, in allen Listen und im Protokoll nur diese Veranstaltungen. Mit einer Reihe verschickt die Person auch deren Newsletter; „<?= MARKE_NAME ?>“ bleibt bei den BetreiberInnen.</p>
                         <button class="knopf" type="submit">Speichern</button>
                     </form>
                 </details>
