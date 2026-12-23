@@ -255,6 +255,36 @@ const KONV_GESTALTUNG_ERLAUBT = [
     'migration_lib.php' => 'alte Migrationen bleiben unverändert',
 ];
 
+/** Direkt geschriebene Bausteine mit Grund: 'datei' => ['Fundstelle' => 'Grund'] (27g). */
+const KONV_BAUSTEINE_ERLAUBT = [
+    'inhalt_lib.php' => ['class="knopf' => 'bereinigt die Klasse aus dem Editor, erzeugt keinen Knopf der Seite'],
+    'rundmail_lib.php' => ['class="knopf' => 'wie inhalt_lib, für den Text eines Mailings'],
+    'mail_html_lib.php' => ['<table' => 'Mails brauchen Tabellen als Gerüst'],
+    'team_programm.php' => ['<table' => 'Eingaberaster der Termine (table.pg-termine), keine Anzeige-Tabelle'],
+];
+
+/**
+ * AP-27 (27g): Knopf, Kasten, Tabelle, Chip und Kachel nur über formular_lib,
+ * keine eigenen Angaben per style="…" in Seiten. $texte: [datei => [[zeile, text]]].
+ */
+function konv_bausteine(array $texte): array
+{
+    $funde = [];
+    foreach ($texte as $datei => $stuecke) {
+        $name = basename($datei);
+        if (!str_starts_with($datei, 'server/seiten/') && !str_starts_with($datei, 'server/lib/') || $name === 'formular_lib.php') {
+            continue;
+        }
+        $muster = '/class=\\\\?["\'](?:[^"\'<>]*\s)?(?:knopf|kasten|tabelle-wrap|chip|kachel)(?=[\s"\'\\\\]|$)|<table\b' . (str_starts_with($datei, 'server/seiten/') ? '|\sstyle=\\\\?["\']' : '') . '/';
+        foreach (konv_suchen([$datei => $stuecke], $muster) as $f) {
+            if (!isset(KONV_BAUSTEINE_ERLAUBT[$name][trim(explode(': ', $f, 2)[1])])) {
+                $funde[] = $f;
+            }
+        }
+    }
+    return $funde;
+}
+
 /** AP-27: Farben und Marke nur in gestaltung_lib; gemeinsame Farben wie in site.css. */
 function konv_gestaltung(string $wurzel, string $css): void
 {
@@ -360,6 +390,21 @@ function konventionen_pruefen(string $wurzel): void
     // Unterpunkt 5 (V-29): jede Klasse in site.css kommt in PHP/JS vor und umgekehrt
     $css = (string)preg_replace('~/\*.*?\*/~s', '', (string)file_get_contents("$wurzel/server/public/assets/site.css"));
     konv_gestaltung($wurzel, $css);
+    konv_melden(konv_bausteine($alle), 'AP-27: Knopf, Kasten, Tabelle, Chip, Kachel nur über formular_lib (' . array_sum(array_map('count', KONV_BAUSTEINE_ERLAUBT)) . ' Ausnahmen)');
+    $veraltet = [];
+    foreach (KONV_BAUSTEINE_ERLAUBT as $datei => $stellen) {
+        $code = (string)@file_get_contents(($p = "$wurzel/server/lib/$datei") && is_file($p) ? $p : "$wurzel/server/seiten/$datei");
+        foreach (array_keys($stellen) as $stelle) {
+            if (!str_contains($code, $stelle)) {
+                $veraltet[] = "$datei: $stelle";
+            }
+        }
+    }
+    konv_melden($veraltet, 'AP-27: Ausnahmen der Bausteine ohne veraltete Einträge');
+    $falsch = ['<a class="knopf zweit" href="/">', '<div class="kasten', '<section class="x kasten">', '<span class=\\"chip ok\\">', '<table class="t">', '<p style="color:red">'];
+    $richtig = ['<div class="knopf-reihe kasten-x">', '<p class="kacheln">', 'tabelle', '<span class="chipleiste">'];
+    pruefe(count(konv_bausteine(['server/seiten/x.php' => array_map(fn($t) => [1, $t], $falsch)])) === count($falsch)
+        && konv_bausteine(['server/seiten/x.php' => array_map(fn($t) => [1, $t], $richtig)]) === [], 'AP-27: Baustein-Test erkennt eigene Knöpfe, Kästen, Tabellen und style');
     $selektoren = (string)preg_replace(['/\{[^{}]*\}/', '/url\([^)]*\)/'], ['{}', ''], $css);
     preg_match_all('/\.([a-z][a-z0-9-]*)/', (string)preg_replace('/\d*\.\d+/', '', $selektoren), $m);
     $cssKlassen = array_unique($m[1]);

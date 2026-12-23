@@ -429,10 +429,10 @@ const RM_STATUS_CHIP = ['entwurf' => 'offen', 'geplant' => 'offen', 'versand' =>
 const ANM_STATUS_CHIP = ['bestaetigt' => 'ok', 'unbestaetigt' => 'offen'];
 const BETRIEB_AMPEL_CHIP = ['ok' => 'ok', 'warnung' => 'warnung', 'fehler' => 'wl'];
 
-/** Chip (Etikett) mit Ton: ok, offen, wl, gesperrt, warnung. */
-function chip(string $ton, string $text): string
+/** Chip (Etikett) mit Ton: ok, offen, wl, gesperrt, warnung, rolle, rolle-leise; $titel als title-Attribut. */
+function chip(string $ton, string $text, string $titel = ''): string
 {
-    return '<span class="chip ' . e($ton) . '">' . e($text) . '</span>';
+    return '<span' . attr_html(['class' => 'chip ' . $ton, 'title' => $titel !== '' ? $titel : null]) . '>' . e($text) . '</span>';
 }
 
 /** Ein Filter als Knopf: gefüllt, wenn er gilt ($an), sonst Ring; $zahl dahinter in Mono. */

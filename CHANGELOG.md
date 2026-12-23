@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.7] – 2026-12-23
+
+Vorbereitung auf das neue Design (AP-27, Teil 4, Abschluss): Ein Test hält die Bausteine zentral. Keine sichtbare Änderung.
+
+### Neu
+
+- **Test in `konventionen.php`:** meldet Knöpfe, Kästen, Tabellen, Chips, Kacheln und `style="…"`, die eine Seite direkt schreibt statt über `formular_lib.php`; Ausnahmen stehen mit Grund in der Liste.
+- `chip()` nimmt einen Titel, der beim Zeigen erscheint.
+
+### Geändert
+
+- Die letzten direkt geschriebenen Chips und die Kacheln der Newsletter-Seite kommen aus `chip()` und `kachel()`.
+
 ## [1.8.6] – 2026-12-23
 
 Vorbereitung auf das neue Design (AP-27, Teil 3): Knöpfe, Kästen, Filter und Tabellen des Team-Bereichs kommen aus gemeinsamen Bausteinen. Keine sichtbare Änderung, nur das Komponentenblatt zeigt die neuen Aufrufe.

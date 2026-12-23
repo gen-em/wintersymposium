@@ -285,7 +285,7 @@ function team_veranstaltung_wechsler(array $konto, string $aktiv): string
     if (!va_tabellen_da() || ($v = va_zeile()) === null) {
         return '';
     }
-    $chip = fn(string $st) => '<span class="chip ' . (['aktuell' => 'ok', 'entwurf' => 'offen', 'abgeschlossen' => 'gesperrt'][$st] ?? 'offen') . '">' . e(VA_STATUS[$st]) . '</span>';
+    $chip = fn(string $st) => chip(VA_STATUS_CHIP[$st] ?? 'offen', VA_STATUS[$st]);
     $liste = '';
     $gewaehltName = '';
     foreach (va_alle_fuer($konto) as $x) {
