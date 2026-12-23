@@ -59,7 +59,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-92 | Adresse des Orts getrennt vom angezeigten Ort (ohne AP) | 1.7.0 auf Staging und Produktion geprüft | lokal T-385; Browser Stufe 2 T-386; Staging und Produktion T-387 | – |
 | E-93 | Programm auf der Startseite im Kasten (ohne AP) | umgesetzt (1.7.2), lokal geprüft | lokal T-388; Browser Stufe 2 T-389 | Staging und Produktion T-390 (Claude nach Merge bzw. Release) |
 | E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | voller WebKit-Lauf mit berichtigtem Skript (T-392, beim nächsten Stufe-3-Lauf) |
-| AP-26 bis AP-29 | Neues Designsystem, altes Design als Archiv (E-95) | geplant | Konzept: T-394 | T-395; Prüfungen je AP kommen mit der Umsetzung dazu |
+| AP-26 bis AP-29 | Neues Designsystem, altes Design als Archiv (E-95) | geplant | Konzept: T-394; Tag: T-395 | Prüfungen je AP kommen mit der Umsetzung dazu |
 
 ## Wie geprüft wird
 
@@ -1385,7 +1385,8 @@ Nichts.
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
 | T-394 | 2026-12-23 | claude-dev | bestanden | Alle YAML-Blöcke lesbar, keine doppelten IDs; `php tools/tests/lauf.php` ohne Datenbank → **117 ok, 0 Fehler** | Datenbank- und HTTP-Tests laufen im Prüf-Workflow des PR; Browser-Durchlauf entfällt (nur Doku) |
+| T-395 | 2026-12-23 | claude-dev | bestanden | `git ls-remote --tags origin` → `design-alt-plakat` zeigt auf `7242099`; kein Lauf der Auslieferung durch den Tag; neuestes Release weiterhin v1.8.0 | Vom Admin gesetzt, Push aus der Cloud-Umgebung war abgelehnt |
 
 ### Noch zu prüfen
 
-1. **T-395 (Admin, dann Claude):** Admin setzt den Tag mit GitHub Desktop, Claude prüft ihn.
+Nichts zur Planung; die Prüfungen zu AP-26 bis AP-29 kommen mit der Umsetzung dazu.

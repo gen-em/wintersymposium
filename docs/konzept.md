@@ -840,7 +840,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   abhaengig_von: []
   entscheidungen: [E-95]
   unterpunkte:
-    - {nr: 26a, titel: "Git-Tag design-alt-plakat auf Commit 7242099 (setzt der Admin, siehe probleme)"}
+    - {nr: 26a, titel: "Git-Tag design-alt-plakat auf Commit 7242099", stand: "erledigt 2026-12-23 (vom Admin gesetzt, T-395)"}
     - {nr: 26b, titel: "docs/designsystem/alt-plakat/: site.css, Schriften mit Lizenzen, Logos, Symbole, Vorlagen für Mail und PDF als Kopie"}
     - {nr: 26c, titel: "Komponentenblatt als HTML-Seite, die ohne Server im Browser aufgeht"}
     - {nr: 26d, titel: "Bildschirmfotos der wichtigsten Seiten (Handy und Desktop), eine Mail und das Zertifikat, nur mit Beispieldaten"}
@@ -851,7 +851,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - "Keine echten Personendaten, keine Interna (R-10)"
   status: geplant
   probleme:
-    - {problem: "Der Push des Tags aus der Cloud-Umgebung wurde abgelehnt (403), Claude darf dort nur den Arbeits-Branch pushen", loesung: "Der Admin setzt den Tag mit GitHub Desktop; bis dahin gilt der Commit 7242099"}
+    - {problem: "Der Push des Tags aus der Cloud-Umgebung wurde abgelehnt (403), Claude darf dort nur den Arbeits-Branch pushen", loesung: "Der Admin hat den Tag selbst gesetzt (2026-12-23)"}
 
 - id: AP-25
   titel: Programm-Pflege und Dozierende übersichtlich, Vorschau beim Bearbeiten
