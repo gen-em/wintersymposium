@@ -8,6 +8,8 @@
  * Verglichen werden alle Seiten für Gäste, Teilnehmende und BetreiberInnen auf
  * Handy (390 px) und Desktop (1440 px), je zugeklappt und mit allen
  * Aufklapp-Elementen und Popups offen, dazu alle Mails, PDFs und Excel-Listen.
+ * Außerdem die Bedienelemente (Links, Knöpfe, Felder, Aufklapp-Köpfe) mit ihren
+ * Attributen: Ein Schild, das zum Knopf wird, sieht gleich aus, verhält sich aber anders.
  *
  *   node tools/browser/bildvergleich.js <git-stand> [ausgabeordner]
  *   WS_SEITEN=team-konten,konto   nur Seiten, deren Name so beginnt
@@ -75,6 +77,13 @@ function aufklappen() {
   const s = document.createElement('style');
   s.textContent = 'dialog{position:static!important;display:block!important;max-height:none!important;margin:12px 0!important}';
   document.documentElement.appendChild(s);
+}
+
+/** Läuft im Browser: alle Bedienelemente mit Attributen, unabhängig von der Reihenfolge der Attribute und Klassen. */
+function bedienelemente() {
+  const ordnen = a => a.name === 'class' ? a.value.trim().split(/\s+/).sort().join(' ') : a.value.replaceAll(location.origin, '').replace(/^(dlg-form-\d+)-\w+$/, '$1');   // Zufallsteil der Dialog-Formulare
+  return [...document.querySelectorAll('a, button, summary, details, form, input, select, textarea, label, dialog, .knopf, .kasten, table, th, [id], [data-zu]')].map(e => '<' + e.tagName.toLowerCase() + ' '
+    + [...e.attributes].filter(a => !(['csrf', 'pow_aufgabe', 'pow_loesung', 'cron-kommando'].includes(e.name) && a.name === 'value')).map(a => a.name + '="' + ordnen(a) + '"').sort().join(' ') + '>' + (e.closest('summary') && e.tagName !== 'SUMMARY' ? ' in summary' : ''));
 }
 
 (async () => {
@@ -169,13 +178,14 @@ function aufklappen() {
         // Der Ordner des Codes steht auf der Statusseite (Cron-Befehl): in beiden Ständen gleich benennen
         await p.evaluate(ordner => document.querySelectorAll('input').forEach(i => { if (i.value.includes(ordner)) i.value = i.value.replace(ordner, '/code'); }), wurzeln[s]);
         await warten(await p.locator('iframe').count() ? 1000 : 200);
+        const elemente = await p.evaluate(bedienelemente);
         await p.evaluate(() => window.scrollTo(0, 0));
         const zu = await p.screenshot({ fullPage: true });
         await p.evaluate(aufklappen);
         await warten(120);
         await p.evaluate(() => window.scrollTo(0, 0));
         const auf = await p.screenshot({ fullPage: true });
-        return { status: antwort.status(), ziel, zu, auf };
+        return { status: antwort.status(), ziel, zu, auf, elemente };
       } finally { await (wer === 'gast' ? c : p).close(); }
     };
     const auftraege = [];
@@ -201,6 +211,11 @@ function aufklappen() {
       if (alt.status !== neu.status || alt.ziel !== neu.ziel) abweichungen.push(`${a.name} ${a.b}: Antwort ${alt.status} ${alt.ziel} → ${neu.status} ${neu.ziel}`);
       if (['person', 'team'].includes(a.wer) && neu.ziel.startsWith('/einloggen')) abweichungen.push(`${a.name}: nicht eingeloggt`);
       if (neu.status >= 500) abweichungen.push(`${a.name}: HTTP ${neu.status}`);
+      const stelle = neu.elemente.findIndex((x, i) => x !== alt.elemente[i]);
+      if (stelle >= 0 || alt.elemente.length !== neu.elemente.length) {
+        const i = stelle >= 0 ? stelle : neu.elemente.length;
+        abweichungen.push(`${a.name} ${a.b} Bedienelemente: ${alt.elemente[i] ?? '(fehlt)'} → ${neu.elemente[i] ?? '(fehlt)'}`);
+      }
       for (const z of anders) {
         const f = s => path.join(bilder, `${a.name}-${a.b}-${z}-${s}.png`);
         fs.writeFileSync(f('alt'), alt[z]); fs.writeFileSync(f('neu'), neu[z]);

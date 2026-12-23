@@ -53,7 +53,7 @@ team_seite_kopf($konto, 'Texte', '/team/texte');
         <?php if ($k === 'datenschutz'): ?><p class="hilfe">Muss Anmeldung, Konten, Mails und Löschfristen beschreiben (betrieb.md, Abschnitt Anmeldung).</p><?php endif; ?>
     </div>
     <?php endforeach; ?>
-    <div class="aktionen"><button class="knopf" type="submit">Speichern</button><a class="knopf zweit" href="/datenschutz" target="_blank" rel="noopener">Datenschutz ansehen</a></div>
+    <div class="aktionen"><?= knopf('Speichern') ?><?= knopf_link('/datenschutz', 'Datenschutz ansehen', 'zweit', ['attr' => ['target' => '_blank', 'rel' => 'noopener']]) ?></div>
 </form>
 <?php
 team_seite_fuss();

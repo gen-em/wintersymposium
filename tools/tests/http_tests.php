@@ -1927,7 +1927,8 @@ function http_bereich_ap19(array $u): void
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $c, 'gruppe' => 'anmeldung', 'aktion' => 'abbrechen', 'workshop_limit' => '9'], $b);
     pruefe($r['status'] === 303 && str_ends_with($r['kopf']['location'] ?? '', '/team/einstellungen#anmeldung') && va('workshop_limit') !== '9', 'Abbrechen: Umleitung ohne Speichern');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
-    pruefe(preg_match('#<div class="aktionen einst-knoepfe"><button type="submit" class="knopf">Speichern</button><button type="submit" class="knopf zweit" name="aktion" value="abbrechen">Abbrechen</button></div>#', $r['text']) === 1, 'Speichern zuerst im Markup (Enter speichert), Abbrechen als Knopf');
+    pruefe(preg_match('#<div class="aktionen einst-knoepfe"><button class="knopf" type="submit">Speichern</button><button class="knopf zweit" type="submit" name="aktion" value="abbrechen">Abbrechen</button></div>#', $r['text']) === 1, 'Speichern zuerst im Markup (Enter speichert), Abbrechen als Knopf');
+    pruefe(preg_match_all('#<summary\b[^>]*>(?:(?!</summary>).)*#s', $r['text'], $m) > 0 && !str_contains(implode('', $m[0]), '<button'), 'Aufklapp-Köpfe ohne eigenen Knopf darin (sonst klappt der Klick nicht auf)');
     $r = http_anfrage($basis, 'GET', '/team/startseite', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'name="start_cme_titel"') && str_contains($r['text'], 'data-zoom="0.75"') && str_contains($r['text'], 'id="st-gross"') && strpos($r['text'], 'st-knoepfe') < strpos($r['text'], 'id="st-vorschau"'), 'Seite Startseite: Überschrift Merke, Zoom, Groß ansehen, Knopfleiste in der Formularspalte (T-326, T-328)');
     $r = http_anfrage($basis, 'GET', '/team/mailings?neu=1', $h, [], null, $b);

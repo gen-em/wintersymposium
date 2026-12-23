@@ -82,27 +82,27 @@ team_seite_kopf($konto, 'Teilnahme', '/team/teilnahme');
 </div>
 
 <div class="team-raster abstand-oben">
-    <div class="kasten">
+    <?= kasten_auf() ?>
         <h2 class="zwischen klein-zwischen">Listen zum Ausdrucken</h2>
         <form class="formular" method="get" action="/team/teilnahme/liste">
             <?= feld('liste', 'Unterschriftenliste', ['typ' => 'auswahl', 'optionen' => ['alle' => 'Alle Teilnehmenden (mit Berufsgruppe)', 'aerzte' => 'Nur ' . (va_liste('berufsgruppen')[0] ?? 'ÄrztInnen') . ' (mit EFN-Barcode)']]) ?>
             <?= feld('sort', 'Sortiert nach', ['typ' => 'auswahl', 'optionen' => TN_SORTIERUNG]) ?>
-            <button class="knopf" type="submit">PDF herunterladen</button>
+            <?= knopf('PDF herunterladen') ?>
         </form>
         <p class="meta klein abstand-oben-klein">Ohne EFN steht ein Feld fürs Etikett da. Listen je Workshop-Termin gibt es unter <a href="/team/workshops">Workshops</a>.</p>
         <p class="unterkopf">CME-Liste für die Kammer</p>
         <p class="meta klein">Name und EFN der anwesenden <?= e(va_liste('berufsgruppen')[0] ?? 'ÄrztInnen') ?>.</p>
         <p class="aktionen"><?= export_knoepfe(['art' => 'cme']) ?></p>
-    </div>
-    <div class="kasten" id="zertifikat">
+    <?= kasten_zu() ?>
+    <?= kasten_auf('', ['attr' => ['id' => 'zertifikat']]) ?>
         <h2 class="zwischen klein-zwischen">Zertifikate</h2>
         <p class="meta klein">Freigeschaltet bekommen Anwesende eine Mail mit Link und laden das PDF unter „Meine Anmeldung“ herunter. Wer als „nicht erschienen“ markiert ist, bekommt keins.</p>
-        <p class="aktionen"><a class="knopf zweit klein" href="/team/teilnahme/zertifikat?beispiel=1" target="_blank" rel="noopener">Vorschau mit Beispiel</a> <a class="klein-link" href="/team/einstellungen#zertifikat">Angaben auf dem Zertifikat</a></p>
+        <p class="aktionen"><?= knopf_link('/team/teilnahme/zertifikat?beispiel=1', 'Vorschau mit Beispiel', 'zweit klein', ['attr' => ['target' => '_blank', 'rel' => 'noopener']]) ?> <a class="klein-link" href="/team/einstellungen#zertifikat">Angaben auf dem Zertifikat</a></p>
         <?php if (!$abHeute): ?>
         <?= leer_hinweis('Freischalten geht ab dem Veranstaltungstag (' . tag_text(va('veranstaltung_datum')) . ').') ?>
         <?php elseif ($z['offen'] > 0): ?>
         <?= bestaetigung_html('Alle ' . $z['offen'] . ' freischalten', $z['offen'] . ' Anwesende bekommen ihr Zertifikat und eine Mail mit Link. Erst „nicht erschienen“ eintragen, dann freischalten.', 'Ja, freischalten',
-            ['aktion' => 'alle_freischalten'], ['ziel' => $zurueck, 'titel' => 'Zertifikate freischalten?', 'knopfklasse' => 'knopf', 'ja_klasse' => 'knopf', 'inhalt_html' => feld('ohne_mail', 'ohne Mail', ['typ' => 'haken'])]) ?>
+            ['aktion' => 'alle_freischalten'], ['ziel' => $zurueck, 'titel' => 'Zertifikate freischalten?', 'knopfklasse' => '', 'ja_klasse' => '', 'inhalt_html' => feld('ohne_mail', 'ohne Mail', ['typ' => 'haken'])]) ?>
         <?php else: ?>
         <p class="meta">Alle Anwesenden sind freigeschaltet.</p>
         <?php endif; ?>
@@ -117,10 +117,10 @@ team_seite_kopf($konto, 'Teilnahme', '/team/teilnahme');
         <form class="formular" method="post" action="<?= e($zurueck) ?>" enctype="multipart/form-data"><?= csrf_feld() . versteckt_html(['aktion' => 'unterschrift']) ?>
             <?= feld('bild', unterschrift_da() ? 'Neues Bild' : 'Bild hochladen', ['typ' => 'file', 'pflicht' => true, 'attr' => ['accept' => 'image/png,image/jpeg'],
                 'hilfe' => 'PNG mit durchsichtigem Hintergrund (oder JPG auf Weiß), höchstens ' . bytes_text(UNTERSCHRIFT_MAX_BYTES) . '.']) ?>
-            <button class="knopf zweit" type="submit">Hochladen</button>
+            <?= knopf('Hochladen', 'zweit') ?>
         </form>
         <?php endif; ?>
-    </div>
+    <?= kasten_zu() ?>
 </div>
 
 <h2 class="zwischen" id="anwesenheit">Anwesenheit</h2>
@@ -130,9 +130,7 @@ team_seite_kopf($konto, 'Teilnahme', '/team/teilnahme');
 <?php if ($liste === []): ?>
 <?= leer_hinweis($alle === [] ? 'Noch niemand mit Platz beim Symposium.' : 'Niemand passt zur Suche.') ?>
 <?php else: ?>
-<div class="tabelle-wrap"><table class="t karten teilnahme">
-    <thead><tr><th>Person</th><th>Symposium</th><th>Workshops</th><th>Zertifikat</th></tr></thead>
-    <tbody>
+<?= tabelle_auf(['Person', 'Symposium', 'Workshops', 'Zertifikat'], 'karten', ['klasse' => 'teilnahme']) ?>
     <?php foreach ($liste as $e): $a = $e['anm']; $aid = (int)$a['id']; ?>
         <tr id="a<?= $aid ?>"<?= $e['anwesend'] ? '' : ' class="fehlt"' ?>>
             <td data-label="Person"><a href="/team/personen?a=<?= $aid ?>"><?= e($a['nachname'] . ', ' . $a['vorname']) ?></a><br><span class="meta klein"><?= e($a['berufsgruppe']) ?><?= $e['aerztin'] && $a['efn'] !== null ? ' · EFN' : '' ?></span></td>
@@ -165,8 +163,7 @@ team_seite_kopf($konto, 'Teilnahme', '/team/teilnahme');
             </td>
         </tr>
     <?php endforeach; ?>
-    </tbody>
-</table></div>
+<?= tabelle_zu() ?>
 <p class="meta klein"><?= count($liste) ?> von <?= count($alle) ?> angezeigt.</p>
 <?php endif;
 team_seite_fuss();

@@ -2,6 +2,23 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.6] – 2026-12-23
+
+Vorbereitung auf das neue Design (AP-27, Teil 3): Knöpfe, Kästen, Filter und Tabellen des Team-Bereichs kommen aus gemeinsamen Bausteinen. Keine sichtbare Änderung, nur das Komponentenblatt zeigt die neuen Aufrufe.
+
+### Neu
+
+- **Bausteine `tabelle_auf()`, `tabelle_zu()` und `filter_knopf()`** in `formular_lib.php`; die Art einer Tabelle (`''`, `'karten'`, `'immer'`) steht als Wort, eine unbekannte ist ein Fehler.
+- **Bildvergleich:** vergleicht auch die Bedienelemente mit ihren Attributen, nicht nur das Aussehen.
+
+### Geändert
+
+- Alle Team-Seiten und das Komponentenblatt nutzen die Bausteine statt eigener Klassen.
+
+### Entfernt
+
+- Die alte Schreibweise `'knopf zweit klein'` für `aktion_knopf()` und `bestaetigung_html()`; es gilt nur noch die Art (`'zweit klein'`).
+
 ## [1.8.5] – 2026-12-23
 
 Vorbereitung auf das neue Design (AP-27, Teil 2): Knöpfe und Kästen der öffentlichen Seiten, der Anmeldung und des Kontos kommen aus gemeinsamen Bausteinen. Sichtbar neu ist nur die wieder vorhandene Kopfzeile in der Vorschau eines Mailings; das Komponentenblatt zeigt die neuen Aufrufe.

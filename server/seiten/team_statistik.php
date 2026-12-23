@@ -27,18 +27,18 @@ team_seite_kopf($konto, 'Statistik', '/team/statistik');
 </div>
 
 <div class="team-raster abstand-oben">
-    <div class="kasten">
+    <?= kasten_auf() ?>
         <h2 class="zwischen klein-zwischen">Anmeldungen seit Start</h2>
         <p class="meta klein">bestätigte Anmeldungen, kumuliert</p>
         <?= stat_verlauf($d['verlauf']) ?>
         <?php if ($d['verlauf'] !== []): ?>
         <details class="tabelle-details"><summary>Tabelle</summary>
-            <table class="t"><thead><tr><th>Tag</th><th>Neu</th><th>Gesamt</th></tr></thead><tbody>
+            <?= tabelle_auf(['Tag', 'Neu', 'Gesamt'], '', ['ohne_rahmen' => true]) ?>
             <?php foreach ($d['verlauf'] as $v): ?><tr><td class="mono"><?= e(tag_text($v['tag'])) ?></td><td class="mono"><?= $v['neu'] ?></td><td class="mono"><?= $v['summe'] ?></td></tr><?php endforeach; ?>
-            </tbody></table></details>
+            <?= tabelle_zu(true) ?></details>
         <?php endif; ?>
-    </div>
-    <div class="kasten">
+    <?= kasten_zu() ?>
+    <?= kasten_auf() ?>
         <h2 class="zwischen klein-zwischen">Workshop-Termine</h2>
         <p class="meta klein">belegt (Balken) von Plätzen; Warteliste in Klammern</p>
         <?php if ($d['termine'] === []): ?><?= leer_hinweis('Noch kein veröffentlichtes Programm mit Workshops.') ?><?php else: ?>
@@ -50,45 +50,43 @@ team_seite_kopf($konto, 'Statistik', '/team/statistik');
             <?php endforeach; ?>
         </div>
         <?php endif; ?>
-    </div>
-    <div class="kasten">
+    <?= kasten_zu() ?>
+    <?= kasten_auf() ?>
         <h2 class="zwischen klein-zwischen">Berufsgruppen</h2>
         <?= stat_balken($d['berufsgruppen'], 'Berufsgruppen') ?>
-    </div>
-    <div class="kasten">
+    <?= kasten_zu() ?>
+    <?= kasten_auf() ?>
         <h2 class="zwischen klein-zwischen">Institutionen</h2>
         <?= $d['institutionen'] === [] ? leer_hinweis('Noch keine.') : stat_balken($d['institutionen'], 'Institutionen (höchstens 15)') ?>
-    </div>
-    <div class="kasten">
+    <?= kasten_zu() ?>
+    <?= kasten_auf() ?>
         <h2 class="zwischen klein-zwischen">Essen</h2>
         <?= stat_balken(array_combine(array_map(fn($k) => ANM_ESSEN[$k], array_keys($d['essen'])), array_values($d['essen'])), 'Essen') ?>
         <p class="meta klein"><?= $d['essen']['egal'] + $d['essen']['vegetarisch'] ?> Essen zu bestellen · Essens-Stichtag <?= e(tag_text(anm_stichtag('stichtag_essen'))) ?></p>
-    </div>
+    <?= kasten_zu() ?>
     <?php if ($konto['rolle'] === 'betreiber'): // Newsletter gilt für alle Veranstaltungen: nur Betreiber (AP-12, E-60) ?>
-    <div class="kasten">
+    <?= kasten_auf() ?>
         <h2 class="zwischen klein-zwischen">Newsletter</h2>
         <?php $nlz = nl_zahlen(); ?>
         <?= stat_balken(array_combine(array_map(fn($z) => $z['liste']['name'], $nlz), array_map(fn($z) => $z['bestaetigt'], $nlz)) ?: [], 'Bestätigte Abonnierende je Liste') ?>
         <p class="meta klein">nur bestätigte Einträge (Double-Opt-In) · <?= array_sum(array_column($nlz, 'offen')) ?> warten auf Bestätigung · <?= array_sum(array_column($nlz, 'abgemeldet')) ?> abgemeldet · <a href="/team/newsletter">Newsletter</a></p>
-    </div>
+    <?= kasten_zu() ?>
     <?php endif; ?>
-    <div class="kasten">
+    <?= kasten_auf() ?>
         <h2 class="zwischen klein-zwischen">Anwesenheit</h2>
         <?php $tz = tn_zahlen(); ?>
         <div class="zahl"><?= $tz['anwesend'] ?> / <?= $tz['angemeldet'] ?></div>
         <p class="meta klein">anwesend / mit Platz · <?= $tz['nicht_erschienen'] ?> nicht erschienen · <?= $tz['freigeschaltet'] ?> Zertifikate freigeschaltet. Erfassen unter <a href="/team/teilnahme">Teilnahme</a>; Standard ist „anwesend“.</p>
-    </div>
+    <?= kasten_zu() ?>
 </div>
 
 <h2 class="zwischen" id="export">Export</h2>
 <p class="meta klein">CSV für andere Programme, Excel mit fertiger Kopfzeile und Filter, PDF zum Ausdrucken (A4) · berücksichtigt den Filter oben<?= $bg !== '' ? ' (' . e($bg) . ')' : '' ?>.</p>
-<div class="tabelle-wrap"><table class="t karten">
-    <tbody>
+<?= tabelle_auf([]) ?>
     <?php foreach (EXPORT_ARTEN as $art => [$t, $b]): ?>
         <tr><td data-label="Liste"><strong><?= e($t) ?></strong><br><span class="meta klein"><?= e($b) ?></span></td>
             <td data-label="Datei"><?= export_knoepfe(['art' => $art, 'bg' => $bg]) ?></td></tr>
     <?php endforeach; ?>
-    </tbody>
-</table></div>
+<?= tabelle_zu() ?>
 <?php
 team_seite_fuss();

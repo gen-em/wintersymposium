@@ -50,9 +50,8 @@ team_seite_kopf($konto, 'Workshops', '/team/workshops');
 <?= fehler_html($fehler) ?>
 <div class="personen-raster<?= $auswahl !== null ? ' mit-auswahl' : '' ?>">
     <div class="spalte">
-        <div class="tabelle-wrap"><table class="t karten karten-immer">
-            <thead><tr><th>Termin</th><th>Belegt</th><th>Frei</th><th>Warteliste</th></tr></thead>
-            <tbody>
+        <?= tabelle_auf(['Termin', 'Belegt', 'Frei', 'Warteliste'], 'immer') ?>
+
             <?php foreach ($termine as $t): ?>
                 <tr<?= $auswahl !== null && $auswahl['id'] === $t['id'] ? ' class="gewaehlt"' : '' ?>>
                     <td data-label="Termin"><a href="/team/workshops?t=<?= $t['id'] ?>"<?= $auswahl !== null && $auswahl['id'] === $t['id'] ? ' aria-current="true"' : '' ?>><?= e($t['text']) ?></a></td>
@@ -61,8 +60,7 @@ team_seite_kopf($konto, 'Workshops', '/team/workshops');
                     <td data-label="Warteliste" class="mono"><?= $t['warte'] ?><?= $t['angebote'] > 0 ? ' · ' . $t['angebote'] . ' Angebot' . ($t['angebote'] === 1 ? '' : 'e') : '' ?></td>
                 </tr>
             <?php endforeach; ?>
-            </tbody>
-        </table></div>
+        <?= tabelle_zu() ?>
         <?= count($termine) === 1 ? leer_hinweis('Noch kein veröffentlichtes Programm mit Workshops.') : '' ?>
     </div>
     <div class="spalte">
@@ -71,7 +69,7 @@ team_seite_kopf($konto, 'Workshops', '/team/workshops');
 <?php else:
     $pers = team_termin_personen($auswahl['id']);
     $tt = $auswahl['termin']; ?>
-        <div class="kasten detail">
+        <?= kasten_auf('', ['klasse' => 'detail']) ?>
             <p class="kicker"><?= $tt !== null ? e($tt['workshop']['kuerzel']) . ' · ' . e($tt['workshop']['ort']) : 'Symposium' ?></p>
             <h2 class="zwischen"><?= e($auswahl['text']) ?></h2>
             <p class="mono"><?= $auswahl['belegt'] ?><?= $auswahl['kap'] !== null ? ' / ' . $auswahl['kap'] . ' Plätze' : ' Plätze (unbegrenzt)' ?> · <?= $auswahl['warte'] ?> auf der Warteliste</p>
@@ -80,8 +78,8 @@ team_seite_kopf($konto, 'Workshops', '/team/workshops');
                 <p class="kicker">Bitte bestätigen</p>
                 <ul class="tausch"><?php foreach ($frage['texte'] as $x): ?><li><?= e($x) ?></li><?php endforeach; ?></ul>
                 <div class="aktionen">
-                    <?= aktion_knopf($ziel, 'platz', ['t' => $auswahl['id'], 'a' => (int)$frage['a'], 'bestaetigt' => 1, 'ohne_mail' => $frage['mail'] ? null : 1], 'Ja, Platz geben', 'knopf') ?>
-                    <a class="knopf zweit" href="<?= e($ziel) ?>">Abbrechen</a>
+                    <?= aktion_knopf($ziel, 'platz', ['t' => $auswahl['id'], 'a' => (int)$frage['a'], 'bestaetigt' => 1, 'ohne_mail' => $frage['mail'] ? null : 1], 'Ja, Platz geben', '') ?>
+                    <?= knopf_link($ziel, 'Abbrechen', 'zweit') ?>
                 </div>
             </div>
             <?php endif; ?>
@@ -106,7 +104,7 @@ team_seite_kopf($konto, 'Workshops', '/team/workshops');
                 <?php foreach ($pers['warte'] as $p): ?>
                 <li><a href="/team/personen?a=<?= (int)$p['anmeldung_id'] ?>"><?= e(person_name($p)) ?></a> <span class="meta klein">seit <?= e(datum_zeit_text($p['seit'])) ?></span><?= $p['anm_status'] === 'unbestaetigt' ? ' ' . chip('offen', 'unbestätigt') : '' ?>
                     <span class="zellen-aktionen">
-                        <?= aktion_knopf($ziel, 'platz', ['t' => $auswahl['id'], 'a' => (int)$p['anmeldung_id']], 'Platz geben', 'knopf klein') ?>
+                        <?= aktion_knopf($ziel, 'platz', ['t' => $auswahl['id'], 'a' => (int)$p['anmeldung_id']], 'Platz geben', 'klein') ?>
                         <?= $auswahl['frei'] === null || $auswahl['frei'] > 0 ? aktion_knopf($ziel, 'angebot', ['t' => $auswahl['id'], 'platz' => (int)$p['id']], 'Angebot schicken') : '' ?>
                         <?= aktion_knopf($ziel, 'entfernen', ['t' => $auswahl['id'], 'platz' => (int)$p['id']], 'Entfernen') ?>
                     </span>
@@ -116,7 +114,7 @@ team_seite_kopf($konto, 'Workshops', '/team/workshops');
             <?php endif; ?>
             <p class="meta klein abstand-oben-klein">„Platz geben“ vergibt sofort, auch nach der Grenze; ist der Termin voll, fragt die Seite nach (Überbuchen). Die Person bekommt eine Mail.</p>
             <p class="aktionen"><span class="meta klein">Liste:</span> <?= export_knoepfe(['art' => 'termin', 't' => (int)$auswahl['id']]) ?></p>
-        </div>
+        <?= kasten_zu() ?>
 <?php endif; ?>
     </div>
 </div>

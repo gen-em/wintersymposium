@@ -123,7 +123,7 @@ $formular = function (string $g, string $hilfe) use ($eingabe, $fehler, $konto):
     }
     // Abbrechen als Absenden mit Umleitung: lädt immer neu, auch wenn #gruppe schon in der Adresse steht (sonst bliebe die Kachel offen).
     // Speichern steht im Markup zuerst, damit Enter speichert; die Reihenfolge auf dem Schirm dreht .einst-knoepfe um.
-    return $h . '</div><div class="aktionen einst-knoepfe"><button type="submit" class="knopf">Speichern</button><button type="submit" class="knopf zweit" name="aktion" value="abbrechen">Abbrechen</button></div></form>';
+    return $h . '</div><div class="aktionen einst-knoepfe">' . knopf('Speichern') . knopf('Abbrechen', 'zweit', ['attr' => ['name' => 'aktion', 'value' => 'abbrechen']]) . '</div></form>';
 };
 
 /** Zusammenfassung einer Gruppe (Bausteine als Chips). */
@@ -138,12 +138,12 @@ $zusammenfassung = function (string $g): string {
 $kachel = function (string $g) use ($formular, $zusammenfassung, $nurLesen, $istOffen, $eingabe): string {
     [$titel, $hilfe] = VA_GRUPPEN[$g];
     if ($nurLesen) {
-        return '<section class="kasten einst-kachel" id="' . e($g) . '"><h2 class="zwischen klein-titel">' . e($titel) . '</h2>' . $zusammenfassung($g) . '</section>';
+        return kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel', 'attr' => ['id' => $g]]) . '<h2 class="zwischen klein-titel">' . e($titel) . '</h2>' . $zusammenfassung($g) . kasten_zu('section');
     }
     // Eine Kachel zur Zeit (name); nach einem Fehler dürfen mehrere offen sein
-    return '<section class="kasten einst-kachel" id="' . e($g) . '"><details class="einst-auf"' . ($eingabe === null ? ' name="einstellungen"' : '') . ($istOffen($g) ? ' open' : '') . '>'
-        . '<summary class="einst-kopf"><h2 class="zwischen klein-titel">' . e($titel) . '</h2><span class="knopf zweit klein einst-zu" aria-hidden="true">Bearbeiten</span><span class="meta klein einst-offen">wird bearbeitet</span></summary>'
-        . $formular($g, $hilfe) . '</details>' . $zusammenfassung($g) . '</section>';
+    return kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel', 'attr' => ['id' => $g]]) . '<details class="einst-auf"' . ($eingabe === null ? ' name="einstellungen"' : '') . ($istOffen($g) ? ' open' : '') . '>'
+        . '<summary class="einst-kopf"><h2 class="zwischen klein-titel">' . e($titel) . '</h2>' . knopf('Bearbeiten', 'zweit klein', ['tag' => 'span', 'klasse' => 'einst-zu', 'attr' => ['aria-hidden' => 'true']]) . '<span class="meta klein einst-offen">wird bearbeitet</span></summary>'
+        . $formular($g, $hilfe) . '</details>' . $zusammenfassung($g) . kasten_zu('section');
 };
 
 $w = start_werte();
@@ -155,7 +155,7 @@ team_seite_kopf($konto, 'Einstellungen', '/team/einstellungen');
 <div class="einst-raster">
     <?= $kachel('veranstaltung') ?>
     <?= $kachel('bausteine') ?>
-    <section class="kasten einst-kachel" id="icon">
+    <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel', 'attr' => ['id' => 'icon']]) ?>
         <h2 class="zwischen klein-titel">Icon</h2>
         <?php if (($icon = va_icon_datei('icon')) !== null): ?>
         <p><img class="einst-icon" src="/bild/<?= e($icon) ?>" alt="Icon der Veranstaltung" width="96" height="96"></p>
@@ -167,19 +167,19 @@ team_seite_kopf($konto, 'Einstellungen', '/team/einstellungen');
         <form class="formular" method="post" action="/team/einstellungen#icon" enctype="multipart/form-data"><?= csrf_feld() . versteckt_html(['aktion' => 'icon']) ?>
             <?= feld('icon', $icon !== null ? 'Neues Icon' : 'Icon hochladen', ['typ' => 'file', 'pflicht' => true, 'attr' => ['accept' => 'image/png'],
                 'hilfe' => 'PNG, quadratisch, mindestens ' . VA_ICON_MIN . ' × ' . VA_ICON_MIN . ' px (gern mit durchsichtigem Hintergrund). Ersetzt auf den Seiten dieser Veranstaltung das Logo links oben, ist ihr Symbol im Browser-Tab und auf dem Handy und steht mittig auf Nachtblau in der Vorschau geteilter Links.']) ?>
-            <div class="aktionen"><button type="submit" class="knopf">Hochladen</button></div>
+            <div class="aktionen"><?= knopf('Hochladen') ?></div>
         </form>
         <?php endif; ?>
-    </section>
-    <section class="kasten einst-kachel einst-start" id="startseite">
-        <div class="einst-kopf"><h2 class="zwischen klein-titel">Startseite</h2><a class="knopf klein" href="/team/startseite">Startseite bearbeiten</a></div>
+    <?= kasten_zu('section') ?>
+    <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel einst-start', 'attr' => ['id' => 'startseite']]) ?>
+        <div class="einst-kopf"><h2 class="zwischen klein-titel">Startseite</h2><?= knopf_link('/team/startseite', 'Startseite bearbeiten', 'klein') ?></div>
         <div class="einst-mini" aria-label="Kopf der Startseite">
             <?php if (($k = start_kicker_text($w['start_kicker'])) !== ''): ?><p class="kicker"><?= e($k) ?></p><?php endif; ?>
             <p class="titel"><?= $startTitel ?></p>
             <?php if ($w['start_unter'] !== ''): ?><p class="meta klein"><?= editor_html($w['start_unter'], 'inline') ?></p><?php endif; ?>
         </div>
         <p class="meta klein">Titel, Texte und Kacheln mit Vorschau für Handy, Tablet und Desktop.</p>
-    </section>
+    <?= kasten_zu('section') ?>
     <?php foreach (array_slice(array_keys(VA_GRUPPEN), 2) as $g): ?>
     <?= $kachel($g) ?>
     <?php endforeach; ?>

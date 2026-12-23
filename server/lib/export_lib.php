@@ -56,7 +56,7 @@ function export_knoepfe(array $param, string $vor = ''): string
             continue;
         }
         $q = http_build_query(array_filter($param + ['format' => $f === 'csv' ? null : $f], fn($v) => $v !== null && $v !== ''));
-        $h[] = '<a class="knopf zweit klein" href="/team/export?' . e($q) . '" download>' . e($vor . $name) . '</a>';
+        $h[] = knopf_link('/team/export?' . $q, $vor . $name, 'zweit klein', ['attr' => ['download' => true]]);
     }
     return '<span class="export-knoepfe">' . implode(' ', $h) . '</span>';
 }

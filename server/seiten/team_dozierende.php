@@ -78,21 +78,19 @@ $format = function (array $p): string {
 
 team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorschau.js']]);
 ?>
-<div class="filterzeile"><a class="knopf" href="<?= e($listeUrl(['neu' => 1])) ?>">+ Person</a>
-    <?php if ($nOffen > 0 || $filter !== ''): ?><a class="knopf klein<?= $filter === 'offen' ? '' : ' zweit' ?>" href="<?= e($listeUrl(['f' => $filter === 'offen' ? null : 'offen'])) ?>"<?= $filter === 'offen' ? ' aria-current="true"' : '' ?>>Unvollständig <span class="mono"><?= $nOffen ?></span></a><?php endif; ?></div>
+<div class="filterzeile"><?= knopf_link($listeUrl(['neu' => 1]), '+ Person') ?>
+    <?php if ($nOffen > 0 || $filter !== ''): ?><?= filter_knopf($listeUrl(['f' => $filter === 'offen' ? null : 'offen']), 'Unvollständig', $nOffen, $filter === 'offen') ?><?php endif; ?></div>
 <?php // Suche in Name und Funktion (Rückmeldung nach AP-19) ?>
 <?= filter_leiste(['ziel' => '/team/dozierende', 'suche' => true, 'versteckt' => ['f' => $filter, 's' => $sort !== 'name' ? $sort : null], 'felder' => feld('q', 'Suchen', ['typ' => 'search', 'id' => 'doz-q', 'wert' => $q, 'sr' => true, 'ohne_rahmen' => true, 'attr' => ['placeholder' => 'Name oder Funktion']]),
     'nach_html' => $q !== '' ? '<a class="klein-link" href="' . e($listeUrl(['q' => null])) . '">alle zeigen</a>' : '']) ?>
 <?php if ($liste === []): ?>
     <?= $q !== '' ? leer_hinweis('Treffer für „' . $q . '“') : ($filter !== '' ? leer_hinweis('Alle Personen haben Foto und Kurzbio.') : leer_hinweis('Noch niemand eingetragen.')) ?>
 <?php else: ?>
-<div class="tabelle-wrap"><table class="t doz-tabelle">
-    <thead><tr>
-        <th><a href="<?= e($listeUrl(['s' => null])) ?>"<?= $sort === 'name' ? ' aria-current="true"' : '' ?>>Person<?= $sort === 'name' ? ' ↓' : '' ?></a></th>
-        <th><a href="<?= e($listeUrl(['s' => 'punkte'])) ?>"<?= $sort === 'punkte' ? ' aria-current="true"' : '' ?>>Programmpunkte<?= $sort === 'punkte' ? ' ↓' : '' ?></a></th>
-        <th class="pz-tablet">Foto</th><th class="pz-tablet">Kurzbio</th>
-    </tr></thead>
-    <tbody>
+<?= tabelle_auf([
+    ['html' => '<a' . attr_html(['href' => $listeUrl(['s' => null]), 'aria-current' => $sort === 'name' ? 'true' : null]) . '>Person' . ($sort === 'name' ? ' ↓' : '') . '</a>'],
+    ['html' => '<a' . attr_html(['href' => $listeUrl(['s' => 'punkte']), 'aria-current' => $sort === 'punkte' ? 'true' : null]) . '>Programmpunkte' . ($sort === 'punkte' ? ' ↓' : '') . '</a>'],
+    'Foto' => 'pz-tablet', 'Kurzbio' => 'pz-tablet',
+], '', ['klasse' => 'doz-tabelle']) ?>
     <?php foreach ($liste as $d): $did = (int)$d['id']; $gewaehlt = (int)($bearbeiten['id'] ?? 0) === $did; ?>
         <tr id="doz-<?= $did ?>"<?= $gewaehlt ? ' class="gewaehlt"' : '' ?>>
             <td><a class="doz" href="<?= e($listeUrl(['id' => $did]) . '#doz-' . $did) ?>"<?= $gewaehlt ? ' aria-current="true"' : '' ?>><?= $fotoHtml($d) ?><span><strong><?= e($d['name']) ?></strong><br><span class="meta klein"><?= e($d['funktion'] !== '' ? $d['funktion'] : '–') ?></span></span></a></td>
@@ -101,13 +99,12 @@ team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorsch
             <td class="pz-tablet"><?= trim(editor_text((string)$d['kurzbio'])) !== '' ? chip('ok', 'Kurzbio') : chip('offen', 'fehlt') ?></td>
         </tr>
     <?php endforeach; ?>
-    </tbody>
-</table></div>
+<?= tabelle_zu() ?>
 <?php endif; ?>
 <?php if ($bearbeiten !== null || $neu): ?>
 <a class="schublade-grund" href="<?= e($zu) ?>" tabindex="-1" aria-hidden="true"></a>
-<aside class="kasten pg-form schublade" aria-labelledby="schublade-titel" data-zu="<?= e($zu) ?>">
-        <div class="schublade-kopf"><p class="kicker"><?= $bearbeiten !== null ? 'Person' : 'Neu' ?></p><a class="knopf zweit klein" href="<?= e($zu) ?>">Schließen</a></div>
+<?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'pg-form schublade', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => $zu]]) ?>
+        <div class="schublade-kopf"><p class="kicker"><?= $bearbeiten !== null ? 'Person' : 'Neu' ?></p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
         <h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e($bearbeiten['name']) . ' bearbeiten' : 'Neue Person' ?></h2>
         <?= $fehler !== [] ? meldung_html(NICHT_GESPEICHERT_TEXT, 'fehler') : '' ?>
         <form method="post" action="/team/dozierende" class="pg-formular" enctype="multipart/form-data" data-vorschau="/team/dozierende/vorschau" data-vorschau-ziel="doz-vorschau" novalidate>
@@ -124,11 +121,11 @@ team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorsch
                 <p class="hilfe">JPG, PNG oder WebP. Wird quadratisch zugeschnitten und verkleinert; Metadaten (z. B. Ort) werden entfernt. Nur mit Einverständnis der Person.</p>
             </div>
             <?php endif; ?>
-            <div class="aktionen"><button type="submit" class="knopf">Speichern</button><a class="knopf zweit" href="<?= e($zu) ?>">Abbrechen</a></div>
+            <div class="aktionen"><?= knopf('Speichern') ?><?= knopf_link($zu, 'Abbrechen', 'zweit') ?></div>
         </form>
         <?php if ($bearbeiten !== null): ?>
         <?= bestaetigung_html('Person löschen', $bearbeiten['name'] . ' wird gelöscht und aus ' . (int)$bearbeiten['punkte'] . ' Programmpunkten entfernt.', 'Ja, löschen',
-            ['aktion' => 'loeschen', 'id' => (int)$bearbeiten['id']], ['ziel' => '/team/dozierende', 'klasse' => 'gefahrzone', 'knopfklasse' => 'knopf gefahr']) ?>
+            ['aktion' => 'loeschen', 'id' => (int)$bearbeiten['id']], ['ziel' => '/team/dozierende', 'klasse' => 'gefahrzone', 'knopfklasse' => 'gefahr']) ?>
         <?php endif; ?>
         <?php // Vorschau mit dem Code der Startseite (AP-25, E-89); erscheint mit JavaScript (vorschau.js) ?>
         <div class="sb-vorschau" data-vorschau-box hidden>
@@ -136,7 +133,7 @@ team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorsch
             <p class="meta klein">Folgt dem Tippen, noch vor dem Speichern. Ein neues Foto erscheint nach dem Speichern.</p>
             <iframe name="doz-vorschau" class="sb-vorschau-frame" title="Vorschau der Person" src="about:blank" tabindex="-1"></iframe>
         </div>
-</aside>
+<?= kasten_zu('aside') ?>
 <?php endif; ?>
 <?php
 team_seite_fuss();
