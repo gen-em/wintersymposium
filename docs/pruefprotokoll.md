@@ -58,9 +58,10 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-91 | Strukturierte Daten für Google vervollständigt (ohne AP) | 1.6.0 auf Staging und Produktion geprüft | lokal T-382; Browser Stufe 2 T-383; Staging und Produktion T-384 | Search Console „Fehlerbehebung überprüfen“ (Admin) |
 | E-92 | Adresse des Orts getrennt vom angezeigten Ort (ohne AP) | 1.7.0 auf Staging und Produktion geprüft | lokal T-385; Browser Stufe 2 T-386; Staging und Produktion T-387 | – |
 | E-93 | Programm auf der Startseite im Kasten (ohne AP) | umgesetzt (1.7.2), lokal geprüft | lokal T-388; Browser Stufe 2 T-389 | Staging und Produktion T-390 (Claude nach Merge bzw. Release) |
-| E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | voller WebKit-Lauf mit berichtigtem Skript (T-392, beim nächsten Stufe-3-Lauf) |
+| E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | – (voller WebKit-Lauf mit T-399 nachgeholt) |
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
-| AP-27 bis AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
+| AP-27 | Umbau auf zentrale Bausteine (E-95), Teil 1 von 4: Farben, Name und Logo | in Arbeit; Teil 1 lokal geprüft | lokal T-397, T-398; Browser Stufe 3 T-399 | Staging T-400 (Claude nach Merge) |
+| AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
 
 ## Wie geprüft wird
 
@@ -1370,7 +1371,7 @@ Nichts.
 
 ### Noch zu prüfen
 
-1. **T-392 (Claude):** voller WebKit-Lauf mit dem berichtigten Skript beim nächsten Stufe-3-Lauf.
+1. T-392: voller WebKit-Lauf mit dem berichtigten Skript → erledigt mit T-399 (2026-12-23).
 
 ## AP-26 bis AP-29 Neues Designsystem (E-95)
 
@@ -1380,6 +1381,10 @@ Nichts.
 - {id: T-394, ap: E-95, was: "Konzept", wie: "YAML-Blöcke lesbar, IDs eindeutig, keine Interna (R-10); lauf.php ohne Datenbank"}
 - {id: T-395, ap: AP-26, was: "Git-Tag design-alt-plakat", wie: "Claude, sobald der Admin ihn gesetzt hat: zeigt auf Commit 7242099, keine Auslieferung ausgelöst"}
 - {id: T-396, ap: AP-26, was: "Archiv", wie: "komponenten.html als Datei in allen drei Engines (Schriften, Bilder, Fehler, kein Netzabruf); Vergleich mit dem Foto aus der App; Originale gleich dem Tag; alle Fotos ansehen; keine echten Daten"}
+- {id: T-397, ap: AP-27, was: "Teil 1: zentrale Farben, Name und Logo", wie: "lauf.php mit Testdatenbank; Gegenprobe der beiden neuen Konventionstests mit absichtlich falschen Werten"}
+- {id: T-398, ap: AP-27, was: "Teil 1: keine sichtbare Änderung", wie: "bildvergleich.js gegen den Stand davor (Seiten, Mails, PDF, Excel); Gegenprobe mit zwei absichtlich geänderten Farben"}
+- {id: T-399, ap: AP-27, was: "Teil 1: Browser", wie: "Stufe 3, weil Kopfleiste und Seitenrahmen betroffen sind; je Engine ein Lauf mit eigener Datenbank"}
+- {id: T-400, ap: AP-27, was: "Teil 1 auf Staging", wie: "Claude nach dem Merge: Startseite, Linkvorschau, Team-Bereich, Vorschau eines Mailings, Bescheinigung"}
 ```
 
 ### Ergebnisse
@@ -1389,7 +1394,10 @@ Nichts.
 | T-394 | 2026-12-23 | claude-dev | bestanden | Alle YAML-Blöcke lesbar, keine doppelten IDs; `php tools/tests/lauf.php` ohne Datenbank → **117 ok, 0 Fehler** | Datenbank- und HTTP-Tests laufen im Prüf-Workflow des PR; Browser-Durchlauf entfällt (nur Doku) |
 | T-395 | 2026-12-23 | claude-dev | bestanden | `git ls-remote --tags origin` → `design-alt-plakat` zeigt auf `7242099`; kein Lauf der Auslieferung durch den Tag; neuestes Release weiterhin v1.8.0 | Vom Admin gesetzt, Push aus der Cloud-Umgebung war abgelehnt |
 | T-396 | 2026-12-23 | claude-dev | bestanden | Chromium, Firefox, WebKit: je 6 Schriftschnitte geladen, alle Bilder da, 0 Fehler; kein Netzabruf (Chromium); Foto ohne Server gleich dem aus der App (Bildvergleich: 0 abweichende Pixel); `server/` unverändert seit dem Tag, 37 Originale bytegleich; `lauf.php` mit Testdatenbank **1476 Prüfungen, am Ende 0 Fehler** | Kein Browser-Durchlauf: `server/` unverändert. Erst öffnete das Komponentenblatt in der Mitte, behoben. Im ersten `lauf.php` 2 Fehler bei der Versionsangabe, weil `VERSION` während des Laufs hochgezählt wurde; HTTP-Teil wiederholt: 698 ok, 0 Fehler |
+| T-397 | 2026-12-23 | claude-dev | bestanden | `lauf.php` mit Testdatenbank → **1478 ok, 0 Fehler**; beide neuen Tests melden eine abweichende Farbe in `site.css` und eine feste Farbe in einer Lib | – |
+| T-398 | 2026-12-23 | claude-dev | bestanden | `bildvergleich.js` gegen `6ebeaf7` → **249 verglichen, 0 Abweichungen**; Gegenprobe mit zwei geänderten Farben → 214 Abweichungen | Kopfzeile „Von/An“ in der Mailing-Vorschau fehlt schon vorher (O-59) |
+| T-399 | 2026-12-23 | claude-dev | bestanden | Stufe 3: Chromium 159 **3428 ok**, Firefox 155 **3412 ok**, WebKit 26.6 **3412 ok**, je 0 Fehler, 4 Breiten | Drei getrennte Läufe parallel auf demselben Stand; damit ist auch der volle WebKit-Lauf aus T-392 nachgeholt. Fotos stichprobenweise angesehen: Auf WebKit-Gesamtfotos der Startseite steht die mitlaufende Kopfleiste an der gescrollten Stelle; im Fenster ist sie oben, alt und neu 0 abweichende Pixel |
 
 ### Noch zu prüfen
 
-Nichts zur Planung; die Prüfungen zu AP-27 bis AP-29 kommen mit der Umsetzung dazu.
+T-400 (Staging, Claude nach dem Merge). Die Prüfungen zu den weiteren Teilen von AP-27 und zu AP-28, AP-29 kommen mit der Umsetzung dazu.
