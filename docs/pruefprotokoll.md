@@ -1402,6 +1402,9 @@ Nichts.
 | T-398 | 2026-12-23 | claude-dev | bestanden | `bildvergleich.js` gegen `6ebeaf7` → **249 verglichen, 0 Abweichungen**; Gegenprobe mit zwei geänderten Farben → 214 Abweichungen | Kopfzeile „Von/An“ in der Mailing-Vorschau fehlt schon vorher (O-59) |
 | T-399 | 2026-12-23 | claude-dev | bestanden | Stufe 3: Chromium 159 **3428 ok**, Firefox 155 **3412 ok**, WebKit 26.6 **3412 ok**, je 0 Fehler, 4 Breiten | Drei getrennte Läufe parallel auf demselben Stand; damit ist auch der volle WebKit-Lauf aus T-392 nachgeholt. Fotos stichprobenweise angesehen: Auf WebKit-Gesamtfotos der Startseite steht die mitlaufende Kopfleiste an der gescrollten Stelle; im Fenster ist sie oben, alt und neu 0 abweichende Pixel |
 | T-400 | 2026-12-23 | claude-dev | bestanden | 1.8.4 auf Staging: vier öffentliche Seiten mit Logo, Linkvorschau, neun Team-Seiten als BetreiberIn, Vorschau eines Mailings, Beispiel-Bescheinigung → **21 ok, 0 Fehler** | – |
+| T-401 | 2026-12-23 | claude-dev | bestanden | `lauf.php` mit Testdatenbank → **1484 ok, 0 Fehler** | – |
+| T-402 | 2026-12-23 | claude-dev | bestanden | `bildvergleich.js` gegen `b48c964` → 281 verglichen, 4 Abweichungen, alle auf dem Komponentenblatt (dort stehen die neuen Aufrufe, gewollt); Fotos der Zwischenzustände angesehen | – |
+| T-403 | 2026-12-23 | claude-dev | bestanden | Stufe 3: Chromium **3428 ok**, WebKit **3412 ok**, je 0 Fehler; Firefox im dritten Lauf **3413 ok, 0 Fehler**; nach der Korrektur in `mailings.js` Chromium und WebKit gezielt für die Mailings: **363** und **547 ok, 0 Fehler** | Firefox, 1. Lauf 1 Fehler (Startseiten-Vorschau, Prüfskript), 2. Lauf 1 Fehler (Empfängerliste im Mailing, Fehler der App); beide behoben, siehe AP-27 `probleme` |
 
 ### Noch zu prüfen
 
