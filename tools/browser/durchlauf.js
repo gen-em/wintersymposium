@@ -1166,7 +1166,9 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       // Diagnose 2026-12-03). Daher bis 30 s wiederholt lesen, bis der getippte Titel dasteht.
       let vorschauText = '';
       for (const bis = Date.now() + 30000; Date.now() < bis;) {
-        vorschauText = await vorschauH1().textContent({ timeout: 2000 }).catch(() => '');
+        // Direkt aus dem Dokument im iframe: Playwrights Rahmen-Bezug bleibt in Firefox nach mehrfachem Neuladen
+        // manchmal hängen und liefert nichts, obwohl der Titel dasteht (Diagnose 2026-12-23)
+        vorschauText = await p.evaluate(() => { const f = document.querySelector('iframe.vorschau-frame'); const h = f && f.contentDocument && f.contentDocument.querySelector('.held .titel'); return h ? h.textContent : ''; }).catch(() => '');
         if (vorschauText.trim() === 'Kurzer Testtitel') break;
         await p.waitForTimeout(300);
       }
