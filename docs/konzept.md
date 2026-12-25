@@ -786,8 +786,8 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   entscheidungen: [E-97, E-98]
   vorgehen: "Je Teil vorher Umfang und offene Fragen klären, dann ein PR; je Fund erst Test (rot), dann Behebung (grün)"
   unterpunkte:
-    - {nr: 30a, titel: "Newsletter-Formular", frist: sofort, stand: "umgesetzt 2026-12-25, auf Staging geprüft"}
-    - {nr: 30b, titel: "Anmeldung und Konten", frist: 2027-01-04, stand: "umgesetzt 2026-12-25, auf Staging geprüft"}
+    - {nr: 30a, titel: "Newsletter-Formular", frist: sofort, stand: "erledigt 2026-12-25, auf Produktion"}
+    - {nr: 30b, titel: "Anmeldung und Konten", frist: 2027-01-04, stand: "erledigt 2026-12-25, auf Produktion"}
     - {nr: 30c, titel: "Veranstaltungstag und Bescheinigungen", frist: 2027-01-15, stand: offen}
     - {nr: 30d, titel: "Vorbereitung auf das neue Design ohne sichtbare Änderung: Farben nach Aufgabe, Tokens für Formen, Mail-Stile zentral, fehlende Bausteine, schnellere Tests", frist: "vor AP-29", stand: offen}
     - {nr: 30e, titel: "Restliche Fehler", frist: "nach dem Symposium", stand: offen}
@@ -795,7 +795,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   abnahmekriterien:
     - "Jeder Fund des Reviews ist einem Teil zugeordnet und dort erledigt oder mit Grund entschieden"
     - "lauf.php und Browser Stufe 3 ohne Fehler; je Teil auf Staging geprüft"
-  status: "in Arbeit: 30a umgesetzt, Produktion offen; 30b umgesetzt, Produktion offen"
+  status: "in Arbeit: 30a und 30b auf Produktion; 30c als Nächstes"
   ergebnis:
     - "30a: Bestellungen über /newsletter kommen an. Attribute und Absende-Zeile der Rechenaufgabe kommen für Anmeldung, Konto und Newsletter aus spam_form_attr() und spam_absenden() (spamschutz_lib); Grep-Test verlangt alle vier Teile; Browser-Durchlauf bestellt und bestätigt den Newsletter und legt ein Konto an, jeweils bis zur Mail"
     - "30b, Warteliste (E-98 (1)): anm_frei_selbst() rechnet freie Plätze ohne die, die Wartenden zustehen; daraus leben Anmeldung, Workshop-Wahl, „Person anlegen“, Startseite, Programm und „Meine Anmeldung“. anm_frei() bleibt für das Team und das Nachrücken"
