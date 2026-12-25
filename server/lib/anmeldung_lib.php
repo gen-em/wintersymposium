@@ -31,20 +31,19 @@ function anm_nummer(int $id): string
 
 /**
  * Profilfelder einer Anmeldung setzen (V-3): vorname, nachname, berufsgruppe,
- * beruf_sonstige, institution, efn (leer = NULL); mit $email auch die Adresse.
- * $sitzungNeu beendet offene Sitzungen der Anmeldung (neue Adresse).
+ * beruf_sonstige, institution, efn (leer = NULL). Adresse: anm_adresse_setzen().
  */
-function anm_profil_setzen(int $id, array $w, ?string $email = null, bool $sitzungNeu = false): void
+function anm_profil_setzen(int $id, array $w): void
 {
-    $spalten = ['vorname' => $w['vorname'], 'nachname' => $w['nachname']];
-    if ($email !== null) {
-        $spalten['email'] = $email;
-    }
-    $spalten += ['berufsgruppe' => $w['berufsgruppe'], 'beruf_sonstige' => $w['beruf_sonstige'], 'institution' => $w['institution'],
-        'efn' => ($w['efn'] ?? '') !== '' ? $w['efn'] : null];
-    db_ausfuehren('UPDATE anmeldung SET ' . implode(', ', array_map(fn($k) => "$k = ?", array_keys($spalten)))
-        . ', sitzung_version = sitzung_version + ?, geaendert_am = ? WHERE id = ?',
-        [...array_values($spalten), $sitzungNeu ? 1 : 0, db_jetzt(), $id]);
+    db_ausfuehren('UPDATE anmeldung SET vorname = ?, nachname = ?, berufsgruppe = ?, beruf_sonstige = ?, institution = ?, efn = ?, geaendert_am = ? WHERE id = ?',
+        [$w['vorname'], $w['nachname'], $w['berufsgruppe'], $w['beruf_sonstige'], $w['institution'], ($w['efn'] ?? '') !== '' ? $w['efn'] : null, db_jetzt(), $id]);
+}
+
+/** Neue Adresse einer Anmeldung: Sitzungen und offene Links der bisherigen Adresse enden (E-98 (3)). */
+function anm_adresse_setzen(int $id, string $neu): void
+{
+    db_ausfuehren('UPDATE anmeldung SET email = ?, sitzung_version = sitzung_version + 1, geaendert_am = ? WHERE id = ?', [$neu, db_jetzt(), $id]);
+    link_loeschen('anmeldung', $id);
 }
 
 /** Anmeldung eines Platzes (0 = gibt es nicht). */
@@ -176,6 +175,30 @@ function anm_frei(int $terminId): int
 {
     $k = anm_kapazitaet($terminId);
     return $k === null ? PHP_INT_MAX : max(0, $k - anm_belegt($terminId));
+}
+
+/**
+ * Bedingung für Warte-Einträge, die für einen Platz infrage kommen (Tabellen
+ * platz p, anmeldung a): bestätigt, bei Workshops mit Platz beim Symposium.
+ */
+const ANM_WARTE_SQL = "p.veranstaltung_id = ? AND p.termin_id = ? AND p.status = 'warte' AND a.status = 'bestaetigt'
+    AND (p.termin_id = 0 OR EXISTS (SELECT 1 FROM platz s WHERE s.anmeldung_id = p.anmeldung_id AND s.termin_id = 0 AND s.status = 'fest'))";
+
+/**
+ * Plätze, die sich jemand selbst nehmen kann (E-98 (1)): Wer auf der Warteliste
+ * steht, geht vor – auch nach der Nachrück-Grenze, wenn das Team vergibt. Für
+ * Neue zählen alle Wartenden, mit $eigen (eigener Warte-Eintrag) nur die davor.
+ * $frei: freie Plätze, wenn schon bekannt (sonst anm_frei()).
+ */
+function anm_frei_selbst(int $terminId, ?array $eigen = null, ?int $frei = null): int
+{
+    $frei ??= anm_frei($terminId);
+    if ($frei <= 0 || $frei === PHP_INT_MAX) {
+        return $frei;
+    }
+    $davor = $eigen !== null ? ' AND (p.seit < ? OR (p.seit = ? AND p.id < ?))' : '';
+    return max(0, $frei - db_zahl('SELECT COUNT(*) FROM platz p JOIN anmeldung a ON a.id = p.anmeldung_id WHERE ' . ANM_WARTE_SQL . $davor,
+        [va_id(), $terminId, ...($eigen !== null ? [$eigen['seit'], $eigen['seit'], $eigen['id']] : [])]));
 }
 
 /** Platz auf der Warteliste: [position, gesamt]. */
@@ -323,8 +346,9 @@ function anm_ueberschneiden(array $a, array $b): bool
 
 /**
  * Wahl prüfen (E-20, E-38): je Workshop ein fester Termin, feste Termine ohne
- * Überschneidung, neue feste Plätze nur mit freiem Platz, Warteliste nur für
- * volle Termine, Limit (Workshops mit Platz oder Warteliste) und Pflicht.
+ * Überschneidung, neue feste Plätze nur mit freiem Platz, der nicht schon
+ * Wartenden zusteht (E-98 (1)), Warteliste nur für Termine ohne solchen Platz,
+ * Limit (Workshops mit Platz oder Warteliste) und Pflicht.
  * $bisher: Plätze, die die Person schon hat (bei Änderungen).
  */
 function anm_wahl_pruefen(array $wahl, array $bisher = [], bool $team = false, bool $ueberbuchen = false): array
@@ -337,7 +361,7 @@ function anm_wahl_pruefen(array $wahl, array $bisher = [], bool $team = false, b
         if ($p['status'] === 'fest') {
             $eigenFest[(int)$p['termin_id']] = true;
         } elseif ($p['status'] === 'warte') {
-            $eigenWarte[(int)$p['termin_id']] = true;
+            $eigenWarte[(int)$p['termin_id']] = $p;
         }
     }
     $feste = [];
@@ -347,8 +371,10 @@ function anm_wahl_pruefen(array $wahl, array $bisher = [], bool $team = false, b
             $f[] = 'Ein gewählter Termin ist nicht mehr im Programm. Bitte wähle neu.';
             continue;
         }
-        if (empty($eigenFest[$tid]) && anm_frei($tid) <= 0) {
-            if (!$team) {
+        if (empty($eigenFest[$tid]) && ($team ? anm_frei($tid) : anm_frei_selbst($tid, $eigenWarte[$tid] ?? null)) <= 0) {
+            if (!$team && anm_frei($tid) > 0) {
+                $f[] = 'Bei ' . anm_termin_text($tid) . ' warten schon andere, sie gehen vor. Du kannst dich dafür auf die Warteliste setzen.';
+            } elseif (!$team) {
                 $f[] = anm_termin_text($tid) . ' ist inzwischen voll. Du kannst dich dafür auf die Warteliste setzen.';
             } elseif (!$ueberbuchen) {
                 $f[] = anm_termin_text($tid) . ' ist voll (' . anm_belegt($tid) . ' / ' . anm_kapazitaet($tid) . '). Zum Überbuchen „Überbuchen bestätigen“ ankreuzen.';
@@ -373,7 +399,7 @@ function anm_wahl_pruefen(array $wahl, array $bisher = [], bool $team = false, b
         if (($wahl['fest'][(int)$t['workshop']['id']] ?? 0) === $tid) {
             continue; // fester Platz und Warteliste für denselben Termin: der feste zählt
         }
-        if (!$team && empty($eigenWarte[$tid]) && anm_frei($tid) > 0) {
+        if (!$team && empty($eigenWarte[$tid]) && anm_frei_selbst($tid) > 0) {
             $f[] = anm_termin_text($tid) . ' hat noch freie Plätze – wähle ihn als festen Termin statt der Warteliste.';
         }
         $workshops[(int)$t['workshop']['id']] = true;
@@ -444,13 +470,16 @@ function anm_symposium_status(int $anmId): ?string
     return $s === null ? null : (string)$s;
 }
 
-/** Ein Platz als Text: „WS 01 … · 19:30–20:15: Platz bestätigt". */
-function anm_platz_zeile(array $p): array
+/**
+ * Ein Platz als Text: „WS 01 … · 19:30–20:15: Platz bestätigt". Ein fester Platz
+ * einer unbestätigten Anmeldung ($bestaetigt = false) ist nur reserviert (E-98 (4)).
+ */
+function anm_platz_zeile(array $p, bool $bestaetigt = true): array
 {
     $text = anm_termin_text((int)$p['termin_id']);
     switch ($p['status']) {
         case 'fest':
-            $st = 'Platz bestätigt';
+            $st = $bestaetigt ? 'Platz bestätigt' : 'reserviert, noch nicht bestätigt';
             break;
         case 'angebot':
             $st = 'Platzangebot – annehmen bis ' . datum_zeit_text($p['angebot_bis']);
@@ -471,7 +500,7 @@ function anm_uebersicht_text(int $anmId): string
     }
     $z = ['Deine Anmeldung (Nr. ' . anm_nummer((int)$a['id']) . '):', ''];
     foreach (anm_plaetze($anmId) as $p) {
-        $r = anm_platz_zeile($p);
+        $r = anm_platz_zeile($p, $a['status'] === 'bestaetigt');
         $z[] = '- ' . $r['text'] . ': ' . $r['status'];
     }
     $z[] = '- Essen: ' . (ANM_ESSEN[$a['essen']] ?? $a['essen']);
@@ -570,6 +599,26 @@ function anm_bestaetigung_erneut(int $anmId, ?int $durch = null, ?int $jetzt = n
     return null;
 }
 
+/**
+ * Anmeldung bestätigen – über den Link oder von Hand durch das Team ($durch):
+ * Status, Links zum Bestätigen weg, Angebote für die eigenen Wartelisten, Mail
+ * mit Übersicht. Muss in anm_sperre() laufen.
+ */
+function anm_bestaetigen(int $anmId, int $jetzt, ?int $durch = null, bool $mail = true): void
+{
+    db_ausfuehren("UPDATE anmeldung SET status = 'bestaetigt', bestaetigt_am = ?, bestaetigen_bis = NULL, geaendert_am = ? WHERE id = ?", [db_zeit($jetzt), db_jetzt(), $anmId]);
+    link_loeschen('anmeldung', $anmId, 'bestaetigen');
+    audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, $durch === null ? 'bestätigt' : 'vom Team von Hand bestätigt' . ($mail ? '' : ' (ohne Mail)')), $durch, ['anmeldung' => $anmId]);
+    // Wer jetzt bestätigt ist, kann Angebote für seine Wartelisten bekommen
+    foreach (db_zeilen("SELECT termin_id FROM platz WHERE anmeldung_id = ? AND status = 'warte'", [$anmId]) as $p) {
+        anm_nachruecken((int)$p['termin_id'], $jetzt);
+    }
+    if ($mail) {
+        $a = anm_laden($anmId);
+        mail_vorlage_einreihen($a['email'], 'bestaetigt', ['vorname' => $a['vorname'], 'uebersicht' => anm_uebersicht_text($anmId)]);
+    }
+}
+
 /** Zugangslink per Mail (Einstieg „Link per Mail“ und bei doppelter Anmeldung). */
 function anm_zugang_senden(int $anmId, string $vorlage = 'zugang', ?int $jetzt = null): void
 {
@@ -583,8 +632,8 @@ function anm_zugang_senden(int $anmId, string $vorlage = 'zugang', ?int $jetzt =
 }
 
 /**
- * Link einlösen (einmal). Gibt ['anm' => id, 'zweck' => …, 'meldung' => …]
- * oder null (unbekannt, abgelaufen, benutzt) zurück.
+ * Link einlösen (einmal). Gibt ['anm' => id, 'zweck' => …, 'ton' => 'ok'|'fehler',
+ * 'meldung' => …, 'konto_neu' => id|null] oder null (unbekannt, abgelaufen, benutzt) zurück.
  */
 function anm_link_einloesen(string $token, ?int $jetzt = null): ?array
 {
@@ -611,46 +660,57 @@ function anm_link_einloesen(string $token, ?int $jetzt = null): ?array
             return null;
         }
         $meldung = null;
+        $ton = 'ok';
+        $kontoNeu = null;
         if ($l['zweck'] === 'bestaetigen' && $a['status'] === 'unbestaetigt') {
-            db_ausfuehren("UPDATE anmeldung SET status = 'bestaetigt', bestaetigt_am = ?, bestaetigen_bis = NULL, geaendert_am = ? WHERE id = ?", [db_zeit($jetzt), db_jetzt(), $anmId]);
-            link_loeschen('anmeldung', $anmId, 'bestaetigen');
-            audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'bestätigt'), null, ['anmeldung' => $anmId]);
-            // Wer jetzt bestätigt ist, kann Angebote für seine Wartelisten bekommen
-            foreach (db_zeilen("SELECT termin_id FROM platz WHERE anmeldung_id = ? AND status = 'warte'", [$anmId]) as $p) {
-                anm_nachruecken((int)$p['termin_id'], $jetzt);
-            }
-            mail_vorlage_einreihen($a['email'], 'bestaetigt', ['vorname' => $a['vorname'], 'uebersicht' => anm_uebersicht_text($anmId)]);
+            anm_bestaetigen($anmId, $jetzt);
             // Häkchen „Newsletter“: eigene Bestätigungsmail (AP-7, E-52)
             nl_aus_anmeldung($anmId);
             $meldung = 'Danke, deine Anmeldung ist bestätigt.';
-            // Konto: gewünscht beim Anmelden → anlegen; vorhandenes bestätigtes Konto → verknüpfen (E-48)
-            $k = konto_per_email($a['email']);
+            // Konto: gewünscht beim Anmelden → anlegen; ein fertiges Konto wird unten verknüpft (E-48, E-54)
             if ((int)$a['konto_wunsch'] === 1) {
                 $kontoNeu = tk_anlegen_aus_anmeldung($anmId);
-            } elseif ($k !== null && ($k['email_bestaetigt_am'] !== null || konto_ist_team($k))) {
-                // ein Konto für alles (E-54): auch Team-Konten
-                tk_verknuepfen((int)$k['id']);
             }
         } elseif ($l['zweck'] === 'email') {
-            $neu = (string)$l['neue_email'];
-            $andererKonto = konto_per_email($neu);
-            if (anm_hat_team_konto($a)) {
-                // zweite Sperre: ein Team-Konto ändert seine Adresse nie über die Anmeldung (E-63 (2))
-                $meldung = ANM_TEAM_ADRESSE_TEXT . ' Deine Adresse bleibt, wie sie war.';
-            } elseif (db_gibt_es('SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND email = ? AND id <> ?', [$a['veranstaltung_id'], $neu, $anmId])
-                || ($a['konto_id'] !== null && $andererKonto !== null && (int)$andererKonto['id'] !== (int)$a['konto_id'])) {
-                $meldung = 'Diese Adresse gehört schon zu einer anderen Anmeldung. Deine Adresse bleibt, wie sie war.';
+            $meldung = anm_adresse_hindernis($a, (string)$l['neue_email']);
+            if ($meldung !== null) {
+                $ton = 'fehler';
             } else {
-                db_ausfuehren('UPDATE anmeldung SET email = ?, geaendert_am = ? WHERE id = ?', [$neu, db_jetzt(), $anmId]);
+                anm_adresse_setzen($anmId, (string)$l['neue_email']);
                 if ($a['konto_id'] !== null) {
-                    db_ausfuehren('UPDATE konto SET email = ?, geaendert_am = ? WHERE id = ?', [$neu, db_jetzt(), $a['konto_id']]);
+                    konto_adresse_setzen((int)$a['konto_id'], (string)$l['neue_email']);
                 }
                 audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'neue E-Mail-Adresse bestätigt'), null, ['anmeldung' => $anmId]);
                 $meldung = 'Deine neue Adresse gilt ab jetzt.';
             }
         }
-        return ['anm' => $anmId, 'zweck' => $l['zweck'], 'meldung' => $meldung, 'konto_neu' => $kontoNeu ?? null];
+        // Der Link kam an der Adresse der Anmeldung an: ein fertiges Konto mit dieser Adresse gehört derselben Person (E-48, E-98 (3))
+        if ($kontoNeu === null && in_array($l['zweck'], ['bestaetigen', 'zugang'], true) && ($k = tk_zu_anmeldung(anm_laden($anmId))) !== null) {
+            tk_verknuepfen((int)$k['id'], $l['zweck'] === 'bestaetigen');
+        }
+        return ['anm' => $anmId, 'zweck' => $l['zweck'], 'ton' => $ton, 'meldung' => $meldung, 'konto_neu' => $kontoNeu];
     });
+}
+
+/**
+ * Warum die Anmeldung $a die Adresse $neu nicht bekommen kann (Text für die
+ * Person, die den Link an $neu geöffnet hat) oder null.
+ */
+function anm_adresse_hindernis(array $a, string $neu): ?string
+{
+    if (anm_hat_team_konto($a)) {
+        // zweite Sperre: ein Team-Konto ändert seine Adresse nie über die Anmeldung (E-63 (2))
+        return ANM_TEAM_ADRESSE_TEXT . ' Deine Adresse bleibt, wie sie war.';
+    }
+    if (db_gibt_es('SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND email = ? AND id <> ?', [$a['veranstaltung_id'], $neu, $a['id']])) {
+        return 'Diese Adresse gehört schon zu einer anderen Anmeldung. Deine Adresse bleibt, wie sie war.';
+    }
+    $k = konto_per_email($neu);
+    // Ein noch unbestätigtes Konto hindert nur, wenn das eigene Konto dieselbe Adresse bekäme
+    if ($k !== null && (int)$k['id'] !== (int)$a['konto_id'] && ($a['konto_id'] !== null || $k['email_bestaetigt_am'] !== null || konto_ist_team($k))) {
+        return 'Für diese Adresse gibt es schon ein Konto. Die Adresse der Anmeldung bleibt, wie sie war. Schreib uns, wenn beides zu dir gehört.';
+    }
+    return null;
 }
 
 /* ---- Anmelden ------------------------------------------------------------ */
@@ -676,7 +736,7 @@ function anm_anlegen(array $w, array $wahl, bool $newsletter, ?int $jetzt = null
         if ($vorhanden !== null) {
             return ['art' => 'vorhanden', 'id' => (int)$vorhanden['id']];
         }
-        $warteliste = anm_frei(0) <= 0;
+        $warteliste = anm_frei_selbst(0) <= 0; // wer schon wartet, geht vor (E-98 (1))
         if ($warteliste) {
             // Auf der Warteliste des Symposiums noch keine Workshops (Admin 2026-10-29)
             $wahl = ['fest' => [], 'warte' => []];
@@ -935,10 +995,7 @@ function anm_nachruecken(int $terminId, ?int $jetzt = null): int
     $n = 0;
     while (anm_frei($terminId) > 0) {
         $p = db_zeile(
-            "SELECT p.* FROM platz p JOIN anmeldung a ON a.id = p.anmeldung_id
-             WHERE p.veranstaltung_id = ? AND p.termin_id = ? AND p.status = 'warte' AND a.status = 'bestaetigt'
-               AND (p.termin_id = 0 OR EXISTS (SELECT 1 FROM platz s WHERE s.anmeldung_id = p.anmeldung_id AND s.termin_id = 0 AND s.status = 'fest'))
-             ORDER BY p.seit, p.id LIMIT 1 FOR UPDATE",
+            'SELECT p.* FROM platz p JOIN anmeldung a ON a.id = p.anmeldung_id WHERE ' . ANM_WARTE_SQL . ' ORDER BY p.seit, p.id LIMIT 1 FOR UPDATE',
             [va_id(), $terminId]
         );
         if ($p === null) {

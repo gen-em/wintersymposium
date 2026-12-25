@@ -2,6 +2,30 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.9] – 2026-12-25
+
+Anmeldung und Konten (AP-30, Teil 2): Die Warteliste geht vor, unbestätigte Anmeldungen gehen nicht mehr verloren, klare Regeln für Adressänderungen und Konten. **Enthält eine Datenbank-Migration (Schritt 28).**
+
+### Neu
+
+- **Unbestätigte Anmeldungen (Personen):** Die Schublade zeigt, bis wann die Bestätigung aussteht, mit „Bestätigungsmail erneut“ und „Von Hand bestätigen“. Von Hand bestätigt gelten die Häkchen für Konto und Newsletter nicht; sie brauchen den Klick in der Mail.
+- **Tests:** eigener Bereich für Anmeldung und Konten in `lauf.php` und über HTTP; der Browser-Durchlauf bestätigt eine Anmeldung von Hand und prüft die Mails.
+
+### Behoben
+
+- **Adresse einer unbestätigten Anmeldung berichtigt:** Die Person bekam eine Übersicht „Platz bestätigt“, aber keinen Bestätigungslink, und verlor ihren Platz nach der Frist. Jetzt geht ein neuer Link an die richtige Adresse, der bisherige gilt nicht mehr.
+- **Warteliste:** Neue Anmeldungen konnten Wartende überholen, wenn ein Platz frei war, vor allem nach der Nachrück-Grenze. Wer wartet, geht jetzt vor: beim Symposium, bei Workshops und bei „Person anlegen“. Startseite, Programm und Anmeldung nennen nur Plätze, die niemandem auf der Warteliste zustehen.
+- **„Platz geben“ bei unbestätigten Anmeldungen** meldete „die Person bekommt eine Mail“, obwohl keine ging. Die Übersicht nennt solche Plätze jetzt „reserviert, noch nicht bestätigt“.
+
+### Geändert
+
+- **Neue E-Mail-Adresse:** Mit der Bestätigung enden die bisherigen Sitzungen und offenen Links. Wer den Link öffnet, bleibt in diesem Browser angemeldet. Gibt es zur Adresse schon ein Konto, bleibt die alte Adresse.
+- **„Konto anlegen“** bei „Meine Anmeldung“: Gibt es zur Adresse schon ein Konto, kommt der Link für ein neues Passwort per Mail.
+- **Verknüpfen beim Einloggen:** Eine Anmeldung mit der Adresse des Kontos wird beim nächsten Login übernommen; das Profil im Konto bleibt.
+- **Admins mit ausgewählten Veranstaltungen** ändern die Adresse eines Teilnehmenden-Kontos, sperren oder löschen es nur, wenn sie alle Veranstaltungen dieses Kontos bearbeiten dürfen. Sonst macht das eine BetreiberIn; die Schublade sagt es.
+- **Login-Sperre** zählt je Konto; Schreibweisen der Adresse und Adressen desselben IPv6-Anschlusses zählen zusammen.
+- **Migration 28:** E-Mail-Adressen von Konten, Anmeldungen und Newsletter werden genau verglichen.
+
 ## [1.8.8] – 2026-12-25
 
 Bestellungen über die Seite „Newsletter“ kommen wieder an (AP-30, Teil 1).

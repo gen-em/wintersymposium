@@ -730,6 +730,18 @@ function migration_katalog(): array
                 "ALTER TABLE programmpunkt MODIFY typ ENUM('vortrag','fall','workshop','station','block','pause','vblock') NOT NULL",
             ],
         ],
+        28 => [
+            'beschreibung' => 'E-Mail-Adressen genau vergleichen (AP-30, E-98): Konten, Anmeldungen, Newsletter',
+            'sql' => [
+                // Gespeichert wird seit jeher klein und ohne Leerraum; hier zur Sicherheit noch einmal, weil danach auch Groß-/Kleinschreibung zählt
+                "UPDATE konto SET email = LOWER(TRIM(email))",
+                "UPDATE anmeldung SET email = LOWER(TRIM(email))",
+                "UPDATE newsletter_person SET email = LOWER(TRIM(email))",
+                "ALTER TABLE konto MODIFY email VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL",
+                "ALTER TABLE anmeldung MODIFY email VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL",
+                "ALTER TABLE newsletter_person MODIFY email VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL",
+            ],
+        ],
     ];
 }
 

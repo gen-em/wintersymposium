@@ -81,6 +81,18 @@ const BREITEN_WAHL = ALT ? ALT.breiten : (process.env.WS_BREITEN || (STUFE2 ? 'h
 const BREITEN = BREITEN_WAHL.length ? ALLE_BREITEN.filter(b => BREITEN_WAHL.includes(b[0])) : ALLE_BREITEN;
 // Stufe 2: nur diese Seiten voll prüfen und fotografieren (Präfixe der Seitennamen)
 const SEITEN = ALT ? ALT.seiten : (process.env.WS_SEITEN || '').split(',').map(x => x.trim()).filter(Boolean);
+// Mail an eine Adresse abwarten und den Treffer des Musters zurückgeben (leer = keine)
+const mailSuchen = async (p, vor, an, muster) => {
+  for (let i = 0; i < 40; i++) {
+    for (const f of (fs.existsSync(vor.mails) ? fs.readdirSync(vor.mails) : [])) {
+      const t = fs.readFileSync(path.join(vor.mails, f), 'utf8').replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/g, (_, x) => String.fromCharCode(parseInt(x, 16)));
+      const m = t.includes(`To: <${an}>`) ? t.match(muster) : null;
+      if (m) return m[0];
+    }
+    await p.waitForTimeout(150);
+  }
+  return '';
+};
 const seiteGewaehlt = name => SEITEN.length === 0 || SEITEN.some(x => name.startsWith(x));
 
 fs.mkdirSync(AUS, { recursive: true });
@@ -509,17 +521,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
 
       // ---- Newsletter bestellen und Konto anlegen wie eine Person (AP-30): Rechenaufgabe im Browser, Mail, Link ----
       await p.setViewportSize({ width: 390, height: 844 });
-      const mailPfad = async (an, muster) => {
-        for (let i = 0; i < 40; i++) {
-          for (const f of (fs.existsSync(vor.mails) ? fs.readdirSync(vor.mails) : [])) {
-            const t = fs.readFileSync(path.join(vor.mails, f), 'utf8').replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/g, (_, x) => String.fromCharCode(parseInt(x, 16)));
-            const m = t.includes(`To: <${an}>`) ? t.match(muster) : null;
-            if (m) return m[0];
-          }
-          await p.waitForTimeout(150);
-        }
-        return '';
-      };
+      const mailPfad = (an, muster) => mailSuchen(p, vor, an, muster);
       const absendenNach = async (geoeffnet, knopf) => {
         await p.waitForTimeout(Math.max(0, 4500 - (Date.now() - geoeffnet)));
         await Promise.all([p.waitForNavigation({ timeout: 20000 }), p.click(knopf)]);
@@ -1010,6 +1012,31 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         && (await p.textContent('.pz-gruppen')).includes('Tom Test') && !(await p.textContent('.pz-gruppen')).includes('Lea Beispiel') && await p.locator('details.pz-gruppe:not([open])').count() === 0);
       await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-team-personen-gefiltert.png`), fullPage: true });
 
+      // AP-30: unbestätigte Anmeldung – Bestätigungsmail erneut, Adresse berichtigen, von Hand bestätigen (jeweils bis zur Mail)
+      const offen = vor.offen[satz(engine)];
+      const offenAlt = `${offen.vorname.toLowerCase()}@example.org`, offenNeu = `${offen.vorname.toLowerCase()}.neu@example.org`;
+      for (const [breite, w, h] of BREITEN) {
+        await p.setViewportSize({ width: w, height: h });
+        await pruefeSeite(p, fehler, engine, breite, 'team-person-unbestaetigt', basis + '/team/personen?a=' + offen.id);
+        notiere(engine, breite, 'team-person-unbestaetigt', 'Unbestätigt: Frist und zwei Knöpfe, Platz nur reserviert', (await p.textContent('.detail')).includes('Noch nicht bestätigt')
+          && await p.isVisible('.detail button:has-text("Bestätigungsmail erneut")') && await p.isVisible('.detail summary:has-text("Von Hand bestätigen"), .detail button:has-text("Von Hand bestätigen")')
+          && (await p.textContent('.detail')).includes('reserviert, noch nicht bestätigt'));
+      }
+      await Promise.all([p.waitForNavigation(), p.click('.detail button:has-text("Bestätigungsmail erneut")')]);
+      const offenLink = await mailSuchen(p, vor, offenAlt, /\/link\?t=[A-Za-z0-9_-]{43}/);
+      notiere(engine, 'desktop-breit', 'team-person-unbestaetigt', 'Bestätigungsmail erneut: Meldung und Mail mit Link', (await p.textContent('.meldung')).includes('noch einmal unterwegs') && offenLink !== '');
+      await p.fill('.detail input[name=email]', offenNeu);
+      await Promise.all([p.waitForNavigation(), p.click('.detail button:has-text("Speichern")')]);
+      notiere(engine, 'desktop-breit', 'team-person-unbestaetigt', 'Adresse berichtigt: neuer Bestätigungslink an die richtige Adresse', (await p.textContent('.meldung')).includes('neuer Bestätigungslink')
+        && (await mailSuchen(p, vor, offenNeu, /\/link\?t=[A-Za-z0-9_-]{43}/)) !== '', await p.textContent('.meldung'));
+      await p.click('.detail summary:has-text("Von Hand bestätigen"), .detail button:has-text("Von Hand bestätigen")');
+      notiere(engine, 'desktop-breit', 'team-person-unbestaetigt', 'Von Hand bestätigen fragt im Dialog (grün) mit der Adresse', await p.isVisible('dialog.dlg-gruen[open]') && (await p.textContent('dialog[open]')).includes(offenNeu));
+      await p.waitForTimeout(400);
+      await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-dialog-bestaetigen.png`) });
+      await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, bestätigen")')]);
+      notiere(engine, 'desktop-breit', 'team-person-unbestaetigt', 'Von Hand bestätigt: Meldung, Mail, keine Knöpfe mehr', (await p.textContent('.meldung')).includes('Anmeldung bestätigt') && !(await p.textContent('.detail')).includes('Noch nicht bestätigt')
+        && (await mailSuchen(p, vor, offenNeu, /Platz best.{1,4}tigt/)) !== '');
+
       // Programm: Punkt bearbeiten (Formular, Termine), Dozierende, Vorschau in allen Breiten
       for (const [breite, w, h] of BREITEN) {
         await p.setViewportSize({ width: w, height: h });
@@ -1308,8 +1335,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       await pruefeSeite(p, fehler, engine, 'handy', 'team-einstellungen-fehler', null);
       await p.fill('#veranstaltung_ende', '22:00');
       await p.fill('#veranstaltung_ort', 'Ort ' + engine);
-      await p.click('#veranstaltung button[type=submit]');
-      await p.waitForLoadState('load');
+      await Promise.all([p.waitForNavigation(), p.click('#veranstaltung button[type=submit]')]);
       notiere(engine, 'handy', 'team-einstellungen', 'gespeichert, Zusammenfassung zeigt den Ort', (await p.textContent('body')).includes('Gespeichert') && (await p.textContent('#veranstaltung .einst-zus')).includes('Ort ' + engine));
       await p.click('#anmeldung summary');
       await p.selectOption('#workshop_pflicht', 'pflicht');

@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt; Teil 1 bis 3 auf Staging, Teil 4 lokal geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411 | Teil 4 auf Staging T-412 (Claude nach Merge) |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
-| AP-30 | Review-Behebung 3 (E-97) | in Arbeit; 30a umgesetzt, lokal geprüft | 30a: T-413 bis T-415 | 30a auf Staging und Produktion T-416, T-417 (Claude nach Merge bzw. Release) |
+| AP-30 | Review-Behebung 3 (E-97, E-98) | in Arbeit; 30a und 30b umgesetzt, lokal geprüft; 30a auf Staging | 30a: T-413 bis T-416; 30b: T-418 bis T-420 | 30a auf Produktion T-417; 30b auf Staging und Produktion T-421, T-422 |
 
 ## Wie geprüft wird
 
@@ -1437,6 +1437,11 @@ T-412 (Teil 4 auf Staging, Claude nach dem Merge). Die Prüfungen zu AP-28 und A
 - {id: T-415, ap: AP-30, was: "30a: Browser", wie: "Stufe 3, weil das Formularteil auch Anmeldung und Konto betrifft und ein Release folgt; je Engine ein Lauf mit eigener Datenbank; Newsletter bestellen und bestätigen, Konto anlegen; Fotos ansehen"}
 - {id: T-416, ap: AP-30, was: "30a auf Staging", wie: "Claude nach dem Merge: Newsletter im Browser bestellen, Rechenaufgabe wird gelöst; Eingang der Mail im umgeleiteten Postfach durch den Admin"}
 - {id: T-417, ap: AP-30, was: "30a auf Produktion", wie: "Claude nach dem Release ohne Bestellung: Formular trägt die Angaben, der Browser löst die Aufgabe; Admin bestellt einmal selbst und bestätigt"}
+- {id: T-418, ap: AP-30, was: "30b: neue Prüfungen schlagen ohne die Behebung an", wie: "Bereich anmeldung_konten und HTTP-Bereich ap30 gegen den alten Stand"}
+- {id: T-419, ap: AP-30, was: "30b: Warteliste, Unbestätigte, Adressen und Konten, Rechte, Login-Sperre; Migration 28; sonst nichts verändert", wie: "lauf.php mit Testdatenbank und Installer; bildvergleich.js gegen main: nur die neuen Texte dürfen abweichen"}
+- {id: T-420, ap: AP-30, was: "30b: Browser", wie: "Stufe 3, weil Login, Sitzung und Formulare betroffen sind und ein Release folgt; unbestätigte Anmeldung erneut anschreiben, berichtigen und von Hand bestätigen, jeweils bis zur Mail; Fotos ansehen"}
+- {id: T-421, ap: AP-30, was: "30b auf Staging", wie: "Claude nach dem Merge: Migration 28 gelaufen (Status), Seiten ohne Anmeldung; mit den Testkonten unbestätigte Anmeldung berichtigen und von Hand bestätigen, Rechte der Admins"}
+- {id: T-422, ap: AP-30, was: "30b auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, freie Plätze; Admin sieht unter System → Status nach dem Datenbank-Stand"}
 ```
 
 ### Ergebnisse
@@ -1446,8 +1451,14 @@ T-412 (Teil 4 auf Staging, Claude nach dem Merge). Die Prüfungen zu AP-28 und A
 | T-413 | 2026-12-25 | claude-dev | bestanden | Alter Stand: Grep-Test **6 Fundstellen**, HTTP-Test **rot** nur für `/newsletter`, Browser-Durchlauf **rot** bei „Bestätigungsmail mit Link kommt an“; `/anmelden` und `/konto/neu` grün. Mit der Behebung alle drei grün | – |
 | T-414 | 2026-12-25 | claude-dev | bestanden | `lauf.php` in vier Teilen auf vier Datenbanken: **512**, **532**, **435** und **355 ok**, Installer **195 ok**, je 0 Fehler; Bildvergleich gegen `9a79b89` → 281 verglichen, 2 Abweichungen, beide die neuen Angaben am Newsletter-Formular (gewollt); Mails, PDF und Excel gleich | Die Teile zählen die Prüfungen ohne Datenbank je einmal mit |
 | T-415 | 2026-12-25 | claude-dev | bestanden | Stufe 3: Chromium **3448 ok**, Firefox **3432 ok**, WebKit **3432 ok**, je 0 Fehler, 4 Breiten; Fotos der Newsletter- und Konto-Seiten angesehen | Drei Läufe parallel. Im gezielten Lauf davor 1 Fehler durch die neue Testperson (Empfängerzahl einer Mailing-Prüfung), behoben, siehe AP-30 `probleme` |
+| T-416 | 2026-12-25 | claude-dev | bestanden | Staging mit dem Stand von 30a, Handy-Breite: Chromium, Firefox und WebKit lösen die Rechenaufgabe, 0 Konsolenfehler; Bestellung in Chromium abgeschickt, Seite meldet „Schau in dein Postfach“ | Eingang der Mail im umgeleiteten Postfach sieht nur der Admin |
+| T-418 | 2026-12-25 | claude-dev | bestanden | Alter Stand: HTTP-Bereich **20 Prüfungen rot**, Bereich `anmeldung_konten` **8 rot** bis zur ersten neuen Funktion; mit der Behebung alle grün | – |
+| T-419 | 2026-12-25 | claude-dev | bestanden | `lauf.php` in vier Teilen auf vier Datenbanken: **565**, **532**, **435** und **381 ok**, Installer **195 ok**, je 0 Fehler; Bildvergleich gegen `54aa526`: Mails, PDF und Excel gleich, 281 Bilder verglichen, 14 Abweichungen: neuer Text bei „Person anlegen“ und in den Einstellungen (gewollt), Seite „Status“ (der alte Code sieht im Vergleich schon Schema 28), 3 Pixel Bildrauschen bei den Dozierenden | Ein bestehender Test an den echten Klickweg angepasst, siehe AP-30 `probleme` |
+| T-420 | 2026-12-25 | claude-dev | bestanden | Stufe 3: Chromium **3492 ok**, Firefox **3476 ok**, WebKit **3476 ok**, je 0 Fehler, 4 Breiten; Fotos der Schublade (Handy, Tablet, Desktop) und des Dialogs „Von Hand bestätigen?“ angesehen | WebKit im dritten Anlauf (Teilwiederholung, E-73; Anwendungscode unverändert): zuerst 1 Fehler im Prüfskript, dann ein Abbruch beim Ziehen in der Programm-Liste unter Last, siehe AP-30 `probleme` |
 
 ### Noch zu prüfen
 
-1. T-416: Claude nach dem Merge auf Staging; Admin schaut, ob die Bestätigungsmail im umgeleiteten Postfach liegt.
+1. T-416, Rest: Admin schaut, ob die Bestätigungsmail der Newsletter-Bestellung im umgeleiteten Postfach liegt.
 2. T-417: nach dem Release auf Produktion; Admin bestellt einmal mit eigener Adresse und bestätigt den Link.
+3. T-421: Claude nach dem Merge auf Staging, auch mit den Testkonten.
+4. T-422: Claude nach dem Release auf Produktion ohne Anmeldung; Admin sieht unter System → Status nach (Datenbank „In Ordnung“).

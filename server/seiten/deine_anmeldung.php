@@ -133,7 +133,15 @@ if (ist_post()) {
             case 'konto_anlegen':
                 $kid = tk_anlegen_aus_anmeldung($id);
                 if ($kid === null) {
-                    fertig('fehler', 'Für diese Adresse lässt sich hier kein Konto anlegen.', '/deine-anmeldung');
+                    // Es gibt schon ein Konto: nie hier hineinlassen, sondern über den Link an seine Adresse (E-98 (3))
+                    $k = tk_zu_anmeldung($a);
+                    if ($k === null || konto_ist_team($k)) {
+                        fertig('fehler', 'Für diese Adresse lässt sich hier kein Konto anlegen.', '/deine-anmeldung');
+                    }
+                    if (anm_adresse_aendern_erlaubt((string)$k['email'])) {
+                        tk_passwort_vergessen((string)$k['email']);
+                    }
+                    fertig('hinweis', 'Zu deiner Adresse gibt es schon ein Konto. Logge dich ein – oder leg über den Link, den wir dir gerade geschickt haben, ein neues Passwort fest.', '/deine-anmeldung');
                 }
                 tk_einloggen(konto_laden($kid));
                 $_SESSION[SITZUNG_SCHLUESSEL_TK_PW] = true;
@@ -167,7 +175,7 @@ if ($a === null) {
         <?php elseif ($zr === 'offen'): ?>
             <p>Mit deinem Konto sind Name und Adresse schon ausgefüllt, eine Bestätigung per Mail entfällt.</p>
             <?= knopf_link('/anmelden', 'Jetzt anmelden', 'gruen') ?>
-            <p class="meta klein"><?= $kap !== null ? 'Noch ' . anm_frei(0) . ' von ' . $kap . ' Plätzen frei · ' : '' ?>Anmeldeschluss <?= e(datum_text(anm_schluss_utc())) ?></p>
+            <p class="meta klein"><?= $kap !== null ? 'Noch ' . anm_frei_selbst(0) . ' von ' . $kap . ' Plätzen frei · ' : '' ?>Anmeldeschluss <?= e(datum_text(anm_schluss_utc())) ?></p>
         <?php else: ?>
             <p class="meta"><?= $zr === 'geschlossen' ? 'Derzeit gibt es keine Veranstaltung.' : 'Die Anmeldung ist geschlossen.' ?></p>
         <?php endif; ?>
@@ -190,7 +198,7 @@ endif; ?>
             <p>Name, Berufsgruppe, Workshops, Essen – zwei Minuten.</p>
             <?php if ($zr === 'offen'): ?>
                 <?= knopf_link('/anmelden', 'Zur Anmeldung', 'gruen') ?>
-                <p class="meta klein"><?= $kap !== null ? 'Noch ' . anm_frei(0) . ' von ' . $kap . ' Plätzen frei · ' : '' ?>Anmeldeschluss <?= e(datum_text(anm_schluss_utc())) ?></p>
+                <p class="meta klein"><?= $kap !== null ? 'Noch ' . anm_frei_selbst(0) . ' von ' . $kap . ' Plätzen frei · ' : '' ?>Anmeldeschluss <?= e(datum_text(anm_schluss_utc())) ?></p>
             <?php else: ?>
                 <p class="meta"><?= $zr === 'geschlossen' ? 'Derzeit gibt es keine Veranstaltung.' : 'Die Anmeldung ist geschlossen.' ?></p>
             <?php endif; ?>
@@ -340,11 +348,11 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
             <dl class="liste-def">
                 <?php if ($sym !== 'fest'):
                     $sp = array_values(array_filter($plaetze, fn($p) => (int)$p['termin_id'] === 0))[0] ?? null;
-                    $r = $sp !== null ? anm_platz_zeile($sp) : null; ?>
+                    $r = $sp !== null ? anm_platz_zeile($sp, $a['status'] === 'bestaetigt') : null; ?>
                 <div><dt>Symposium</dt><dd><?= $r !== null ? chip('wl', $r['status']) : '' ?><br><span class="meta klein">Workshops wählst du, sobald du einen Platz hast.</span></dd></div>
                 <?php endif; ?>
                 <?php $hatWs = false; foreach ($plaetze as $p): if ((int)$p['termin_id'] === 0) continue; $hatWs = true;
-                    $t = anm_termin((int)$p['termin_id']); $r = anm_platz_zeile($p); ?>
+                    $t = anm_termin((int)$p['termin_id']); $r = anm_platz_zeile($p, $a['status'] === 'bestaetigt'); ?>
                 <div><dt class="mono"><?= e($t !== null ? $t['beginn'] . '–' . $t['ende'] : '–') ?></dt><dd><?= e($t !== null ? trim($t['workshop']['kuerzel'] . ' ' . $t['workshop']['titel']) : $r['text']) ?><br><?= chip(PLATZ_STATUS_CHIP[$p['status']] ?? 'wl', $p['status'] === 'angebot' ? 'Angebot offen, siehe oben' : $r['status']) ?></dd></div>
                 <?php endforeach; ?>
                 <?php if (!$hatWs && $sym === 'fest'): ?><div><dt>Workshops</dt><dd class="meta">Keine gewählt.</dd></div><?php endif; ?>

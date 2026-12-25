@@ -247,18 +247,24 @@ function konto_link_aufraeumen(?int $jetzt = null): int
 /**
  * Profilfelder eines Kontos aus einem Anmeldungs-Datensatz bzw. geprüften Werten
  * setzen (V-3): name aus vorname/nachname, berufsgruppe, beruf_sonstige,
- * institution, efn (leer = NULL); mit $email auch die Adresse (nur ausdrücklich,
- * weil Anmeldungs-Datensätze immer eine Adresse haben). Protokoll schreibt der Aufrufer.
+ * institution, efn (leer = NULL). Adresse: konto_adresse_setzen(). Protokoll
+ * schreibt der Aufrufer.
  */
-function konto_profil_setzen(int $id, array $w, ?string $email = null): void
+function konto_profil_setzen(int $id, array $w): void
 {
-    $spalten = ['name' => person_name($w), 'berufsgruppe' => $w['berufsgruppe'], 'beruf_sonstige' => $w['beruf_sonstige'],
-        'institution' => $w['institution'], 'efn' => ($w['efn'] ?? '') !== '' ? $w['efn'] : null];
-    if ($email !== null) {
-        $spalten = ['email' => $email] + $spalten;
-    }
-    db_ausfuehren('UPDATE konto SET ' . implode(', ', array_map(fn($k) => "$k = ?", array_keys($spalten))) . ', geaendert_am = ? WHERE id = ?',
-        [...array_values($spalten), db_jetzt(), $id]);
+    db_ausfuehren('UPDATE konto SET name = ?, berufsgruppe = ?, beruf_sonstige = ?, institution = ?, efn = ?, geaendert_am = ? WHERE id = ?',
+        [person_name($w), $w['berufsgruppe'], $w['beruf_sonstige'], $w['institution'], ($w['efn'] ?? '') !== '' ? $w['efn'] : null, db_jetzt(), $id]);
+}
+
+/**
+ * Neue Adresse eines Teilnehmenden-Kontos: Sitzungen und offene Links der
+ * bisherigen Adresse enden (E-98 (3)); wie anm_adresse_setzen(). Team-Konten:
+ * konto_adresse_aendern().
+ */
+function konto_adresse_setzen(int $id, string $neu): void
+{
+    db_ausfuehren('UPDATE konto SET email = ?, sitzung_version = sitzung_version + 1, geaendert_am = ? WHERE id = ?', [$neu, db_jetzt(), $id]);
+    link_loeschen('konto', $id);
 }
 
 /** Ob es schon ein Konto gibt (Installer: dann ist die App installiert). */

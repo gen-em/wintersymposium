@@ -22,7 +22,8 @@ if (ist_post()) {
             $aId = post_zahl('a');
             $r = team_platz_geben($aId, $tId, post_haken('bestaetigt'), $mail);
             if (isset($r['ok'])) {
-                fertig('ok', 'Platz vergeben' . ($mail ? ', die Person bekommt eine Mail.' : ' (ohne Mail).'), $ziel);
+                [$ton, $text] = team_platz_text($r, $mail);
+                fertig($ton, $text, $ziel);
             }
             if (isset($r['fehler'])) {
                 $fehler[] = $r['fehler'];

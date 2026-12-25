@@ -171,7 +171,7 @@ function test_va_form(string $csrf): array
 
 /** HTTP-Bereiche in der Reihenfolge des Laufs (Funktion http_bereich_<name>). */
 const HTTP_BEREICHE = ['login', 'einstellungen', 'programm', 'anmeldung', 'konto', 'daten', 'betrieb', 'team', 'mailings',
-    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau'];
+    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30'];
 
 function http_tests(string $wurzel, string $tmp): void
 {
@@ -743,8 +743,11 @@ function http_bereich_anmeldung(array $u): void
     $r = http_anfrage($basis, 'POST', '/deine-anmeldung', $h, [], ['csrf' => $csrf, 'aktion' => 'daten', 'vorname' => 'Lena', 'nachname' => 'Test', 'email' => 'neu@example.org', 'berufsgruppe' => 'ÄrztIn', 'institution' => 'ZNA Test', 'efn' => ''], $k1);
     pruefe($r['status'] === 303 && anm_laden($aId)['email'] === 'lena.test@example.org', 'Neue Adresse gilt erst nach Bestätigung');
     preg_match('~/link\?t=([A-Za-z0-9_-]{43})~', http_mail_an($tmp, 'neu@example.org'), $m2);
-    anm_link_einloesen($m2[1] ?? '');
-    pruefe(anm_laden($aId)['email'] === 'neu@example.org', 'nach dem Link gilt die neue Adresse');
+    $r = http_anfrage($basis, 'GET', '/link?t=' . ($m2[1] ?? ''), $h, [], null, $k1);
+    $r = http_anfrage($basis, 'POST', '/link', $h, [], ['csrf' => http_csrf($r['text']), 't' => $m2[1] ?? ''], $k1);
+    $r = http_anfrage($basis, 'GET', $r['kopf']['location'] ?? '/', $h, [], null, $k1);
+    $csrf = http_csrf($r['text']);
+    pruefe(anm_laden($aId)['email'] === 'neu@example.org' && str_contains($r['text'], 'Hallo Lena'), 'nach dem Link gilt die neue Adresse, dieser Browser bleibt drin');
 
     abschnitt('HTTP: Gleiche Adresse, Link per Mail, Storno, Team (AP-4)');
     $k2 = "$tmp/kekse-tn2.txt";
@@ -2143,4 +2146,160 @@ function http_bereich_vorschau(array $u): void
     pruefe($r['status'] === 303 && va_icon_name() === null && str_contains(http_anfrage($basis, 'GET', '/', $h)['text'], 'Logo_kompakt'), 'entfernt: wieder das Logo');
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $csrf, 'aktion' => 'icon_weg'], "$tmp/kekse-leer.txt");
     pruefe($r['status'] === 303 && !str_contains((string)($r['kopf']['location'] ?? ''), '#icon'), 'ohne Login: keine Aktion');
+}
+
+/** Felder eines Formulars der Seite, das die Aktion $aktion schickt (Eingaben, Auswahl, Haken wie im Browser vorbelegt). */
+function http_formular(string $html, string $aktion): array
+{
+    $dom = new DOMDocument();
+    @$dom->loadHTML('<?xml encoding="utf-8">' . $html);
+    foreach ($dom->getElementsByTagName('form') as $form) {
+        $felder = [];
+        foreach ($form->getElementsByTagName('input') as $i) {
+            $name = $i->getAttribute('name');
+            if ($name !== '' && (!in_array($i->getAttribute('type'), ['checkbox', 'radio'], true) || $i->hasAttribute('checked'))) {
+                $felder[$name] = $i->getAttribute('value');
+            }
+        }
+        foreach ($form->getElementsByTagName('select') as $s) {
+            foreach ($s->getElementsByTagName('option') as $o) {
+                if ($o->hasAttribute('selected') || !isset($felder[$s->getAttribute('name')])) {
+                    $felder[$s->getAttribute('name')] = $o->getAttribute('value');
+                }
+            }
+        }
+        if (($felder['aktion'] ?? '') === $aktion) {
+            return $felder;
+        }
+    }
+    return [];
+}
+
+/** Review-Behebung: Anmeldung und Konten (AP-30 Unterpunkt 30b, E-98). */
+function http_bereich_ap30(array $u): void
+{
+    ['basis' => $basis, 'h' => $h, 'tmp' => $tmp] = $u;
+    $f = http_frisch($u);
+    $hole = fn(string $pfad, string $k): array => http_anfrage($basis, 'GET', $pfad, $h, [], null, $k);
+    $sende = fn(string $pfad, array $form, string $k): array => http_anfrage($basis, 'POST', $pfad, $h, [], $form, $k);
+    $keks = fn(string $n): string => "$tmp/kekse-ap30-$n.txt";
+    // Link aus einer Mail öffnen und „Weiter“ drücken; gibt die Zielseite zurück
+    $klick = function (string $token, string $k, string $pfad = '/link') use ($hole, $sende): array {
+        $s = $hole($pfad . '?t=' . $token, $k);
+        $r = $sende($pfad, ['csrf' => http_csrf($s['text']), 't' => $token], $k);
+        return $hole($r['kopf']['location'] ?? '/', $k);
+    };
+    $token = fn(string $mail, string $pfad = 'link'): string => preg_match('~/' . $pfad . '\?t=([A-Za-z0-9_-]{43})~', $mail, $m) === 1 ? $m[1] : '';
+    $wer = fn(string $vor, string $mail): array => ['vorname' => $vor, 'nachname' => 'Beispielperson', 'email' => $mail, 'berufsgruppe' => 'Pflege/MFA', 'institution' => 'Klinik am Probeberg', 'efn' => '', 'essen' => 'egal'];
+    $b = http_team_einloggen($u, TEST_BETREIBER, TEST_PASSWORT)['keks'];
+
+    abschnitt('HTTP: unbestätigte Anmeldung mit vertippter Adresse (AP-30)');
+    $rk = $keks('rolf');
+    http_anmelden($basis, $h, $rk, $wer('Rolf', 'rolf.falsch@example.org'));
+    $alt = $token(http_mail_an($tmp, 'rolf.falsch@example.org', 20, 'Sie gilt erst'));
+    $rolf = (int)anm_per_email('rolf.falsch@example.org')['id'];
+    $s = $hole('/team/personen?a=' . $rolf, $b);
+    pruefe(str_contains($s['text'], 'Bestätigungsmail erneut') && str_contains($s['text'], 'Von Hand bestätigen'), 'Personen: „Bestätigungsmail erneut“ und „Von Hand bestätigen“');
+    $form = http_formular($s['text'], 'speichern');
+    $r = $sende('/team/personen?a=' . $rolf, ['email' => 'rolf.richtig@example.org'] + $form, $b);
+    pruefe(str_contains($hole($r['kopf']['location'] ?? '/team', $b)['text'], 'noch nicht bestätigt'), 'Speichern: Meldung sagt, dass die Anmeldung noch nicht bestätigt ist');
+    $mail = http_mail_an($tmp, 'rolf.richtig@example.org', 20);
+    $neu = $token($mail);
+    pruefe($neu !== '' && str_contains($mail, 'Sie gilt erst') && !str_contains($mail, 'Platz bestätigt'), 'Mail an die richtige Adresse: Bestätigungslink statt „Platz bestätigt“');
+    $s = $klick($alt, $keks('fremd'));
+    pruefe(anm_laden($rolf)['status'] === 'unbestaetigt' && !str_contains($s['text'], 'rolf.richtig@'), 'Link an die alte Adresse gilt nicht mehr');
+    $s = $klick($neu, $rk);
+    pruefe(anm_laden($rolf)['status'] === 'bestaetigt' && str_contains($s['text'], 'Hallo Rolf'), 'neuer Link bestätigt die Anmeldung');
+    $tom = (int)$f['bd']['anmeldungen']['tom'];
+    $s = $hole('/team/personen?a=' . $tom, $b);
+    $r = $sende('/team/personen?a=' . $tom, ['csrf' => http_csrf($s['text']), 'aktion' => 'platz', 'a' => $tom, 't' => test_termin('WS 01', '19:30')], $b);
+    pruefe(str_contains($hole($r['kopf']['location'] ?? '/team', $b)['text'], 'keine Mail'), '„Platz geben“ bei Unbestätigten: ehrliche Meldung');
+    $n = http_mail_anzahl($tmp, 'tom@example.org');
+    $r = $sende('/team/personen?a=' . $tom, http_formular($s['text'], 'bestaetigung'), $b);
+    http_mail_an($tmp, 'tom@example.org', 20, 'Sie gilt erst');
+    pruefe($r['status'] === 303 && http_mail_anzahl($tmp, 'tom@example.org') === $n + 1, '„Bestätigungsmail erneut“ schickt eine Mail');
+    $r = $sende('/team/personen?a=' . $tom, http_formular($s['text'], 'bestaetigen'), $b);
+    pruefe(anm_laden($tom)['status'] === 'bestaetigt' && str_contains(http_mail_an($tmp, 'tom@example.org', 20, 'deine Anmeldung ist bestätigt'), 'ist bestätigt'), '„Von Hand bestätigen“: bestätigt, Mail an die Person');
+    pruefe(!str_contains($hole('/team/personen?a=' . $tom, $b)['text'], 'Von Hand bestätigen'), 'danach keine Knöpfe zum Bestätigen mehr');
+
+    abschnitt('HTTP: Adresse ändern und Konto (AP-30)');
+    $olga = beispieldaten_konto_fertig();
+    $hash = konto_laden($olga)['passwort_hash'];
+    $ak = $keks('arne');
+    http_anmelden($basis, $h, $ak, $wer('Arne', 'arne@example.org'));
+    $s = $klick($token(http_mail_an($tmp, 'arne@example.org', 20, 'Sie gilt erst')), $ak);
+    pruefe(str_contains($s['text'], 'Hallo Arne'), 'Arne ist angemeldet und bestätigt');
+    $sende('/deine-anmeldung', ['csrf' => http_csrf($s['text']), 'aktion' => 'daten'] + $wer('Arne', 'olga.ohne@example.org'), $ak);
+    $s = $klick($token(http_mail_an($tmp, 'olga.ohne@example.org', 20)), $keks('olga'));
+    pruefe(!str_contains($s['text'], 'Hallo Arne') && str_contains($s['text'], 'schon ein Konto'), 'Adresse eines fertigen Kontos: abgelehnt, ohne Zugang zur Anmeldung');
+    $c = http_csrf($hole('/deine-anmeldung', $ak)['text']);
+    $sende('/deine-anmeldung', ['csrf' => $c, 'aktion' => 'konto_anlegen'], $ak);
+    pruefe(!str_contains($hole('/konto', $ak)['text'], 'olga.ohne@example.org') && konto_laden($olga)['passwort_hash'] === $hash, 'kein Zugang zum Konto der anderen Person');
+    // Freie Adresse: die alte Sitzung endet, die neue Adresse öffnet die Anmeldung
+    $s = $hole('/deine-anmeldung', $ak);
+    $sende('/deine-anmeldung', ['csrf' => http_csrf($s['text']), 'aktion' => 'daten'] + $wer('Arne', 'arne.neu@example.org'), $ak);
+    $s = $klick($token(http_mail_an($tmp, 'arne.neu@example.org', 20)), $keks('arne2'));
+    pruefe(str_contains($s['text'], 'Hallo Arne') && anm_per_email('arne.neu@example.org') !== null, 'neue Adresse bestätigt');
+    pruefe(!str_contains($hole('/deine-anmeldung', $ak)['text'], 'Hallo Arne'), 'die Sitzung mit der alten Adresse ist beendet');
+    // Mit Konto eingeloggt: gleicher Browser bleibt eingeloggt
+    $lk = $keks('lea');
+    $s = $hole('/einloggen', $lk);
+    $sende('/einloggen', ['csrf' => http_csrf($s['text']), 'aktion' => 'passwort', 'email' => 'lea@example.org', 'passwort' => BEISPIEL_PASSWORT], $lk);
+    $tok = anm_link_erzeugen($f['bd']['anmeldungen']['lea'], 'email', time() + 3600, 'lea.neu@example.org');
+    $klick($tok, $lk);
+    pruefe(str_contains($hole('/konto', $lk)['text'], 'lea.neu@example.org'), 'mit Konto: der Browser, der den Link öffnet, bleibt eingeloggt');
+    // Vom Team angelegt, Konto vorhanden: „Konto anlegen“ schickt einen Link statt einzuloggen
+    $o = (int)team_anlegen($wer('Olga', 'olga.ohne@example.org') + ['beruf_sonstige' => ''], true, false)['id'];
+    db_ausfuehren('UPDATE anmeldung SET konto_id = NULL WHERE id = ?', [$o]);
+    $ok = $keks('olga3');
+    $klick(anm_link_erzeugen($o, 'zugang', time() + 3600), $ok);
+    db_ausfuehren('UPDATE anmeldung SET konto_id = NULL WHERE id = ?', [$o]);
+    $s = $hole('/deine-anmeldung', $ok);
+    $r = $sende('/deine-anmeldung', ['csrf' => http_csrf($s['text']), 'aktion' => 'konto_anlegen'], $ok);
+    pruefe(($r['kopf']['location'] ?? '') === '/deine-anmeldung' && $token(http_mail_an($tmp, 'olga.ohne@example.org', 20, 'konto/link'), 'konto/link') !== '', '„Konto anlegen“ mit vorhandenem Konto: Link per Mail statt Login');
+
+    abschnitt('HTTP: Admin mit ausgewählten Veranstaltungen (AP-30, E-98 (2))');
+    $aktuell = (int)va_aktuell_id();
+    $kid = (int)$f['bd']['admin'];
+    $kai = beispieldaten_konto_abend($f['bd']['abend']);
+    $kaiMail = (string)konto_laden($kai)['email'];
+    va_rechte_setzen($kid, false, [$aktuell], null);
+    $a = http_team_einloggen($u, 'ada.abend@example.org', BEISPIEL_PASSWORT_ADMIN)['keks'];
+    pruefe($hole('/team/personen?k=' . $kai, $a)['status'] === 404, 'Konto ohne Anmeldung in der eigenen Veranstaltung: 404');
+    $c = http_csrf($hole('/team/personen', $a)['text']);
+    $r = $sende('/team/personen', ['csrf' => $c, 'aktion' => 'anlegen', 'ohne_mail' => 1, 'ueberbuchen' => 1] + $wer('Kai', $kaiMail), $a);
+    $ka = (int)(anm_per_email($kaiMail)['id'] ?? 0);
+    pruefe($ka > 0 && anm_laden($ka)['konto_id'] === null && $hole('/team/personen?k=' . $kai, $a)['status'] === 404, '„Person anlegen“ öffnet kein fremdes Konto');
+    db_ausfuehren('UPDATE anmeldung SET konto_id = ? WHERE id = ?', [$kai, $ka]); // Kai hat sich eingeloggt
+    $s = $hole('/team/personen?a=' . $ka, $a);
+    pruefe($s['status'] === 200 && !str_contains($s['text'], 'Konto sperren') && !str_contains($s['text'], 'Konto löschen') && str_contains($s['text'], 'nur eine BetreiberIn'), 'Schublade: kein Sperren und Löschen, Hinweis auf BetreiberInnen');
+    $sende('/team/personen?a=' . $ka, ['csrf' => $c, 'aktion' => 'speichern', 'a' => $ka, 'ohne_mail' => 1] + $wer('Kai', 'ada.eigene@example.org'), $a);
+    $sende('/team/personen?a=' . $ka, ['csrf' => $c, 'aktion' => 'sperren', 'k' => $kai], $a);
+    pruefe(konto_laden($kai)['email'] === $kaiMail && (int)konto_laden($kai)['aktiv'] === 1, 'Adresse ändern und Sperren abgelehnt');
+    $sende('/team/personen?a=' . $ka, ['csrf' => $c, 'aktion' => 'konto_loeschen', 'k' => $kai, 'anmeldung' => 'behalten'], $a);
+    pruefe(konto_laden($kai) !== null, 'Löschen abgelehnt');
+    $s = $hole('/team/personen?a=' . $ka, $b);
+    pruefe(str_contains($s['text'], 'Konto sperren') && str_contains($s['text'], 'Konto löschen'), 'BetreiberIn sieht Sperren und Löschen');
+
+    abschnitt('HTTP: Nummern in Adresse und Formular (AP-30)');
+    $fremd = (int)$f['bd']['abend']['kai'];
+    db_ausfuehren('UPDATE anmeldung SET zertifikat_am = ? WHERE id = ?', [db_jetzt(), $fremd]);
+    db_ausfuehren("UPDATE platz SET status = 'warte' WHERE anmeldung_id = ? AND termin_id = 0", [$fremd]);
+    $r1 = $sende('/team/workshops?t=0&a=' . $ka, ['csrf' => $c, 'aktion' => 'platz', 'a' => $fremd, 'bestaetigt' => 1, 'ohne_mail' => 1], $a);
+    $r2 = $sende('/team/teilnahme?a=' . $ka, ['csrf' => $c, 'aktion' => 'sperren', 'a' => $fremd], $a);
+    $r3 = $sende('/team/personen?a=' . $ka, ['csrf' => $c, 'aktion' => 'speichern', 'a[]' => $fremd], $a);
+    $r4 = $hole('/team/personen?a[]=' . $fremd, $a);
+    pruefe([$r1['status'], $r2['status'], $r4['status']] === [404, 404, 404] && anm_symposium_status($fremd) === 'warte' && anm_laden($fremd)['zertifikat_am'] !== null, 'Anmeldung einer anderen Veranstaltung nur im Formular: 404, nichts geändert');
+    pruefe(in_array($r3['status'], [303, 404, 200], true) && anm_laden($fremd)['vorname'] === 'Kai', 'Liste statt Nummer: nichts geändert');
+
+    abschnitt('HTTP: Anmeldeseite, wenn andere warten (AP-30, E-98 (1))');
+    einstellung_setzen('veranstaltung_kapazitaet', (string)anm_belegt(0));
+    va_zwischenspeicher_leeren();
+    beispieldaten_person('Wartemax');
+    einstellung_setzen('veranstaltung_datum', gmdate('Y-m-d', time() + 10 * 86400));
+    einstellung_setzen('veranstaltung_kapazitaet', (string)(anm_belegt(0) + 1));
+    va_zwischenspeicher_leeren();
+    $s = $hole('/anmelden', $keks('neu'));
+    pruefe(str_contains($s['text'], 'Gerade voll') && !str_contains($s['text'], 'id="workshops"'), 'ein Platz frei, eine Person wartet: Seite kündigt die Warteliste an');
+    pruefe(str_contains($hole('/deine-anmeldung', $keks('neu'))['text'], 'Noch 0 von'), 'Einstieg zeigt keinen freien Platz für Neue');
 }

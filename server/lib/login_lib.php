@@ -163,24 +163,36 @@ function team_tor(array $rollen = TEAM_ROLLEN): array
  * Nummern aus der Anfrage gehören zur gewählten Veranstaltung (AP-12, E-60):
  * Anmeldung (a), Platz (platz) und – bei Admins mit Auswahl – das Konto (k)
  * einer Person, die in keiner ihrer Veranstaltungen angemeldet ist, ergeben 404.
+ * Geprüft wird jede Nummer aus Adresse und Formular, egal welche die Seite liest.
  */
 function team_ids_pruefen(array $konto): void
 {
     if (!va_tabellen_da()) {
         return;
     }
-    $a = (int)($_GET['a'] ?? $_POST['a'] ?? 0);
-    if ($a > 0 && db_zahl('SELECT veranstaltung_id FROM anmeldung WHERE id = ?', [$a]) !== va_id()) {
-        nicht_gefunden();
+    $nummern = function (string $k): array {
+        $r = [];
+        foreach ([$_GET[$k] ?? 0, $_POST[$k] ?? 0] as $w) {
+            if (!is_scalar($w)) {
+                nicht_gefunden(); // Liste statt Nummer
+            }
+            $r[] = (int)$w;
+        }
+        return array_filter(array_unique($r), fn($n) => $n > 0);
+    };
+    foreach (['a' => 'anmeldung', 'platz' => 'platz'] as $k => $tabelle) {
+        foreach ($nummern($k) as $id) {
+            if (db_zahl('SELECT veranstaltung_id FROM ' . $tabelle . ' WHERE id = ?', [$id]) !== va_id()) {
+                nicht_gefunden();
+            }
+        }
     }
-    $p = (int)($_POST['platz'] ?? 0);
-    if ($p > 0 && db_zahl('SELECT veranstaltung_id FROM platz WHERE id = ?', [$p]) !== va_id()) {
-        nicht_gefunden();
+    if (va_erlaubte_ids($konto) === null) {
+        return;
     }
-    $kid = (int)($_GET['k'] ?? $_POST['k'] ?? 0);
-    if ($kid > 0 && va_erlaubte_ids($konto) !== null) {
+    [$wo, $par] = va_sql_erlaubt($konto, 'veranstaltung_id');
+    foreach ($nummern('k') as $kid) {
         $ziel = konto_laden($kid);
-        [$wo, $par] = va_sql_erlaubt($konto, 'veranstaltung_id');
         if ($ziel === null || ($ziel['rolle'] === 'teilnehmend' && !db_gibt_es('SELECT COUNT(*) FROM anmeldung WHERE konto_id = ? AND ' . $wo, array_merge([$kid], $par)))) {
             nicht_gefunden();
         }

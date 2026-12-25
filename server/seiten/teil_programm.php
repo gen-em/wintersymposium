@@ -24,7 +24,7 @@ $anmeldungAb = va('anmeldung_start');
 $anmeldungHinweis = va_anmeldung_vor_start() ? 'Anmelden kannst du dich ab ' . datum_text($anmeldungAb) . '.' : '';
 
 $dauer = fn(string $von, string $bis) => minuten($bis) - minuten($von);
-$frei = fn(array $t) => max(0, $t['plaetze'] - termin_belegt((int)$t['id']));
+$frei = fn(array $t) => anm_frei_selbst((int)$t['id'], null, max(0, $t['plaetze'] - termin_belegt((int)$t['id']))); // Wartende gehen vor (E-98 (1))
 $chipFrei = function (array $t) use ($frei): string {
     if (va_abgeschlossen()) {
         return ''; // Rückblick (E-58): keine Plätze mehr
