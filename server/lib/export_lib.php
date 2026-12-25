@@ -217,6 +217,28 @@ function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
     $pdf = new class ($quer ? 'L' : 'P', 'mm', 'A4') extends tFPDF {
         public string $fuss = '';
         public bool $seitenzahl = true;
+        /** Zeichen, die der Schrift fehlen (z. B. vietnamesische Akzente), als Grundbuchstabe statt als Kästchen (AP-30). */
+        private function zeichen(string $t): string
+        {
+            if (preg_match('/[^\x{0000}-\x{00FF}]/u', $t) !== 1) {
+                return $t;
+            }
+            $cw = $this->CurrentFont['cw'];
+            $da = fn(string $z): bool => ($c = mb_ord($z)) < 0x10000 && isset($cw[2 * $c + 1]) && ord($cw[2 * $c]) * 256 + ord($cw[2 * $c + 1]) > 0;
+            return preg_replace_callback('/[^\x{0000}-\x{00FF}]/u', fn($m) => $da($m[0]) ? $m[0] : name_grund($m[0]), $t) ?? $t;
+        }
+        public function GetStringWidth($s)
+        {
+            return parent::GetStringWidth($this->zeichen((string)$s));
+        }
+        public function Cell($w, $h = 0, $txt = '', $border = 0, $ln = 0, $align = '', $fill = false, $link = '')
+        {
+            parent::Cell($w, $h, $this->zeichen((string)$txt), $border, $ln, $align, $fill, $link);
+        }
+        public function MultiCell($w, $h, $txt, $border = 0, $align = 'J', $fill = false)
+        {
+            parent::MultiCell($w, $h, $this->zeichen((string)$txt), $border, $align, $fill);
+        }
         /** Inhalt drehen (Grad, gegen den Uhrzeigersinn) um den Punkt x/y (mm); mit drehen_ende() schließen. */
         public function drehen(float $grad, float $x, float $y): void
         {
@@ -279,8 +301,8 @@ function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
     $pdf->SetMargins(16, 14, 16);
     $pdf->AddFont('anton', '', 'Anton-Regular.ttf', true);
     $pdf->AddFont('antonio', 'B', 'Antonio-Bold.ttf', true);
-    $pdf->AddFont('tajawal', '', 'Tajawal-Regular.ttf', true);
-    $pdf->AddFont('tajawal', 'B', 'Tajawal-Bold.ttf', true);
+    $pdf->AddFont('tajawal', '', 'TajawalErweitert-Regular.ttf', true);
+    $pdf->AddFont('tajawal', 'B', 'TajawalErweitert-Bold.ttf', true);
     $pdf->AddFont('mono', '', 'IBMPlexMono-Regular.ttf', true);
     $pdf->SetTitle('Wintersymposium – ' . $titel, true);
     $pdf->SetAuthor('Wintersymposium', true);
@@ -524,7 +546,7 @@ function export_erzeugen(string $art, string $bg = '', int $terminId = -1): ?arr
                     $z[] = [ANM_ESSEN[$a['essen']] ?? '', $a['nachname'], $a['vorname']];
                 }
             }
-            usort($z, fn($x, $y) => $x <=> $y);
+            usort($z, name_vergleich(...));
             return $paket($datei('essen'), 'Essensliste', ['Essen', 'Nachname', 'Vorname'], $z, ['gruppe' => 0]);
         case 'cme':
             $erste = va_liste('berufsgruppen')[0] ?? '';

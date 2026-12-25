@@ -46,9 +46,9 @@ if ($zf['codes_offen'] <= 2) {
     <?= kasten_auf() ?>
         <h2 class="zwischen">Essen</h2>
         <dl class="liste-def">
-            <?php foreach (ANM_ESSEN as $k => $t): ?><div><dt><?= e($t) ?></dt><dd class="mono"><?= $essen[$k] ?? 0 ?></dd></div><?php endforeach; ?>
+            <?php foreach (ANM_ESSEN as $k => $t): ?><div><dt><?= e($t) ?></dt><dd class="mono"><?= $essen[$k] ?></dd></div><?php endforeach; ?>
         </dl>
-        <p class="meta klein">Bestätigte Anmeldungen · Essens-Stichtag <?= e(tag_text(anm_stichtag('stichtag_essen'))) ?></p>
+        <p class="meta klein">Mit Platz beim Symposium, ohne Warteliste · Essens-Stichtag <?= e(tag_text(anm_stichtag('stichtag_essen'))) ?></p>
     <?= kasten_zu() ?>
 </div>
 

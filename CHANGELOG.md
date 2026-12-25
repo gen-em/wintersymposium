@@ -2,6 +2,38 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.10] – 2026-12-25
+
+Veranstaltungstag und Bescheinigungen (AP-30, Teil 3): Mails kommen in der richtigen Reihenfolge und nur einmal an, Bescheinigungen bleiben ohne Konto erreichbar, verlegte Workshops werden gemeldet. Keine Datenbank-Migration.
+
+### Neu
+
+- **Neue Uhrzeit eines gebuchten Workshops (E-99):** „Jetzt veröffentlichen“ zeigt vorher, welche Termine sich ändern, wie viele Personen gebucht haben und bei wem sich dadurch Workshops überschneiden. Eine Mail mit alter und neuer Uhrzeit an die Betroffenen ist vorausgewählt und lässt sich abwählen.
+- **Bescheinigung ohne Konto nach dem Abschluss:** „Link per Mail“ schickt auch dann einen Link zur Teilnahmebescheinigung, wenn die Veranstaltung abgeschlossen oder schon die nächste angelegt ist. Das Team kann den Einmal-Link in der Schublade auch bei einer abgeschlossenen Veranstaltung senden.
+- **PDF-Schrift mit 110 weiteren Buchstaben** (ğ, ş, ć, č, ř, ő, İ …), erzeugt mit `tools/schriften/tajawal_erweitern.py`. Fehlt ein Zeichen trotzdem, steht der Grundbuchstabe da.
+- **Tests:** eigener Bereich für den Veranstaltungstag in `lauf.php` und über HTTP, mit Schein-Mailserver; der Browser-Durchlauf verlegt einen gebuchten Workshop, entfernt einen Platz, speichert eine Person in zwei Fenstern und klickt doppelt auf „Senden“.
+
+### Behoben
+
+- **Mails zu Bescheinigungen** hielten Login-Codes, Einmal-Links und Bestätigungen auf. Diese gehen jetzt immer vor.
+- **Langsamer Mailserver:** Antwortete er erst nach der Übertragung zu spät, ging dieselbe Mail bis zu fünfmal raus. Die App wartet jetzt länger auf die Antwort und schickt eine schon übertragene Mail nicht noch einmal.
+- **Doppelklick auf „Senden“** verschickte ein Mailing zweimal.
+- **Warteliste:** Wer beim Bestätigen auf der Warteliste landete, bekam eine Mail mit dem Betreff „ist bestätigt“. Betreff, Überschrift und Meldung nennen jetzt die Warteliste.
+- **Listen:** Namen mit Umlaut oder Akzent standen am Ende, in PDFs fehlten einzelne Buchstaben (z. B. in Doğan, Kovačević).
+- **„Essen zu bestellen“** in Übersicht und Statistik zählte die Warteliste mit; die Zahl passt jetzt zur Essensliste.
+- **Personen:** Speichern überschrieb Änderungen, die die Person gerade selbst gemacht hatte. Jetzt kommt ein Hinweis mit dem neuen Stand. Bei einem Fehler wird nichts gespeichert, vorher blieben Teile stehen.
+- **Meldungen bei offener Schublade** (Personen, Programm, Dozierende) standen dahinter und waren auf dem Handy nicht zu sehen. Sie stehen jetzt oben in der Schublade.
+- **Workshop-Termine mit Buchungen** ließen sich durch Leeren der Zeile oder Ändern der Art löschen.
+- **Anmeldung:** Wer nach einem Eingabefehler innerhalb von vier Sekunden wieder absendete, wurde still verworfen.
+- **Sicherung:** Bei vollem Speicher galt eine unvollständige Datei als erfolgreiche Sicherung. Jede Sicherung wird jetzt vor dem Ablegen geprüft; schlägt sie fehl, meldet die App das, und Löschen oder Wiederherstellen unterbleibt.
+
+### Geändert
+
+- **Bescheinigungs-Mails** und Mails zu neuen Uhrzeiten fallen unter das Tageslimit wie Mailings: Ein Teil kommt gegebenenfalls erst am nächsten Tag. Herunterladen geht sofort nach dem Freischalten.
+- **Liste eines Workshop-Termins** (Team-Bereich und Export): feste Plätze stehen vor offenen Angeboten.
+- **„Entfernen“** bei einem festen Platz oder Angebot fragt nach, mit „ohne Mail“ zur Wahl.
+- **Startseite:** weniger Datenbankabfragen, weil die aktuelle Veranstaltung je Seitenaufruf nur einmal gelesen wird.
+
 ## [1.8.9] – 2026-12-25
 
 Anmeldung und Konten (AP-30, Teil 2): Die Warteliste geht vor, unbestätigte Anmeldungen gehen nicht mehr verloren, klare Regeln für Adressänderungen und Konten. **Enthält eine Datenbank-Migration (Schritt 28).**

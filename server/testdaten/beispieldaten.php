@@ -589,6 +589,26 @@ function beispieldaten_person(string $vor, array $fest = [], array $warte = [], 
 }
 
 /**
+ * Namen mit Umlauten und Akzenten (AP-30, Sortieren und PDF): bestätigt, mit
+ * Platz, wenn einer frei ist. Reihenfolge der Rückgabe = richtige Sortierung
+ * nach Nachname. Nicht Teil von beispieldaten_laden(). Gibt [Nachname => Anmeldung] zurück.
+ */
+function beispieldaten_akzente(): array
+{
+    $ids = [];
+    foreach (['Älbler' => 'Ägidius', 'Doğan' => 'İnanç', 'Kovačević' => 'Đorđe', 'Müller' => 'Zoë', 'Nguyễn' => 'Thị', 'Özdemir' => 'Şule', 'Šimek' => 'Jiří', 'Wałęsa' => 'Łucja', 'Zoller' => 'Ada'] as $nach => $vor) {
+        $r = anm_daten_pruefen(['vorname' => $vor, 'nachname' => $nach, 'email' => 'akzent' . count($ids) . '@example.org', 'berufsgruppe' => 'Pflege/MFA', 'institution' => 'Klinik am Probeberg', 'beruf_sonstige' => '', 'efn' => '', 'essen' => 'vegetarisch']);
+        if ($r['fehler'] !== []) {
+            throw new RuntimeException('Beispieldaten Akzente: ' . json_encode($r['fehler'], JSON_UNESCAPED_UNICODE));
+        }
+        $e = anm_anlegen($r['werte'], ['fest' => [], 'warte' => []], false);
+        anm_link_einloesen(anm_link_erzeugen((int)$e['id'], 'bestaetigen', time() + 3600));
+        $ids[$nach] = (int)$e['id'];
+    }
+    return $ids;
+}
+
+/**
  * Bestätigtes Teilnehmenden-Konto ohne Anmeldung (AP-30): Olga Ohne, mit
  * Passwort BEISPIEL_PASSWORT und Profil. Nicht Teil von beispieldaten_laden().
  * Gibt die Konto-ID zurück.

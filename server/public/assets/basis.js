@@ -10,8 +10,9 @@
  *     ws.oeffnen(dialogEl)      ein <dialog> modal öffnen; Klick daneben schließt
  *     ws.minuten("19:30"), ws.hm(1170)          Uhrzeiten (mit führender Null)
  *     ws.b64u(buffer), ws.bytes(text)           Base64url für WebAuthn
- *   die Bestätigungsdialoge (bisher dialog.js) und
- *   die stehende Kopfleiste (bisher kopf.js).
+ *   die Bestätigungsdialoge (bisher dialog.js),
+ *   die stehende Kopfleiste (bisher kopf.js) und
+ *   den Schutz vor doppeltem Absenden eines Formulars (AP-30).
  *
  * Codestil (CLAUDE.md): doppelte Anführungszeichen, 4 Leerzeichen, NodeList.forEach.
  */
@@ -283,6 +284,25 @@
         });
         pruefen();
     }());
+
+    // Doppelklick auf „Senden“, „Speichern“ …: dasselbe Formular einige Sekunden lang nicht noch einmal
+    // abschicken (AP-30). Am window, also nach allen anderen Skripten: Was sie selbst übernehmen, bleibt frei.
+    var DOPPELT_MS = 8000;
+    window.addEventListener("submit", function (ev) {
+        var f = ev.target;
+        if (ev.defaultPrevented || String(f.getAttribute("method")).toLowerCase() !== "post" || f.getAttribute("target")) { return; }
+        if (Date.now() - Number(f.getAttribute("data-gesendet") || 0) < DOPPELT_MS) {
+            ev.preventDefault();
+            return;
+        }
+        f.setAttribute("data-gesendet", String(Date.now()));
+    });
+    window.addEventListener("pageshow", function (ev) {
+        // Mit „Zurück“ aus dem Speicher des Browsers geholt: alles wieder frei
+        if (ev.persisted) {
+            document.querySelectorAll("form[data-gesendet]").forEach(function (f) { f.removeAttribute("data-gesendet"); });
+        }
+    });
 
     // Auswahlfeld, das sein Formular gleich abschickt (Personen: „Gruppieren nach“, AP-24)
     document.querySelectorAll("select[data-auto-senden]").forEach(function (s) {

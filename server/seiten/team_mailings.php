@@ -13,6 +13,8 @@ team_schreibschutz('/team/mailings'); // abgeschlossene Veranstaltung: nur lesen
 $ich = (int)$konto['id'];
 $neu = isset($_GET['neu']);
 $id = isset($_GET['id']) ? (int)$_GET['id'] : (post_zahl('id') > 0 ? post_zahl('id') : null);
+// Neues Mailing doppelt abgeschickt (Doppelklick): die zweite Anfrage findet das Mailing der ersten (AP-30)
+$id ??= ist_post() ? rm_formular_mailing(post_text('formular')) : null;
 $rm = $id !== null ? rm_laden($id) : null;
 if ($id !== null && ($rm === null || !rm_sichtbar($rm))) {
     nicht_gefunden();
@@ -35,6 +37,9 @@ if (ist_post()) {
         fertig(rm_loeschen($id, $ich) ? 'ok' : 'fehler', 'Entwurf gelöscht.', '/team/mailings');
     }
     if ($rm !== null && $rm['status'] !== 'entwurf') {
+        if (in_array($aktion, ['senden', 'planen'], true) && $rm['status'] !== 'abgebrochen') {
+            fertig('hinweis', $rm['status'] === 'geplant' ? 'Dieses Mailing ist schon geplant.' : 'Dieses Mailing ist schon unterwegs. Es geht nur einmal raus.', $ziel($id));
+        }
         fertig('fehler', 'Dieses Mailing ist kein Entwurf mehr und lässt sich nicht ändern.', $ziel($id));
     }
     // Jede andere Aktion speichert zuerst den Entwurf
@@ -44,6 +49,7 @@ if (ist_post()) {
     if ($fehler === []) {
         $id = rm_speichern($id, $p['werte'], $ich);
         $rm = rm_laden($id);
+        rm_formular_merken(post_text('formular'), $id);
         switch ($aktion) {
             case 'bild':
                 try {
@@ -55,7 +61,7 @@ if (ist_post()) {
                 fertig('ok', 'Bild eingefügt (am Ende der Mail).', $ziel($id));
             case 'test':
                 $m = rm_zusammensetzen($rm, rm_werte(['vorname' => tk_namen($konto)['vorname'], 'nachname' => tk_namen($konto)['nachname']], false), 'cid', substr(strrchr(mail_absender(mail_konfig($rm['postfach'])), '@') ?: '@localhost', 1));
-                $f = mail_zustellen($konto['email'], '[Test] ' . $m['betreff'], $m['text'], ['postfach' => $rm['postfach'], 'html' => $m['html'], 'bilder' => $m['bilder'], 'rundmail' => true]);
+                $f = mail_zustellen($konto['email'], '[Test] ' . $m['betreff'], $m['text'], ['postfach' => $rm['postfach'], 'html' => $m['html'], 'bilder' => $m['bilder'], 'rundmail' => true, 'annahme_s' => MAIL_SMTP_ANNAHME_TEST_S]);
                 fertig($f === null ? 'ok' : 'fehler', $f === null ? 'Testmail an ' . $konto['email'] . ' gesendet (Platzhalter mit deinem Namen, {link} zeigt auf „Deine Anmeldung“).' : 'Testmail nicht gesendet: ' . $f, $ziel($id));
             case 'planen':
                 $roh = str_replace('T', ' ', post_text('geplant'));
@@ -93,7 +99,7 @@ $versandKasten = function () use ($stand): void { ?>
             <li><?= e($pf['titel']) ?>: <?php if ($pf['da']): ?><strong class="mono"><?= $pf['heute'] ?> / <?= $pf['limit'] ?></strong> heute<?= $pf['offen'] > 0 ? ' · ' . $pf['offen'] . ' warten' : '' ?><?php else: ?><span class="meta">nicht eingerichtet</span><?php endif; ?></li>
         <?php endforeach; ?>
         </ul>
-        <p class="meta klein">Mailings gehen über ein Postfach bis zu seinem Tageslimit (über anmeldung@ bis <?= (int)round((1 - MAIL_SYSTEM_RESERVE) * 100) ?> %), der Rest am nächsten Tag. Bestätigungen und Einmal-Links haben immer Vorrang.</p>
+        <p class="meta klein">Mailings gehen über ein Postfach bis zu seinem Tageslimit (über anmeldung@ bis <?= (int)round((1 - MAIL_SYSTEM_RESERVE) * 100) ?> %), der Rest am nächsten Tag. Bestätigungen und Einmal-Links haben immer Vorrang, danach kommen Mails zu Bescheinigungen und neuen Uhrzeiten.</p>
     <?= kasten_zu() ?>
 <?php };
 $liste = rm_liste();
@@ -189,7 +195,7 @@ $jetztLokal = (new DateTimeImmutable('now', new DateTimeZone(ANZEIGE_ZEITZONE)))
 <div class="ml-raster">
     <?= kasten_auf('', ['tag' => 'form', 'klasse' => 'form ml-editor rm-form', 'attr' => ['method' => 'post', 'action' => '/team/mailings' . ($id !== null ? '?id=' . $id : ''), 'enctype' => 'multipart/form-data', 'novalidate' => true]]) ?>
         <?= csrf_feld() ?>
-        <?php if ($id !== null): ?><input type="hidden" name="id" value="<?= $id ?>"><?php endif; ?>
+        <?= versteckt_html($id !== null ? ['id' => $id] : ['formular' => post_text('formular') ?: bin2hex(random_bytes(8))]) ?>
         <?php $nlAuswahl = rm_nl_listen($w['auswahl']); ?>
         <?php if (rm_newsletter_erlaubt()): // Newsletter-Listen: BetreiberInnen alle, Admins die ihrer Reihen (AP-12, O-52)
             $nlErlaubt = rm_nl_erlaubt_ids(); $dm = nl_liste_dachmarke(); $nlZiel = rm_nl_ziel($w['auswahl']); ?>

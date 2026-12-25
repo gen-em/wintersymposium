@@ -235,11 +235,12 @@ function team_veranstaltung_waehlen(array $konto): void
 
 /**
  * Schreibschutz für abgeschlossene Veranstaltungen (E-58): POST auf Seiten der
- * Veranstaltung wird abgewiesen; Lesen, Exporte und Downloads bleiben.
+ * Veranstaltung wird abgewiesen; Lesen, Exporte und Downloads bleiben, dazu
+ * die Aktionen in $erlaubt (AP-30: Einmal-Link zur Bescheinigung).
  */
-function team_schreibschutz(string $ziel): void
+function team_schreibschutz(string $ziel, array $erlaubt = []): void
 {
-    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && va_abgeschlossen()) {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && va_abgeschlossen() && !in_array(post_text('aktion'), $erlaubt, true)) {
         flash_setzen('fehler', 'Diese Veranstaltung ist abgeschlossen und nur noch zum Ansehen da.');
         umleiten($ziel);
     }

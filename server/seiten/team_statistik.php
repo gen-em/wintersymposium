@@ -62,7 +62,7 @@ team_seite_kopf($konto, 'Statistik', '/team/statistik');
     <?= kasten_auf() ?>
         <h2 class="zwischen klein-zwischen">Essen</h2>
         <?= stat_balken(array_combine(array_map(fn($k) => ANM_ESSEN[$k], array_keys($d['essen'])), array_values($d['essen'])), 'Essen') ?>
-        <p class="meta klein"><?= $d['essen']['egal'] + $d['essen']['vegetarisch'] ?> Essen zu bestellen · Essens-Stichtag <?= e(tag_text(anm_stichtag('stichtag_essen'))) ?></p>
+        <p class="meta klein"><?= $d['essen']['egal'] + $d['essen']['vegetarisch'] ?> Essen zu bestellen (ohne Warteliste) · Essens-Stichtag <?= e(tag_text(anm_stichtag('stichtag_essen'))) ?></p>
     <?= kasten_zu() ?>
     <?php if ($konto['rolle'] === 'betreiber'): // Newsletter gilt für alle Veranstaltungen: nur Betreiber (AP-12, E-60) ?>
     <?= kasten_auf() ?>

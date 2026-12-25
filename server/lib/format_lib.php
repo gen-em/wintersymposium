@@ -116,6 +116,45 @@ function person_name(array $p): string
     return trim(trim((string)($p['vorname'] ?? '')) . ' ' . trim((string)($p['nachname'] ?? '')));
 }
 
+/* ---- Buchstaben mit Akzent und Sortieren (AP-30) -------------------------- */
+
+/** Grundbuchstabe → lateinische Buchstaben mit Akzent, die ihm entsprechen. */
+const BUCHSTABEN_GRUND = [
+    'A' => 'ÀÁÂÃÄÅĀĂĄǍẠẢẤẦẨẪẬẮẰẲẴẶ', 'C' => 'ÇĆĈĊČ', 'D' => 'ĎĐÐ', 'E' => 'ÈÉÊËĒĔĖĘĚẸẺẼẾỀỂỄỆ', 'G' => 'ĜĞĠĢǦ', 'H' => 'ĤĦ', 'I' => 'ÌÍÎÏĨĪĬĮİǏỈỊ',
+    'J' => 'Ĵ', 'K' => 'ĶǨ', 'L' => 'ĹĻĽĿŁ', 'N' => 'ÑŃŅŇŊ', 'O' => 'ÒÓÔÕÖØŌŎŐƠǑỌỎỐỒỔỖỘỚỜỞỠỢ', 'R' => 'ŔŖŘ', 'S' => 'ŚŜŞŠȘ', 'T' => 'ŢŤŦȚ',
+    'U' => 'ÙÚÛÜŨŪŬŮŰŲƯǓỤỦỨỪỬỮỰ', 'W' => 'ŴẀẂẄ', 'Y' => 'ÝŶŸỲỴỶỸ', 'Z' => 'ŹŻŽ',
+    'a' => 'àáâãäåāăąǎạảấầẩẫậắằẳẵặ', 'c' => 'çćĉċč', 'd' => 'ďđð', 'e' => 'èéêëēĕėęěẹẻẽếềểễệ', 'g' => 'ĝğġģǧ', 'h' => 'ĥħ', 'i' => 'ìíîïĩīĭįıǐỉị',
+    'j' => 'ĵ', 'k' => 'ķǩĸ', 'l' => 'ĺļľŀł', 'n' => 'ñńņňŉŋ', 'o' => 'òóôõöøōŏőơǒọỏốồổỗộớờởỡợ', 'r' => 'ŕŗř', 's' => 'śŝşšșſ', 't' => 'ţťŧț',
+    'u' => 'ùúûüũūŭůűųưǔụủứừửữự', 'w' => 'ŵẁẃẅ', 'y' => 'ýŷÿỳỵỷỹ', 'z' => 'źżž',
+    'AE' => 'Æ', 'ae' => 'æ', 'OE' => 'Œ', 'oe' => 'œ', 'SS' => 'ẞ', 'ss' => 'ß', 'TH' => 'Þ', 'th' => 'þ', 'IJ' => 'Ĳ', 'ij' => 'ĳ',
+];
+
+/** Buchstaben mit Akzent durch den Grundbuchstaben ersetzen: „Doğan“ → „Dogan“, „Übelhör“ → „Ubelhor“ (zum Sortieren, für Dateinamen, PDF). */
+function name_grund(string $t): string
+{
+    static $karte = null;
+    if ($karte === null) {
+        $karte = [];
+        foreach (BUCHSTABEN_GRUND as $grund => $zeichen) {
+            foreach (mb_str_split($zeichen) as $z) {
+                $karte[$z] = (string)$grund;
+            }
+        }
+    }
+    return strtr($t, $karte);
+}
+
+/**
+ * Vergleich zum Sortieren von Namen, für usort(): [Nachname, Vorname] Feld für Feld, ohne
+ * Groß-/Kleinschreibung, Umlaute und Akzente wie der Grundbuchstabe – so
+ * sortiert auch die Datenbank. Bei Gleichstand entscheidet die genaue Schreibweise.
+ */
+function name_vergleich(array $a, array $b): int
+{
+    $s = fn(array $x): string => mb_strtolower(name_grund(implode("\x01", array_map(fn($w) => trim((string)$w), $x))));
+    return strcmp($s($a), $s($b)) ?: strcmp(implode("\x01", $a), implode("\x01", $b));
+}
+
 /** „19:30“ aus „19:30:00“ (Uhrzeit aus der Datenbank). */
 function hm(?string $zeit): string
 {

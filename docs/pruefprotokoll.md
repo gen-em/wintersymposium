@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
-| AP-30 | Review-Behebung 3 (E-97, E-98) | in Arbeit; 30a und 30b umgesetzt, lokal geprüft; 30a auf Staging | 30a: T-413 bis T-416; 30b: T-418 bis T-420 | 30a auf Produktion T-417; 30b auf Staging und Produktion T-421, T-422 |
+| AP-30 | Review-Behebung 3 (E-97, E-98, E-99) | in Arbeit; 30a und 30b auf Staging und Produktion geprüft, 30c lokal | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-425 | 30c: T-426 (Staging), T-427 (Produktion); Admin: Reste zu T-416, T-417 und T-422 |
 
 ## Wie geprüft wird
 
@@ -1443,6 +1443,11 @@ Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung
 - {id: T-420, ap: AP-30, was: "30b: Browser", wie: "Stufe 3, weil Login, Sitzung und Formulare betroffen sind und ein Release folgt; unbestätigte Anmeldung erneut anschreiben, berichtigen und von Hand bestätigen, jeweils bis zur Mail; Fotos ansehen"}
 - {id: T-421, ap: AP-30, was: "30b auf Staging", wie: "Claude nach dem Merge: Migration 28 gelaufen (Status), Seiten ohne Anmeldung; mit den Testkonten unbestätigte Anmeldung berichtigen und von Hand bestätigen, Rechte der Admins"}
 - {id: T-422, ap: AP-30, was: "30b auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, freie Plätze; Admin sieht unter System → Status nach dem Datenbank-Stand"}
+- {id: T-423, ap: AP-30, was: "30c: neue Prüfungen schlagen ohne die Behebung an", wie: "Bereich veranstaltungstag und HTTP-Bereich ap30tag gegen den alten Stand"}
+- {id: T-424, ap: AP-30, was: "30c: Versand (Vorrang, Tageslimit, langsamer Server), Bescheinigung nach dem Abschluss, Warteliste, Namen in Listen und PDF, Essen, Speichern durch das Team, Termine mit Buchungen, neue Uhrzeiten, Sicherung; sonst nichts verändert", wie: "lauf.php mit Testdatenbank und Installer; Schein-Mailserver; Kindprozess mit begrenzter Dateigröße für den vollen Speicher; Mails und PDF-Listen ansehen; bildvergleich.js gegen main: nur gewollte Abweichungen"}
+- {id: T-425, ap: AP-30, was: "30c: Browser", wie: "Stufe 3, weil basis.js geändert ist und ein Release folgt; gebuchten Workshop verlegen bis zur Mail, Platz entfernen, eine Person in zwei Fenstern speichern, Doppelklick auf „Senden“; Fotos ansehen"}
+- {id: T-426, ap: AP-30, was: "30c auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Dialog bei neuer Uhrzeit (ohne zu veröffentlichen), Personen, PDF-Listen, Sicherung anlegen, Status; Seiten ohne Anmeldung"}
+- {id: T-427, ap: AP-30, was: "30c auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, Formulare, Linkvorschau; Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht, dass Codes weiter sofort kommen"}
 ```
 
 ### Ergebnisse
@@ -1456,10 +1461,17 @@ Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung
 | T-418 | 2026-12-25 | claude-dev | bestanden | Alter Stand: HTTP-Bereich **20 Prüfungen rot**, Bereich `anmeldung_konten` **8 rot** bis zur ersten neuen Funktion; mit der Behebung alle grün | – |
 | T-419 | 2026-12-25 | claude-dev | bestanden | `lauf.php` in vier Teilen auf vier Datenbanken: **565**, **532**, **435** und **381 ok**, Installer **195 ok**, je 0 Fehler; Bildvergleich gegen `54aa526`: Mails, PDF und Excel gleich, 281 Bilder verglichen, 14 Abweichungen: neuer Text bei „Person anlegen“ und in den Einstellungen (gewollt), Seite „Status“ (der alte Code sieht im Vergleich schon Schema 28), 3 Pixel Bildrauschen bei den Dozierenden | Ein bestehender Test an den echten Klickweg angepasst, siehe AP-30 `probleme` |
 | T-420 | 2026-12-25 | claude-dev | bestanden | Stufe 3: Chromium **3492 ok**, Firefox **3476 ok**, WebKit **3476 ok**, je 0 Fehler, 4 Breiten; Fotos der Schublade (Handy, Tablet, Desktop) und des Dialogs „Von Hand bestätigen?“ angesehen | WebKit im dritten Anlauf (Teilwiederholung, E-73; Anwendungscode unverändert): zuerst 1 Fehler im Prüfskript, dann ein Abbruch beim Ziehen in der Programm-Liste unter Last, siehe AP-30 `probleme` |
+| T-421 | 2026-12-25 | claude-dev | bestanden | 1.8.9 auf Staging: Datenbank Schema 28 aktuell; Anmeldung über `/anmelden` abgeschickt, als BetreiberIn Adresse berichtigt (Meldung „neuer Bestätigungslink“), von Hand bestätigt und wieder entfernt; Login von Admin und TeilnehmerIn mit großgeschriebener Adresse, ihre Seiten; Liste statt Nummer in der Adresse → 404; keine Konsolenfehler → **23 ok** | Ampel „Fehlerprotokoll“ gelb: 2 Einträge vom 01.11.2026, nicht von diesem Stand. Rechte von Admins mit ausgewählten Veranstaltungen nur lokal geprüft (T-419): Auf Staging müssten dafür die Rechte des Testkontos geändert werden |
+| T-417 | 2026-12-25 | claude-dev | bestanden | Produktion vor dem Release: Rechenaufgabe auf `/newsletter` in allen drei Browsern ungelöst; mit 1.8.9 in Chromium, Firefox und WebKit gelöst | Nichts bestellt; eine echte Bestellung macht der Admin |
+| T-422 | 2026-12-25 | claude-dev | bestanden | 1.8.9 auf Produktion, Handy-Breite: acht öffentliche Seiten in drei Browsern, freie Plätze, `robots.txt`, `sitemap.xml`, Linkvorschau → **27 ok, 0 Fehler** | Datenbank-Stand ist ohne Anmeldung nicht zu sehen |
+| T-423 | 2026-12-25 | claude-dev | bestanden | Alter Stand: alle zwölf Abschnitte des Bereichs `veranstaltungstag` **rot** (25 Prüfungen), HTTP-Bereich `ap30tag` **18 rot**; mit der Behebung alle grün | Fehlt im alten Stand eine Funktion, zählt der Rest des Abschnitts als eine rote Prüfung |
+| T-424 | 2026-12-25 | claude-dev | bestanden | `lauf.php` in acht Teilen auf acht Datenbanken: **324**, **349**, **402**, **349**, **267**, **295**, **248** und **296 ok**, Installer **195 ok**, je 0 Fehler; Schein-Mailserver: Antwort nach 6 s → gesendet, keine Antwort → kein neuer Versuch, 15 MB vollständig übertragen; Mails „Neue Uhrzeit“ und „Warteliste“ und die PDF-Listen angesehen (Doğan, Kovačević, Şule richtig). Bildvergleich gegen `30faaed`: 283 verglichen, 41 Abweichungen, alle gewollt: neue Texte (Meine Anmeldung, Mein Konto ohne Login, Übersicht, Statistik, Mailings, Komponentenblatt), Feld für den Stand bei Personen, zwei neue Mails, Reihenfolge in der Liste eines Termins; die übrigen PDFs sind trotz neuer Schrift pixelgleich | Die Teile zählen die Prüfungen ohne Datenbank je einmal mit |
+| T-425 | 2026-12-25 | claude-dev | bestanden | Stufe 3: Chromium **3547 ok**, Firefox **3531 ok**, WebKit **3531 ok**, je 0 Fehler, 4 Breiten; Fotos der Dialoge „Neue Uhrzeiten veröffentlichen?“ und „Platz entfernen?“ und der Meldung in der Schublade angesehen (Handy, Tablet, Desktop) | Beim Ansehen gefunden und vor diesem Lauf behoben: Umbruch im Dialog, Meldung hinter der Schublade. Ein Lauf davor: WebKit neben den anderen Engines mit internem Browserfehler abgebrochen; hier allein gelaufen |
 
 ### Noch zu prüfen
 
 1. T-416, Rest: Admin schaut, ob die Bestätigungsmail der Newsletter-Bestellung im umgeleiteten Postfach liegt.
-2. T-417: nach dem Release auf Produktion; Admin bestellt einmal mit eigener Adresse und bestätigt den Link.
-3. T-421: Claude nach dem Merge auf Staging, auch mit den Testkonten.
-4. T-422: Claude nach dem Release auf Produktion ohne Anmeldung; Admin sieht unter System → Status nach (Datenbank „In Ordnung“).
+2. T-417, Rest: Admin bestellt auf Produktion einmal den Newsletter mit eigener Adresse und bestätigt den Link.
+3. T-422, Rest: Admin sieht auf Produktion unter System → Status nach (Datenbank „In Ordnung“, Schema 28).
+4. T-426: 30c auf Staging, Claude nach dem Merge.
+5. T-427: 30c auf Produktion, Claude nach dem Release. Bis dahin die Veranstaltung auf Produktion nicht abschließen, sonst kommt ohne Konto niemand mehr an die Bescheinigung.

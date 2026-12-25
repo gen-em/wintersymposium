@@ -53,7 +53,7 @@ $auftritte = dozent_auftritte();
 $unvollstaendig = fn(array $d): bool => empty($d['foto']) || trim(editor_text((string)$d['kurzbio'])) === '';
 $liste = array_values(array_filter($q === '' ? $alle : dozent_liste($q), fn($d) => $filter === '' || $unvollstaendig($d)));
 if ($sort === 'punkte') {
-    usort($liste, fn($a, $b) => [-count($auftritte[(int)$a['id']] ?? []), mb_strtolower($a['name'])] <=> [-count($auftritte[(int)$b['id']] ?? []), mb_strtolower($b['name'])]);
+    usort($liste, fn($a, $b) => count($auftritte[(int)$b['id']] ?? []) <=> count($auftritte[(int)$a['id']] ?? []) ?: name_vergleich([$a['name']], [$b['name']]));
 }
 $nOffen = count(array_filter($alle, $unvollstaendig));
 $bearbeiten = null;
@@ -76,7 +76,7 @@ $format = function (array $p): string {
     return $p['kuerzel'] !== '' ? '<span class="format' . (PROGRAMM_TYPEN[$p['typ']]['farbe'] === 'rot' ? ' rot' : '') . '">' . e($p['kuerzel']) . '</span>' : '';
 };
 
-team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorschau.js']]);
+team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorschau.js'], 'schublade' => $bearbeiten !== null || $neu]);
 ?>
 <div class="filterzeile"><?= knopf_link($listeUrl(['neu' => 1]), '+ Person') ?>
     <?php if ($nOffen > 0 || $filter !== ''): ?><?= filter_knopf($listeUrl(['f' => $filter === 'offen' ? null : 'offen']), 'Unvollständig', $nOffen, $filter === 'offen') ?><?php endif; ?></div>
@@ -105,6 +105,7 @@ team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorsch
 <a class="schublade-grund" href="<?= e($zu) ?>" tabindex="-1" aria-hidden="true"></a>
 <?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'pg-form schublade', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => $zu]]) ?>
         <div class="schublade-kopf"><p class="kicker"><?= $bearbeiten !== null ? 'Person' : 'Neu' ?></p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
+        <?= meldung_html(flash_holen()) ?>
         <h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e($bearbeiten['name']) . ' bearbeiten' : 'Neue Person' ?></h2>
         <?= $fehler !== [] ? meldung_html(NICHT_GESPEICHERT_TEXT, 'fehler') : '' ?>
         <form method="post" action="/team/dozierende" class="pg-formular" enctype="multipart/form-data" data-vorschau="/team/dozierende/vorschau" data-vorschau-ziel="doz-vorschau" novalidate>

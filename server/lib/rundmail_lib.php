@@ -569,6 +569,24 @@ function rm_speichern(?int $id, array $w, ?int $kontoId): ?int
     return $n === 1 || (rm_laden($id)['status'] ?? '') === 'entwurf' ? $id : null;
 }
 
+/** So lange gilt ein zweites Absenden desselben Formulars „Neues Mailing“ als Doppelklick. */
+const RM_DOPPELT_S = 120;
+
+/** Merken, welches Mailing dieses Formular angelegt hat (Kennung im Formular, AP-30). */
+function rm_formular_merken(string $kennung, int $id): void
+{
+    if (preg_match('/^[0-9a-f]{16}$/', $kennung) === 1) {
+        $_SESSION[SITZUNG_SCHLUESSEL_RM_FORMULAR] = [$kennung => ['id' => $id, 'zeit' => time()]];
+    }
+}
+
+/** Mailing, das dieses Formular gerade erst angelegt hat (Doppelklick), sonst null. */
+function rm_formular_mailing(string $kennung): ?int
+{
+    $m = $_SESSION[SITZUNG_SCHLUESSEL_RM_FORMULAR][$kennung] ?? null;
+    return is_array($m) && time() - (int)$m['zeit'] <= RM_DOPPELT_S ? (int)$m['id'] : null;
+}
+
 /** Fehler, die das Senden verhindern (leer = sendbar). */
 function rm_sendefehler(array $rm): array
 {

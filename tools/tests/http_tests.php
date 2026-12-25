@@ -171,7 +171,7 @@ function test_va_form(string $csrf): array
 
 /** HTTP-Bereiche in der Reihenfolge des Laufs (Funktion http_bereich_<name>). */
 const HTTP_BEREICHE = ['login', 'einstellungen', 'programm', 'anmeldung', 'konto', 'daten', 'betrieb', 'team', 'mailings',
-    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30'];
+    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30', 'ap30tag'];
 
 function http_tests(string $wurzel, string $tmp): void
 {
@@ -766,7 +766,7 @@ function http_bereich_anmeldung(array $u): void
     $r2 = http_anfrage($basis, 'POST', '/deine-anmeldung', $h, [], ['csrf' => $c3, 'aktion' => 'link', 'email' => 'paula@example.org', 'website' => ''], $k3);
     $d2 = microtime(true) - $t0;
     $f1 = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k3);
-    pruefe($r1['status'] === 303 && $r2['status'] === 303 && abs($d1 - $d2) < 0.3 && str_contains($f1['text'], 'Wenn die Adresse bei uns angemeldet ist'), 'Link anfordern: gleiche Antwort und Dauer (T-134)');
+    pruefe($r1['status'] === 303 && $r2['status'] === 303 && abs($d1 - $d2) < 0.3 && str_contains($f1['text'], 'Wenn wir die Adresse kennen'), 'Link anfordern: gleiche Antwort und Dauer (T-134)');
     pruefe(http_mail_an($tmp, 'unbekannt@example.org', 3) === '' && http_mail_an($tmp, 'paula@example.org', 20, 'siehst und änderst du deine Anmeldung') !== '', 'Mail nur an bekannte Adresse (Paula)');
     pruefe((http_anfrage($basis, 'GET', '/team/anmeldungen', $h, [], null, $b)['kopf']['location'] ?? '') === '/team/personen', 'alte Adresse /team/anmeldungen leitet auf Personen');
     $r = http_anfrage($basis, 'GET', '/team/personen', $h, [], null, $b);
@@ -1044,11 +1044,11 @@ function http_bereich_team(array $u): void
     pruefe($r['status'] === 303 && http_mail_an($tmp, $unb, 20, 'Anmeldung bestätigen') !== '', 'Erinnerung an Unbestätigte: Mail mit neuem Link (E-86 (5))');
     $form = ['csrf' => $c, 'aktion' => 'speichern', 'a' => $paula, 'vorname' => 'Paula', 'nachname' => 'Probe', 'email' => 'paula@example.org', 'berufsgruppe' => 'Pflege/MFA'];
     $vorher = http_mail_anzahl($tmp, 'paula@example.org');
-    $r = http_anfrage($basis, 'POST', '/team/personen?a=' . $paula, $h, [], $form + ['institution' => 'Station 4', 'essen' => 'egal', 'ohne_mail' => '1'], $b);
+    $r = http_anfrage($basis, 'POST', '/team/personen?a=' . $paula, $h, [], $form + ['stand' => team_anm_stand($paula), 'institution' => 'Station 4', 'essen' => 'egal', 'ohne_mail' => '1'], $b);
     usleep(400_000);
     pruefe($r['status'] === 303 && anm_laden($paula)['essen'] === 'egal' && anm_laden($paula)['institution'] === 'Station 4' && http_mail_anzahl($tmp, 'paula@example.org') === $vorher, 'Ändern „ohne Mail“: gespeichert, keine Mail');
     einstellung_setzen('stichtag_essen', gmdate('Y-m-d', time() - 86400));
-    http_anfrage($basis, 'POST', '/team/personen?a=' . $paula, $h, [], $form + ['institution' => 'Station 4', 'essen' => 'vegetarisch'], $b);
+    http_anfrage($basis, 'POST', '/team/personen?a=' . $paula, $h, [], $form + ['stand' => team_anm_stand($paula), 'institution' => 'Station 4', 'essen' => 'vegetarisch'], $b);
     pruefe(anm_laden($paula)['essen'] === 'vegetarisch' && http_mail_an($tmp, 'paula@example.org', 20, 'das Team hat deine Anmeldung aktualisiert') !== '', 'Team ändert nach dem Stichtag, Mail „vom Team“ (T-144)');
     db_ausfuehren("DELETE FROM va_einstellung WHERE schluessel = 'stichtag_essen'");
     http_anfrage($basis, 'POST', '/team/personen?a=' . $paula, $h, [], ['csrf' => $c, 'aktion' => 'link', 'a' => $paula], $b);
@@ -1235,9 +1235,12 @@ function http_bereich_rueckmeldung(array $u): void
     pruefe($r2['status'] === 200 && str_contains($r2['text'], '.pz-gruppe'), 'CSS mit Versionsangabe wird ausgeliefert');
     pruefe(str_contains(http_anfrage($basis, 'GET', '/anmelden', $h, [], null, $gast)['text'], 'data-pow-worker="/assets/pow-worker.js?v=' . $v . '"'), 'Spamschutz-Worker mit Version');
     pruefe(str_contains(http_anfrage($basis, 'GET', '/team', $h, [], null, $b)['text'], '<meta name="csrf" content="'), 'CSRF-Meta für Skripte, wenn eine Sitzung besteht');
-    // Vor dem Anmeldestart: Hinweis statt „Link per Mail“
+    // Vor dem Anmeldestart: Hinweis statt „Link per Mail“, außer es gibt Bescheinigungen früherer Veranstaltungen (AP-30)
     $start = einstellung('anmeldung_start');
     einstellung_setzen('anmeldung_start', gmdate('Y-m-d H:i:s', time() + 86400 * 3));
+    $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $gast);
+    pruefe(str_contains($r['text'], 'Schon dabei gewesen') && str_contains($r['text'], 'zu deiner Teilnahmebescheinigung'), 'Vor dem Start mit früheren Bescheinigungen: „Link per Mail“ dafür');
+    db_ausfuehren('UPDATE anmeldung SET zertifikat_am = NULL WHERE veranstaltung_id <> ?', [va_id()]);
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $gast);
     pruefe(str_contains($r['text'], 'Anmeldung noch nicht möglich') && !str_contains($r['text'], 'Link per Mail') && str_contains($r['text'], 'Einloggen'), 'Vor dem Start: Hinweis über zwei Kacheln, kein „Link per Mail“');
     einstellung_setzen('anmeldung_start', (string)$start);
@@ -1367,7 +1370,7 @@ function http_bereich_konto_alles(array $u): void
     // AP-14 Unterpunkt 1 (S-1, T-275): Adresse eines Team-Kontos nicht über die Anmeldung
     $r = http_anfrage($basis, 'GET', '/team/personen?a=' . $mAnm, $h, [], null, $b);
     pruefe(str_contains($r['text'], 'value="' . TEST_ADMIN . '" readonly') && str_contains($r['text'], 'Bitte wende dich an eine BetreiberIn'), 'Team: E-Mail-Feld eines Team-Kontos schreibgeschützt mit Hinweis');
-    $r = http_anfrage($basis, 'POST', '/team/personen?a=' . $mAnm, $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'speichern', 'a' => $mAnm, 'vorname' => 'Anna', 'nachname' => 'Admin', 'email' => 'fremd@example.org', 'berufsgruppe' => 'Pflege/MFA', 'institution' => 'ZNA', 'essen' => 'egal', 'ohne_mail' => '1'], $b);
+    $r = http_anfrage($basis, 'POST', '/team/personen?a=' . $mAnm, $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'speichern', 'a' => $mAnm, 'stand' => team_anm_stand($mAnm), 'vorname' => 'Anna', 'nachname' => 'Admin', 'email' => 'fremd@example.org', 'berufsgruppe' => 'Pflege/MFA', 'institution' => 'ZNA', 'essen' => 'egal', 'ohne_mail' => '1'], $b);
     pruefe($r['status'] === 200 && str_contains($r['text'], 'Bitte wende dich an eine BetreiberIn') && konto_laden($mk)['email'] === TEST_ADMIN && anm_laden($mAnm)['email'] === TEST_ADMIN, 'POST mit fremder Adresse auf Team-Anmeldung: Fehler, Konto-Adresse gleich');
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung?aendern=daten', $h, [], null, $k2);
     pruefe(str_contains($r['text'], 'value="' . TEST_ADMIN . '" readonly') && str_contains($r['text'], 'Adresse deines Team-Kontos'), 'Meine Anmeldung → Daten: Adresse des Team-Kontos schreibgeschützt');
@@ -2273,7 +2276,7 @@ function http_bereich_ap30(array $u): void
     db_ausfuehren('UPDATE anmeldung SET konto_id = ? WHERE id = ?', [$kai, $ka]); // Kai hat sich eingeloggt
     $s = $hole('/team/personen?a=' . $ka, $a);
     pruefe($s['status'] === 200 && !str_contains($s['text'], 'Konto sperren') && !str_contains($s['text'], 'Konto löschen') && str_contains($s['text'], 'nur eine BetreiberIn'), 'Schublade: kein Sperren und Löschen, Hinweis auf BetreiberInnen');
-    $sende('/team/personen?a=' . $ka, ['csrf' => $c, 'aktion' => 'speichern', 'a' => $ka, 'ohne_mail' => 1] + $wer('Kai', 'ada.eigene@example.org'), $a);
+    $sende('/team/personen?a=' . $ka, ['csrf' => $c, 'aktion' => 'speichern', 'a' => $ka, 'stand' => team_anm_stand($ka), 'ohne_mail' => 1] + $wer('Kai', 'ada.eigene@example.org'), $a);
     $sende('/team/personen?a=' . $ka, ['csrf' => $c, 'aktion' => 'sperren', 'k' => $kai], $a);
     pruefe(konto_laden($kai)['email'] === $kaiMail && (int)konto_laden($kai)['aktiv'] === 1, 'Adresse ändern und Sperren abgelehnt');
     $sende('/team/personen?a=' . $ka, ['csrf' => $c, 'aktion' => 'konto_loeschen', 'k' => $kai, 'anmeldung' => 'behalten'], $a);
@@ -2302,4 +2305,124 @@ function http_bereich_ap30(array $u): void
     $s = $hole('/anmelden', $keks('neu'));
     pruefe(str_contains($s['text'], 'Gerade voll') && !str_contains($s['text'], 'id="workshops"'), 'ein Platz frei, eine Person wartet: Seite kündigt die Warteliste an');
     pruefe(str_contains($hole('/deine-anmeldung', $keks('neu'))['text'], 'Noch 0 von'), 'Einstieg zeigt keinen freien Platz für Neue');
+}
+
+/** Review-Behebung: Veranstaltungstag und Bescheinigungen (AP-30 Unterpunkt 30c, E-99). */
+function http_bereich_ap30tag(array $u): void
+{
+    ['basis' => $basis, 'h' => $h, 'tmp' => $tmp] = $u;
+    $f = http_frisch($u);
+    $hole = fn(string $pfad, string $k): array => http_anfrage($basis, 'GET', $pfad, $h, [], null, $k);
+    $sende = fn(string $pfad, array $form, string $k): array => http_anfrage($basis, 'POST', $pfad, $h, [], $form, $k);
+    $danach = fn(array $r, string $k): string => $hole($r['kopf']['location'] ?? '/', $k)['text'];
+    $keks = fn(string $n): string => "$tmp/kekse-tag-$n.txt";
+    $b = http_team_einloggen($u, TEST_BETREIBER, TEST_PASSWORT)['keks'];
+    $lea = (int)$f['bd']['anmeldungen']['lea'];
+
+    abschnitt('HTTP: Personen-Schublade, während die Person selbst ändert (AP-30)');
+    $form = http_formular($hole('/team/personen?a=' . $lea, $b)['text'], 'speichern');
+    $essen = anm_laden($lea)['essen'] === 'kein' ? 'vegetarisch' : 'kein';
+    anm_essen_setzen($lea, $essen);
+    $r = $sende('/team/personen?a=' . $lea, ['institution' => 'Veraltet'] + $form, $b);
+    $s = $danach($r, $b);
+    pruefe($r['status'] === 303 && str_contains($s, 'hat sich geändert, seit du sie geöffnet hast') && anm_laden($lea)['essen'] === $essen && anm_laden($lea)['institution'] !== 'Veraltet', 'veralteter Stand: Hinweis, nichts überschrieben');
+    $r = $sende('/team/personen?a=' . $lea, ['institution' => 'Frisch'] + http_formular($s, 'speichern'), $b);
+    pruefe(str_contains($danach($r, $b), 'Gespeichert') && anm_laden($lea)['institution'] === 'Frisch' && anm_laden($lea)['essen'] === $essen, 'mit dem neuen Stand klappt es');
+    pruefe(str_contains($s, 'Platz entfernen?') && str_contains($s, 'Er geht ans Nachrücken'), '„Entfernen“ bei einem festen Platz fragt nach');
+
+    abschnitt('HTTP: Mailing doppelt abgeschickt (AP-30)');
+    $k = db_zahl('SELECT COUNT(*) FROM rundmail');
+    $s = $hole('/team/mailings?neu=1', $b)['text'];
+    $form = ['csrf' => http_csrf($s), 'formular' => preg_match('~name="formular" value="([^"]+)"~', $s, $m) === 1 ? $m[1] : '', 'aktion' => 'senden', 'betreff' => 'Doppelt', 'html' => '<p>Hallo {vorname}</p>',
+        'art' => 'teilnehmende', 'auswahl' => 'angemeldet', 'berufsgruppe' => '', 'postfach' => 'system'];
+    pruefe(preg_match('/^[0-9a-f]{16}$/', $form['formular'] ?? '') === 1, 'Formular „Neues Mailing“ trägt eine Kennung');
+    $r1 = $sende('/team/mailings', $form, $b);
+    $r2 = $sende('/team/mailings', $form, $b);
+    pruefe(db_zahl('SELECT COUNT(*) FROM rundmail') === $k + 1 && $r1['kopf']['location'] === $r2['kopf']['location'], 'zweimal abgeschickt: ein Mailing');
+    pruefe(str_contains($danach($r2, $b), 'schon unterwegs'), 'Meldung sagt, dass es schon unterwegs ist');
+    $sende('/team/mailings', ['formular' => 'fedcba9876543210'] + $form, $b);
+    pruefe(db_zahl('SELECT COUNT(*) FROM rundmail') === $k + 2, 'ein neues Formular legt ein neues Mailing an');
+
+    abschnitt('HTTP: gebuchter Termin und neue Uhrzeit (AP-30, E-99)');
+    [$ws1, $t1] = [test_workshop('WS 01'), test_termin('WS 01', '19:30')];
+    $punkt = array_column(programm_arbeitsstand(), null, 'id')[$ws1];
+    $c = http_csrf($hole('/team/programm?id=' . $ws1, $b)['text']);
+    $termine = $punkt['termine'];
+    $pform = fn(array $tt, string $typ = 'workshop'): array => ['csrf' => $c, 'aktion' => 'speichern', 'id' => $ws1, 'typ' => $typ, 'titel' => $punkt['titel'], 'kuerzel' => $punkt['kuerzel'], 'beginn' => '', 'ende' => '',
+        't_id' => array_column($tt, 'id'), 't_beginn' => array_column($tt, 'beginn'), 't_ende' => array_column($tt, 'ende'), 't_plaetze' => array_column($tt, 'plaetze')];
+    $s = $sende('/team/programm?id=' . $ws1, $pform([]), $b);
+    pruefe($s['status'] === 200 && str_contains($s['text'], 'lässt sich nicht entfernen') && str_contains($s['text'], 'name="t_beginn[]" value="19:30"') && db_zahl('SELECT COUNT(*) FROM workshop_termin WHERE id = ?', [$t1]) === 1, 'ohne die Termine gespeichert: abgelehnt, die gebuchten stehen wieder im Formular');
+    $s = $sende('/team/programm?id=' . $ws1, ['beginn' => '19:30', 'ende' => '20:00'] + $pform($termine, 'vortrag'), $b);
+    pruefe(str_contains($s['text'], 'id="f-typ"') && str_contains($s['text'], 'umbuchen'), 'Typ geändert: Fehler am Feld Art');
+    $neu = array_map(fn($t) => (int)$t['id'] === $t1 ? ['beginn' => '19:10', 'ende' => '19:55'] + $t : $t, $termine);
+    pruefe($sende('/team/programm?id=' . $ws1, $pform($neu), $b)['status'] === 303, 'neue Uhrzeit gespeichert');
+    $s = $hole('/team/programm', $b)['text'];
+    pruefe(str_contains($s, 'Neue Uhrzeiten veröffentlichen?') && str_contains($s, '19:10–19:55 statt 19:30') && str_contains($s, 'Mail mit der neuen Uhrzeit'), 'vor dem Veröffentlichen: wer betroffen ist, Haken für die Mail');
+    $s2 = $sende('/team/programm', ['csrf' => $c, 'aktion' => 'veroeffentlichen'], $b);
+    pruefe($s2['status'] === 200 && str_contains($s2['text'], 'Nicht veröffentlicht') && str_starts_with(anm_termin($t1)['beginn'], '19:30'), 'alte Seite ohne die Liste: nicht veröffentlicht');
+    $vform = http_formular($s, 'veroeffentlichen');
+    pruefe(($vform['mail'] ?? '') === '1', 'Haken ist vorausgewählt');
+    $r = $sende('/team/programm', $vform, $b);
+    pruefe(preg_match('~(Eine Person bekommt|\d+ Personen bekommen) eine Mail zur neuen Uhrzeit~u', $danach($r, $b)) === 1, 'veröffentlicht, Meldung nennt die Zahl der Mails');
+    $an = (string)db_wert("SELECT a.email FROM anmeldung a JOIN platz p ON p.anmeldung_id = a.id WHERE p.termin_id = ? AND p.status = 'fest' AND a.status = 'bestaetigt' LIMIT 1", [$t1]);
+    pruefe(str_contains(http_mail_an($tmp, $an, 20, 'statt 19:30'), '19:10'), 'Mail mit neuer und alter Uhrzeit kommt an');
+
+    abschnitt('HTTP: Anmeldung nach einem Eingabefehler (AP-30)');
+    $k = $keks('fehler');
+    $wer = ['vorname' => 'Eile', 'nachname' => 'Beispielperson', 'email' => 'eile@example.org', 'berufsgruppe' => 'Pflege/MFA', 'institution' => 'Klinik am Probeberg', 'efn' => '', 'essen' => 'egal'];
+    $s = $hole('/anmelden', $k)['text'];
+    $lies = fn(string $html, string $n): string => preg_match('~name="' . $n . '" value="([^"]*)"~', $html, $m) === 1 ? $m[1] : '';
+    sleep(SPAM_MINDESTDAUER_S);
+    $schick = fn(string $html, array $mehr): array => $sende('/anmelden', $mehr + $wer + ['csrf' => http_csrf($html), 'zeit' => $lies($html, 'zeit'), 'website' => '', 'pow_aufgabe' => $lies($html, 'pow_aufgabe'), 'pow_loesung' => http_pow($lies($html, 'pow_aufgabe'))], $k);
+    $r = $schick($s, []); // ohne Einwilligung
+    pruefe($r['status'] === 200 && anm_per_email('eile@example.org') === null, 'ohne Einwilligung: Formular mit Fehler');
+    $r = $schick($r['text'], ['einwilligung' => '1']);
+    pruefe(str_contains($r['text'], 'Schau in dein Postfach') && anm_per_email('eile@example.org') !== null, 'Häkchen gesetzt und sofort wieder abgeschickt: Anmeldung ist da');
+
+    abschnitt('HTTP: Bescheinigung ohne Konto nach dem Abschluss (AP-30)');
+    $paula = (int)$f['bd']['anmeldungen']['paula'];
+    db_ausfuehren('UPDATE anmeldung SET zertifikat_am = ? WHERE id = ?', [db_jetzt(), $paula]);
+    $c = http_csrf($hole('/team/personen', $b)['text']);
+    va_abschliessen(1, null);
+    db_ausfuehren('DELETE FROM rate_limit');
+    $k = $keks('paula');
+    $bescheinigung = function (string $token, string $k) use ($hole, $sende): bool {
+        $s = $hole('/link?t=' . $token, $k);
+        $r = $sende('/link', ['csrf' => http_csrf($s['text']), 't' => $token], $k);
+        $s = $hole($r['kopf']['location'] ?? '/', $k);
+        if (preg_match('~href="(/[^"]*zertifikat[^"]*)"~', $s['text'], $m) !== 1) {
+            return false;
+        }
+        $p = $hole(html_entity_decode($m[1]), $k);
+        return $p['status'] === 200 && str_starts_with($p['text'], '%PDF');
+    };
+    $token = fn(string $mail): string => preg_match('~/link\?t=([A-Za-z0-9_-]{43})~', $mail, $m) === 1 ? $m[1] : '';
+    $s = $hole('/deine-anmeldung', $k)['text'];
+    pruefe(str_contains($s, 'Link per Mail'), 'Seite bietet den Link per Mail an');
+    $sende('/deine-anmeldung', ['csrf' => http_csrf($s), 'aktion' => 'link', 'email' => 'paula@example.org', 'website' => ''], $k);
+    pruefe($bescheinigung($token(http_mail_an($tmp, 'paula@example.org', 20, 'Teilnahmebescheinigung')), $k), 'Link aus der Mail führt zur Bescheinigung (PDF)');
+    $neu = (int)va_anlegen('wintersymposium2028', 'Wintersymposium 2028', null, null, va_reihe_von(1)['id'])['id'];
+    va_aktuell_machen($neu, null);
+    va_mit($neu, function (): void {
+        einstellung_setzen('veranstaltung_datum', gmdate('Y-m-d', time() + 300 * 86400));
+        einstellung_setzen('anmeldung_start', gmdate('Y-m-d H:i:s', time() + 200 * 86400));
+    });
+    db_ausfuehren('DELETE FROM rate_limit');
+    foreach (glob("$tmp/var/mails/*.eml") ?: [] as $d) {
+        @unlink($d);
+    }
+    $k = $keks('paula2');
+    $s = $hole('/deine-anmeldung', $k)['text'];
+    pruefe(str_contains($s, 'Schon dabei gewesen'), 'nächste Veranstaltung angelegt, Anmeldung noch nicht offen: „Link per Mail“ für die Bescheinigung');
+    $sende('/deine-anmeldung', ['csrf' => http_csrf($s), 'aktion' => 'link', 'email' => 'paula@example.org', 'website' => ''], $k);
+    pruefe($bescheinigung($token(http_mail_an($tmp, 'paula@example.org', 20, 'Teilnahmebescheinigung')), $k), 'auch dann führt der Link zur Bescheinigung');
+    foreach (glob("$tmp/var/mails/*.eml") ?: [] as $d) {
+        @unlink($d);
+    }
+    $hole('/team/personen?va=1', $b);
+    $s = $hole('/team/personen?va=1&a=' . $paula, $b)['text'];
+    $r = $sende('/team/personen?a=' . $paula, http_formular($s, 'link'), $b);
+    pruefe(str_contains($s, 'Einmal-Link senden') && str_contains($danach($r, $b), 'Einmal-Link ist unterwegs') && $token(http_mail_an($tmp, 'paula@example.org', 20)) !== '', 'Team schickt den Einmal-Link auch bei abgeschlossener Veranstaltung');
+    $r = $sende('/team/personen?a=' . $paula, ['institution' => 'Zu spät'] + http_formular($s, 'speichern'), $b);
+    pruefe(anm_laden($paula)['institution'] !== 'Zu spät', 'alles andere bleibt gesperrt');
 }

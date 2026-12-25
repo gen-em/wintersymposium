@@ -57,19 +57,9 @@ function tn_liste(): array
 
 function tn_sortieren(array $liste, string $nach): array
 {
-    $schluessel = fn(array $e): array => match ($nach) {
-        'vorname' => [mb_strtolower($e['anm']['vorname']), mb_strtolower($e['anm']['nachname'])],
-        'berufsgruppe' => [mb_strtolower($e['anm']['berufsgruppe']), mb_strtolower($e['anm']['nachname']), mb_strtolower($e['anm']['vorname'])],
-        default => [mb_strtolower($e['anm']['nachname']), mb_strtolower($e['anm']['vorname'])],
-    };
-    usort($liste, function ($x, $y) use ($schluessel): int {
-        foreach (array_map(null, $schluessel($x), $schluessel($y)) as [$a, $b]) {
-            if (($c = strcoll($a, $b)) !== 0) {
-                return $c;
-            }
-        }
-        return (int)$x['anm']['id'] <=> (int)$y['anm']['id'];
-    });
+    $felder = ['vorname' => ['vorname', 'nachname'], 'berufsgruppe' => ['berufsgruppe', 'nachname', 'vorname']][$nach] ?? ['nachname', 'vorname'];
+    $werte = fn(array $e): array => array_map(fn($f) => $e['anm'][$f], $felder);
+    usort($liste, fn($x, $y) => name_vergleich($werte($x), $werte($y)) ?: (int)$x['anm']['id'] <=> (int)$y['anm']['id']);
     return $liste;
 }
 

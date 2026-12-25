@@ -61,15 +61,11 @@ function stat_daten(string $bg = ''): array
     foreach (db_zeilen("SELECT a.institution, COUNT(*) AS n FROM anmeldung a WHERE a.status = 'bestaetigt'" . $w . ' GROUP BY a.institution ORDER BY n DESC, a.institution LIMIT 15', $p) as $r) {
         $inst[$r['institution']] = (int)$r['n'];
     }
-    $essen = array_fill_keys(array_keys(ANM_ESSEN), 0);
-    foreach (db_zeilen("SELECT a.essen, COUNT(*) AS n FROM anmeldung a WHERE a.status = 'bestaetigt'" . $w . ' GROUP BY a.essen', $p) as $r) {
-        $essen[$r['essen']] = (int)$r['n'];
-    }
     return [
         'angemeldet' => $angemeldet, 'unbestaetigt' => $unbestaetigt, 'warteliste' => $warteSym, 'kapazitaet' => anm_kapazitaet(0),
         'wl_eintraege' => $wlEintraege, 'wl_personen' => $wlPersonen, 'aerzte' => $aerzte, 'mit_efn' => $mitEfn,
         'bestaetigt' => $bestaetigt, 'konten' => $konten, 'newsletter' => $newsletter,
-        'verlauf' => $verlauf, 'termine' => $termine, 'berufsgruppen' => $gruppen, 'institutionen' => $inst, 'essen' => $essen,
+        'verlauf' => $verlauf, 'termine' => $termine, 'berufsgruppen' => $gruppen, 'institutionen' => $inst, 'essen' => team_essen_zahlen($bg),
     ];
 }
 
