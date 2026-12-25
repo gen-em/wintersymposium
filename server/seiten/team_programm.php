@@ -53,9 +53,9 @@ if (ist_post()) {
             $ok = programm_zuordnen(post_zahl('id'), post_zahl('block') ?: null, $ich);
             fertig($ok ? 'ok' : 'fehler', $ok ? 'Zugeordnet – gespeichert, noch nicht veröffentlicht. Liegt ein Termin außerhalb der Blockzeit, steht unten ein Hinweis.' : 'Zuordnen ging nicht: In einen Workshop-Block passen Workshops, Stationen, Vorträge und Fallbesprechungen, in einen Vortragsblock nur Vorträge und Fallbesprechungen.', '/team/programm?markiert=' . post_zahl('id') . '#pg-' . post_zahl('id'));
         case 'veroeffentlichen':
-            $pubFehler = programm_veroeffentlichen($ich);
+            $pubFehler = programm_veroeffentlichen($ich, post_text('zeiten'), post_haken('mail'), $nMails);
             if ($pubFehler === []) {
-                fertig('ok', 'Veröffentlicht. Die Startseite zeigt jetzt das neue Programm.', '/team/programm');
+                fertig('ok', 'Veröffentlicht. Die Startseite zeigt jetzt das neue Programm.' . ($nMails > 0 ? ' ' . ($nMails === 1 ? 'Eine Person bekommt' : $nMails . ' Personen bekommen') . ' eine Mail zur neuen Uhrzeit.' : ''), '/team/programm');
             }
             break;
         case 'verwerfen':
@@ -99,6 +99,10 @@ if ($eingabe !== null) {
             'doz' => array_map('intval', (array)(($eingabe['t_doz'] ?? [])[$schl] ?? []))];
     }
     $termineForm = array_values(array_filter($termineForm, fn($t) => $t['beginn'] !== '' || $t['ende'] !== '' || $t['plaetze'] !== ''));
+    // Termine mit vergebenen Plätzen, die im Formular fehlten, wieder zeigen (AP-30)
+    foreach (programm_belegte_termine($bearbeiten['id'] ?? null, array_column($termineForm, 'id')) as $t) {
+        $termineForm[] = $t + ['doz' => array_column(array_column($bearbeiten['termine'], null, 'id')[$t['id']]['dozenten'] ?? [], 'id')];
+    }
 } elseif ($bearbeiten !== null) {
     $termineForm = array_map(fn($t) => $t + ['doz' => array_column($t['dozenten'] ?? [], 'id')], $bearbeiten['termine']);
 }
@@ -113,13 +117,16 @@ $statusText = ['veroeffentlicht' => ['pub', '✓ veröffentlicht'], 'geaendert' 
 $fuer = fn(array $typen) => ' data-fuer="' . implode(' ', $typen) . '"';
 $feldOpt = fn(string $k, string $id, array $opt = []): array => $opt + ['id' => $id, 'wert' => $w($k), 'fehler' => $fehler[$k] ?? null];
 
-team_seite_kopf($konto, 'Programm', '/team/programm', ['skripte' => ['programm-team.js', 'vorschau.js']]);
+team_seite_kopf($konto, 'Programm', '/team/programm', ['skripte' => ['programm-team.js', 'vorschau.js'], 'schublade' => $zeigeForm]);
 
-echo meldung_html($pubFehler, 'fehler', ['text_html' => '<strong>Nicht veröffentlicht.</strong> Zuerst ergänzen:<ul>' . implode('', array_map(fn($pf) => '<li>' . e($pf) . '</li>', $pubFehler)) . '</ul>']);
+echo meldung_html($pubFehler, 'fehler', ['text_html' => '<strong>Nicht veröffentlicht.</strong> Vorher zu klären:<ul>' . implode('', array_map(fn($pf) => '<li>' . e($pf) . '</li>', $pubFehler)) . '</ul>']);
 if ($st['offen']):
     $geaendert = array_filter($arbeit, fn($p) => $st['status'][$p['id']] !== 'veroeffentlicht');
     $namen = array_map(fn($p) => trim($p['kuerzel'] . ' ' . $p['titel']), $geaendert);
-    $weg = array_map(fn($p) => trim($p['kuerzel'] . ' ' . $p['titel']) . ' (gelöscht)', $st['geloescht']); ?>
+    $weg = array_map(fn($p) => trim($p['kuerzel'] . ' ' . $p['titel']) . ' (gelöscht)', $st['geloescht']);
+    $zeiten = programm_neue_zeiten($arbeit);
+    $doppelt = array_filter($zeiten['personen'], fn($p) => $p['ueberschneidung'] !== []);
+    $nBetroffen = count($zeiten['personen']); ?>
 <div class="entwurf-banner" role="status">
     <span><strong>Gespeichert, aber nicht veröffentlicht.</strong> <?= count($namen) + count($weg) ?> <?= count($namen) + count($weg) === 1 ? 'Programmpunkt ist' : 'Programmpunkte sind' ?> geändert und noch nicht auf der Startseite: <?= e(implode(', ', array_merge($namen, $weg))) ?>.</span>
     <span class="eb-knoepfe">
@@ -128,7 +135,17 @@ if ($st['offen']):
         <?= bestaetigung_html('Verwerfen', 'Alle Änderungen seit dem letzten Veröffentlichen gehen verloren.', 'Ja, verwerfen', ['aktion' => 'verwerfen'],
             ['ziel' => '/team/programm', 'titel' => 'Änderungen verwerfen?', 'knopfklasse' => 'zweit']) ?>
         <?php endif; ?>
+        <?php if ($zeiten['personen'] === []): ?>
         <?= aktion_knopf('/team/programm', 'veroeffentlichen', [], 'Jetzt veröffentlichen', 'gruen') ?>
+        <?php else: // Neue Uhrzeiten gebuchter Workshops: vorher zeigen, wen das betrifft (E-99) ?>
+        <?= bestaetigung_html('Jetzt veröffentlichen', '', 'Ja, veröffentlichen', ['aktion' => 'veroeffentlichen', 'zeiten' => $zeiten['kennung']],
+            ['ziel' => '/team/programm', 'art' => 'gruen', 'titel' => 'Neue Uhrzeiten veröffentlichen?', 'knopfklasse' => 'gruen',
+             'inhalt_html' => '<p>' . ($nBetroffen === 1 ? 'Eine angemeldete Person ist' : $nBetroffen . ' Angemeldete sind') . ' betroffen:</p><ul class="tausch">'
+                . implode('', array_map(fn($t) => '<li>' . e($t['name'] . ': ' . $t['neu'] . ' statt ' . $t['alt'] . ' (' . ($t['personen'] === 1 ? '1 Person' : $t['personen'] . ' Personen') . ')') . '</li>', $zeiten['termine'])) . '</ul>'
+                . ($doppelt === [] ? '<p>Bei niemandem überschneiden sich dadurch Workshops.</p>' : '<p><strong>Bei ' . (count($doppelt) === 1 ? 'einer Person' : count($doppelt) . ' Personen') . ' überschneiden sich dadurch Workshops:</strong></p><ul class="tausch">'
+                    . implode('', array_map(fn($p) => '<li><span><a href="/team/personen?a=' . $p['id'] . '">' . e($p['name']) . '</a>: ' . e(implode('; ', $p['ueberschneidung'])) . '</span></li>', $doppelt)) . '</ul>')
+                . feld('mail', 'Mail mit der neuen Uhrzeit an die Betroffenen', ['typ' => 'haken', 'wert' => true])]) ?>
+        <?php endif; ?>
     </span>
 </div>
 <?php elseif ($pub !== null): ?>
@@ -224,6 +241,7 @@ if ($st['offen']):
 <a class="schublade-grund" href="<?= e($zu) ?>" tabindex="-1" aria-hidden="true"></a>
 <?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'pg-form schublade breit', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => $zu]]) ?>
         <div class="schublade-kopf"><p class="kicker"><?= $bearbeiten !== null ? 'Programmpunkt' : 'Neu' ?></p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
+        <?= meldung_html(flash_holen()) ?>
         <div class="stat-kopf"><h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e(trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel'])) . ' bearbeiten' : 'Neuer Programmpunkt' ?></h2><span class="st <?= $statusText[$s][0] ?>"><?= $statusText[$s][1] ?></span></div>
         <?= $fehler !== [] ? meldung_html(NICHT_GESPEICHERT_TEXT, 'fehler') : '' ?>
         <form method="post" action="/team/programm" class="pg-formular" id="pg-formular" data-vorschau="/team/programm/punkt-vorschau" data-vorschau-ziel="pg-vorschau" data-vorschlaege="<?= e(json_encode($vorschlaege, JSON_UNESCAPED_UNICODE)) ?>" novalidate>

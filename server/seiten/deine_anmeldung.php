@@ -55,15 +55,11 @@ if (ist_post()) {
             $ok = trim(post_text('website')) === '' && rate_erlaubt('link_ip', $ip) && rate_erlaubt('link_ziel', $ziel);
             rate_misserfolg('link_ip', $ip);
             rate_misserfolg('link_ziel', $ziel);
-            $vorhanden = $ok ? anm_per_email($email) : null;
-            if ($vorhanden !== null) {
-                anm_zugang_senden((int)$vorhanden['id']);
-            } elseif ($ok && anm_zeitraum() === 'offen' && ($frueher = anm_frueher_per_email($email)) !== null) {
-                // Wiederkehrende ohne Konto (E-58): Link zur Anmeldung mit den früheren Angaben
-                anm_uebernehmen_senden((int)$frueher['id']);
+            if ($ok) {
+                anm_link_anfordern($email);
             }
             rate_gleiche_dauer($beginn, 0.6);
-            fertig('ok', 'Wenn die Adresse bei uns angemeldet ist, ist der Link unterwegs. Er gilt ' . dauer_text(ANM_LINK_GUELTIG_S) . ' und einmal. Schau auch im Spam-Ordner.', '/deine-anmeldung');
+            fertig('ok', 'Wenn wir die Adresse kennen, ist der Link unterwegs. Er gilt ' . dauer_text(ANM_LINK_GUELTIG_S) . ' und einmal. Schau auch im Spam-Ordner.', '/deine-anmeldung');
         }
     } elseif ($a === null) {
         fertig('fehler', 'Deine Sitzung ist abgelaufen. Lass dir einen neuen Link schicken.', '/deine-anmeldung');
@@ -183,14 +179,31 @@ if ($a === null) {
 </div>
 <?php
     seite_ende();
-endif; ?>
+endif; 
+// Link per Mail: vor dem Anmeldestart nur, wenn es Bescheinigungen früherer Veranstaltungen gibt (AP-30)
+$frueher = zertifikat_frueher_gibt_es();
+$linkKasten = function () use ($zr, $frueher, $fehler): void { ?>
+        <?= kasten_auf('', ['klasse' => 'zg']) ?>
+            <p class="kicker"><?= $zr === 'vorher' ? 'Schon dabei gewesen' : 'Schon angemeldet' ?></p>
+            <h2 class="zwischen">Link per Mail</h2>
+            <p>Gib deine Adresse ein. Wenn wir sie kennen, schicken wir dir einen Link<?= $zr === 'vorher' ? ' zu deiner Teilnahmebescheinigung' : ', mit dem du deine Anmeldung ansiehst und änderst' ?>. Er gilt <?= e(dauer_text(ANM_LINK_GUELTIG_S)) ?> und nur einmal.<?= $zr !== 'vorher' && $frueher ? ' Auch zur Teilnahmebescheinigung einer früheren Veranstaltung kommst du so.' : '' ?></p>
+            <form method="post" action="/deine-anmeldung" class="zg-form" novalidate>
+                <?= csrf_feld() ?><?= versteckt_html(['aktion' => 'link']) ?>
+                <?php // Honigtopf von Hand: Rahmen mit aria-hidden, ohne Klasse feld ?>
+                <div class="honig" aria-hidden="true"><label for="website">Website (bitte leer lassen)</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+                <?= feld('email', 'E-Mail', ['typ' => 'email', 'id' => 'zg-mail', 'pflicht' => true, 'fehler' => $fehler['email'] ?? null, 'attr' => ['autocomplete' => 'email']]) ?>
+                <?= knopf('Link schicken') ?>
+            </form>
+        <?= kasten_zu() ?>
+<?php }; ?>
     <div class="zg-raster drei-spalten">
 <?php if ($zr === 'vorher'): ?>
-        <?= kasten_auf('', ['klasse' => 'zg zg-zwei']) ?>
+        <?= kasten_auf('', ['klasse' => $frueher ? 'zg' : 'zg zg-zwei']) ?>
             <p class="kicker">Noch nicht möglich</p>
             <h2 class="zwischen">Anmeldung noch nicht möglich</h2>
             <p>Die Anmeldung öffnet am <strong><?= e(datum_zeit_text(va('anmeldung_start'))) ?> Uhr</strong>. Dann kannst du dich hier anmelden.</p>
         <?= kasten_zu() ?>
+        <?php if ($frueher) { $linkKasten(); } ?>
 <?php else: ?>
         <?= kasten_auf('', ['klasse' => 'zg']) ?>
             <p class="kicker">Noch nicht angemeldet</p>
@@ -203,18 +216,7 @@ endif; ?>
                 <p class="meta"><?= $zr === 'geschlossen' ? 'Derzeit gibt es keine Veranstaltung.' : 'Die Anmeldung ist geschlossen.' ?></p>
             <?php endif; ?>
         <?= kasten_zu() ?>
-        <?= kasten_auf('', ['klasse' => 'zg']) ?>
-            <p class="kicker">Schon angemeldet</p>
-            <h2 class="zwischen">Link per Mail</h2>
-            <p>Gib deine Adresse ein. Wenn wir sie kennen, schicken wir dir einen Link, mit dem du deine Anmeldung ansiehst und änderst. Er gilt <?= e(dauer_text(ANM_LINK_GUELTIG_S)) ?> und nur einmal.</p>
-            <form method="post" action="/deine-anmeldung" class="zg-form" novalidate>
-                <?= csrf_feld() ?><?= versteckt_html(['aktion' => 'link']) ?>
-                <?php // Honigtopf von Hand: Rahmen mit aria-hidden, ohne Klasse feld ?>
-                <div class="honig" aria-hidden="true"><label for="website">Website (bitte leer lassen)</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-                <?= feld('email', 'E-Mail', ['typ' => 'email', 'id' => 'zg-mail', 'pflicht' => true, 'fehler' => $fehler['email'] ?? null, 'attr' => ['autocomplete' => 'email']]) ?>
-                <?= knopf('Link schicken') ?>
-            </form>
-        <?= kasten_zu() ?>
+        <?php $linkKasten(); ?>
 <?php endif; ?>
         <?= kasten_auf('', ['klasse' => 'zg']) ?>
             <p class="kicker">Mit Konto</p>

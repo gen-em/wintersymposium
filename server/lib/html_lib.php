@@ -264,14 +264,18 @@ function team_reiter(array $konto, string $aktiv): string
     return '<div class="team-navi">' . $menue . '<nav class="team-nav" aria-label="Team-Bereich">' . $haupt . '</nav>' . $unter . '</div>';
 }
 
-/** Kopf einer Team-Seite: Rahmen, Titel, Reiter, Meldung aus der Umleitung. */
+/**
+ * Kopf einer Team-Seite: Rahmen, Titel, Reiter, Meldung aus der Umleitung.
+ * $opt['schublade'] = true: Die Meldung gehört in die offene Schublade (dahinter
+ * sieht man sie nicht); die Seite gibt sie dort mit meldung_html(flash_holen()) aus.
+ */
 function team_seite_kopf(array $konto, string $titel, string $aktiv, array $opt = []): void
 {
     // Ein Editor für alle Textfelder (E-54): auf jeder Team-Seite geladen, wirkt nur auf textarea[data-editor]
     $opt['skripte'] = array_values(array_unique(array_merge(['editor.js'], $opt['skripte'] ?? [])));
     seite_kopf($titel, $opt + ['konto' => $konto, 'aktiv' => '/team']);
     echo '<div class="innen team-kopf"><div><p class="kicker">Team-Bereich</p><h1 class="titel">' . e($titel) . '</h1></div>' . team_veranstaltung_wechsler($konto, $aktiv) . '</div>'
-        . '<div class="innen">' . team_reiter($konto, $aktiv) . team_veranstaltung_hinweis() . meldung_html(flash_holen());
+        . '<div class="innen">' . team_reiter($konto, $aktiv) . team_veranstaltung_hinweis() . (empty($opt['schublade']) ? meldung_html(flash_holen()) : '');
 }
 
 /**

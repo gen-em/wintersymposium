@@ -41,6 +41,23 @@ function zertifikat_verfuegbar(array $anm): bool
     return $anm['zertifikat_am'] !== null && tn_anwesend((int)$anm['id']) && va_von((int)$anm['veranstaltung_id'], 'mit_zertifikat') !== 'nein';
 }
 
+/** Letzte Anmeldung dieser Adresse bei einer anderen Veranstaltung, deren Bescheinigung sich herunterladen lässt, oder null (AP-30). */
+function zertifikat_frueher_per_email(string $email): ?array
+{
+    foreach (db_zeilen("SELECT * FROM anmeldung WHERE email = ? AND veranstaltung_id <> ? AND status = 'bestaetigt' AND zertifikat_am IS NOT NULL ORDER BY zertifikat_am DESC, id DESC", [mb_strtolower(trim($email)), va_id()]) as $a) {
+        if (zertifikat_verfuegbar($a)) {
+            return $a;
+        }
+    }
+    return null;
+}
+
+/** Gibt es Bescheinigungen anderer Veranstaltungen (dann bietet „Meine Anmeldung“ den Link per Mail auch vor dem Anmeldestart an)? */
+function zertifikat_frueher_gibt_es(): bool
+{
+    return db_gibt_es('SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id <> ? AND zertifikat_am IS NOT NULL', [va_id()]);
+}
+
 /** PDF einer Anmeldung, im Kontext ihrer Veranstaltung (auch für vergangene, E-58). */
 function zertifikat_pdf_fuer(array $anm): string
 {
@@ -93,8 +110,9 @@ function zertifikat_mail(int $anmId, ?int $jetzt = null): void
     }
     $bis = ($jetzt ?? time()) + ZERTIFIKAT_LINK_TAGE * 86400;
     $token = anm_link_erzeugen($anmId, 'zugang', $bis);
+    // Sammelmail: hält Login-Codes und Einmal-Links nicht auf und zählt zum Tageslimit (E-99)
     mail_vorlage_einreihen($a['email'], 'zertifikat', ['vorname' => $a['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text(db_zeit($bis)),
-        'name' => tn_name()]);
+        'name' => tn_name()], MAIL_PRIO_SAMMEL);
 }
 
 /** Nummer der Bescheinigung: „WS27-0142“ (Jahr der Veranstaltung, Nummer der Anmeldung). */

@@ -95,7 +95,7 @@ function team_personen(?array $sicht = null): array
             'berufsgruppe' => (string)$k['berufsgruppe'], 'institution' => trim((string)$k['institution']), 'ws' => [],
             'mailfehler' => isset($mailFehler[mb_strtolower($k['email'])])];
     }
-    usort($liste, fn($x, $y) => strcoll(mb_strtolower($x['name']), mb_strtolower($y['name'])));
+    usort($liste, fn($x, $y) => name_vergleich([$x['name']], [$y['name']]));
     return $liste;
 }
 
@@ -320,6 +320,54 @@ function team_anm_daten(int $anmId, array $e, bool $mail): array
     return [];
 }
 
+/** Prüfsumme dessen, was die Schublade „Personen“ an einer Anmeldung zeigt: Angaben, Essen, Plätze. */
+function team_anm_stand(int $anmId): string
+{
+    $a = anm_laden($anmId) ?? [];
+    $plaetze = array_map(fn($p) => $p['termin_id'] . $p['status'], anm_plaetze($anmId));
+    sort($plaetze);
+    return substr(hash('sha256', json_encode([array_map(fn($k) => (string)($a[$k] ?? ''), ['vorname', 'nachname', 'email', 'berufsgruppe', 'institution', 'efn', 'essen', 'status']), $plaetze])), 0, 16);
+}
+
+const TEAM_ANM_VERALTET_TEXT = 'Nicht gespeichert: Die Anmeldung hat sich geändert, seit du sie geöffnet hast, zum Beispiel durch die Person selbst. Hier steht der neue Stand. Bitte trag deine Änderung noch einmal ein.';
+
+/**
+ * Schublade „Personen“ speichern: Angaben, Essen und Workshops zusammen oder gar
+ * nicht (AP-30). $e['stand'] ist team_anm_stand() beim Öffnen; hat sich die
+ * Anmeldung seitdem geändert, wird nichts gespeichert.
+ * Gibt ['ok' => Text], ['fehler' => [...]] oder ['veraltet' => true] zurück.
+ */
+function team_anm_speichern(int $anmId, array $e, ?array $wahl, bool $ueberbuchen, bool $mail, ?int $durch): array
+{
+    $erg = [];
+    try {
+        anm_sperre(function () use ($anmId, $e, $wahl, $ueberbuchen, $mail, $durch, &$erg): void {
+            $a = team_anm($anmId);
+            if ($a !== null && ($e['stand'] ?? '') !== team_anm_stand($anmId)) {
+                $erg = ['veraltet' => true];
+                return;
+            }
+            $fehler = team_anm_daten($anmId, $e, false);
+            if ($fehler === [] && isset($e['essen']) && $e['essen'] !== $a['essen']) {
+                anm_essen_setzen($anmId, (string)$e['essen'], true, false);
+            }
+            if ($fehler === [] && $wahl !== null && anm_symposium_status($anmId) === 'fest') {
+                $fehler = anm_workshops_setzen($anmId, $wahl, null, true, $ueberbuchen, false);
+            }
+            if ($fehler !== []) {
+                $erg = ['fehler' => $fehler];
+                throw new RuntimeException('zurückrollen'); // auch die Angaben, die schon gespeichert waren
+            }
+            $erg = ['ok' => team_anm_melden($anmId, $mail, $durch)];
+        });
+    } catch (RuntimeException $ex) {
+        if (!isset($erg['fehler'])) {
+            throw $ex;
+        }
+    }
+    return $erg;
+}
+
 /**
  * Nach dem Speichern durch das Team: Bestätigte bekommen die Übersicht,
  * Unbestätigte einen neuen Bestätigungslink (E-98 (4)) – sonst verfiele ihre
@@ -393,7 +441,7 @@ function team_anlegen(array $e, bool $ueberbuchen, bool $mail): array
         anm_platz_anlegen($id, 0, $fest ? 'fest' : 'warte', time());
         audit_schreiben('anmeldung', audit_text('anmeldung', $id, 'vom Team angelegt' . ($fest ? '' : ' (Warteliste)') . ($mail ? '' : ', ohne Mail')), anm_team_konto(), ['anmeldung' => $id]);
         if ($mail) {
-            mail_vorlage_einreihen($w['email'], 'bestaetigt', ['vorname' => $w['vorname'], 'uebersicht' => anm_uebersicht_text($id)]);
+            anm_bestaetigt_senden(anm_laden($id));
         }
         return ['id' => $id, 'warteliste' => !$fest];
     });
@@ -555,7 +603,7 @@ function team_termin_personen(int $terminId): array
         [va_id(), $terminId]
     );
     $fest = array_values(array_filter($z, fn($p) => $p['status'] !== 'warte'));
-    usort($fest, fn($x, $y) => [$x['status'], mb_strtolower($x['nachname'])] <=> [$y['status'], mb_strtolower($y['nachname'])]);
+    usort($fest, fn($x, $y) => strcmp($y['status'], $x['status']) ?: name_vergleich([$x['nachname'], $x['vorname']], [$y['nachname'], $y['vorname']]));
     return ['fest' => $fest, 'warte' => array_values(array_filter($z, fn($p) => $p['status'] === 'warte'))];
 }
 
@@ -645,11 +693,19 @@ function team_bestaetigt_seit(int $ts): int
     return db_zahl("SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND status = 'bestaetigt' AND bestaetigt_am >= ?", [va_id(), db_zeit($ts)]);
 }
 
-/** Essenswünsche der bestätigten Anmeldungen: [essen => anzahl]. */
-function team_essen_zahlen(): array
+/**
+ * Essen zu bestellen: Wünsche der bestätigten Anmeldungen mit festem Platz beim
+ * Symposium, wie die Essensliste im Export; die Warteliste zählt nicht mit.
+ * [essen => anzahl] für alle Wünsche, $bg nur für eine Berufsgruppe.
+ */
+function team_essen_zahlen(string $bg = ''): array
 {
-    $essen = [];
-    foreach (db_zeilen("SELECT essen, COUNT(*) AS n FROM anmeldung WHERE veranstaltung_id = ? AND status = 'bestaetigt' GROUP BY essen", [va_id()]) as $z) {
+    $essen = array_fill_keys(array_keys(ANM_ESSEN), 0);
+    foreach (db_zeilen(
+        "SELECT a.essen, COUNT(*) AS n FROM anmeldung a JOIN platz p ON p.anmeldung_id = a.id AND p.termin_id = 0 AND p.status = 'fest'
+         WHERE a.veranstaltung_id = ? AND a.status = 'bestaetigt'" . ($bg !== '' ? ' AND a.berufsgruppe = ?' : '') . ' GROUP BY a.essen',
+        $bg !== '' ? [va_id(), $bg] : [va_id()]
+    ) as $z) {
         $essen[$z['essen']] = (int)$z['n'];
     }
     return $essen;

@@ -26,11 +26,22 @@ declare(strict_types=1);
  * (nicht je Zeile), Empfänger ohne Zeilenumbrüche, keine Adressen im Protokoll.
  */
 
-/** Priorität: System-Mails (Bestätigung, Links, Angebote) vor Rundmails (AP-6). */
+/**
+ * Priorität: System-Mails (Bestätigung, Links, Codes, Angebote) zuerst, dann
+ * Sammelmails des Systems (viele auf einmal: Bescheinigungen, neue Uhrzeiten,
+ * E-99), zuletzt Rundmails (AP-6). Nur System-Mails gehen über das Tageslimit.
+ */
 const MAIL_PRIO_SYSTEM = 1;
+const MAIL_PRIO_SAMMEL = 3;
 const MAIL_PRIO_RUNDMAIL = 5;
-/** Zeitbudget je SMTP-Versand in Sekunden (Hoster: 5 s, R-08). */
+/** Zeitbudget je SMTP-Versand in Sekunden, bis die Mail übertragen ist (Hoster: 5 s, R-08). */
 const MAIL_SMTP_FRIST_S = 5;
+/** So lange wartet der Versand danach auf die Annahme; manche Server prüfen die Mail zuerst (Spam, Viren). */
+const MAIL_SMTP_ANNAHME_S = 60;
+/** Dasselbe für Testmails: Da wartet jemand vor der Seite. */
+const MAIL_SMTP_ANNAHME_TEST_S = 20;
+/** Übertragen, aber keine Antwort: Die Mail kann angekommen sein, ein neuer Versuch schickte sie womöglich doppelt. */
+const MAIL_ANNAHME_OFFEN = 'Der Mailserver hat die Annahme nicht bestätigt; die Mail kann angekommen sein. Kein neuer Versuch.';
 /** Anteil des Tageslimits, den Rundmails über das System-Postfach frei lassen (für Bestätigungen und Links). */
 const MAIL_SYSTEM_RESERVE = 0.2;
 const MAIL_POSTFAECHER = ['system' => 'System (anmeldung@)', 'newsletter' => 'Newsletter (newsletter@)'];
@@ -180,9 +191,9 @@ function mail_heute_gesendet(?int $jetzt = null, ?string $postfach = null): int
 }
 
 /**
- * Fällige Mails senden: System-Mails immer, Rundmails nur bis zum Tageslimit
- * ihres Postfachs – über anmeldung@ nur bis 80 %, damit Bestätigungen Platz
- * haben (der Rest wartet auf den nächsten Tag, E-50). Höchstens $max Mails und
+ * Fällige Mails senden: System-Mails immer, Sammelmails und Rundmails nur bis
+ * zum Tageslimit ihres Postfachs – über anmeldung@ nur bis 80 %, damit
+ * Bestätigungen Platz haben (der Rest wartet auf den nächsten Tag, E-50). Höchstens $max Mails und
  * etwa $budget Sekunden. Gibt Zahlen zurück: gesendet, fehler, wartet.
  */
 function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt = null): array
@@ -196,8 +207,12 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
     }
     $grenze = ['system' => mail_limit('system')['rundmail'], 'newsletter' => mail_limit('newsletter')['rundmail']];
     $jetztDb = db_zeit($jetzt);
-    // Hängengebliebene Versuche (Abbruch mitten im Versand) nach 10 min freigeben
-    db_ausfuehren("UPDATE mail_ausgang SET status = 'offen' WHERE status = 'sendet' AND naechster_versuch < ?", [db_zeit($jetzt - 600)]);
+    // Hängengebliebene Versuche (Abbruch mitten im Versand) nach 10 min freigeben: höchstens so oft wie
+    // nach einem Fehler und nie, wenn die Mail schon übertragen war
+    db_ausfuehren(
+        "UPDATE mail_ausgang SET status = IF(versuche > ? OR fehler = ?, 'fehler', 'offen'), fehler = COALESCE(fehler, 'Versand abgebrochen') WHERE status = 'sendet' AND naechster_versuch < ?",
+        [count(MAIL_WIEDERHOLUNG_MIN), MAIL_ANNAHME_OFFEN, db_zeit($jetzt - 600)]
+    );
     for ($i = 0; $i < $max && microtime(true) < $ende; $i++) {
         $z = db_zeile(
             "SELECT id, an, betreff, text, html, absender_name, prio, postfach, rundmail_id, anmeldung_id, nl_person_id, versuche FROM mail_ausgang
@@ -210,8 +225,9 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
         if ($z === null) {
             break;
         }
-        // Eintrag für diesen Lauf beanspruchen (zwei gleichzeitige Läufe senden nicht doppelt)
-        $n = db_ausfuehren("UPDATE mail_ausgang SET status = 'sendet', naechster_versuch = ? WHERE id = ? AND status = 'offen'", [$jetztDb, $z['id']])->rowCount();
+        // Eintrag für diesen Lauf beanspruchen (zwei gleichzeitige Läufe senden nicht doppelt); die Zeit
+        // jetzt, nicht die vom Beginn: ein langsamer Lauf kann länger als die 10 Minuten oben dauern
+        $n = db_ausfuehren("UPDATE mail_ausgang SET status = 'sendet', versuche = versuche + 1, naechster_versuch = ?, fehler = NULL WHERE id = ? AND status = 'offen'", [db_zeit(max($jetzt, time())), $z['id']])->rowCount();
         if ($n !== 1) {
             continue;
         }
@@ -235,6 +251,8 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
                 $opt = ['postfach' => $z['postfach'], 'html' => $m['html'], 'bilder' => $m['bilder'], 'rundmail' => true, 'kopf' => $m['kopf'] ?? [], 'absender_name' => $m['absender_name'] ?? null];
             }
         }
+        // Übertragen, Antwort steht aus: vermerken, falls der Server diesen Lauf beim Warten abbricht
+        $opt['uebertragen'] = fn() => db_ausfuehren('UPDATE mail_ausgang SET fehler = ? WHERE id = ?', [MAIL_ANNAHME_OFFEN, $z['id']]);
         $fehler ??= mail_zustellen($z['an'], $betreff, $text, $opt);
         if ($fehler === null) {
             // R-02: Inhalt und Empfänger nach dem Versand leeren
@@ -242,7 +260,7 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
             $erg['gesendet']++;
         } else {
             $versuche = (int)$z['versuche'] + 1;
-            if ($versuche > count(MAIL_WIEDERHOLUNG_MIN)) {
+            if ($versuche > count(MAIL_WIEDERHOLUNG_MIN) || $fehler === MAIL_ANNAHME_OFFEN) {
                 db_ausfuehren("UPDATE mail_ausgang SET status = 'fehler', versuche = ?, fehler = ? WHERE id = ?", [$versuche, $fehler, $z['id']]);
             } else {
                 $naechster = db_zeit($jetzt + 60 * MAIL_WIEDERHOLUNG_MIN[$versuche - 1]);
@@ -313,7 +331,9 @@ function antwort_abschliessen(): void
 
 /**
  * Eine Mail zustellen. Gibt null bei Erfolg zurück, sonst einen Grund (ohne Empfänger).
- * $opt: postfach ('system'|'newsletter'), html (Text), bilder ([cid => [typ, pfad]]), rundmail (bool).
+ * $opt: postfach ('system'|'newsletter'), html (Text), bilder ([cid => [typ, pfad]]), rundmail (bool),
+ * annahme_s (Sekunden, höchstens so lange auf die Annahme warten), uebertragen (callable, wenn der Server
+ * die ganze Mail hat und nur noch seine Antwort fehlt).
  */
 function mail_zustellen(string $an, string $betreff, string $text, array $opt = []): ?string
 {
@@ -334,7 +354,7 @@ function mail_zustellen(string $an, string $betreff, string $text, array $opt = 
         $datei = laufzeit_pfad('mails') . '/' . sprintf('%.6f', microtime(true)) . '-' . bin2hex(random_bytes(3)) . '.eml';
         return @file_put_contents($datei, $nachricht) === false ? 'Datei nicht schreibbar' : null;
     }
-    return smtp_senden($c, $an, $nachricht);
+    return smtp_senden($c, $an, $nachricht, (int)($opt['annahme_s'] ?? MAIL_SMTP_ANNAHME_S), $opt['uebertragen'] ?? null);
 }
 
 /** Text mit CRLF, quoted-printable. */
@@ -402,8 +422,8 @@ function mail_nachricht(array $c, string $an, string $betreff, string $text, arr
     return implode("\r\n", $kopf) . "\r\n\r\n" . $teile . '--' . $gr . "--\r\n";
 }
 
-/** SMTP-Gespräch. Gibt null bei Erfolg zurück, sonst den Grund. */
-function smtp_senden(array $c, string $an, string $nachricht): ?string
+/** SMTP-Gespräch. Gibt null bei Erfolg zurück, sonst den Grund (MAIL_ANNAHME_OFFEN: übertragen, Antwort fehlt). */
+function smtp_senden(array $c, string $an, string $nachricht, int $annahmeS = MAIL_SMTP_ANNAHME_S, ?callable $uebertragen = null): ?string
 {
     if (strcspn($an, "\r\n") !== strlen($an) || filter_var($an, FILTER_VALIDATE_EMAIL) === false) {
         return 'Empfängeradresse unbrauchbar';
@@ -412,7 +432,9 @@ function smtp_senden(array $c, string $an, string $nachricht): ?string
     $port = (int)$c['port'];
     $starttls = ($c['verschluesselung'] ?? 'ssl') === 'starttls';
     $frist = microtime(true) + MAIL_SMTP_FRIST_S;
-    $rest = fn(): float => $frist - microtime(true);
+    $rest = function () use (&$frist): float {
+        return $frist - microtime(true);
+    };
     $ziel = ($starttls ? 'tcp://' : 'ssl://') . $host . ':' . $port;
     $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $host]]);
     $fp = @stream_socket_client($ziel, $errno, $errstr, max(0.5, $rest()), STREAM_CLIENT_CONNECT, $ctx);
@@ -430,7 +452,7 @@ function smtp_senden(array $c, string $an, string $nachricht): ?string
             stream_set_timeout($fp, (int)$r, (int)(fmod($r, 1.0) * 1_000_000));
             $zeile = fgets($fp, 1024);
             if ($zeile === false) {
-                $grund = 'Verbindung abgebrochen (erwartet ' . $code . ')';
+                $grund = !empty(stream_get_meta_data($fp)['timed_out']) ? 'Zeitbudget erschöpft (erwartet ' . $code . ')' : 'Verbindung abgebrochen (erwartet ' . $code . ')';
                 return false;
             }
         } while (isset($zeile[3]) && $zeile[3] === '-');
@@ -477,8 +499,21 @@ function smtp_senden(array $c, string $an, string $nachricht): ?string
     }
     if ($ok) {
         // Punkt am Zeilenanfang verdoppeln (Dot-Stuffing)
-        fwrite($fp, preg_replace('/^\./m', '..', $nachricht) . "\r\n.\r\n");
-        $ok = $erwarte('250');
+        $daten = preg_replace('/^\./m', '..', $nachricht) . "\r\n.\r\n";
+        if (fwrite($fp, $daten) !== strlen($daten)) {
+            [$ok, $grund] = [false, 'Verbindung beim Übertragen abgebrochen'];
+        } else {
+            // Ab hier hat der Server die ganze Mail. Bestätigt er sie nicht rechtzeitig, darf sie
+            // nicht noch einmal gehen, sonst kommt sie mehrfach an (AP-30)
+            if ($uebertragen !== null) {
+                $uebertragen();
+            }
+            $frist = microtime(true) + $annahmeS;
+            $ok = $erwarte('250');
+            if (!$ok && str_starts_with((string)$grund, 'Zeitbudget')) {
+                $grund = MAIL_ANNAHME_OFFEN;
+            }
+        }
     }
     @fwrite($fp, "QUIT\r\n");
     fclose($fp);
@@ -536,7 +571,7 @@ function mail_testen(string $an, ?int $durch = null): ?string
         $grund = 'Der Mailversand ist nicht eingerichtet: In der config.php fehlt im Abschnitt mail der Eintrag host.';
     } else {
         [$betreff, $text] = mail_vorlage('test', []);
-        $grund = mail_zustellen($an, $betreff, $text);
+        $grund = mail_zustellen($an, $betreff, $text, ['annahme_s' => MAIL_SMTP_ANNAHME_TEST_S]);
     }
     if ($durch !== null) {
         audit_schreiben('mail', 'Testmail ' . ($grund === null ? 'versendet' : 'fehlgeschlagen: ' . $grund), $durch);
@@ -584,6 +619,8 @@ function mail_vorlage_roh(string $name, array $d): array
 {
     $hallo = 'Hallo ' . ($d['vorname'] ?? '') . ",\n\n";
     $u = isset($d['uebersicht']) ? "\n\n" . $d['uebersicht'] : '';
+    // Zweiter Link zu einer früheren Bescheinigung ('bescheinigung' => ['name', 'link'], AP-30)
+    $b = isset($d['bescheinigung']) ? "\n\nDeine Teilnahmebescheinigung vom " . $d['bescheinigung']['name'] . ' bekommst du hier: ' . $d['bescheinigung']['link'] : '';
     switch ($name) {
         case 'bestaetigen':
             return ['Bitte bestätige deine Anmeldung zum ' . va_kurz(),
@@ -594,10 +631,17 @@ function mail_vorlage_roh(string $name, array $d): array
             return ['Deine Anmeldung zum ' . va_kurz() . ' ist bestätigt',
                 $hallo . 'deine Anmeldung ist bestätigt.' . $u
                 . "\n\nÄndern oder absagen kannst du unter " . url('/deine-anmeldung') . ' – dort schicken wir dir einen Link an diese Adresse.' . mail_gruss()];
+        case 'warteliste':
+            // statt „bestaetigt“, solange der Platz beim Symposium fehlt (AP-30): schon der Betreff sagt es, sonst kommt jemand umsonst
+            return ['Warteliste: Deine Anmeldung zum ' . va_kurz(),
+                $hallo . 'deine Anmeldung ist bestätigt, aber alle Plätze sind vergeben. Du stehst auf der Warteliste und hast noch keinen Platz. '
+                . 'Wird einer frei, bekommst du ein Angebot per Mail. Bitte komm nur, wenn du es angenommen hast.' . $u
+                . "\n\nÄndern oder absagen kannst du unter " . url('/deine-anmeldung') . ' – dort schicken wir dir einen Link an diese Adresse.' . mail_gruss()];
         case 'zugang':
             return ['Dein Link zur Anmeldung beim ' . va_kurz(),
-                $hallo . "mit diesem Link siehst und änderst du deine Anmeldung:\n\n" . $d['link']
-                . "\n\nEr gilt bis " . $d['gueltig'] . ' und nur einmal. Danach kannst du dir jederzeit einen neuen schicken lassen.'
+                $hallo . (!empty($d['vorbei']) ? 'mit diesem Link siehst du deine Anmeldung zum ' . va_kurz() . " noch einmal an. Dort liegt auch deine Teilnahmebescheinigung, sobald sie freigeschaltet ist:\n\n"
+                    : "mit diesem Link siehst und änderst du deine Anmeldung:\n\n") . $d['link']
+                . "\n\nEr gilt bis " . $d['gueltig'] . ' und nur einmal. Danach kannst du dir jederzeit einen neuen schicken lassen.' . $b
                 . "\n\nDu hast keinen Link angefordert? Dann ignoriere diese Mail." . mail_gruss()];
         case 'schon_angemeldet':
             return ['Du bist schon beim ' . va_kurz() . ' angemeldet',
@@ -616,6 +660,12 @@ function mail_vorlage_roh(string $name, array $d): array
         case 'storniert':
             return ['Deine Anmeldung zum ' . va_kurz() . ' ist storniert',
                 $hallo . "deine Anmeldung ist storniert. Deine Plätze gehen an die Warteliste. Danke, dass du abgesagt hast.\n\nWenn du doch kommen willst, melde dich einfach neu an: " . url('/anmelden') . mail_gruss()];
+        case 'neue_uhrzeit':
+            // Veröffentlichtes Programm: ein gebuchter Workshop liegt jetzt anders (E-99)
+            return [$d['mehrere'] ? 'Neue Uhrzeiten für deine Workshops beim ' . va_kurz() : 'Neue Uhrzeit: ' . $d['name'],
+                $hallo . 'im Programm zum ' . va_kurz() . ' gibt es ' . ($d['mehrere'] ? 'neue Uhrzeiten. Das betrifft deine Workshops' : 'eine neue Uhrzeit. Das betrifft deinen Workshop') . ":\n\n" . $d['zeiten']
+                . "\n\n" . ($d['ueberschneidung'] !== [] ? 'Achtung, das überschneidet sich jetzt: ' . implode('; ', $d['ueberschneidung']) . '. Bitte gib einen der Plätze ab, dann bekommt ihn jemand anderes.' : 'Du musst nichts tun, wenn dir die neue Zeit passt.')
+                . $u . "\n\nÄndern oder absagen kannst du unter " . url('/deine-anmeldung') . ' – dort schicken wir dir einen Link an diese Adresse.' . mail_gruss()];
         case 'angebot':
             return ['Platzangebot: ' . $d['was'],
                 $hallo . 'auf der Warteliste ist ein Platz für dich frei geworden: ' . $d['was'] . ".\n\nDer Platz ist für dich reserviert bis " . $d['frist']
@@ -690,7 +740,7 @@ function mail_vorlage_roh(string $name, array $d): array
             // Wiederkehrende ohne Konto (E-58)
             return ['Deine Anmeldung zum ' . va_kurz() . ' – mit deinen bisherigen Angaben',
                 $hallo . 'schön, dass du wieder dabei sein willst! Mit diesem Link öffnest du die Anmeldung zum ' . va_kurz() . " – deine Angaben vom letzten Mal sind schon eingetragen:\n\n"
-                . $d['link'] . "\n\nDer Link gilt bis " . $d['gueltig'] . ' und einmal. Angemeldet bist du erst, wenn du das Formular abschickst und bestätigst.'
+                . $d['link'] . "\n\nDer Link gilt bis " . $d['gueltig'] . ' und einmal. Angemeldet bist du erst, wenn du das Formular abschickst und bestätigst.' . $b
                 . "\n\nDu hast keinen Link angefordert? Dann ignoriere diese Mail." . mail_gruss()];
         case 'zertifikat':
             // AP-10, E-57: Freischaltung durch das Team; der Link führt zu „Meine Anmeldung“

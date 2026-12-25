@@ -121,11 +121,24 @@ function spam_form_attr(): string
     return attr_html(['data-pow' => true, 'data-pow-bits' => SPAM_POW_BITS, 'data-pow-worker' => seite_asset('pow-worker.js')]);
 }
 
+/**
+ * Stempel für das Formular. Nach einem Eingabefehler zählt die Zeit seit dem
+ * ersten Aufruf weiter: Wer nur ein Häkchen nachträgt und gleich wieder absendet,
+ * gilt sonst als zu schnell, und die Anmeldung geht still verloren (AP-30).
+ */
+function spam_stempel_weiter(string $alt, ?int $jetzt = null): string
+{
+    $jetzt ??= time();
+    $seit = (int)strtok($alt, '.'); // nicht (int)$alt: „1800.5e3…“ läse PHP als Kommazahl mit Exponent
+    $echt = hash_equals(spam_stempel($seit), $alt) && $jetzt - $seit <= SPAM_FORMULAR_GILT_S;
+    return spam_stempel($echt ? max($seit, $jetzt - SPAM_MINDESTDAUER_S) : $jetzt);
+}
+
 /** Felder für das Formular (Honigtopf, Stempel, Aufgabe). */
 function spam_felder(): string
 {
     return '<div class="honig" aria-hidden="true"><label for="website">Website (bitte leer lassen)</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
-        . '<input type="hidden" name="zeit" value="' . e(spam_stempel()) . '">'
+        . '<input type="hidden" name="zeit" value="' . e(spam_stempel_weiter(post_text('zeit'))) . '">'
         . '<input type="hidden" name="pow_aufgabe" value="' . e(spam_pow_aufgabe()) . '">'
         . '<input type="hidden" name="pow_loesung" value="">';
 }

@@ -25,6 +25,8 @@ const MAIL_VORLAGE_KOPF = [
     'zugang' => ['Dein Link zur Anmeldung', 'Anmeldung ansehen'],
     'schon_angemeldet' => ['Schon angemeldet', 'Anmeldung ansehen'],
     'konto_loeschen_bald' => ['Dein Konto wird bald gelöscht', 'Einloggen und Konto behalten'],
+    'warteliste' => ['Du stehst auf der Warteliste', null],
+    'neue_uhrzeit' => ['Neue Uhrzeit', null],
     'geaendert' => ['Anmeldung geändert', null],
     'storniert' => ['Anmeldung storniert', null],
     'angebot' => ['Platzangebot', 'Platz annehmen oder ablehnen'],
@@ -48,7 +50,7 @@ const MAIL_VORLAGE_KOPF = [
 ];
 
 /** Vorlagen, die zusätzlich einen Knopf zu „Meine Anmeldung“ bekommen (Text nennt die Adresse nur im Satz). */
-const MAIL_KNOPF_ANMELDUNG = ['bestaetigt', 'geaendert', 'platz_erhalten', 'angebot_abgelaufen'];
+const MAIL_KNOPF_ANMELDUNG = ['bestaetigt', 'warteliste', 'neue_uhrzeit', 'geaendert', 'platz_erhalten', 'angebot_abgelaufen'];
 
 /** Pfad und Typ des Logos für die Mail (PNG, doppelte Auflösung). */
 function mail_logo(): array

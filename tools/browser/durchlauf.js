@@ -1126,6 +1126,88 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       await p.click('.entwurf-banner button:has-text("Verwerfen")');
       await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, verwerfen")')]);
 
+      // AP-30 (E-99): gebuchten Workshop verlegen – Dialog mit Betroffenen und Überschneidung, Mail; danach zurück ohne Mail
+      const verlegt = vor.verlegt[satz(engine)];
+      const verlegen = async (beginn, ende) => {
+        await p.goto(basis + '/team/programm');
+        await Promise.all([p.waitForNavigation(), p.click('.pg-link:has-text("Atemweg")')]);
+        await p.locator('#pg-termine tr').nth(1).locator('[name="t_beginn[]"]').fill(beginn);
+        await p.locator('#pg-termine tr').nth(1).locator('[name="t_ende[]"]').fill(ende);
+        await Promise.all([p.waitForNavigation(), p.click('#pg-formular button[type=submit]')]);
+        await p.goto(basis + '/team/programm');
+      };
+      await verlegen('20:10', '20:55');
+      for (const [breite, w, h] of BREITEN) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.goto(basis + '/team/programm');
+        await p.click('.entwurf-banner summary:has-text("Jetzt veröffentlichen"), .entwurf-banner button:has-text("Jetzt veröffentlichen")');
+        const dlg = await p.isVisible('dialog.dlg-gruen[open]') ? await p.textContent('dialog[open]') : '';
+        notiere(engine, breite, 'team-programm-neue-zeit', 'Dialog: neue und alte Uhrzeit, Überschneidung, Mail vorausgewählt', dlg.includes('Neue Uhrzeiten veröffentlichen?') && /20:10–20:55 statt 20:30–21:15 \(\d+ Personen\)/.test(dlg)
+          && dlg.includes('überschneiden sich') && dlg.includes(verlegt.vorname) && await p.isChecked('dialog[open] input[name=mail]'), dlg.slice(0, 300));
+        await p.waitForTimeout(400);
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-dialog-neue-zeit.png`) });
+        await p.keyboard.press('Escape');
+      }
+      await p.click('.entwurf-banner summary:has-text("Jetzt veröffentlichen"), .entwurf-banner button:has-text("Jetzt veröffentlichen")');
+      await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, veröffentlichen")')]);
+      notiere(engine, 'desktop-breit', 'team-programm-neue-zeit', 'Veröffentlicht, Mail an die Betroffenen mit Hinweis auf die Überschneidung', /\d+ Personen bekommen eine Mail zur neuen Uhrzeit/.test(await p.textContent('.meldung'))
+        && (await mailSuchen(p, vor, verlegt.vorname.toLowerCase() + '@example.org', /statt 20:30/)) !== '' && (await mailSuchen(p, vor, verlegt.vorname.toLowerCase() + '@example.org', /schneidet sich/)) !== '', await p.textContent('.meldung'));
+      // Platz entfernen fragt nach; danach die alte Uhrzeit wieder
+      await p.goto(basis + '/team/personen?a=' + verlegt.id);
+      await p.click('.detail .liste-def div:has-text("WS 02") :is(summary, button):has-text("Entfernen")');
+      notiere(engine, 'desktop-breit', 'team-person-entfernen', 'Entfernen fragt im Dialog (rot), ohne Mail wählbar', await p.isVisible('dialog.dlg-rot[open]') && (await p.textContent('dialog[open]')).includes('Platz entfernen?') && await p.isVisible('dialog[open] input[name=ohne_mail]'));
+      await p.waitForTimeout(400);
+      await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-dialog-entfernen.png`) });
+      await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, entfernen")')]);
+      notiere(engine, 'desktop-breit', 'team-person-entfernen', 'Platz entfernt', !(await p.textContent('.detail .liste-def')).includes('WS 02'), (await p.locator('.meldung').allTextContents()).join(' | '));
+      await verlegen('20:30', '21:15');
+      await p.click('.entwurf-banner summary:has-text("Jetzt veröffentlichen"), .entwurf-banner button:has-text("Jetzt veröffentlichen")');
+      await p.uncheck('dialog[open] input[name=mail]');
+      await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, veröffentlichen")')]);
+      notiere(engine, 'desktop-breit', 'team-programm-neue-zeit', 'Ohne Haken: veröffentlicht ohne Mail', (await p.textContent('.meldung')).includes('Veröffentlicht') && !(await p.textContent('.meldung')).includes('Mail'), await p.textContent('.meldung'));
+
+      // AP-30: zwei Fenster mit derselben Person – das zweite Speichern überschreibt nichts, dann klappt es
+      await p.goto(basis + '/team/personen?a=' + verlegt.id);
+      const fenster2 = await p.context().newPage();
+      await fenster2.goto(basis + '/team/personen?a=' + verlegt.id);
+      await fenster2.fill('.detail input[name=institution]', 'Zweites Fenster');
+      await Promise.all([fenster2.waitForNavigation(), fenster2.click('.detail button:has-text("Speichern")')]);
+      await fenster2.close();
+      await p.fill('.detail input[name=nachname]', 'Verlegt');
+      await Promise.all([p.waitForNavigation(), p.click('.detail button:has-text("Speichern")')]);
+      notiere(engine, 'desktop-breit', 'team-person-veraltet', 'Inzwischen geändert: Hinweis, neuer Stand im Formular', (await p.textContent('.meldung')).includes('hat sich geändert') && await p.inputValue('.detail input[name=institution]') === 'Zweites Fenster');
+      // Die Meldung steht in der Schublade, nicht dahinter (Handy: sonst unsichtbar)
+      for (const [breite, w, h] of BREITEN) {
+        await p.setViewportSize({ width: w, height: h });
+        notiere(engine, breite, 'team-person-veraltet', 'Meldung in der Schublade sichtbar', await p.evaluate(() => {
+          const m = document.querySelector('.schublade .meldung');
+          if (!m) return false;
+          m.scrollIntoView({ block: 'center' });
+          const r = m.getBoundingClientRect();
+          return m.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        }));
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-meldung-schublade.png`) });
+        await pruefeSeite(p, fehler, engine, breite, 'team-person-veraltet', null);
+      }
+      await p.setViewportSize({ width: 1440, height: 900 });
+      await p.fill('.detail input[name=nachname]', 'Verlegt');
+      await Promise.all([p.waitForNavigation(), p.click('.detail button:has-text("Speichern")')]);
+      notiere(engine, 'desktop-breit', 'team-person-veraltet', 'Noch einmal gespeichert', (await p.textContent('.meldung')).includes('Gespeichert') && (await p.textContent('.detail')).includes('Verlegt'));
+
+      // AP-30: Doppelklick auf „senden“ im Dialog – ein Mailing, nicht zwei
+      const doppelt = 'Doppelklick ' + engine;
+      await p.goto(basis + '/team/mailings?neu=1');
+      await p.fill('input[name=betreff]', doppelt);
+      await p.click('#rm-html-feld');
+      await p.keyboard.type('Hallo');
+      await p.selectOption('#berufsgruppe', 'ÄrztIn');
+      await p.waitForTimeout(600);
+      await p.click('#rm-senden');
+      await Promise.all([p.waitForNavigation(), p.dblclick('dialog[open] button[value=senden]')]);
+      await p.goto(basis + '/team/mailings');
+      const nDoppelt = await p.locator('table tbody tr', { hasText: doppelt }).count();
+      notiere(engine, 'desktop-breit', 'team-mailing-doppelklick', 'Doppelklick auf Senden: genau ein Mailing', nDoppelt === 1, String(nDoppelt));
+
       // Vortragsblock (E-94): neu anlegen, Vortrag auf den leeren Block ziehen; eine Station passt nicht hinein
       await p.goto(basis + '/team/programm?neu=vblock');
       notiere(engine, 'desktop-breit', 'team-programm', 'Vortragsblock: Zeit automatisch, keine Felder dafür', !await p.isVisible('#pg-beginn') && !await p.isVisible('#pg-ort') && await p.isVisible('#pg-untertitel'));

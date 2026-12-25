@@ -422,19 +422,25 @@ function anm_wahl_pruefen(array $wahl, array $bisher = [], bool $team = false, b
 /**
  * Alle Platzvergaben nacheinander (R-04): eine MySQL-Sperre, darin eine
  * Transaktion. Die Sperre wird vor der Transaktion geholt, damit die
- * Transaktion den Stand nach der vorigen Vergabe sieht.
+ * Transaktion den Stand nach der vorigen Vergabe sieht. Hält diese Anfrage die
+ * Sperre schon, läuft $fn in derselben Transaktion mit (AP-30).
  */
 function anm_sperre(callable $fn): mixed
 {
+    if (ctx('platzsperre') === true) {
+        return $fn(db());
+    }
     if (db()->inTransaction()) {
         throw new LogicException('anm_sperre() nicht innerhalb einer Transaktion aufrufen.');
     }
     if (db_zahl("SELECT GET_LOCK('ws_platz', 20)") !== 1) {
         throw new RuntimeException('Platzsperre nicht erhalten.');
     }
+    ctx_setzen('platzsperre', true);
     try {
         return db_transaktion($fn);
     } finally {
+        ctx_weg('platzsperre');
         db_wert("SELECT RELEASE_LOCK('ws_platz')");
     }
 }
@@ -541,7 +547,7 @@ function anm_frueher_per_email(string $email): ?array
 }
 
 /** Link „Daten übernehmen“ an Wiederkehrende ohne Konto (E-58): öffnet die Anmeldung mit den früheren Angaben. */
-function anm_uebernehmen_senden(int $alteAnmId, ?int $jetzt = null): void
+function anm_uebernehmen_senden(int $alteAnmId, ?int $jetzt = null, ?array $zert = null): void
 {
     $a = anm_laden($alteAnmId);
     if ($a === null) {
@@ -549,7 +555,7 @@ function anm_uebernehmen_senden(int $alteAnmId, ?int $jetzt = null): void
     }
     $bis = ($jetzt ?? time()) + ANM_LINK_GUELTIG_S;
     $token = anm_link_erzeugen($alteAnmId, 'uebernehmen', $bis);
-    mail_vorlage_einreihen($a['email'], 'uebernehmen', ['vorname' => $a['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text(db_zeit($bis))]);
+    mail_vorlage_einreihen($a['email'], 'uebernehmen', ['vorname' => $a['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text(db_zeit($bis)), 'bescheinigung' => anm_bescheinigung_link($zert, $bis)]);
 }
 
 /** Wie lange die Vorlage „Daten übernehmen“ in der Sitzung gilt (Minuten, Review B-13). */
@@ -614,21 +620,65 @@ function anm_bestaetigen(int $anmId, int $jetzt, ?int $durch = null, bool $mail 
         anm_nachruecken((int)$p['termin_id'], $jetzt);
     }
     if ($mail) {
-        $a = anm_laden($anmId);
-        mail_vorlage_einreihen($a['email'], 'bestaetigt', ['vorname' => $a['vorname'], 'uebersicht' => anm_uebersicht_text($anmId)]);
+        anm_bestaetigt_senden(anm_laden($anmId));
     }
 }
 
-/** Zugangslink per Mail (Einstieg „Link per Mail“ und bei doppelter Anmeldung). */
-function anm_zugang_senden(int $anmId, string $vorlage = 'zugang', ?int $jetzt = null): void
+/** Mail an frisch Bestätigte: „bestätigt“ mit Platz beim Symposium, sonst „Warteliste“ (AP-30). */
+function anm_bestaetigt_senden(array $a): void
+{
+    $id = (int)$a['id'];
+    mail_vorlage_einreihen($a['email'], anm_symposium_status($id) === 'fest' ? 'bestaetigt' : 'warteliste', ['vorname' => $a['vorname'], 'uebersicht' => anm_uebersicht_text($id)]);
+}
+
+/** Meldung auf der Seite nach dem Bestätigen, passend zu anm_bestaetigt_senden(). */
+function anm_bestaetigt_text(int $anmId): string
+{
+    return anm_symposium_status($anmId) === 'fest' ? 'Danke, deine Anmeldung ist bestätigt.' : ANM_WARTELISTE_TEXT;
+}
+
+/** Für alle, die ohne Platz beim Symposium angemeldet sind (AP-30). */
+const ANM_WARTELISTE_TEXT = 'Deine Anmeldung ist bestätigt, aber alle Plätze sind vergeben: Du stehst auf der Warteliste. Wird ein Platz frei, bekommst du ein Angebot per Mail.';
+
+/**
+ * Zugangslink per Mail (Einstieg „Link per Mail“ und bei doppelter Anmeldung),
+ * im Kontext der Veranstaltung der Anmeldung. $frueher: Anmeldung einer anderen
+ * Veranstaltung mit Bescheinigung, deren Link mit in die Mail kommt (AP-30).
+ */
+function anm_zugang_senden(int $anmId, string $vorlage = 'zugang', ?int $jetzt = null, ?array $frueher = null): void
 {
     $a = anm_laden($anmId);
     if ($a === null) {
         return;
     }
     $bis = ($jetzt ?? time()) + ANM_LINK_GUELTIG_S;
-    $token = anm_link_erzeugen($anmId, 'zugang', $bis);
-    mail_vorlage_einreihen($a['email'], $vorlage, ['vorname' => $a['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text(db_zeit($bis))]);
+    va_mit((int)$a['veranstaltung_id'], fn() => mail_vorlage_einreihen($a['email'], $vorlage, ['vorname' => $a['vorname'], 'link' => anm_link_url(anm_link_erzeugen($anmId, 'zugang', $bis)),
+        'gueltig' => datum_zeit_text(db_zeit($bis)), 'vorbei' => va_abgeschlossen(), 'bescheinigung' => anm_bescheinigung_link($frueher, $bis)]));
+}
+
+/** Name der Veranstaltung und Zugangslink zu einer früheren Bescheinigung für die Mails „zugang“ und „uebernehmen“. */
+function anm_bescheinigung_link(?array $frueher, int $bis): ?array
+{
+    return $frueher === null ? null : ['name' => va_mit((int)$frueher['veranstaltung_id'], 'va_kurz'), 'link' => anm_link_url(anm_link_erzeugen((int)$frueher['id'], 'zugang', $bis))];
+}
+
+/**
+ * „Link per Mail“ unter „Meine Anmeldung“: Link zur Anmeldung der aktuellen
+ * Veranstaltung, ohne sie zur letzten Bescheinigung oder – solange die Anmeldung
+ * offen ist – zum Formular mit den früheren Angaben (E-58). Wer mehreres hat,
+ * bekommt es in einer Mail. Unbekannte Adressen: keine Mail (R-03).
+ */
+function anm_link_anfordern(string $email, ?int $jetzt = null): void
+{
+    $a = anm_per_email($email);
+    $zert = zertifikat_frueher_per_email($email);
+    if ($a !== null) {
+        anm_zugang_senden((int)$a['id'], 'zugang', $jetzt, $zert);
+    } elseif (anm_zeitraum($jetzt) === 'offen' && ($frueher = anm_frueher_per_email($email)) !== null) {
+        anm_uebernehmen_senden((int)$frueher['id'], $jetzt, $zert);
+    } elseif ($zert !== null) {
+        anm_zugang_senden((int)$zert['id'], 'zugang', $jetzt);
+    }
 }
 
 /**
@@ -666,7 +716,7 @@ function anm_link_einloesen(string $token, ?int $jetzt = null): ?array
             anm_bestaetigen($anmId, $jetzt);
             // Häkchen „Newsletter“: eigene Bestätigungsmail (AP-7, E-52)
             nl_aus_anmeldung($anmId);
-            $meldung = 'Danke, deine Anmeldung ist bestätigt.';
+            $meldung = anm_bestaetigt_text($anmId);
             // Konto: gewünscht beim Anmelden → anlegen; ein fertiges Konto wird unten verknüpft (E-48, E-54)
             if ((int)$a['konto_wunsch'] === 1) {
                 $kontoNeu = tk_anlegen_aus_anmeldung($anmId);
@@ -765,7 +815,7 @@ function anm_anlegen(array $w, array $wahl, bool $newsletter, ?int $jetzt = null
             }
         }
         if ($vomKonto) {
-            mail_vorlage_einreihen($w['email'], 'bestaetigt', ['vorname' => $w['vorname'], 'uebersicht' => anm_uebersicht_text($id)]);
+            anm_bestaetigt_senden(anm_laden($id));
             nl_aus_anmeldung($id);
         } else {
             $token = anm_link_erzeugen($id, 'bestaetigen', $bis);

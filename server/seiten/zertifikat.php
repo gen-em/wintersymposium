@@ -26,5 +26,5 @@ if (!zertifikat_verfuegbar($a)) {
 }
 va_kontext((int)$a['veranstaltung_id']);
 $inhalt = zertifikat_pdf_fuer($a);
-$name = preg_replace('/[^A-Za-z0-9-]+/', '-', iconv('UTF-8', 'ASCII//TRANSLIT', $a['nachname']) ?: 'teilnahme');
+$name = preg_replace('/[^A-Za-z0-9-]+/', '-', name_grund($a['nachname']));
 datei_senden($inhalt, 'application/pdf', 'Teilnahmebescheinigung-' . trim((string)$name, '-') . '-' . substr(va('veranstaltung_datum'), 0, 4) . '.pdf', true, 'private, no-store');

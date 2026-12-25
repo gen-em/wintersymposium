@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
-| AP-30 | Review-Behebung 3 (E-97, E-98) | in Arbeit; 30a und 30b auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422 | Admin: Reste zu T-416, T-417 und T-422 |
+| AP-30 | Review-Behebung 3 (E-97, E-98, E-99) | in Arbeit; 30a und 30b auf Staging und Produktion geprüft, 30c lokal | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-425 | 30c: T-426 (Staging), T-427 (Produktion); Admin: Reste zu T-416, T-417 und T-422 |
 
 ## Wie geprüft wird
 
@@ -1443,6 +1443,11 @@ Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung
 - {id: T-420, ap: AP-30, was: "30b: Browser", wie: "Stufe 3, weil Login, Sitzung und Formulare betroffen sind und ein Release folgt; unbestätigte Anmeldung erneut anschreiben, berichtigen und von Hand bestätigen, jeweils bis zur Mail; Fotos ansehen"}
 - {id: T-421, ap: AP-30, was: "30b auf Staging", wie: "Claude nach dem Merge: Migration 28 gelaufen (Status), Seiten ohne Anmeldung; mit den Testkonten unbestätigte Anmeldung berichtigen und von Hand bestätigen, Rechte der Admins"}
 - {id: T-422, ap: AP-30, was: "30b auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, freie Plätze; Admin sieht unter System → Status nach dem Datenbank-Stand"}
+- {id: T-423, ap: AP-30, was: "30c: neue Prüfungen schlagen ohne die Behebung an", wie: "Bereich veranstaltungstag und HTTP-Bereich ap30tag gegen den alten Stand"}
+- {id: T-424, ap: AP-30, was: "30c: Versand (Vorrang, Tageslimit, langsamer Server), Bescheinigung nach dem Abschluss, Warteliste, Namen in Listen und PDF, Essen, Speichern durch das Team, Termine mit Buchungen, neue Uhrzeiten, Sicherung; sonst nichts verändert", wie: "lauf.php mit Testdatenbank und Installer; Schein-Mailserver; Kindprozess mit begrenzter Dateigröße für den vollen Speicher; Mails und PDF-Listen ansehen; bildvergleich.js gegen main: nur gewollte Abweichungen"}
+- {id: T-425, ap: AP-30, was: "30c: Browser", wie: "Stufe 3, weil basis.js geändert ist und ein Release folgt; gebuchten Workshop verlegen bis zur Mail, Platz entfernen, eine Person in zwei Fenstern speichern, Doppelklick auf „Senden“; Fotos ansehen"}
+- {id: T-426, ap: AP-30, was: "30c auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Dialog bei neuer Uhrzeit (ohne zu veröffentlichen), Personen, PDF-Listen, Sicherung anlegen, Status; Seiten ohne Anmeldung"}
+- {id: T-427, ap: AP-30, was: "30c auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, Formulare, Linkvorschau; Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht, dass Codes weiter sofort kommen"}
 ```
 
 ### Ergebnisse

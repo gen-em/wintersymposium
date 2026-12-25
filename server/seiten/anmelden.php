@@ -56,7 +56,7 @@ if ($zeitraum === 'offen' && ist_post()) {
                 $wsFehler = $erg['fehler'];
             } elseif ($erg['art'] === 'neu' && !empty($erg['bestaetigt'])) {
                 anm_einloggen($erg['id']);
-                fertig('ok', 'Du bist angemeldet. Die Übersicht kommt auch per Mail.', '/deine-anmeldung');
+                fertig(empty($erg['warteliste']) ? 'ok' : 'hinweis', empty($erg['warteliste']) ? 'Du bist angemeldet. Die Übersicht kommt auch per Mail.' : ANM_WARTELISTE_TEXT, '/deine-anmeldung');
             } else {
                 if ($erg['art'] === 'vorhanden') {
                     // Gleiche Grenze je Adresse wie bei „Link per Mail“ (keine Mailflut an Fremde)

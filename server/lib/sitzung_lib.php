@@ -32,6 +32,7 @@ const SITZUNG_SCHLUESSEL_ZF_MAIL = 'zf_mail'; // Mail-Code beim Einloggen (Zeit)
 const SITZUNG_SCHLUESSEL_TK_PW = 'tk_pw'; // nach Link: neues Passwort festlegen
 const SITZUNG_SCHLUESSEL_TEAM_VA = 'team_va'; // gewählte Veranstaltung im Team-Bereich
 const SITZUNG_SCHLUESSEL_ZF_BESTAETIGT = 'zf_bestaetigt'; // heikle Aktion mit zweitem Faktor bestätigt (Zeit)
+const SITZUNG_SCHLUESSEL_RM_FORMULAR = 'rm_formular'; // neue Mailings: Kennung des Formulars → Mailing (AP-30)
 const SITZUNG_SCHLUESSEL_TK = 'tk'; // Konto der Teilnehmenden
 const SITZUNG_SCHLUESSEL_POW = 'pow'; // Rechenaufgabe des Spamschutzes
 const SITZUNG_SCHLUESSEL_PK_CODES = 'pk_codes'; // Wiederherstellungscodes nach Passkey-Einrichtung

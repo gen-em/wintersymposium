@@ -157,11 +157,10 @@ function va_aktuell_id(): ?int
     if (!va_tabellen_da()) {
         return null;
     }
-    if (!array_key_exists('ws_va_aktuell', $GLOBALS)) {
-        $id = db_wert("SELECT id FROM veranstaltung WHERE status = 'aktuell' ORDER BY id LIMIT 1");
-        ctx_setzen('va_aktuell', $id === null ? null : (int)$id);
+    if (!ctx_da('va_aktuell')) {
+        ctx_setzen('va_aktuell', db_zahl("SELECT COALESCE(MIN(id), 0) FROM veranstaltung WHERE status = 'aktuell'")); // 0: keine
     }
-    return ctx('va_aktuell');
+    return ctx('va_aktuell') ?: null;
 }
 
 /** Zeile einer Veranstaltung (Standard: Kontext) oder null. */
@@ -363,7 +362,11 @@ function va_loeschen(int $id, ?int $kontoId, string $bestaetigung = ''): ?string
     if (trim($bestaetigung) !== $v['kuerzel']) {
         return 'Zur Bestätigung bitte das Kürzel genau eintippen: ' . $v['kuerzel'];
     }
-    $sicherung = sicherung_anlegen('vor dem Löschen von ' . $v['kuerzel'], $kontoId);
+    try {
+        $sicherung = sicherung_anlegen('vor dem Löschen von ' . $v['kuerzel'], $kontoId);
+    } catch (SicherungFehler $ex) {
+        return 'Nicht gelöscht. ' . $ex->getMessage();
+    }
     $anm = array_map('intval', array_column(db_zeilen('SELECT id FROM anmeldung WHERE veranstaltung_id = ?', [$id]), 'id'));
     $rm = array_map('intval', array_column(db_zeilen('SELECT id FROM rundmail WHERE veranstaltung_id = ?', [$id]), 'id'));
     db_transaktion(function () use ($id, $anm, $rm): void {
@@ -974,7 +977,11 @@ function va_reihe_loeschen(int $id, ?int $kontoId): ?string
     if ($r['veranstaltungen'] > 0) {
         return 'Zur Reihe „' . $r['name'] . '“ gehören noch ' . $r['veranstaltungen'] . ' Veranstaltung(en). Erst zuordnen oder löschen.';
     }
-    sicherung_anlegen('vor dem Löschen der Reihe ' . $r['name'], $kontoId);
+    try {
+        sicherung_anlegen('vor dem Löschen der Reihe ' . $r['name'], $kontoId);
+    } catch (SicherungFehler $ex) {
+        return 'Nicht gelöscht. ' . $ex->getMessage();
+    }
     db_transaktion(function () use ($r): void {
         db_ausfuehren('DELETE FROM reihe WHERE id = ?', [$r['id']]); // Rechte per Fremdschlüssel
         if ($r['liste_id'] !== null) {

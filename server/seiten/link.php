@@ -36,7 +36,7 @@ if (ist_post()) {
         // Häkchen „Konto anlegen“ beim Anmelden: jetzt Passwort festlegen (E-48)
         tk_einloggen(konto_laden((int)$r['konto_neu']));
         $_SESSION[SITZUNG_SCHLUESSEL_TK_PW] = true;
-        fertig('ok', 'Deine Anmeldung ist bestätigt und dein Konto angelegt. Leg jetzt dein Passwort fest.', '/konto');
+        fertig('ok', $r['meldung'] . ' Dein Konto ist angelegt. Leg jetzt dein Passwort fest.', '/konto');
     }
     if ($r['meldung'] !== null) {
         fertig('ok', $r['meldung'], '/deine-anmeldung');

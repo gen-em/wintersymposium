@@ -15,7 +15,7 @@ declare(strict_types=1);
  */
 
 $konto = team_tor();
-team_schreibschutz('/team/personen'); // abgeschlossene Veranstaltung: nur lesen (E-58)
+team_schreibschutz('/team/personen', ['link']); // abgeschlossene Veranstaltung: nur lesen (E-58), Link zur Bescheinigung geht
 $ich = (int)$konto['id'];
 $betreiber = $konto['rolle'] === 'betreiber';
 $filter = isset(TEAM_FILTER[$_GET['f'] ?? '']) ? (string)$_GET['f'] : 'alle';
@@ -36,22 +36,14 @@ if (ist_post()) {
     $mail = !post_haken('ohne_mail');
     switch (aktion()) {
         case 'speichern':
-            $a = team_anm($aId);
-            if ($a === null) {
+            if (team_anm($aId) === null) {
                 umleiten('/team/personen');
             }
-            $fehler = team_anm_daten($aId, $_POST, false);
-            if ($fehler === []) {
-                if (post_text('essen') !== $a['essen']) {
-                    anm_essen_setzen($aId, post_text('essen'), true, false);
-                }
-                if (anm_symposium_status($aId) === 'fest' && isset($_POST['ws_gesendet'])) {
-                    $fehler = anm_workshops_setzen($aId, anm_wahl_lesen($_POST), null, true, post_haken('ueberbuchen'), false);
-                }
+            $r = team_anm_speichern($aId, $_POST, isset($_POST['ws_gesendet']) ? anm_wahl_lesen($_POST) : null, post_haken('ueberbuchen'), $mail, $ich);
+            if (!isset($r['fehler'])) {
+                fertig(isset($r['ok']) ? 'ok' : 'fehler', $r['ok'] ?? TEAM_ANM_VERALTET_TEXT, $ziel());
             }
-            if ($fehler === []) {
-                fertig('ok', team_anm_melden($aId, $mail, $ich), $ziel());
-            }
+            $fehler = $r['fehler'];
             $eingabe = $_POST;
             break;
         case 'erinnern':
@@ -62,7 +54,7 @@ if (ist_post()) {
         case 'bestaetigen':
             fertig_oder_fehler(team_bestaetigen($aId, $mail, $ich), 'Anmeldung bestätigt' . ($mail ? ', die Person bekommt eine Mail mit der Übersicht.' : ' (ohne Mail).'), $ziel());
         case 'link':
-            if (anm_laden($aId) !== null) {
+            if (team_anm($aId) !== null) {
                 team_link_senden($aId, $ich);
                 fertig('ok', 'Einmal-Link ist unterwegs.', $ziel());
             }
@@ -168,9 +160,12 @@ $kacheln = [
 $platzTitel = ['fest' => 'fester Platz', 'angebot' => 'Angebot offen', 'warte' => 'Warteliste'];
 $platzZusatz = ['fest' => '', 'angebot' => ' (A)', 'warte' => ' (W)'];
 
-team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.js', 'zweitfaktor.js']]);
+$schublade = $modus === 'neu' || $auswahl !== null;
+$fehlerOben = in_array(aktion(), ['platz', 'rolle'], true) ? fehler_html($fehler) : '';
+
+team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.js', 'zweitfaktor.js'], 'schublade' => $schublade]);
 ?>
-<?= in_array(aktion(), ['platz', 'rolle'], true) ? fehler_html($fehler) : '' ?>
+<?= $schublade ? '' : $fehlerOben ?>
 <?php if (array_filter(array_intersect_key($zahlen, $kacheln)) !== []): ?>
 <div class="kacheln kompakt">
     <?php foreach ($kacheln as $f => $meta): if ($zahlen[$f] === 0) continue; ?>
@@ -238,12 +233,13 @@ foreach ($gruppen as $g):
 </div>
 <?php endif; ?>
 
-<?php if ($modus === 'neu' || $auswahl !== null): ?>
+<?php if ($schublade): ?>
 <a class="schublade-grund" href="<?= e($zu) ?>" tabindex="-1" aria-hidden="true"></a>
 <?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'detail schublade', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => $zu]]) ?>
 <?php endif; ?>
 <?php if ($modus === 'neu'): ?>
             <div class="schublade-kopf"><p class="kicker">Neu</p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
+            <?= meldung_html(flash_holen()) ?>
             <h2 class="zwischen klein-zwischen" id="schublade-titel">Person anlegen</h2>
             <p class="meta klein">Gilt sofort als bestätigt (keine Bestätigungsmail). Workshops wählst du danach.</p>
             <form class="form" method="post" action="/team/personen" novalidate>
@@ -261,6 +257,7 @@ foreach ($gruppen as $g):
     $darfKonto = $k !== null && $k['rolle'] === 'teilnehmend' && team_darf_konto((int)$k['id']); // sperren, löschen, Adresse ändern (E-98 (2))
     [$st, $farbe] = TEAM_STATUS[$auswahl['status']]; ?>
             <div class="schublade-kopf"><p class="kicker">Ausgewählt</p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
+            <?= meldung_html(flash_holen()) . $fehlerOben ?>
             <h2 class="zwischen" id="schublade-titel"><?= e($auswahl['name']) ?></h2>
             <p class="meta klein"><?= e(implode(' · ', array_filter([$a['berufsgruppe'] ?? $k['berufsgruppe'] ?? '', $a['institution'] ?? $k['institution'] ?? '', ($a['efn'] ?? $k['efn'] ?? null) !== null ? 'EFN ' . efn_text($a['efn'] ?? $k['efn']) : '']))) ?> <?= chip($farbe, $st) ?><?= $auswahl['mailfehler'] ? ' ' . chip('wl', 'Mail nicht zugestellt') : '' ?></p>
             <p class="meta klein"><?= e($auswahl['email']) ?></p>
@@ -294,7 +291,7 @@ foreach ($gruppen as $g):
             <p class="unterkopf">Anmeldung bearbeiten – auch nach den Stichtagen</p>
             <?= fehler_html($fehler) ?>
             <form class="form" method="post" action="<?= e($ziel()) ?>" novalidate>
-                <?= csrf_feld() . versteckt_html(['aktion' => 'speichern', 'a' => (int)$a['id']]) ?>
+                <?= csrf_feld() . versteckt_html(['aktion' => 'speichern', 'a' => (int)$a['id'], 'stand' => $eingabe['stand'] ?? team_anm_stand((int)$a['id'])]) ?>
                 <?= profil_felder_html($werte, $fehler, ['hinweise' => false, 'autocomplete' => false, 'email' => $adresseFest !== null ? 'fest' : 'frei',
                     'email_hilfe' => $adresseFest ?? 'Vom Team geändert gilt die neue Adresse sofort' . ($a['konto_id'] !== null ? '; die bisherige Adresse bekommt einen Hinweis.' : ($unbestaetigt ? '; ein neuer Bestätigungslink geht an sie, der bisherige gilt nicht mehr.' : '.'))]) ?>
                 <?= feld('essen', 'Essen', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'wert' => wert($eingabe, $a, 'essen')]) ?>
@@ -321,7 +318,12 @@ foreach ($gruppen as $g):
                         <?= aktion_knopf($ziel(), 'platz', ['a' => (int)$a['id'], 't' => $tid], 'Platz geben', 'klein') ?>
                         <?= $p['status'] === 'warte' && anm_frei($tid) > 0 ? aktion_knopf($ziel(), 'angebot', ['a' => (int)$a['id'], 'platz' => (int)$p['id']], 'Angebot schicken') : '' ?>
                     <?php endif; ?>
-                    <?= $tid !== 0 ? aktion_knopf($ziel(), 'entfernen', ['a' => (int)$a['id'], 'platz' => (int)$p['id']], 'Entfernen') : '' ?>
+                    <?php if ($tid !== 0 && $p['status'] === 'warte'): ?>
+                        <?= aktion_knopf($ziel(), 'entfernen', ['a' => (int)$a['id'], 'platz' => (int)$p['id']], 'Entfernen') ?>
+                    <?php elseif ($tid !== 0): ?>
+                        <?= bestaetigung_html('Entfernen', 'Platz von ' . $auswahl['name'] . ' entfernen? Er geht ans Nachrücken.', 'Ja, entfernen', ['aktion' => 'entfernen', 'a' => (int)$a['id'], 'platz' => (int)$p['id']],
+                            ['ziel' => $ziel(), 'titel' => 'Platz entfernen?', 'klasse' => 'inline-details', 'inhalt_html' => feld('ohne_mail', 'ohne Mail', ['typ' => 'haken'])]) ?>
+                    <?php endif; ?>
                     </span></dd></div>
             <?php endforeach; ?>
             </dl>

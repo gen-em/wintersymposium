@@ -25,6 +25,13 @@ const SICHERUNG_OHNE_INHALT = ['rate_limit', 'login_bekannt', 'mail_ausgang'];
 const SICHERUNG_BLOCK = 500;
 const SICHERUNG_NAME = '/^sicherung-\d{8}-\d{6}-[0-9a-f]{6}\.jsonl(\.gz)?$/';
 
+/** Sicherung nicht angelegt; der Text ist für die Seite gedacht. */
+final class SicherungFehler extends RuntimeException
+{
+}
+
+const SICHERUNG_FEHLER_TEXT = 'Die Sicherung ist nicht vollständig geschrieben worden, vermutlich ist der Speicherplatz auf dem Server voll. Die unvollständige Datei ist gelöscht, frühere Sicherungen sind unverändert.';
+
 function sicherung_ordner(): string
 {
     return laufzeit_pfad('sicherungen');
@@ -69,15 +76,64 @@ function sicherung_zeile($h): ?array
     return is_array($d) ? $d : ['art' => 'kaputt'];
 }
 
-/** Sicherung anlegen. Gibt den Dateinamen zurück. */
+/** Dateien, die eine Sicherung mitnimmt, und wie sie heißen dürfen (Anlegen und Prüfen, damit beides zusammenpasst). */
+function sicherung_dateiname_ok(string $ordner, string $name): bool
+{
+    return match ($ordner) {
+        'bilder' => preg_match('/^(dozent-\d+-[0-9a-f]{12}\.jpg|(mail|text)-[0-9a-f]{16}\.(jpg|png)|va-[0-9a-f]{16}-(512|180|vorschau)\.png)$/', $name) === 1,
+        'zertifikat' => preg_match('#^\d{1,9}/unterschrift\.png$#', $name) === 1,
+        default => false,
+    };
+}
+
+/**
+ * Sicherung anlegen. Gibt den Dateinamen zurück. Die Datei wird unter anderem
+ * Namen geschrieben, dann ganz gelesen und geprüft und erst dann zur Sicherung;
+ * fehlt etwas, ist sie wieder weg und es gibt SicherungFehler (AP-30).
+ */
 function sicherung_anlegen(string $anlass, ?int $kontoId = null): string
 {
     $name = 'sicherung-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.jsonl' . (sicherung_gz() ? '.gz' : '');
     $pfad = sicherung_ordner() . '/' . $name;
     $tmp = $pfad . '.teil';
-    $h = sicherung_oeffnen($tmp, 'w', sicherung_gz());
+    try {
+        [$tabellen, $zeilen] = sicherung_schreiben($tmp, $anlass);
+        if (sicherung_datei_pruefen($tmp, sicherung_gz(), $tabellen, $zeilen) !== null || !@rename($tmp, $pfad)) {
+            throw new SicherungFehler(SICHERUNG_FEHLER_TEXT);
+        }
+    } finally {
+        if (is_file($tmp)) {
+            @unlink($tmp);
+        }
+    }
+    if ($anlass !== DS_SICHERUNG_AUTOMATISCH) {
+        // Die automatischen (8× täglich) stehen nicht einzeln im Protokoll
+        audit_schreiben('sicherung', 'Sicherung angelegt: ' . $name . ' (' . $anlass . ')', $kontoId);
+    }
+    return $name;
+}
+
+/** Inhalt der Sicherung in eine Datei schreiben. Gibt die Zahl der Tabellen und Zeilen zurück. */
+function sicherung_schreiben(string $ziel, string $anlass): array
+{
+    $h = sicherung_oeffnen($ziel, 'w', sicherung_gz());
     $schreib = function (array $d) use ($h): void {
-        fwrite($h, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . "\n");
+        $t = json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
+        if (@fwrite($h, $t) !== strlen($t)) {
+            throw new SicherungFehler(SICHERUNG_FEHLER_TEXT);
+        }
+    };
+    $datei = function (string $ordner, string $name, string $pfad) use ($schreib): void {
+        if (!sicherung_dateiname_ok($ordner, $name)) {
+            return; // keine Datei der Anwendung
+        }
+        $inhalt = @file_get_contents($pfad);
+        if ($inhalt === false && is_file($pfad)) {
+            throw new SicherungFehler('Die Sicherung ist nicht angelegt: Die Datei ' . $name . ' lässt sich nicht lesen.');
+        }
+        if ($inhalt !== false) {
+            $schreib(['art' => 'datei', 'ordner' => $ordner, 'name' => $name, 'inhalt' => base64_encode($inhalt)]);
+        }
     };
     $schreib(['art' => 'kopf', 'format' => SICHERUNG_FORMAT, 'version' => app_version(), 'migration' => migration_ist(), 'erstellt' => db_jetzt(), 'anlass' => mb_substr($anlass, 0, 120)]);
     $tabellen = 0;
@@ -107,20 +163,17 @@ function sicherung_anlegen(string $anlass, ?int $kontoId = null): string
     }
     foreach (array_merge(glob(foto_ordner() . '/dozent-*.jpg') ?: [], glob(foto_ordner() . '/mail-*.jpg') ?: [], glob(foto_ordner() . '/mail-*.png') ?: [], glob(foto_ordner() . '/text-*.jpg') ?: [], glob(foto_ordner() . '/text-*.png') ?: [],
         glob(foto_ordner() . '/va-*.png') ?: []) as $f) { // mit den Icons der Veranstaltungen (AP-21)
-        $schreib(['art' => 'datei', 'ordner' => 'bilder', 'name' => basename($f), 'inhalt' => base64_encode((string)file_get_contents($f))]);
+        $datei('bilder', basename($f), $f);
     }
     // Unterschrift auf dem Zertifikat (AP-10)
     foreach (glob(laufzeit_pfad('zertifikat') . '/*/unterschrift.png') ?: [] as $f) {
-        $schreib(['art' => 'datei', 'ordner' => 'zertifikat', 'name' => basename(dirname($f)) . '/unterschrift.png', 'inhalt' => base64_encode((string)file_get_contents($f))]);
+        $datei('zertifikat', basename(dirname($f)) . '/unterschrift.png', $f);
     }
     $schreib(['art' => 'ende', 'tabellen' => $tabellen, 'zeilen' => $zeilen]);
-    fclose($h);
-    rename($tmp, $pfad);
-    if ($anlass !== DS_SICHERUNG_AUTOMATISCH) {
-        // Die automatischen (8× täglich) stehen nicht einzeln im Protokoll
-        audit_schreiben('sicherung', 'Sicherung angelegt: ' . $name . ' (' . $anlass . ')', $kontoId);
+    if (!@fclose($h)) {
+        throw new SicherungFehler(SICHERUNG_FEHLER_TEXT);
     }
-    return $name;
+    return [$tabellen, $zeilen];
 }
 
 /** Kopf einer Sicherung lesen (oder null). */
@@ -167,13 +220,17 @@ function sicherung_loeschen(string $name, ?int $kontoId, bool $protokoll = true)
 function sicherung_pruefen(string $name): ?string
 {
     $p = sicherung_pfad($name);
-    if ($p === null) {
-        return 'Diese Sicherung gibt es nicht.';
-    }
-    $h = sicherung_oeffnen($p, 'r');
+    return $p === null ? 'Diese Sicherung gibt es nicht.' : sicherung_datei_pruefen($p);
+}
+
+/** Wie sicherung_pruefen(), für einen Pfad. $soll…: so viele Tabellen und Zeilen müssen darin stehen (beim Anlegen). */
+function sicherung_datei_pruefen(string $p, ?bool $gz = null, ?int $sollTabellen = null, ?int $sollZeilen = null): ?string
+{
+    $h = sicherung_oeffnen($p, 'r', $gz);
     $kopf = sicherung_zeile($h);
     $ende = false;
     $tabellen = [];
+    $zeilen = 0;
     while (($d = sicherung_zeile($h)) !== null) {
         $art = $d['art'] ?? '';
         if ($art === 'kaputt') {
@@ -184,13 +241,15 @@ function sicherung_pruefen(string $name): ?string
                 break;
             }
             $tabellen[$d['name']] = true;
-        } elseif ($art === 'zeilen' && !isset($tabellen[$d['name'] ?? ''])) {
-            break;
-        } elseif ($art === 'datei' && !((($d['ordner'] ?? '') === 'bilder' && preg_match('/^(dozent-\d+-[0-9a-f]{12}\.jpg|(mail|text)-[0-9a-f]{16}\.(jpg|png)|va-[0-9a-f]{16}-(512|180|vorschau)\.png)$/', (string)($d['name'] ?? '')) === 1)
-            || (($d['ordner'] ?? '') === 'zertifikat' && preg_match('#^\d{1,9}/unterschrift\.png$#', (string)($d['name'] ?? '')) === 1))) {
+        } elseif ($art === 'zeilen') {
+            if (!isset($tabellen[$d['name'] ?? ''])) {
+                break;
+            }
+            $zeilen += count((array)($d['daten'] ?? []));
+        } elseif ($art === 'datei' && !sicherung_dateiname_ok((string)($d['ordner'] ?? ''), (string)($d['name'] ?? ''))) {
             break;
         } elseif ($art === 'ende') {
-            $ende = true;
+            $ende = ($sollTabellen ?? count($tabellen)) === count($tabellen) && ($sollZeilen ?? $zeilen) === $zeilen;
             break;
         }
     }
@@ -220,7 +279,11 @@ function sicherung_wiederherstellen(string $name, ?int $kontoId): ?string
     if ($fehler !== null) {
         return $fehler;
     }
-    $vorher = sicherung_anlegen('vor dem Wiederherstellen von ' . $name, $kontoId);
+    try {
+        $vorher = sicherung_anlegen('vor dem Wiederherstellen von ' . $name, $kontoId);
+    } catch (SicherungFehler $ex) {
+        return $ex->getMessage();
+    }
     $p = (string)sicherung_pfad($name);
     $pdo = db();
     foreach (['ws_jobs', 'ws_platz', 'ws_migration'] as $sperre) {

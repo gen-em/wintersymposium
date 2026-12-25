@@ -18,87 +18,91 @@ $fehler = [];
 if (ist_post()) {
     zweitfaktor_mailcode_aktion($konto, '/team/daten');
     $name = post_text('name');
-    switch (aktion()) {
-        case 'host_neu':
-            try {
-                host_anlegen(post_text('host'), false, $ich);
-            } catch (InvalidArgumentException) {
-                fertig('fehler', 'Das ist kein gültiger Hostname (z. B. www.winter-notfallsymposium.de).', '/team/daten');
-            }
-            fertig('ok', 'Hostname hinzugefügt. Die Domain muss beim Hoster auf diesen Ordner zeigen.', '/team/daten');
-        case 'host_haupt':
-        case 'host_aus':
-            fertig(host_aendern(post_text('host'), aktion() === 'host_haupt' ? 'haupt' : 'aus', $ich) ? 'ok' : 'fehler', 'Gespeichert.', '/team/daten');
-        case 'absender':
-            $f = mail_absender_setzen(post_text('postfach'), post_text('mail_absender'), post_text('mail_absender_name'), post_text('reihe_name'), $ich);
-            if ($f !== null) {
-                fertig('fehler', $f, '/team/daten');
-            }
-            fertig('ok', 'Absender gespeichert. Prüf ihn mit „Testmail an mich“.', '/team/daten');
-        case 'suchmaschinen':
-            // Release 1.0 (Admin 2026-11-01): Schalter, am Anfang aus; nur auf Produktion wirksam
-            $an = post_text('wert') === '1';
-            $f = betrieb_suchmaschinen_setzen($an, $ich);
-            fertig($f === null ? 'ok' : 'fehler', $f ?? ($an ? 'Suchmaschinen dürfen die öffentlichen Seiten jetzt aufnehmen.' : 'Suchmaschinen sind wieder gesperrt.'), '/team/daten');
-        case 'testmail':
-            $grund = mail_testen((string)$konto['email'], $ich);
-            fertig($grund === null ? 'ok' : 'fehler', $grund === null
-                ? 'Testmail an ' . $konto['email'] . ' ist beim Mailserver angenommen. Kommt sie nicht an, liegt es beim Empfang (Spam-Ordner, Absender-Einträge der Domain).'
-                : 'Testmail ging nicht raus: ' . $grund, '/team/daten');
-        case 'anlegen':
-            $n = sicherung_anlegen('von Hand', $ich);
-            fertig('ok', 'Sicherung angelegt: ' . $n, '/team/daten');
-        case 'herunterladen':
-            $p = sicherung_pfad($name);
-            if ($p === null) {
-                $fehler[] = 'Diese Sicherung gibt es nicht.';
-            } elseif (($f = zweitfaktor_aus_formular($ich)) !== null) {
-                $fehler[] = $f;
-            } else {
-                sicherung_herunterladen_protokollieren($name, $ich);
-                bild_senden($p, str_ends_with($name, '.gz') ? 'application/gzip' : 'application/x-ndjson', 'no-store', $name);
-            }
-            break;
-        case 'wiederherstellen':
-            if (($f = zweitfaktor_aus_formular($ich)) !== null) {
-                $fehler[] = $f;
-            } elseif (($f = sicherung_wiederherstellen($name, $ich)) !== null) {
-                $fehler[] = 'Nicht wiederhergestellt: ' . $f;
-            } else {
-                fertig('ok', 'Wiederhergestellt: ' . $name . '. Der Stand davor ist als eigene Sicherung abgelegt.', '/team/daten');
-            }
-            break;
-        case 'loeschen':
-            $ok = sicherung_loeschen($name, $ich);
-            fertig($ok ? 'ok' : 'fehler', $ok ? 'Sicherung gelöscht.' : 'Löschen ging nicht.', '/team/daten');
-        case 'testdaten':
-            if (!testdaten_moeglich()) {
-                $fehler[] = 'Testdaten gibt es nur auf Staging.';
-            } else {
-                $s = testdaten_laden($ich);
-                fertig('ok', 'Testdaten geladen. Der Stand davor ist gesichert als ' . $s . '.', '/team/daten');
-            }
-            break;
-        case 'zuruecksetzen':
-            // Staging auf den Ausgangsstand (Admin 2026-11-01): ohne Beispieldaten und Testkonten
-            if (!testdaten_moeglich()) {
-                $fehler[] = 'Zurücksetzen gibt es nur auf Staging.';
-            } elseif (($f = zweitfaktor_aus_formular($ich)) !== null) {
-                $fehler[] = $f;
-            } else {
-                $s = testdaten_zuruecksetzen($ich, post_haken('testkonten'));
-                if (konto_laden($ich) === null) {
-                    // Das eigene Konto gehörte zu den Testdaten: abmelden
-                    sitzung_beenden();
-                    umleiten('/einloggen');
+    try {
+        switch (aktion()) {
+            case 'host_neu':
+                try {
+                    host_anlegen(post_text('host'), false, $ich);
+                } catch (InvalidArgumentException) {
+                    fertig('fehler', 'Das ist kein gültiger Hostname (z. B. www.winter-notfallsymposium.de).', '/team/daten');
                 }
-                fertig('ok', 'Staging ist zurückgesetzt. Der Stand davor ist gesichert als ' . $s . '.', '/team/daten');
-            }
-            break;
-        case 'testkonten':
-            // Feste Testkonten aus der config.php (nur Staging, Rückmeldung nach AP-19)
-            $tk = testdaten_konten($ich);
-            fertig($tk['fehler'] === [] ? 'ok' : 'fehler', $tk['konten'] . ' Testkonten gesetzt.' . ($tk['fehler'] !== [] ? ' Fehler: ' . implode('; ', $tk['fehler']) : ''), '/team/daten');
+                fertig('ok', 'Hostname hinzugefügt. Die Domain muss beim Hoster auf diesen Ordner zeigen.', '/team/daten');
+            case 'host_haupt':
+            case 'host_aus':
+                fertig(host_aendern(post_text('host'), aktion() === 'host_haupt' ? 'haupt' : 'aus', $ich) ? 'ok' : 'fehler', 'Gespeichert.', '/team/daten');
+            case 'absender':
+                $f = mail_absender_setzen(post_text('postfach'), post_text('mail_absender'), post_text('mail_absender_name'), post_text('reihe_name'), $ich);
+                if ($f !== null) {
+                    fertig('fehler', $f, '/team/daten');
+                }
+                fertig('ok', 'Absender gespeichert. Prüf ihn mit „Testmail an mich“.', '/team/daten');
+            case 'suchmaschinen':
+                // Release 1.0 (Admin 2026-11-01): Schalter, am Anfang aus; nur auf Produktion wirksam
+                $an = post_text('wert') === '1';
+                $f = betrieb_suchmaschinen_setzen($an, $ich);
+                fertig($f === null ? 'ok' : 'fehler', $f ?? ($an ? 'Suchmaschinen dürfen die öffentlichen Seiten jetzt aufnehmen.' : 'Suchmaschinen sind wieder gesperrt.'), '/team/daten');
+            case 'testmail':
+                $grund = mail_testen((string)$konto['email'], $ich);
+                fertig($grund === null ? 'ok' : 'fehler', $grund === null
+                    ? 'Testmail an ' . $konto['email'] . ' ist beim Mailserver angenommen. Kommt sie nicht an, liegt es beim Empfang (Spam-Ordner, Absender-Einträge der Domain).'
+                    : 'Testmail ging nicht raus: ' . $grund, '/team/daten');
+            case 'anlegen':
+                $n = sicherung_anlegen('von Hand', $ich);
+                fertig('ok', 'Sicherung angelegt: ' . $n, '/team/daten');
+            case 'herunterladen':
+                $p = sicherung_pfad($name);
+                if ($p === null) {
+                    $fehler[] = 'Diese Sicherung gibt es nicht.';
+                } elseif (($f = zweitfaktor_aus_formular($ich)) !== null) {
+                    $fehler[] = $f;
+                } else {
+                    sicherung_herunterladen_protokollieren($name, $ich);
+                    bild_senden($p, str_ends_with($name, '.gz') ? 'application/gzip' : 'application/x-ndjson', 'no-store', $name);
+                }
+                break;
+            case 'wiederherstellen':
+                if (($f = zweitfaktor_aus_formular($ich)) !== null) {
+                    $fehler[] = $f;
+                } elseif (($f = sicherung_wiederherstellen($name, $ich)) !== null) {
+                    $fehler[] = 'Nicht wiederhergestellt: ' . $f;
+                } else {
+                    fertig('ok', 'Wiederhergestellt: ' . $name . '. Der Stand davor ist als eigene Sicherung abgelegt.', '/team/daten');
+                }
+                break;
+            case 'loeschen':
+                $ok = sicherung_loeschen($name, $ich);
+                fertig($ok ? 'ok' : 'fehler', $ok ? 'Sicherung gelöscht.' : 'Löschen ging nicht.', '/team/daten');
+            case 'testdaten':
+                if (!testdaten_moeglich()) {
+                    $fehler[] = 'Testdaten gibt es nur auf Staging.';
+                } else {
+                    $s = testdaten_laden($ich);
+                    fertig('ok', 'Testdaten geladen. Der Stand davor ist gesichert als ' . $s . '.', '/team/daten');
+                }
+                break;
+            case 'zuruecksetzen':
+                // Staging auf den Ausgangsstand (Admin 2026-11-01): ohne Beispieldaten und Testkonten
+                if (!testdaten_moeglich()) {
+                    $fehler[] = 'Zurücksetzen gibt es nur auf Staging.';
+                } elseif (($f = zweitfaktor_aus_formular($ich)) !== null) {
+                    $fehler[] = $f;
+                } else {
+                    $s = testdaten_zuruecksetzen($ich, post_haken('testkonten'));
+                    if (konto_laden($ich) === null) {
+                        // Das eigene Konto gehörte zu den Testdaten: abmelden
+                        sitzung_beenden();
+                        umleiten('/einloggen');
+                    }
+                    fertig('ok', 'Staging ist zurückgesetzt. Der Stand davor ist gesichert als ' . $s . '.', '/team/daten');
+                }
+                break;
+            case 'testkonten':
+                // Feste Testkonten aus der config.php (nur Staging, Rückmeldung nach AP-19)
+                $tk = testdaten_konten($ich);
+                fertig($tk['fehler'] === [] ? 'ok' : 'fehler', $tk['konten'] . ' Testkonten gesetzt.' . ($tk['fehler'] !== [] ? ' Fehler: ' . implode('; ', $tk['fehler']) : ''), '/team/daten');
+        }
+    } catch (SicherungFehler $ex) {
+        $fehler[] = $ex->getMessage();
     }
 }
 

@@ -80,6 +80,9 @@ for ($i = 0; $i < 3; $i++) {
 }
 // AP-30: je Engine eine unbestätigte Anmeldung, die das Team erneut anschreibt, berichtigt und von Hand bestätigt
 $offen = array_map(fn(string $vor) => ['id' => (int)beispieldaten_person($vor, [], [], false)['id'], 'vorname' => $vor], ['Hanna', 'Henri', 'Helga']);
+// AP-30: je Engine eine Person mit zwei Workshops, die sich nach dem Verlegen überschneiden (neue Uhrzeit, Platz entfernen)
+$termin = fn(string $kuerzel, string $beginn): int => (int)db_wert('SELECT t.id FROM workshop_termin t JOIN programmpunkt p ON p.id = t.punkt_id WHERE p.kuerzel = ? AND t.beginn = ?', [$kuerzel, $beginn]);
+$verlegt = array_map(fn(string $vor) => ['id' => (int)beispieldaten_person($vor, [(int)anm_termin($termin('WS 02', '20:00'))['workshop']['id'] => $termin('WS 02', '20:00'), (int)anm_termin($termin('WS 01', '20:30'))['workshop']['id'] => $termin('WS 01', '20:30')])['id'], 'vorname' => $vor], ['Petra', 'Pit', 'Pia']);
 db_ausfuehren('DELETE FROM mail_ausgang');
 
 // Eine Sicherung, damit die Seite „Daten“ eine Tabelle mit Aktionen zeigt
@@ -97,6 +100,7 @@ echo json_encode([
     'wanda_termin' => $bd['warteliste']['termin'],
     'storno' => $storno,
     'offen' => $offen,
+    'verlegt' => $verlegt,
     'lea' => ['email' => 'lea@example.org', 'passwort' => BEISPIEL_PASSWORT],
     'ada' => ['email' => 'ada.abend@example.org', 'passwort' => BEISPIEL_PASSWORT_ADMIN],
     'aktuell_id' => (int)va_aktuell_id(),

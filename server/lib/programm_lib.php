@@ -373,9 +373,6 @@ function programm_punkt_pruefen(array $e, ?int $id = null): array
                 }
             }
             if ($weg || ($von === '' && $bis === '' && $pl === '')) {
-                if ($weg && $tid > 0 && termin_belegt($tid) > 0) {
-                    $f['termine'] = 'Ein Termin mit Anmeldungen kann nicht entfernt werden – zuerst die Personen umbuchen.';
-                }
                 continue;
             }
             $n = count($termine) + 1;
@@ -394,6 +391,11 @@ function programm_punkt_pruefen(array $e, ?int $id = null): array
             $f['termine'] = 'Höchstens ' . PROGRAMM_MAX_TERMINE . ' Termine je Workshop.';
         }
     }
+    // Speichern löscht Termine, die im Formular fehlen (leere Zeile, anderer Typ, alte Seite): nicht mit vergebenen Plätzen (AP-30)
+    foreach (programm_belegte_termine($id, array_column($termine, 'id')) as $t) {
+        $f[$typ === 'workshop' ? 'termine' : 'typ'] ??= 'Der Termin ' . $t['beginn'] . '–' . $t['ende'] . ' hat ' . $t['belegt'] . ' vergebene ' . ($t['belegt'] === 1 ? 'Platz' : 'Plätze')
+            . ' und lässt sich nicht entfernen – zuerst die Personen umbuchen.';
+    }
     // Dozierende (nur vorhandene)
     $dozenten = [];
     if (in_array($typ, ['vortrag', 'fall', 'workshop', 'station'], true)) {
@@ -404,6 +406,19 @@ function programm_punkt_pruefen(array $e, ?int $id = null): array
         }
     }
     return ['werte' => $w, 'termine' => $termine, 'dozenten' => $dozenten, 'fehler' => $f];
+}
+
+/** Termine eines Punkts mit vergebenen Plätzen (fest oder angeboten), ohne die IDs in $ohne: mit 'beginn', 'ende' (HH:MM), 'plaetze', 'belegt'. */
+function programm_belegte_termine(?int $id, array $ohne = []): array
+{
+    $liste = [];
+    foreach ($id === null ? [] : db_zeilen('SELECT id, beginn, ende, plaetze FROM workshop_termin WHERE punkt_id = ? ORDER BY beginn, id', [$id]) as $t) {
+        $belegt = termin_belegt((int)$t['id']);
+        if ($belegt > 0 && !in_array((int)$t['id'], $ohne, true)) {
+            $liste[] = ['id' => (int)$t['id'], 'beginn' => hm($t['beginn']), 'ende' => hm($t['ende']), 'plaetze' => (int)$t['plaetze'], 'belegt' => $belegt];
+        }
+    }
+    return $liste;
 }
 
 /** Was sich einem Block zuordnen lässt; was in welchen passt, steht in PROGRAMM_BLOECKE. */
@@ -673,11 +688,88 @@ function programm_vor_veroeffentlichen(array $punkte): array
     return $f;
 }
 
-/** Arbeitsstand veröffentlichen. Gibt eine Fehlerliste zurück (leer = veröffentlicht). */
-function programm_veroeffentlichen(?int $kontoId): array
+/**
+ * Neue Uhrzeiten, die Angemeldete betreffen (E-99): Termine mit vergebenen
+ * Plätzen, die im Arbeitsstand anders liegen als veröffentlicht, und je Person
+ * die Workshops, die sich dadurch neu überschneiden.
+ * 'termine' => [id => ['name', 'alt', 'neu', 'personen' => Zahl]],
+ * 'personen' => [Anmeldung => ['id', 'name', 'termine' => [ids], 'ueberschneidung' => ['WS 01 … und WS 02 …', …]]],
+ * 'kennung' => Prüfsumme der Zeiten ('' = nichts betroffen).
+ */
+function programm_neue_zeiten(array $punkte): array
+{
+    $neu = [];
+    foreach ($punkte as $p) {
+        foreach ($p['typ'] === 'workshop' ? $p['termine'] : [] as $t) {
+            $neu[(int)$t['id']] = ['name' => trim($p['kuerzel'] . ' ' . $p['titel']), 'beginn' => $t['beginn'], 'ende' => $t['ende']];
+        }
+    }
+    $erg = ['termine' => [], 'personen' => [], 'kennung' => ''];
+    $je = [];
+    foreach (db_zeilen("SELECT p.termin_id, a.id, a.vorname, a.nachname FROM platz p JOIN anmeldung a ON a.id = p.anmeldung_id
+                        WHERE p.veranstaltung_id = ? AND p.termin_id <> 0 AND p.status IN ('fest', 'angebot') ORDER BY a.nachname, a.vorname, a.id", [va_id()]) as $z) {
+        $alt = anm_termin((int)$z['termin_id']);
+        if ($alt !== null && isset($neu[(int)$z['termin_id']])) {
+            $je[(int)$z['id']]['name'] = person_name($z);
+            $je[(int)$z['id']]['plaetze'][(int)$z['termin_id']] = $alt;
+        }
+    }
+    foreach ($je as $anmId => $person) {
+        $verlegt = array_keys(array_filter($person['plaetze'], fn($alt, $tid) => [$alt['beginn'], $alt['ende']] !== [$neu[$tid]['beginn'], $neu[$tid]['ende']], ARRAY_FILTER_USE_BOTH));
+        if ($verlegt === []) {
+            continue;
+        }
+        foreach ($verlegt as $tid) {
+            $erg['termine'][$tid] ??= ['name' => $neu[$tid]['name'], 'alt' => $person['plaetze'][$tid]['beginn'] . '–' . $person['plaetze'][$tid]['ende'],
+                'neu' => $neu[$tid]['beginn'] . '–' . $neu[$tid]['ende'], 'personen' => 0];
+            $erg['termine'][$tid]['personen']++;
+        }
+        $doppelt = [];
+        $ids = array_keys($person['plaetze']);
+        foreach ($ids as $i => $x) {
+            foreach (array_slice($ids, $i + 1) as $y) {
+                if (anm_ueberschneiden($neu[$x], $neu[$y]) && !anm_ueberschneiden($person['plaetze'][$x], $person['plaetze'][$y])) {
+                    $doppelt[] = $neu[$x]['name'] . ' (' . $neu[$x]['beginn'] . '–' . $neu[$x]['ende'] . ') und ' . $neu[$y]['name'] . ' (' . $neu[$y]['beginn'] . '–' . $neu[$y]['ende'] . ')';
+                }
+            }
+        }
+        $erg['personen'][$anmId] = ['id' => $anmId, 'name' => $person['name'], 'termine' => $verlegt, 'ueberschneidung' => $doppelt];
+    }
+    ksort($erg['termine']);
+    if ($erg['termine'] !== []) {
+        $erg['kennung'] = substr(hash('sha256', json_encode(array_map(fn($t) => [$t['name'], $t['alt'], $t['neu']], $erg['termine']))), 0, 16);
+    }
+    return $erg;
+}
+
+/** Mail „Neue Uhrzeit“ an die Betroffenen, eine je Person; Unbestätigte bekommen keine. Gibt die Zahl der Mails zurück. */
+function programm_neue_zeiten_melden(array $zeiten): int
+{
+    $n = 0;
+    foreach ($zeiten['personen'] as $p) {
+        $a = anm_laden($p['id']);
+        if ($a === null || $a['status'] !== 'bestaetigt') {
+            continue;
+        }
+        $t = array_map(fn($tid) => $zeiten['termine'][$tid], $p['termine']);
+        mail_vorlage_einreihen($a['email'], 'neue_uhrzeit', ['vorname' => $a['vorname'], 'name' => $t[0]['name'], 'mehrere' => count($t) > 1,
+            'zeiten' => implode("\n", array_map(fn($x) => $x['name'] . ': jetzt ' . $x['neu'] . ' statt ' . $x['alt'], $t)),
+            'ueberschneidung' => $p['ueberschneidung'], 'uebersicht' => anm_uebersicht_text($p['id'])], MAIL_PRIO_SAMMEL);
+        $n++;
+    }
+    return $n;
+}
+
+/**
+ * Arbeitsstand veröffentlichen. Gibt eine Fehlerliste zurück (leer = veröffentlicht).
+ * $gesehen: Kennung der neuen Uhrzeiten, die der Mensch vor sich hatte (null =
+ * nicht prüfen); passt sie nicht mehr, wird nicht veröffentlicht. $mail: die
+ * Betroffenen bekommen eine Mail, $mails ist danach ihre Zahl (E-99).
+ */
+function programm_veroeffentlichen(?int $kontoId, ?string $gesehen = null, bool $mail = false, ?int &$mails = null): array
 {
     // Unter der Platzsperre: zwischen Prüfung und Veröffentlichen bucht niemand (R-04)
-    return anm_sperre(function () use ($kontoId): array {
+    return anm_sperre(function () use ($kontoId, $gesehen, $mail, &$mails): array {
         $punkte = programm_arbeitsstand();
         $f = programm_vor_veroeffentlichen($punkte);
         // Termine mit vergebenen Plätzen müssen bleiben, mit mindestens so vielen Plätzen
@@ -690,10 +782,14 @@ function programm_veroeffentlichen(?int $kontoId): array
         foreach (db_zeilen("SELECT termin_id, COUNT(*) AS n FROM platz WHERE veranstaltung_id = ? AND termin_id <> 0 AND status IN ('fest','angebot') GROUP BY termin_id", [va_id()]) as $b) {
             $tid = (int)$b['termin_id'];
             if (!isset($neu[$tid])) {
-                $f[] = 'Ein Workshop-Termin mit ' . $b['n'] . ' vergebenen Plätzen fehlt im Arbeitsstand. Zuerst die Personen umbuchen.';
+                $f[] = 'Der Termin „' . anm_termin_text($tid) . '“ fehlt im Arbeitsstand, ' . $b['n'] . ' Plätze sind schon vergeben. Zuerst die Personen umbuchen.';
             } elseif ($neu[$tid] < (int)$b['n']) {
-                $f[] = 'Ein Workshop-Termin hat ' . $neu[$tid] . ' Plätze, aber schon ' . $b['n'] . ' vergeben.';
+                $f[] = 'Der Termin „' . anm_termin_text($tid) . '“ hat ' . $neu[$tid] . ' Plätze, aber schon ' . $b['n'] . ' sind vergeben.';
             }
+        }
+        $zeiten = programm_neue_zeiten($punkte);
+        if ($gesehen !== null && $gesehen !== $zeiten['kennung']) {
+            $f[] = 'Neue Uhrzeiten betreffen Angemeldete. Sieh dir über „Jetzt veröffentlichen“ an, wen, und bestätige dann.';
         }
         if ($f !== []) {
             return $f;
@@ -707,7 +803,8 @@ function programm_veroeffentlichen(?int $kontoId): array
         $platz = $neu === [] ? '0' : implode(',', array_keys($neu));
         $weg = db_ausfuehren("DELETE FROM platz WHERE veranstaltung_id = ? AND termin_id <> 0 AND termin_id NOT IN ($platz)", [va_id()])->rowCount();
         anm_workshops(true);
-        audit_schreiben('programm', 'Programm veröffentlicht (' . count($punkte) . ' Punkte' . ($weg > 0 ? ", $weg Wartelisten-Einträge entfallener Termine entfernt" : '') . ')', $kontoId);
+        $mails = $mail ? programm_neue_zeiten_melden($zeiten) : 0;
+        audit_schreiben('programm', 'Programm veröffentlicht (' . count($punkte) . ' Punkte' . ($zeiten['personen'] !== [] ? ', neue Uhrzeiten für ' . count($zeiten['personen']) . ' Angemeldete, ' . $mails . ' Mails' : '') . ($weg > 0 ? ", $weg Wartelisten-Einträge entfallener Termine entfernt" : '') . ')', $kontoId);
         return [];
     });
 }
