@@ -507,6 +507,47 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       }
       await ausloggen(p);
 
+      // ---- Newsletter bestellen und Konto anlegen wie eine Person (AP-30): Rechenaufgabe im Browser, Mail, Link ----
+      await p.setViewportSize({ width: 390, height: 844 });
+      const mailPfad = async (an, muster) => {
+        for (let i = 0; i < 40; i++) {
+          for (const f of (fs.existsSync(vor.mails) ? fs.readdirSync(vor.mails) : [])) {
+            const t = fs.readFileSync(path.join(vor.mails, f), 'utf8').replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/g, (_, x) => String.fromCharCode(parseInt(x, 16)));
+            const m = t.includes(`To: <${an}>`) ? t.match(muster) : null;
+            if (m) return m[0];
+          }
+          await p.waitForTimeout(150);
+        }
+        return '';
+      };
+      const absendenNach = async (geoeffnet, knopf) => {
+        await p.waitForTimeout(Math.max(0, 4500 - (Date.now() - geoeffnet)));
+        await Promise.all([p.waitForNavigation({ timeout: 20000 }), p.click(knopf)]);
+      };
+      const nlAdresse = `newsletter-${engine}@example.org`;
+      await p.goto(basis + '/newsletter');
+      let offenSeit = Date.now();
+      await p.fill('#nl-email', nlAdresse); await p.fill('#nl-vorname', 'Nora');
+      // Nur die Reihe: „Allgäu Akut“ würde die Empfängerzahlen der Mailing-Prüfungen verschieben
+      await p.check('label:has(strong:text-is("Wintersymposium")) input[name="listen[]"]');
+      await p.check('input[name=einwilligung]');
+      await absendenNach(offenSeit, 'button:has-text("Newsletter bestellen")');
+      notiere(engine, 'handy', 'newsletter', 'Bestellen → „Schau in dein Postfach“', (await p.textContent('body')).includes('Schau in dein Postfach'));
+      const nlLink = await mailPfad(nlAdresse, /\/newsletter\/bestaetigen\?t=[A-Za-z0-9_-]{43}/);
+      notiere(engine, 'handy', 'newsletter', 'Bestätigungsmail mit Link kommt an', nlLink !== '');
+      if (nlLink) {
+        await pruefeSeite(p, fehler, engine, 'handy', 'newsletter-bestaetigen', basis + nlLink);
+        await Promise.all([p.waitForNavigation(), p.click('main button:has-text("Bestätigen")')]);
+        await pruefeSeite(p, fehler, engine, 'handy', 'newsletter-bestaetigt', null);
+      }
+      const neuAdresse = `konto-${engine}@example.org`;
+      await p.goto(basis + '/konto/neu');
+      offenSeit = Date.now();
+      await p.fill('#vorname', 'Karla'); await p.fill('#nachname', 'Konto'); await p.fill('#email', neuAdresse);
+      await p.check('input[name=einwilligung]');
+      await absendenNach(offenSeit, 'button:has-text("Konto anlegen")');
+      notiere(engine, 'handy', 'konto-neu', 'Konto anlegen: Mail mit Link kommt an', await mailPfad(neuAdresse, /\/konto\/link\?t=[A-Za-z0-9_-]{43}/) !== '');
+
       // ---- Konten für Teilnehmende (AP-4b) ----
       for (const [breite, w, h] of BREITEN) {
         await p.setViewportSize({ width: w, height: h });

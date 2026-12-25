@@ -48,7 +48,7 @@ echo seiten_kopfzeile('Newsletter', reihe_name(), 'Termine und Neuigkeiten per M
 <div class="innen">
     <?= meldung_html(flash_holen()) ?>
     <?= $fehler !== [] ? meldung_html('Bitte die markierten Angaben prüfen.', 'fehler') : '' ?>
-    <form class="form zg-form" method="post" action="/newsletter" novalidate>
+    <form class="form zg-form" method="post" action="/newsletter" novalidate<?= spam_form_attr() ?>>
         <?= csrf_feld() ?>
         <fieldset class="feld nl-listen"><legend>Welche Newsletter?</legend>
             <?php // Alle Reihen-Newsletter und Allgäu Akut mit Interessen (E-71 (7)) ?>
@@ -62,7 +62,7 @@ echo seiten_kopfzeile('Newsletter', reihe_name(), 'Termine und Neuigkeiten per M
         <?= feld('einwilligung', '', ['typ' => 'haken', 'wert' => post_haken('einwilligung'), 'fehler' => $fehler['einwilligung'] ?? null,
             'label_html' => e(NL_EINWILLIGUNG) . ' Mehr in der <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.']) ?>
         <?= spam_felder() ?>
-        <div class="aktionen"><?= knopf('Newsletter bestellen') ?></div>
+        <?= spam_absenden('Newsletter bestellen', '', 'die Bestellung') ?>
         <p class="meta klein">Schon eingetragen? Über den Link „Abmelden oder Listen ändern“ in jeder Newsletter-Mail änderst du deine Listen.</p>
     </form>
 </div>
