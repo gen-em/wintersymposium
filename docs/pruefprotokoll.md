@@ -2,7 +2,7 @@
 dokument: pruefprotokoll
 projekt: wintersymposium
 repo: gen-em/wintersymposium
-stand: 2026-12-02
+stand: 2026-12-25
 ---
 
 # Prüfprotokoll: Webseite Wintersymposium
@@ -62,6 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt; Teil 1 bis 3 auf Staging, Teil 4 lokal geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411 | Teil 4 auf Staging T-412 (Claude nach Merge) |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
+| AP-30 | Review-Behebung 3 (E-97) | in Arbeit; 30a umgesetzt, lokal geprüft | 30a: T-413 bis T-415 | 30a auf Staging und Produktion T-416, T-417 (Claude nach Merge bzw. Release) |
 
 ## Wie geprüft wird
 
@@ -1425,3 +1426,28 @@ Nichts.
 ### Noch zu prüfen
 
 T-412 (Teil 4 auf Staging, Claude nach dem Merge). Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung dazu.
+
+## AP-30 Review-Behebung 3 (E-97)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-413, ap: AP-30, was: "30a: neue Prüfungen schlagen ohne die Behebung an", wie: "Grep-Test, HTTP-Test und Browser-Durchlauf gegen den alten Stand von newsletter.php"}
+- {id: T-414, ap: AP-30, was: "30a: Newsletter-Bestellung, sonst nichts verändert", wie: "lauf.php mit Testdatenbank und Installer; bildvergleich.js gegen main: nur /newsletter darf abweichen"}
+- {id: T-415, ap: AP-30, was: "30a: Browser", wie: "Stufe 3, weil das Formularteil auch Anmeldung und Konto betrifft und ein Release folgt; je Engine ein Lauf mit eigener Datenbank; Newsletter bestellen und bestätigen, Konto anlegen; Fotos ansehen"}
+- {id: T-416, ap: AP-30, was: "30a auf Staging", wie: "Claude nach dem Merge: Newsletter im Browser bestellen, Rechenaufgabe wird gelöst; Eingang der Mail im umgeleiteten Postfach durch den Admin"}
+- {id: T-417, ap: AP-30, was: "30a auf Produktion", wie: "Claude nach dem Release ohne Bestellung: Formular trägt die Angaben, der Browser löst die Aufgabe; Admin bestellt einmal selbst und bestätigt"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-413 | 2026-12-25 | claude-dev | bestanden | Alter Stand: Grep-Test **6 Fundstellen**, HTTP-Test **rot** nur für `/newsletter`, Browser-Durchlauf **rot** bei „Bestätigungsmail mit Link kommt an“; `/anmelden` und `/konto/neu` grün. Mit der Behebung alle drei grün | – |
+| T-414 | 2026-12-25 | claude-dev | bestanden | `lauf.php` in vier Teilen auf vier Datenbanken: **512**, **532**, **435** und **355 ok**, Installer **195 ok**, je 0 Fehler; Bildvergleich gegen `9a79b89` → 281 verglichen, 2 Abweichungen, beide die neuen Angaben am Newsletter-Formular (gewollt); Mails, PDF und Excel gleich | Die Teile zählen die Prüfungen ohne Datenbank je einmal mit |
+| T-415 | 2026-12-25 | claude-dev | bestanden | Stufe 3: Chromium **3448 ok**, Firefox **3432 ok**, WebKit **3432 ok**, je 0 Fehler, 4 Breiten; Fotos der Newsletter- und Konto-Seiten angesehen | Drei Läufe parallel. Im gezielten Lauf davor 1 Fehler durch die neue Testperson (Empfängerzahl einer Mailing-Prüfung), behoben, siehe AP-30 `probleme` |
+
+### Noch zu prüfen
+
+1. T-416: Claude nach dem Merge auf Staging; Admin schaut, ob die Bestätigungsmail im umgeleiteten Postfach liegt.
+2. T-417: nach dem Release auf Produktion; Admin bestellt einmal mit eigener Adresse und bestätigt den Link.

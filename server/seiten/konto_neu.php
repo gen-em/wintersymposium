@@ -64,7 +64,7 @@ echo seiten_kopfzeile('Konto anlegen', 'Konto', 'Ein Konto brauchst du nicht –
 ?>
 <div class="innen">
     <?= $fehler !== [] ? meldung_html('Noch kein Konto angelegt. Bitte prüf die markierten Angaben.', 'fehler') : '' ?>
-    <form class="form" method="post" action="/konto/neu" novalidate data-pow data-pow-bits="<?= SPAM_POW_BITS ?>" data-pow-worker="<?= e(seite_asset('pow-worker.js')) ?>">
+    <form class="form" method="post" action="/konto/neu" novalidate<?= spam_form_attr() ?>>
         <?= csrf_feld() ?>
         <div class="paar">
             <?= feld('vorname', 'Vorname', ['wert' => wert($eingabe, [], 'vorname'), 'fehler' => $fehler['vorname'] ?? null, 'attr' => ['autocomplete' => 'given-name', 'maxlength' => 80]]) ?>
@@ -76,8 +76,7 @@ echo seiten_kopfzeile('Konto anlegen', 'Konto', 'Ein Konto brauchst du nicht –
                 'label_html' => 'Ich habe die <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben für mein Konto gespeichert werden.']) ?>
         </div>
         <?= spam_felder() ?>
-        <div class="absenden"><?= knopf('Konto anlegen', '', ['attr' => ['data-pow-knopf' => true]]) ?>
-            <p class="meta klein zustand" data-pow-zustand>Ohne JavaScript lässt sich das Formular nicht absenden (Sicherheitsprüfung gegen Spam).</p></div>
+        <?= spam_absenden('Konto anlegen', '', 'das Formular') ?>
     </form>
     <p class="meta klein">Schon ein Konto? <a href="/einloggen">Einloggen</a></p>
 </div>

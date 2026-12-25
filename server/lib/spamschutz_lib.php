@@ -111,6 +111,16 @@ function spam_wegwerf(string $email): bool
     return false;
 }
 
+/**
+ * Ein Formular mit Spamschutz braucht vier Teile, sonst rechnet der Browser nicht
+ * und jede Eingabe gilt still als Spam (Test in konventionen.php):
+ *   <form …<?= spam_form_attr() ?>>, spam_felder(), spam_absenden() und das Skript pow.js.
+ */
+function spam_form_attr(): string
+{
+    return attr_html(['data-pow' => true, 'data-pow-bits' => SPAM_POW_BITS, 'data-pow-worker' => seite_asset('pow-worker.js')]);
+}
+
 /** Felder für das Formular (Honigtopf, Stempel, Aufgabe). */
 function spam_felder(): string
 {
@@ -118,6 +128,13 @@ function spam_felder(): string
         . '<input type="hidden" name="zeit" value="' . e(spam_stempel()) . '">'
         . '<input type="hidden" name="pow_aufgabe" value="' . e(spam_pow_aufgabe()) . '">'
         . '<input type="hidden" name="pow_loesung" value="">';
+}
+
+/** Knopf mit Zustandszeile; $was steht ohne JavaScript da: „Ohne JavaScript lässt sich … nicht absenden“. */
+function spam_absenden(string $text, string $art, string $was): string
+{
+    return '<div class="absenden">' . knopf($text, $art, ['attr' => ['data-pow-knopf' => true]])
+        . '<p class="meta klein zustand" data-pow-zustand>Ohne JavaScript lässt sich ' . e($was) . ' nicht absenden (Sicherheitsprüfung gegen Spam).</p></div>';
 }
 
 /** Alle Bremsen. true = sieht nach Mensch aus. */

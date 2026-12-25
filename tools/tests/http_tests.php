@@ -1493,6 +1493,11 @@ function http_bereich_newsletter(array $u): void
     $r = http_anfrage($basis, 'GET', '/newsletter', $h, [], null, $k);
     pruefe($r['status'] === 200 && str_contains($r['text'], 'Wintersymposium') && str_contains($r['text'], 'Allgäu Akut') && !str_contains($r['text'], 'Referierende (intern)') && str_contains($r['text'], 'name="pow_aufgabe"'), 'Seite /newsletter mit den sichtbaren Listen und Spamschutz');
     pruefe(str_contains(http_anfrage($basis, 'GET', '/', $h, [], null, $k)['text'], 'href="/newsletter"'), 'Link in Fußzeile und Hinweis auf der Startseite');
+    foreach (['/newsletter', '/anmelden', '/konto/neu'] as $pfad) {
+        $t = http_anfrage($basis, 'GET', $pfad, $h, [], null, "$tmp/kekse-nl-pow.txt")['text'];
+        pruefe(preg_match('~<form[^>]* data-pow data-pow-bits="' . SPAM_POW_BITS . '" data-pow-worker="/assets/pow-worker\.js[^"]*">.*?name="pow_aufgabe".*?<button[^>]* data-pow-knopf[^>]*>.*?data-pow-zustand.*?</form>~s', $t) === 1 && str_contains($t, '/assets/pow.js'),
+            "$pfad: Browser bekommt die Rechenaufgabe des Spamschutzes (AP-30)");
+    }
     $lw = (int)db_wert("SELECT id FROM newsletter_liste WHERE name = 'Wintersymposium'");
     preg_match('/name="pow_aufgabe" value="([0-9a-f]{64})"/', $r['text'], $m);
     $form = ['csrf' => http_csrf($r['text']), 'zeit' => spam_stempel(time() - 10), 'pow_aufgabe' => $m[1] ?? '', 'pow_loesung' => http_pow($m[1] ?? ''), 'website' => '', 'email' => 'sven@example.org', 'vorname' => 'Sven', 'listen' => [$lw]];

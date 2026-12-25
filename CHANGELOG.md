@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.8] – 2026-12-25
+
+Bestellungen über die Seite „Newsletter“ kommen wieder an (AP-30, Teil 1).
+
+### Behoben
+
+- **Newsletter-Seite:** Dem Formular fehlten die Angaben für die Sicherheitsprüfung im Browser. Seit 1.0.0 verwarf der Spamschutz deshalb jede Bestellung über `/newsletter`, die Seite meldete trotzdem „Schau in dein Postfach“. Nicht betroffen waren die Newsletter-Häkchen bei der Anmeldung, „Mein Konto“ und Einladungen durch das Team. Die verworfenen Bestellungen wurden nicht gespeichert und lassen sich nicht nachholen.
+
+### Neu
+
+- **Bausteine `spam_form_attr()` und `spam_absenden()`** in `spamschutz_lib.php`: Anmeldung, Konto und Newsletter bekommen die Sicherheitsprüfung aus einer Stelle.
+- **Tests:** Ein Formular mit Spamschutz, dem ein Teil fehlt, fällt in `lauf.php` auf. Der Browser-Durchlauf bestellt den Newsletter und legt ein Konto an wie eine Person und wartet auf die Mail.
+
 ## [1.8.7] – 2026-12-23
 
 Vorbereitung auf das neue Design (AP-27, Teil 4, Abschluss): Ein Test hält die Bausteine zentral. Keine sichtbare Änderung.

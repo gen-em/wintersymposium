@@ -121,7 +121,7 @@ echo seiten_kopfzeile('Anmelden', $kicker, 'Dauert zwei Minuten. Danach bekommst
     <?= $tn !== null ? meldung_html('Du bist schon angemeldet.', 'hinweis', ['text_html' => 'Du bist schon angemeldet. <a href="/deine-anmeldung">Zu deiner Anmeldung</a>']) : '' ?>
     <?php if ($voll): ?><div class="merke warteliste-hinweis"><p class="kicker">Gerade voll</p><p>Alle Plätze sind vergeben. Melde dich trotzdem an: Du kommst auf die Warteliste, und wird ein Platz frei, bieten wir ihn dir per Mail an. Workshops wählst du, sobald du einen Platz hast.</p></div><?php endif; ?>
     <?= $fehler !== [] || $wsFehler !== [] ? meldung_html('Noch nicht angemeldet. Bitte prüf die markierten Angaben' . ($wsFehler !== [] ? ' und deine Workshop-Wahl' : '') . '.', 'fehler') : '' ?>
-    <form class="form" method="post" action="/anmelden" novalidate data-pow data-pow-bits="<?= SPAM_POW_BITS ?>" data-pow-worker="<?= e(seite_asset('pow-worker.js')) ?>">
+    <form class="form" method="post" action="/anmelden" novalidate<?= spam_form_attr() ?>>
         <?= csrf_feld() ?>
         <?= $profilHtml($eingabe, $fehler, $tk) ?>
 
@@ -163,8 +163,7 @@ echo seiten_kopfzeile('Anmelden', $kicker, 'Dauert zwei Minuten. Danach bekommst
                 'label_html' => 'Ich habe die <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben für die Organisation des Symposiums verarbeitet werden.']) ?>
         </div>
         <?= spam_felder() ?>
-        <div class="absenden"><?= knopf('Anmelden', 'gruen', ['attr' => ['data-pow-knopf' => true]]) ?>
-            <p class="meta klein zustand" data-pow-zustand>Ohne JavaScript lässt sich die Anmeldung nicht absenden (Sicherheitsprüfung gegen Spam).</p></div>
+        <?= spam_absenden('Anmelden', 'gruen', 'die Anmeldung') ?>
     </form>
 </div>
 <?php

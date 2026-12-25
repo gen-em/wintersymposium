@@ -90,6 +90,26 @@ function konv_suchen(array $alle, string $muster, array $ausnahmen = []): array
     return $funde;
 }
 
+/** Seiten mit spam_felder(), denen ein Teil der Rechenaufgabe fehlt. */
+function konv_spamschutz(string $wurzel): array
+{
+    $funde = [];
+    $formulare = 0;
+    foreach (glob("$wurzel/server/seiten/*.php") ?: [] as $p) {
+        $quelle = (string)file_get_contents($p);
+        if (!str_contains($quelle, 'spam_felder()')) {
+            continue;
+        }
+        $formulare++;
+        foreach (['spam_form_attr()', 'spam_absenden(', "'pow.js'"] as $teil) {
+            if (!str_contains($quelle, $teil)) {
+                $funde[] = basename($p) . ': ' . $teil . ' fehlt';
+            }
+        }
+    }
+    return $formulare >= 3 ? $funde : ["nur $formulare Formulare mit spam_felder() gefunden, erwartet mindestens 3"];
+}
+
 function konv_melden(array $funde, string $was): void
 {
     pruefe($funde === [], $was . ($funde === [] ? '' : ': ' . count($funde) . ' Fundstelle(n)'));
@@ -386,6 +406,9 @@ function konventionen_pruefen(string $wurzel): void
     }
     konv_melden($optListen, "Auswahlfelder: Textlisten als 'liste' übergeben, 'optionen' ist immer [wert => text]");
     pruefe(!str_contains((string)file_get_contents("$wurzel/server/lib/formular_lib.php"), 'array_is_list('), 'Auswahlfelder: feld() vermutet keine Liste (kein array_is_list in formular_lib)');
+
+    // Spamschutz (AP-30): Fehlt am Formular ein Teil, rechnet der Browser nicht, und die Eingabe wird ohne Fehlermeldung verworfen
+    konv_melden(konv_spamschutz($wurzel), 'Spamschutz: jedes Formular mit spam_felder() hat auch spam_form_attr(), spam_absenden() und pow.js');
 
     // Unterpunkt 5 (V-29): jede Klasse in site.css kommt in PHP/JS vor und umgekehrt
     $css = (string)preg_replace('~/\*.*?\*/~s', '', (string)file_get_contents("$wurzel/server/public/assets/site.css"));
