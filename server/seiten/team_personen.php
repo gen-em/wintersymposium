@@ -8,7 +8,8 @@ declare(strict_types=1);
  * Institution) in aufklappbaren Gruppen; eine Person öffnet sich in der
  * Schublade rechts und wird dort bearbeitet – auch nach den Stichtagen. Anmeldung
  * ändern, Platz geben (Überbuchen und Tausch mit Bestätigung), Angebot
- * schicken, von der Warteliste nehmen, stornieren, Person anlegen,
+ * schicken, von der Warteliste nehmen, unbestätigte Anmeldungen von Hand
+ * bestätigen oder erneut anschreiben (AP-30), stornieren, Person anlegen,
  * Einmal-Link senden; bei Konten Passwort-Link, sperren, löschen, Rolle
  * (nur Betreiber, mit Code, E-41). Mail an die Person außer „ohne Mail“.
  */
@@ -35,7 +36,7 @@ if (ist_post()) {
     $mail = !post_haken('ohne_mail');
     switch (aktion()) {
         case 'speichern':
-            $a = anm_laden($aId);
+            $a = team_anm($aId);
             if ($a === null) {
                 umleiten('/team/personen');
             }
@@ -49,17 +50,17 @@ if (ist_post()) {
                 }
             }
             if ($fehler === []) {
-                if ($mail) {
-                    $neu = anm_laden($aId);
-                    mail_vorlage_einreihen($neu['email'], 'geaendert', ['vorname' => $neu['vorname'], 'was' => 'das Team hat deine Anmeldung aktualisiert.', 'uebersicht' => anm_uebersicht_text($aId)]);
-                }
-                fertig('ok', 'Gespeichert' . ($mail ? ', die Person bekommt eine Mail mit der Übersicht.' : ' (ohne Mail).'), $ziel());
+                fertig('ok', team_anm_melden($aId, $mail, $ich), $ziel());
             }
             $eingabe = $_POST;
             break;
         case 'erinnern':
             $n = team_erinnern($ich);
             fertig($n > 0 ? 'ok' : 'hinweis', $n > 0 ? ($n === 1 ? 'Eine Erinnerung ist' : $n . ' Erinnerungen sind') . ' unterwegs; die Frist zum Bestätigen läuft ab jetzt neu.' : 'Es gibt keine unbestätigte Anmeldung.', $listeUrl());
+        case 'bestaetigung':
+            fertig_oder_fehler(anm_bestaetigung_erneut($aId, $ich), 'Die Bestätigungsmail ist noch einmal unterwegs; die Frist zum Bestätigen läuft ab jetzt neu.', $ziel());
+        case 'bestaetigen':
+            fertig_oder_fehler(team_bestaetigen($aId, $mail, $ich), 'Anmeldung bestätigt' . ($mail ? ', die Person bekommt eine Mail mit der Übersicht.' : ' (ohne Mail).'), $ziel());
         case 'link':
             if (anm_laden($aId) !== null) {
                 team_link_senden($aId, $ich);
@@ -69,7 +70,8 @@ if (ist_post()) {
         case 'platz':
             $r = team_platz_geben($aId, isset($_POST['t']) ? post_zahl('t') : -1, post_haken('bestaetigt'), $mail);
             if (isset($r['ok'])) {
-                fertig('ok', 'Platz vergeben' . ($mail ? ', die Person bekommt eine Mail.' : ' (ohne Mail).'), $ziel());
+                [$ton, $text] = team_platz_text($r, $mail);
+                fertig($ton, $text, $ziel());
             }
             if (isset($r['fehler'])) {
                 $fehler[] = $r['fehler'];
@@ -87,7 +89,7 @@ if (ist_post()) {
         case 'anlegen':
             $r = team_anlegen($_POST, post_haken('ueberbuchen'), $mail);
             if (isset($r['id'])) {
-                fertig('ok', 'Person angelegt' . ($r['warteliste'] ? ' – das Symposium ist voll, sie steht auf der Warteliste.' : '.') . ' Workshops wählst du jetzt hier.', '/team/personen?a=' . $r['id']);
+                fertig('ok', 'Person angelegt' . ($r['warteliste'] ? ' – kein Platz frei oder andere warten schon, sie steht auf der Warteliste.' : '.') . ' Workshops wählst du jetzt hier.', '/team/personen?a=' . $r['id']);
             }
             $fehler = $r['fehler'];
             $eingabe = $_POST;
@@ -97,6 +99,9 @@ if (ist_post()) {
             fertig(team_passwort_link($kId) ? 'ok' : 'fehler', 'Passwort-Link ist unterwegs.', $ziel());
         case 'sperren':
             $k = konto_laden($kId);
+            if ($k !== null && !team_darf_konto($kId)) {
+                fertig('fehler', TEAM_KONTO_FREMD_TEXT, $ziel());
+            }
             if ($k !== null && $k['rolle'] === 'teilnehmend') {
                 konto_aktiv_setzen($kId, (int)$k['aktiv'] !== 1, $ich);
                 fertig('ok', (int)$k['aktiv'] === 1 ? 'Konto gesperrt.' : 'Konto entsperrt.', $ziel());
@@ -104,6 +109,9 @@ if (ist_post()) {
             umleiten($ziel());
         case 'konto_loeschen':
             $k = konto_laden($kId);
+            if ($k !== null && !team_darf_konto($kId)) {
+                fertig('fehler', TEAM_KONTO_FREMD_TEXT, $ziel());
+            }
             if ($k !== null && $k['rolle'] === 'teilnehmend') {
                 fertig_oder_fehler(tk_loeschen($kId, post_text('anmeldung') === 'stornieren'), 'Konto gelöscht.', $listeUrl());
             }
@@ -242,13 +250,15 @@ foreach ($gruppen as $g):
                 <?= csrf_feld() . versteckt_html(['aktion' => 'anlegen']) ?>
                 <?= profil_felder_html($eingabe, $fehler, ['hinweise' => false, 'autocomplete' => false]) ?>
                 <?= feld('essen', 'Essen', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'wert' => wert($eingabe, [], 'essen') ?: 'egal', 'fehler' => $fehler['essen'] ?? null]) ?>
-                <?= feld('ueberbuchen', 'Ist das Symposium voll: überbuchen statt Warteliste', ['typ' => 'haken']) ?>
+                <?= feld('ueberbuchen', 'Kein Platz frei oder andere warten: trotzdem Platz geben', ['typ' => 'haken']) ?>
                 <?= feld('ohne_mail', 'ohne Mail an die Person', ['typ' => 'haken']) ?>
                 <div class="aktionen"><?= knopf('Anlegen') ?><?= knopf_link($zu, 'Abbrechen', 'zweit') ?></div>
             </form>
 <?php elseif ($auswahl !== null):
     $a = $auswahl['anmeldung'];
     $k = $auswahl['konto'];
+    $unbestaetigt = $a !== null && $a['status'] === 'unbestaetigt';
+    $darfKonto = $k !== null && $k['rolle'] === 'teilnehmend' && team_darf_konto((int)$k['id']); // sperren, löschen, Adresse ändern (E-98 (2))
     [$st, $farbe] = TEAM_STATUS[$auswahl['status']]; ?>
             <div class="schublade-kopf"><p class="kicker">Ausgewählt</p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
             <h2 class="zwischen" id="schublade-titel"><?= e($auswahl['name']) ?></h2>
@@ -269,15 +279,24 @@ foreach ($gruppen as $g):
 <?php if ($a !== null):
     $plaetze = anm_plaetze((int)$a['id']);
     $sym = anm_symposium_status((int)$a['id']);
-    $teamAdresse = anm_hat_team_konto($a);
-    // Adresse eines Team-Kontos bleibt die gespeicherte, auch nach einem Fehler
-    $werte = ($teamAdresse ? ['email' => $a['email']] : []) + ($eingabe !== [] ? $eingabe : $a); ?>
+    $adresseFest = anm_hat_team_konto($a) ? ANM_TEAM_ADRESSE_TEXT : ($k !== null && !$darfKonto ? TEAM_KONTO_FREMD_TEXT : null);
+    // Eine feste Adresse bleibt die gespeicherte, auch nach einem Fehler
+    $werte = ($adresseFest !== null ? ['email' => $a['email']] : []) + ($eingabe !== [] ? $eingabe : $a); ?>
+<?php if ($unbestaetigt): ?>
+            <p class="unterkopf">Noch nicht bestätigt</p>
+            <p class="meta klein">Die Person hat den Link in der Mail noch nicht geöffnet. Ohne Bestätigung verfällt die Anmeldung am <?= e(datum_zeit_text($a['bestaetigen_bis'])) ?>.</p>
+            <div class="zellen-aktionen">
+                <?= aktion_knopf($ziel(), 'bestaetigung', ['a' => (int)$a['id']], 'Bestätigungsmail erneut') ?>
+                <?= bestaetigung_html('Von Hand bestätigen', 'Die Anmeldung von ' . $auswahl['name'] . ' gilt dann ohne Klick in der Mail. Prüf vorher, ob die Adresse stimmt: ' . $a['email'] . '. Häkchen für Konto und Newsletter werden dabei nicht übernommen.', 'Ja, bestätigen',
+                    ['aktion' => 'bestaetigen', 'a' => (int)$a['id']], ['ziel' => $ziel(), 'art' => 'gruen', 'titel' => 'Von Hand bestätigen?', 'knopfklasse' => 'zweit klein', 'inhalt_html' => feld('ohne_mail', 'ohne Mail an die Person', ['typ' => 'haken'])]) ?>
+            </div>
+<?php endif; ?>
             <p class="unterkopf">Anmeldung bearbeiten – auch nach den Stichtagen</p>
             <?= fehler_html($fehler) ?>
             <form class="form" method="post" action="<?= e($ziel()) ?>" novalidate>
                 <?= csrf_feld() . versteckt_html(['aktion' => 'speichern', 'a' => (int)$a['id']]) ?>
-                <?= profil_felder_html($werte, $fehler, ['hinweise' => false, 'autocomplete' => false, 'email' => $teamAdresse ? 'fest' : 'frei',
-                    'email_hilfe' => $teamAdresse ? ANM_TEAM_ADRESSE_TEXT : 'Vom Team geändert gilt die neue Adresse sofort' . ($a['konto_id'] !== null ? '; die bisherige Adresse bekommt einen Hinweis.' : '.')]) ?>
+                <?= profil_felder_html($werte, $fehler, ['hinweise' => false, 'autocomplete' => false, 'email' => $adresseFest !== null ? 'fest' : 'frei',
+                    'email_hilfe' => $adresseFest ?? 'Vom Team geändert gilt die neue Adresse sofort' . ($a['konto_id'] !== null ? '; die bisherige Adresse bekommt einen Hinweis.' : ($unbestaetigt ? '; ein neuer Bestätigungslink geht an sie, der bisherige gilt nicht mehr.' : '.'))]) ?>
                 <?= feld('essen', 'Essen', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'wert' => wert($eingabe, $a, 'essen')]) ?>
                 <?php if ($sym === 'fest' && anm_workshops() !== []):
                     $wahl = $eingabe !== [] ? anm_wahl_lesen($eingabe) : anm_wahl_aus_plaetzen($plaetze);
@@ -295,8 +314,8 @@ foreach ($gruppen as $g):
 
             <p class="unterkopf">Plätze, Wartelisten und Angebote</p>
             <dl class="liste-def">
-            <?php foreach ($plaetze as $p): $r = anm_platz_zeile($p); $tid = (int)$p['termin_id']; ?>
-                <div><dt class="mono klein"><?= e($tid === 0 ? 'Symposium' : (anm_termin($tid)['beginn'] ?? '') . '–' . (anm_termin($tid)['ende'] ?? '')) ?></dt><dd><?= e($tid === 0 ? '' : trim((anm_termin($tid)['workshop']['kuerzel'] ?? '') . ' ' . (anm_termin($tid)['workshop']['titel'] ?? ''))) ?> <?= chip($p['status'] === 'fest' ? 'ok' : 'wl', $r['status']) ?>
+            <?php foreach ($plaetze as $p): $r = anm_platz_zeile($p, !$unbestaetigt); $tid = (int)$p['termin_id']; ?>
+                <div><dt class="mono klein"><?= e($tid === 0 ? 'Symposium' : (anm_termin($tid)['beginn'] ?? '') . '–' . (anm_termin($tid)['ende'] ?? '')) ?></dt><dd><?= e($tid === 0 ? '' : trim((anm_termin($tid)['workshop']['kuerzel'] ?? '') . ' ' . (anm_termin($tid)['workshop']['titel'] ?? ''))) ?> <?= chip($p['status'] === 'fest' && $unbestaetigt ? 'offen' : (PLATZ_STATUS_CHIP[$p['status']] ?? 'wl'), $r['status']) ?>
                     <span class="zellen-aktionen">
                     <?php if ($p['status'] !== 'fest'): ?>
                         <?= aktion_knopf($ziel(), 'platz', ['a' => (int)$a['id'], 't' => $tid], 'Platz geben', 'klein') ?>
@@ -316,8 +335,9 @@ foreach ($gruppen as $g):
                 <p><?= (int)$k['aktiv'] === 1 ? 'Konto aktiv' : chip('gesperrt', 'Konto gesperrt') ?> · <?= $k['email_bestaetigt_am'] !== null ? 'Adresse bestätigt' : 'Adresse noch nicht bestätigt' ?> · <?= $k['passwort_hash'] !== null ? 'Passwort gesetzt' : 'noch ohne Passwort' ?></p>
                 <div class="zellen-aktionen">
                     <?= aktion_knopf($ziel(), 'passwort_link', ['k' => (int)$k['id']], 'Passwort-Link senden') ?>
-                    <?= aktion_knopf($ziel(), 'sperren', ['k' => (int)$k['id']], (int)$k['aktiv'] === 1 ? 'Konto sperren' : 'Konto entsperren') ?>
+                    <?= $darfKonto ? aktion_knopf($ziel(), 'sperren', ['k' => (int)$k['id']], (int)$k['aktiv'] === 1 ? 'Konto sperren' : 'Konto entsperren') : '' ?>
                 </div>
+                <?= $darfKonto ? '' : '<p class="meta klein">' . e(TEAM_KONTO_FREMD_TEXT) . '</p>' ?>
                 <?php if ($betreiber): ?>
                 <?= bestaetigung_html('Rolle ändern', '', 'Rolle vergeben', ['aktion' => 'rolle', 'k' => (int)$k['id']], ['ziel' => $ziel(), 'art' => 'gruen',
                     'inhalt_html' => feld('rolle', 'Neue Rolle', ['typ' => 'auswahl', 'optionen' => ['admin' => 'Admin (Team)', 'betreiber' => 'BetreiberIn']])
@@ -335,7 +355,7 @@ foreach ($gruppen as $g):
                     <?= bestaetigung_html('Anmeldung stornieren', 'Die Anmeldung und alle Plätze von ' . $auswahl['name'] . ' werden gelöscht.', 'Ja, stornieren', ['aktion' => 'storno', 'a' => (int)$a['id']],
                         ['ziel' => $ziel(), 'knopfklasse' => 'gefahr klein', 'inhalt_html' => feld('ohne_mail', 'ohne Mail', ['typ' => 'haken'])]) ?>
                 <?php endif; ?>
-                <?php if ($k !== null && $k['rolle'] === 'teilnehmend'): ?>
+                <?php if ($darfKonto): ?>
                     <?php // Auswahl ohne Rahmen und Legende (feld() radio bringt ein fieldset mit) bleibt von Hand ?>
                     <?= bestaetigung_html('Konto löschen', 'Das Konto wird gelöscht.', 'Ja, löschen', ['aktion' => 'konto_loeschen', 'k' => (int)$k['id']], ['ziel' => $ziel(), 'knopfklasse' => 'gefahr klein', 'vor_frage' => true,
                         'inhalt_html' => $a !== null ? '<div class="wahl"><label><input type="radio" name="anmeldung" value="behalten" checked><span>Anmeldung behalten</span></label><label><input type="radio" name="anmeldung" value="stornieren"><span>Anmeldung auch stornieren</span></label></div>' : '']) ?>

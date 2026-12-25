@@ -237,17 +237,46 @@ function team_erinnern(?int $durch = null, ?int $jetzt = null): int
 
 /* ---- Anmeldung bearbeiten ------------------------------------------------ */
 
+const TEAM_ANM_WEG_TEXT = 'Diese Anmeldung gibt es nicht mehr.';
+const TEAM_KONTO_FREMD_TEXT = 'Das Konto dieser Person gehört auch zu Veranstaltungen, für die du nicht freigeschaltet bist. Adresse ändern, Sperren und Löschen kann hier nur eine BetreiberIn.';
+
+/** Anmeldung der gewählten Veranstaltung oder null (auch bei einer anderen Veranstaltung). */
+function team_anm(int $anmId): ?array
+{
+    $a = anm_laden($anmId);
+    return $a !== null && (int)$a['veranstaltung_id'] === va_id() ? $a : null;
+}
+
+/**
+ * Darf das eingeloggte Team-Mitglied dieses Teilnehmenden-Konto sperren, löschen
+ * und seine Adresse ändern (E-98 (2))? BetreiberInnen und Admins für alle
+ * Veranstaltungen ja; Admins mit Auswahl nur, wenn sie jede Veranstaltung
+ * bearbeiten dürfen, zu der das Konto eine Anmeldung hat (mindestens eine).
+ */
+function team_darf_konto(int $kontoId): bool
+{
+    $ich = ctx('team_konto_zeile');
+    $erlaubt = is_array($ich) ? va_erlaubte_ids($ich) : null;
+    if ($erlaubt === null) {
+        return true;
+    }
+    $va = array_map('intval', array_column(db_zeilen('SELECT DISTINCT veranstaltung_id FROM anmeldung WHERE konto_id = ?', [$kontoId]), 'veranstaltung_id'));
+    return $va !== [] && array_diff($va, $erlaubt) === [];
+}
+
 /**
  * Daten einer Anmeldung durch das Team ändern; eine neue Adresse gilt sofort
- * (das Team trägt sie ein). Ein verknüpftes Teilnehmenden-Konto zieht mit, die
- * alte Adresse bekommt eine Hinweis-Mail. Die Adresse eines Team-Kontos ändert
- * nur eine BetreiberIn unter Team-Konten (E-63 (2), Review S-1). Fehlerliste.
+ * (das Team trägt sie ein), Sitzungen und Links der bisherigen Adresse enden.
+ * Ein verknüpftes Teilnehmenden-Konto zieht mit, wenn das Recht dafür da ist
+ * (team_darf_konto()), die alte Adresse bekommt dann eine Hinweis-Mail. Die
+ * Adresse eines Team-Kontos ändert nur eine BetreiberIn unter Team-Konten
+ * (E-63 (2), Review S-1). Fehlerliste.
  */
 function team_anm_daten(int $anmId, array $e, bool $mail): array
 {
-    $a = anm_laden($anmId);
+    $a = team_anm($anmId);
     if ($a === null) {
-        return ['Diese Anmeldung gibt es nicht mehr.'];
+        return [TEAM_ANM_WEG_TEXT];
     }
     $r = anm_daten_pruefen($e + ['essen' => $a['essen']]);
     if ($r['fehler'] !== []) {
@@ -255,10 +284,13 @@ function team_anm_daten(int $anmId, array $e, bool $mail): array
     }
     $w = $r['werte'];
     $konto = $a['konto_id'] !== null ? konto_laden((int)$a['konto_id']) : null;
-    $teamKonto = konto_ist_team($konto);
+    $kontoMit = $konto !== null && $konto['rolle'] === 'teilnehmend' && team_darf_konto((int)$konto['id']);
     $neueAdresse = $w['email'] !== $a['email'];
-    if ($neueAdresse && $teamKonto) {
+    if ($neueAdresse && konto_ist_team($konto)) {
         return ['email' => ANM_TEAM_ADRESSE_TEXT];
+    }
+    if ($neueAdresse && $konto !== null && !$kontoMit) {
+        return ['email' => TEAM_KONTO_FREMD_TEXT];
     }
     if ($neueAdresse) {
         $k = konto_per_email($w['email']);
@@ -267,11 +299,16 @@ function team_anm_daten(int $anmId, array $e, bool $mail): array
             return ['email' => 'Diese Adresse gehört schon zu einer anderen Anmeldung oder einem anderen Konto.'];
         }
     }
-    $kontoMit = $konto !== null && $konto['rolle'] === 'teilnehmend';
     db_transaktion(function () use ($anmId, $w, $a, $neueAdresse, $kontoMit): void {
-        anm_profil_setzen($anmId, $w, $w['email'], $neueAdresse);
+        anm_profil_setzen($anmId, $w);
+        if ($neueAdresse) {
+            anm_adresse_setzen($anmId, $w['email']);
+        }
         if ($kontoMit) {
-            konto_profil_setzen((int)$a['konto_id'], $w, $w['email']);
+            konto_profil_setzen((int)$a['konto_id'], $w);
+            if ($neueAdresse) {
+                konto_adresse_setzen((int)$a['konto_id'], $w['email']);
+            }
         }
     });
     if ($neueAdresse && $kontoMit) {
@@ -284,9 +321,53 @@ function team_anm_daten(int $anmId, array $e, bool $mail): array
 }
 
 /**
+ * Nach dem Speichern durch das Team: Bestätigte bekommen die Übersicht,
+ * Unbestätigte einen neuen Bestätigungslink (E-98 (4)) – sonst verfiele ihre
+ * Anmeldung nach der Frist. Gibt den Text für die Meldung zurück.
+ */
+function team_anm_melden(int $anmId, bool $mail, ?int $durch): string
+{
+    $a = team_anm($anmId);
+    if ($a === null) {
+        return TEAM_ANM_WEG_TEXT;
+    }
+    if ($a['status'] !== 'bestaetigt') {
+        if (!$mail) {
+            return 'Gespeichert (ohne Mail). Die Anmeldung ist noch nicht bestätigt und verfällt am ' . datum_zeit_text($a['bestaetigen_bis']) . '.';
+        }
+        anm_bestaetigung_erneut($anmId, $durch);
+        return 'Gespeichert. Die Anmeldung ist noch nicht bestätigt: Ein neuer Bestätigungslink ist unterwegs, die Frist läuft ab jetzt neu.';
+    }
+    if ($mail) {
+        mail_vorlage_einreihen($a['email'], 'geaendert', ['vorname' => $a['vorname'], 'was' => 'das Team hat deine Anmeldung aktualisiert.', 'uebersicht' => anm_uebersicht_text($anmId)]);
+    }
+    return 'Gespeichert' . ($mail ? ', die Person bekommt eine Mail mit der Übersicht.' : ' (ohne Mail).');
+}
+
+/**
+ * Anmeldung von Hand bestätigen (E-98 (4)), z. B. wenn die Bestätigungsmail
+ * nicht ankommt. Häkchen für Konto und Newsletter gelten dabei nicht: Sie
+ * brauchen den Klick in der Mail. Gibt null oder einen Fehlertext zurück (K-a).
+ */
+function team_bestaetigen(int $anmId, bool $mail, int $durch): ?string
+{
+    return anm_sperre(function () use ($anmId, $mail, $durch): ?string {
+        $a = team_anm($anmId);
+        if ($a === null || $a['status'] !== 'unbestaetigt') {
+            return 'Diese Anmeldung ist schon bestätigt oder gibt es nicht mehr.';
+        }
+        anm_bestaetigen($anmId, time(), $durch, $mail);
+        return null;
+    });
+}
+
+/**
  * Person durch das Team anmelden (Mockup „+ Person anlegen“): gilt sofort als
- * bestätigt. Ist das Symposium voll, kommt sie auf die Warteliste – außer
- * das Team bestätigt das Überbuchen. Gibt ['id' => …] oder ['fehler' => [...]] zurück.
+ * bestätigt. Ist kein Platz frei oder warten schon andere (E-98 (1)), kommt sie
+ * auf die Warteliste – außer das Team bestätigt das Überbuchen. Ein vorhandenes
+ * Konto mit der Adresse wird nur verknüpft, wenn das Recht dafür da ist
+ * (team_darf_konto()); sonst beim nächsten Login der Person. Gibt ['id' => …]
+ * oder ['fehler' => [...]] zurück.
  */
 function team_anlegen(array $e, bool $ueberbuchen, bool $mail): array
 {
@@ -301,14 +382,14 @@ function team_anlegen(array $e, bool $ueberbuchen, bool $mail): array
         }
         $jetzt = db_jetzt();
         $k = konto_per_email($w['email']);
-        $kontoId = $k !== null && $k['rolle'] === 'teilnehmend' && $k['email_bestaetigt_am'] !== null ? (int)$k['id'] : null;
+        $kontoId = $k !== null && $k['rolle'] === 'teilnehmend' && $k['email_bestaetigt_am'] !== null && team_darf_konto((int)$k['id']) ? (int)$k['id'] : null;
         db_ausfuehren(
             "INSERT INTO anmeldung (veranstaltung_id, konto_id, vorname, nachname, email, berufsgruppe, beruf_sonstige, institution, efn, essen, newsletter, status, einwilligung_am, erstellt_am, bestaetigt_am, geaendert_am)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'bestaetigt', ?, ?, ?, ?)",
             [va_id(), $kontoId, $w['vorname'], $w['nachname'], $w['email'], $w['berufsgruppe'], $w['beruf_sonstige'], $w['institution'], $w['efn'] !== '' ? $w['efn'] : null, $w['essen'], $jetzt, $jetzt, $jetzt, $jetzt]
         );
         $id = (int)db()->lastInsertId();
-        $fest = anm_frei(0) > 0 || $ueberbuchen;
+        $fest = $ueberbuchen || anm_frei_selbst(0) > 0;
         anm_platz_anlegen($id, 0, $fest ? 'fest' : 'warte', time());
         audit_schreiben('anmeldung', audit_text('anmeldung', $id, 'vom Team angelegt' . ($fest ? '' : ' (Warteliste)') . ($mail ? '' : ', ohne Mail')), anm_team_konto(), ['anmeldung' => $id]);
         if ($mail) {
@@ -323,16 +404,17 @@ function team_anlegen(array $e, bool $ueberbuchen, bool $mail): array
 /**
  * Platz direkt geben (auch nach der Grenze, Admin 2026-10-29). Ist der Termin
  * voll oder fallen dafür andere Plätze weg (Tausch, E-38), gibt die Funktion
- * ['frage' => [Texte]] zurück, bis das Team bestätigt. Sonst ['ok' => true]
- * oder ['fehler' => '…'].
+ * ['frage' => [Texte]] zurück, bis das Team bestätigt. Sonst ['ok' => true,
+ * 'unbestaetigt' => bool] oder ['fehler' => '…'].
  */
 function team_platz_geben(int $anmId, int $terminId, bool $bestaetigt, bool $mail): array
 {
     return anm_sperre(function () use ($anmId, $terminId, $bestaetigt, $mail): array {
-        $a = anm_laden($anmId);
+        $a = team_anm($anmId);
         if ($a === null) {
-            return ['fehler' => 'Diese Anmeldung gibt es nicht mehr.'];
+            return ['fehler' => TEAM_ANM_WEG_TEXT];
         }
+        $ok = ['ok' => true, 'unbestaetigt' => $a['status'] !== 'bestaetigt'];
         if ($terminId !== 0 && anm_termin($terminId) === null) {
             return ['fehler' => 'Diesen Termin gibt es im veröffentlichten Programm nicht.'];
         }
@@ -341,7 +423,7 @@ function team_platz_geben(int $anmId, int $terminId, bool $bestaetigt, bool $mai
         }
         $p = db_zeile('SELECT * FROM platz WHERE anmeldung_id = ? AND termin_id = ? FOR UPDATE', [$anmId, $terminId]);
         if ($p !== null && $p['status'] === 'fest') {
-            return ['ok' => true];
+            return $ok;
         }
         $frage = [];
         $belegtOhne = anm_belegt($terminId) - ($p !== null && $p['status'] === 'angebot' ? 1 : 0);
@@ -371,8 +453,17 @@ function team_platz_geben(int $anmId, int $terminId, bool $bestaetigt, bool $mai
         if ($mail && $a['status'] === 'bestaetigt') {
             mail_vorlage_einreihen($a['email'], 'platz_erhalten', ['vorname' => $a['vorname'], 'was' => anm_termin_text($terminId), 'uebersicht' => anm_uebersicht_text($anmId)]);
         }
-        return ['ok' => true];
+        return $ok;
     });
+}
+
+/** Meldung nach „Platz geben“ für Personen und Workshops: [Ton, Text]; $r aus team_platz_geben(). */
+function team_platz_text(array $r, bool $mail): array
+{
+    if (!empty($r['unbestaetigt'])) {
+        return ['hinweis', 'Platz vergeben. Die Anmeldung ist aber noch nicht bestätigt: Es geht keine Mail raus, und der Platz verfällt mit ihr. Unter „Personen“ kannst du sie von Hand bestätigen oder die Bestätigungsmail erneut schicken.'];
+    }
+    return ['ok', 'Platz vergeben' . ($mail ? ', die Person bekommt eine Mail.' : ' (ohne Mail).')];
 }
 
 /**
@@ -383,7 +474,7 @@ function team_platz_geben(int $anmId, int $terminId, bool $bestaetigt, bool $mai
 function team_angebot(int $platzId): ?string
 {
     return anm_sperre(function () use ($platzId): ?string {
-        $p = db_zeile("SELECT * FROM platz WHERE id = ? AND status = 'warte' FOR UPDATE", [$platzId]);
+        $p = db_zeile("SELECT * FROM platz WHERE id = ? AND veranstaltung_id = ? AND status = 'warte' FOR UPDATE", [$platzId, va_id()]);
         if ($p === null) {
             return 'Dieser Eintrag steht nicht mehr auf der Warteliste.';
         }
@@ -417,7 +508,7 @@ function team_angebot(int $platzId): ?string
 function team_platz_entfernen(int $platzId, bool $mail): bool
 {
     return anm_sperre(function () use ($platzId, $mail): bool {
-        $p = db_zeile('SELECT * FROM platz WHERE id = ? FOR UPDATE', [$platzId]);
+        $p = db_zeile('SELECT * FROM platz WHERE id = ? AND veranstaltung_id = ? FOR UPDATE', [$platzId, va_id()]);
         if ($p === null || (int)$p['termin_id'] === 0) {
             return false;
         }

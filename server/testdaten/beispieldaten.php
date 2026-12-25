@@ -569,6 +569,39 @@ function beispieldaten_warteliste_voll(): array
 }
 
 /**
+ * Eine weitere Person meldet sich an (AP-30): $vor als Vorname und in der
+ * Adresse, Wahl wie anm_anlegen(); mit $bestaetigen klickt sie auch den Link.
+ * Nicht Teil von beispieldaten_laden(). Mails bleiben in der Warteschlange.
+ * Gibt das Ergebnis von anm_anlegen() zurück.
+ */
+function beispieldaten_person(string $vor, array $fest = [], array $warte = [], bool $bestaetigen = true): array
+{
+    $r = anm_daten_pruefen(['vorname' => $vor, 'nachname' => 'Beispielperson', 'email' => strtolower($vor) . '@example.org', 'berufsgruppe' => 'Pflege/MFA',
+        'institution' => 'Klinik am Probeberg', 'beruf_sonstige' => '', 'efn' => '', 'essen' => 'egal']);
+    if ($r['fehler'] !== []) {
+        throw new RuntimeException('Beispieldaten Person: ' . json_encode($r['fehler'], JSON_UNESCAPED_UNICODE));
+    }
+    $e = anm_anlegen($r['werte'], ['fest' => $fest, 'warte' => $warte], false);
+    if ($e['art'] === 'neu' && $bestaetigen) {
+        anm_link_einloesen(anm_link_erzeugen((int)$e['id'], 'bestaetigen', time() + 3600));
+    }
+    return $e;
+}
+
+/**
+ * Bestätigtes Teilnehmenden-Konto ohne Anmeldung (AP-30): Olga Ohne, mit
+ * Passwort BEISPIEL_PASSWORT und Profil. Nicht Teil von beispieldaten_laden().
+ * Gibt die Konto-ID zurück.
+ */
+function beispieldaten_konto_fertig(): int
+{
+    $id = konto_anlegen('Olga Ohne', 'olga.ohne@example.org', 'teilnehmend', BEISPIEL_PASSWORT);
+    db_ausfuehren('UPDATE konto SET email_bestaetigt_am = ? WHERE id = ?', [db_jetzt(), $id]);
+    konto_profil_setzen($id, ['vorname' => 'Olga', 'nachname' => 'Ohne', 'berufsgruppe' => 'Pflege/MFA', 'beruf_sonstige' => '', 'institution' => 'Klinik Ohneberg', 'efn' => '']);
+    return $id;
+}
+
+/**
  * Konto ohne Anmeldung (AP-4b/AP-5): Nils hat sich nur registriert und die
  * Adresse noch nicht bestätigt – für Personenliste, Filter und „Rolle
  * vergeben“. Nicht Teil von beispieldaten_laden(). Es geht keine Mail raus.

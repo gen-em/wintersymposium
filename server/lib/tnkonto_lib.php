@@ -63,6 +63,8 @@ function tk_einloggen(array $k): void
     db_ausfuehren('UPDATE konto SET letzte_anmeldung = ?, loesch_erinnert_am = NULL WHERE id = ?', [db_jetzt(), (int)$k['id']]);
     // Diese IP gilt 30 Tage als bekannt (O-47): fremde Fehlversuche sperren hier nicht aus
     rate_bekannt_merken((int)$k['id']);
+    // Vom Team angelegte Anmeldung mit der Adresse des Kontos übernehmen (E-98 (2)); das Profil bleibt, wie die Person es gepflegt hat
+    tk_verknuepfen((int)$k['id'], false);
     $a = tk_anmeldung((int)$k['id']);
     if ($a !== null) {
         anm_merken($a, false);
@@ -115,8 +117,12 @@ function tk_namen(array $k): array
     return ['vorname' => $teile[0], 'nachname' => $teile[1] ?? ''];
 }
 
-/** Anmeldung mit gleicher Adresse verknüpfen (beide Adressen bestätigt, E-48). */
-function tk_verknuepfen(int $kontoId): void
+/**
+ * Anmeldung mit gleicher Adresse verknüpfen (beide Adressen bestätigt, E-48).
+ * $profil: Angaben der Anmeldung ins Konto übernehmen; ohne das nur, wenn das
+ * Konto noch keine Berufsgruppe hat.
+ */
+function tk_verknuepfen(int $kontoId, bool $profil = true): void
 {
     $k = konto_laden($kontoId);
     if ($k === null || ($k['email_bestaetigt_am'] === null && !konto_ist_team($k)) || tk_anmeldung($kontoId) !== null) {
@@ -127,36 +133,37 @@ function tk_verknuepfen(int $kontoId): void
         return;
     }
     db_ausfuehren('UPDATE anmeldung SET konto_id = ? WHERE id = ?', [$kontoId, $a['id']]);
-    konto_profil_setzen($kontoId, $a);
+    if ($profil || (string)$k['berufsgruppe'] === '') {
+        konto_profil_setzen($kontoId, $a);
+    }
     audit_schreiben('konto', audit_text('konto', $kontoId, 'mit Anmeldung ' . $a['id'] . ' verknüpft'), $kontoId, ['konto' => $kontoId]);
+}
+
+/**
+ * Fertiges Konto zu einer Anmeldung: das verknüpfte oder eines mit derselben
+ * Adresse; fertig heißt Adresse bestätigt oder Team-Konto. Sonst null.
+ */
+function tk_zu_anmeldung(array $a): ?array
+{
+    $k = $a['konto_id'] !== null ? konto_laden((int)$a['konto_id']) : konto_per_email($a['email']);
+    return $k !== null && ($k['email_bestaetigt_am'] !== null || konto_ist_team($k)) ? $k : null;
 }
 
 /**
  * Konto zu einer bestätigten Anmeldung anlegen (Häkchen beim Anmelden oder
  * Kasten in „Deine Anmeldung“). Das Passwort legt die Person danach fest.
- * Gibt die Konto-ID zurück oder null (Adresse gehört einem Team-Konto).
+ * Gibt die Konto-ID zurück oder null, wenn es schon ein fertiges Konto gibt –
+ * der Aufrufer loggt die Person in das zurückgegebene Konto ein, das darf nie
+ * ein vorhandenes sein (E-98 (3)).
  */
 function tk_anlegen_aus_anmeldung(int $anmId): ?int
 {
     $a = anm_laden($anmId);
-    if ($a === null || $a['status'] !== 'bestaetigt') {
+    if ($a === null || $a['status'] !== 'bestaetigt' || tk_zu_anmeldung($a) !== null) {
         return null;
     }
-    if ($a['konto_id'] !== null) {
-        return (int)$a['konto_id'];
-    }
-    $k = konto_per_email($a['email']);
-    if ($k !== null) {
-        if ($k['rolle'] !== 'teilnehmend') {
-            return null;
-        }
-        if ($k['email_bestaetigt_am'] === null) {
-            db_ausfuehren('UPDATE konto SET email_bestaetigt_am = ? WHERE id = ?', [db_jetzt(), $k['id']]);
-        }
-        tk_verknuepfen((int)$k['id']);
-        return (int)$k['id'];
-    }
-    $id = konto_anlegen(person_name($a), $a['email'], 'teilnehmend');
+    // Ein nie bestätigtes Konto mit dieser Adresse wird jetzt fertig: Die Anmeldung hat die Adresse geprüft
+    $id = (int)(konto_per_email($a['email'])['id'] ?? 0) ?: konto_anlegen(person_name($a), $a['email'], 'teilnehmend');
     db_ausfuehren('UPDATE konto SET email_bestaetigt_am = ? WHERE id = ?', [db_jetzt(), $id]);
     tk_verknuepfen($id);
     return $id;
@@ -230,8 +237,8 @@ function tk_passwort_vergessen(string $email): void
 }
 
 /**
- * Link einlösen (einmal). Gibt ['konto' => …, 'zweck' => …, 'meldung' => …]
- * oder null zurück. Team-Links (/einrichten) gehen hier nicht.
+ * Link einlösen (einmal). Gibt ['konto' => …, 'zweck' => …, 'ton' => 'ok'|'fehler',
+ * 'meldung' => …] oder null zurück. Team-Links (/einrichten) gehen hier nicht.
  */
 function tk_link_einloesen(string $token): ?array
 {
@@ -245,6 +252,7 @@ function tk_link_einloesen(string $token): ?array
     $k = $f['konto'];
     $id = (int)$k['id'];
     $meldung = null;
+    $ton = 'ok';
     switch ($f['link']['zweck']) {
         case 'bestaetigen':
             db_ausfuehren('UPDATE konto SET email_bestaetigt_am = COALESCE(email_bestaetigt_am, ?) WHERE id = ?', [db_jetzt(), $id]);
@@ -259,12 +267,13 @@ function tk_link_einloesen(string $token): ?array
             $neu = (string)$f['link']['neue_email'];
             $a = tk_anmeldung($id);
             if (konto_per_email($neu) !== null || db_wert('SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND email = ? AND id <> ?', [va_id(), $neu, $a['id'] ?? 0]) > 0) {
+                $ton = 'fehler';
                 $meldung = 'Diese Adresse gehört schon zu einem anderen Konto oder einer anderen Anmeldung. Deine Adresse bleibt, wie sie war.';
             } else {
                 db_transaktion(function () use ($id, $neu, $a): void {
-                    db_ausfuehren('UPDATE konto SET email = ?, geaendert_am = ? WHERE id = ?', [$neu, db_jetzt(), $id]);
+                    konto_adresse_setzen($id, $neu);
                     if ($a !== null) {
-                        db_ausfuehren('UPDATE anmeldung SET email = ?, geaendert_am = ? WHERE id = ?', [$neu, db_jetzt(), $a['id']]);
+                        anm_adresse_setzen((int)$a['id'], $neu);
                     }
                 });
                 audit_schreiben('konto', audit_text('konto', $id, 'neue Adresse bestätigt'), $id, ['konto' => $id]);
@@ -272,7 +281,7 @@ function tk_link_einloesen(string $token): ?array
             }
             break;
     }
-    return ['konto' => konto_laden($id), 'zweck' => $f['link']['zweck'], 'meldung' => $meldung];
+    return ['konto' => konto_laden($id), 'zweck' => $f['link']['zweck'], 'ton' => $ton, 'meldung' => $meldung];
 }
 
 /**
@@ -286,11 +295,12 @@ function tk_login_pruefen(string $email, string $passwort): array
     $k = konto_per_email($email);
     // O-47 (Admin 2026-11-01, Variante C): Von einer IP, von der sich das Konto in den
     // letzten 30 Tagen eingeloggt hat, zählt ein eigener Topf je Konto und IP. Fremde
-    // Fehlversuche sperren die Person so nicht aus; Fremde bleiben je Adresse gebremst.
+    // Fehlversuche sperren die Person so nicht aus; Fremde bleiben je Konto gebremst, egal in
+    // welcher Schreibweise sie die Adresse eingeben (E-98 (5)).
     if ($k !== null && rate_bekannt((int)$k['id'])) {
         [$topf, $kennung] = ['login_bekannt', rate_merkmal_bekannt((int)$k['id'])];
     } else {
-        [$topf, $kennung] = ['login', rate_merkmal_kennung($email)];
+        [$topf, $kennung] = ['login', rate_merkmal_kennung((string)($k['email'] ?? $email))];
     }
     if (!rate_erlaubt('login_ip', $ip) || !rate_erlaubt($topf, $kennung)) {
         rate_gleiche_dauer($beginn);

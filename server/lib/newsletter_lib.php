@@ -180,7 +180,7 @@ function nl_person(int $id): ?array
 
 function nl_person_per_email(string $email): ?array
 {
-    return db_zeile('SELECT * FROM newsletter_person WHERE email = ?', [$email]);
+    return db_zeile('SELECT * FROM newsletter_person WHERE email = ?', [konto_email_normieren($email)]);
 }
 
 function nl_person_anlegen(string $email, string $vorname): int
@@ -192,7 +192,7 @@ function nl_person_anlegen(string $email, string $vorname): int
         }
         return (int)$p['id'];
     }
-    db_ausfuehren('INSERT INTO newsletter_person (email, vorname, erstellt_am) VALUES (?, ?, ?)', [$email, $vorname, db_jetzt()]);
+    db_ausfuehren('INSERT INTO newsletter_person (email, vorname, erstellt_am) VALUES (?, ?, ?)', [konto_email_normieren($email), $vorname, db_jetzt()]);
     return (int)db()->lastInsertId();
 }
 
@@ -431,7 +431,7 @@ function nl_personen(string $q = '', int $listeId = 0): array
     if ($q !== '') {
         $wo[] = '(p.email LIKE ? OR p.vorname LIKE ?)';
         $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $q) . '%';
-        $par[] = $like;
+        $par[] = mb_strtolower($like); // Adressen stehen klein in der Datenbank und werden genau verglichen
         $par[] = $like;
     }
     if ($listeId > 0) {

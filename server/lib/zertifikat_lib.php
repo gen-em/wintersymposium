@@ -74,10 +74,10 @@ function zertifikat_freischalten(?int $anmId, ?int $kontoId, bool $mail = true, 
     return count($ids);
 }
 
-/** Freischaltung zurücknehmen (z. B. versehentlich). */
+/** Freischaltung zurücknehmen (z. B. versehentlich); nur in der Veranstaltung des Kontexts. */
 function zertifikat_sperren(int $anmId, ?int $kontoId): bool
 {
-    $n = db_ausfuehren('UPDATE anmeldung SET zertifikat_am = NULL WHERE id = ? AND zertifikat_am IS NOT NULL', [$anmId])->rowCount();
+    $n = db_ausfuehren('UPDATE anmeldung SET zertifikat_am = NULL WHERE id = ? AND veranstaltung_id = ? AND zertifikat_am IS NOT NULL', [$anmId, va_id()])->rowCount();
     if ($n === 1) {
         audit_schreiben('teilnahme', audit_text('anmeldung', $anmId, 'Zertifikat gesperrt'), $kontoId, ['anmeldung' => $anmId]);
     }

@@ -76,7 +76,7 @@ const VA_KATALOG = [
     'workshop_limit' => ['gruppe' => 'anmeldung', 'typ' => 'zahl', 'titel' => 'Workshops je Person (höchstens)', 'start' => '0', 'min' => 0, 'max' => 20, 'hilfe' => '0 = kein Limit (E-20).'],
     'workshop_pflicht' => ['gruppe' => 'anmeldung', 'typ' => 'auswahl', 'titel' => 'Workshop-Wahl', 'start' => 'freiwillig', 'optionen' => ['freiwillig' => 'freiwillig', 'pflicht' => 'Pflicht (mindestens ein Workshop)']],
     'nachrueck_frist_h' => ['gruppe' => 'nachruecken', 'typ' => 'zahl', 'titel' => 'Annahmefrist für ein Angebot (Stunden)', 'start' => '48', 'min' => 1, 'max' => 336],
-    'nachrueck_grenze_tage' => ['gruppe' => 'nachruecken', 'typ' => 'zahl', 'titel' => 'Automatisch nachrücken bis … Tage vor der Veranstaltung', 'start' => '14', 'min' => 0, 'max' => 90, 'hilfe' => 'Danach vergibt nur noch das Team freie Plätze.'],
+    'nachrueck_grenze_tage' => ['gruppe' => 'nachruecken', 'typ' => 'zahl', 'titel' => 'Automatisch nachrücken bis … Tage vor der Veranstaltung', 'start' => '14', 'min' => 0, 'max' => 90, 'hilfe' => 'Danach vergibt nur noch das Team freie Plätze. Solange jemand wartet, kommen neue Anmeldungen auf die Warteliste.'],
     'stichtag_workshop' => ['gruppe' => 'stichtage', 'typ' => 'datum', 'titel' => 'Workshops ändern bis', 'start' => ''],
     'stichtag_essen' => ['gruppe' => 'stichtage', 'typ' => 'datum', 'titel' => 'Essen ändern bis', 'start' => ''],
     'stichtag_storno' => ['gruppe' => 'stichtage', 'typ' => 'datum', 'titel' => 'Selbst stornieren bis', 'start' => ''],
@@ -720,8 +720,8 @@ function va_eckdaten(): array
     }
     $kap = va_zahl('veranstaltung_kapazitaet');
     if ($kap > 0 && !va_abgeschlossen()) {
-        // Belegt: feste Plätze und offene Angebote, auch unbestätigte Anmeldungen (E-40, E-46)
-        $eck[] = ['Freie Plätze', max(0, $kap - anm_belegt(0)) . ' / ' . $kap];
+        // Belegt: feste Plätze und offene Angebote, auch unbestätigte Anmeldungen (E-40, E-46); Wartende gehen vor (E-98 (1))
+        $eck[] = ['Freie Plätze', anm_frei_selbst(0) . ' / ' . $kap];
     }
     return $eck;
 }

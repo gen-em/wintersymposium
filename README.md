@@ -15,7 +15,7 @@ Entstanden für ein jährliches Notfallmedizin-Symposium (rund 250 Teilnehmende,
 - **Startseite** mit Eckdaten (Datum, Ort, freie Plätze), pflegbaren Texten und dem **Programm** als Zeitraster: Vorträge, Fallbesprechungen, Vortragsblöcke (mehrere Vorträge unter einer Überschrift), Workshops mit mehreren Terminen, offene Stationen und Pausen; Details zu jedem Punkt und den Dozierenden im Popup. Auf dem Handy als Liste.
 - **Anmeldung** mit Workshop-Wahl: je Workshop ein fester Termin, Überschneidungen werden gesperrt, volle Termine lassen sich auf die Warteliste setzen. Essenswahl und Einheitliche Fortbildungsnummer (EFN) auf Wunsch.
 - **Bestätigung per Mail**; bis dahin bleiben die Plätze reserviert. Ist das Symposium voll, geht es auf die Warteliste.
-- **Nachrücken**: Wird ein Platz frei, bekommt die nächste Person auf der Warteliste ein Angebot mit Frist per Mail – annehmen oder ablehnen mit einem Klick.
+- **Nachrücken**: Wird ein Platz frei, bekommt die nächste Person auf der Warteliste ein Angebot mit Frist per Mail – annehmen oder ablehnen mit einem Klick. Wer wartet, geht vor neuen Anmeldungen.
 - **Meine Anmeldung**: Workshops, Essen und Daten ändern oder absagen, ohne Konto über einen Einmal-Link per Mail oder mit einem **freiwilligen Konto** (Passwort oder Passkey).
 - **Teilnahmebescheinigung** als PDF nach der Veranstaltung, mit Workshops und Fortbildungspunkten.
 - **Newsletter** mit Double-Opt-In, je Veranstaltungsreihe und übergreifend.
@@ -32,7 +32,7 @@ Entstanden für ein jährliches Notfallmedizin-Symposium (rund 250 Teilnehmende,
 
 - **Übersicht** mit Anmeldungen, Warteliste, offenen Angeboten, Mailstand und einer Liste „Zu erledigen“.
 - **Programm-Pflege**: Tagesplan über die volle Breite mit Ort, Dozierenden und Belegung, zum Ziehen; Bearbeiten in einer Schublade mit Vorschau, wie es auf der Startseite aussieht; Workshops mit Terminen und Plätzen; Dozierende als Tabelle mit Foto, ihren Programmpunkten und dem Hinweis, was fehlt; Änderungen erst speichern, dann veröffentlichen.
-- **Personen und Workshops**: oben, was zu tun ist (unbestätigte Mails mit „Erinnerung senden“, Wartelisten, nicht zugestellte Mails); suchen und nach Status, Workshop-Termin, Berufsgruppe oder Institution gruppieren – übersichtlich auch bei Hunderten Anmeldungen; die Person öffnet sich in einer Schublade: Anmeldung ändern, Plätze von Hand vergeben oder anbieten, überbuchen nur mit Bestätigung.
+- **Personen und Workshops**: oben, was zu tun ist (unbestätigte Mails mit „Erinnerung senden“ oder von Hand bestätigen, Wartelisten, nicht zugestellte Mails); suchen und nach Status, Workshop-Termin, Berufsgruppe oder Institution gruppieren – übersichtlich auch bei Hunderten Anmeldungen; die Person öffnet sich in einer Schublade: Anmeldung ändern, Plätze von Hand vergeben oder anbieten, überbuchen nur mit Bestätigung.
 - **Mailings** an Angemeldete, Wartelisten oder einzelne Workshop-Termine und **Newsletter** an Listen: Editor mit Bildern, Platzhaltern und Vorschau, geplanter Versand, Tageslimit je Postfach.
 - **Statistik** und **Exporte** als CSV, Excel und PDF: Teilnehmendenliste, Essensliste, Unterschriftenliste mit EFN-Barcode, CME-Liste.
 - **Teilnahme und Zertifikate**: Anwesenheit erfassen, Bescheinigungen freischalten.

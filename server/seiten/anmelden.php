@@ -27,7 +27,7 @@ if ($tk !== null && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 }
 $wahl = ['fest' => [], 'warte' => []];
 $danke = false;
-$voll = anm_frei(0) <= 0;
+$voll = anm_frei_selbst(0) <= 0; // auch, wenn ein freier Platz schon Wartenden zusteht (E-98 (1))
 
 if ($zeitraum === 'offen' && ist_post()) {
     $eingabe = $_POST;

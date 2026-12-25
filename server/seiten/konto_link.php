@@ -15,11 +15,14 @@ if (ist_post()) {
     if ($r === null || $r['konto'] === null) {
         fertig('fehler', 'Dieser Link gilt nicht mehr: Er war schon benutzt oder ist abgelaufen.', '/deine-anmeldung');
     }
+    if ($r['ton'] === 'fehler') {
+        fertig('fehler', (string)$r['meldung'], tk_aktuell() !== null ? '/konto' : '/einloggen'); // neue Adresse abgelehnt: kein Zugang
+    }
     tk_einloggen($r['konto']);
     if ($r['zweck'] !== 'email') {
         $_SESSION[SITZUNG_SCHLUESSEL_TK_PW] = true; // nach Bestätigung oder „Passwort vergessen“: neues Passwort festlegen
     }
-    fertig(str_contains((string)$r['meldung'], 'gehört schon') ? 'fehler' : 'ok', (string)$r['meldung'], '/konto');
+    fertig('ok', (string)$r['meldung'], '/konto');
 }
 
 $f = konto_link_finden($token);

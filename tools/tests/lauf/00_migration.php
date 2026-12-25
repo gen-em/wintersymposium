@@ -17,7 +17,7 @@ function test_migration(): void
         }
         db_ausfuehren('INSERT INTO schema_migration (nr, beschreibung, angewendet_am) VALUES (?, ?, ?)', [$nr, 'test', db_jetzt()]);
     }
-    db_ausfuehren("INSERT INTO team_konto (id, email, name, passwort_hash, rolle, aktiv, erstellt_am, geaendert_am) VALUES (7, 'alt@example.org', 'Alt', 'h', 'betreiber', 1, ?, ?)", [db_jetzt(), db_jetzt()]);
+    db_ausfuehren("INSERT INTO team_konto (id, email, name, passwort_hash, rolle, aktiv, erstellt_am, geaendert_am) VALUES (7, 'Alt@example.org', 'Alt', 'h', 'betreiber', 1, ?, ?)", [db_jetzt(), db_jetzt()]);
     // Einstellung der Veranstaltung und Startseiten-Text im alten Stand (vor E-58)
     db_ausfuehren("INSERT INTO einstellung (schluessel, wert, geaendert_am) VALUES ('veranstaltung_ort', 'Alter Ort', ?)", [db_jetzt()]);
     db_ausfuehren("UPDATE inhalt SET text = 'Alter Untertitel' WHERE schluessel = 'start_unter'");
@@ -28,6 +28,8 @@ function test_migration(): void
     $alt = db_zeile('SELECT id, rolle, totp_seit FROM konto WHERE email = ?', ['alt@example.org']);
     pruefe($alt !== null && (int)$alt['id'] === 7 && $alt['rolle'] === 'betreiber' && $alt['totp_seit'] === null, 'Team-Konto mit gleicher id in konto übernommen, ohne zweiten Faktor');
     pruefe(!db_tabelle_da('team_konto'), 'team_konto entfernt');
+    $genau = fn(string $t): bool => db_wert("SELECT COLLATION_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'email'", [$t]) === 'utf8mb4_bin';
+    pruefe($genau('konto') && $genau('anmeldung') && $genau('newsletter_person') && db_zeile('SELECT id FROM konto WHERE email = ?', ['ált@example.org']) === null, 'Migration 28: E-Mail-Adressen werden genau verglichen, Bestand bleibt');
     pruefe(migration_anwenden() === [], 'zweiter Lauf wendet nichts an');
     pruefe(migration_ist() === migration_soll(), 'Stand = Soll');
     $zeit = (string)db_wert('SELECT @@session.time_zone');

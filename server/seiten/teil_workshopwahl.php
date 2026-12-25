@@ -11,11 +11,12 @@ declare(strict_types=1);
  * Vorlage von anm_workshopwahl_html() (V-27): sieht nur deren Parameter
  * $wahl (['fest' => [wid => tid], 'warte' => [tid]]), $bisher (eigene Plätze
  * bei Änderungen, sonst []) und $team (Team-Bereich: volle Termine wählbar).
+ * Teilnehmenden zeigt sie nur Plätze, die nicht schon Wartenden zustehen (E-98 (1)).
  */
 
 $eigen = [];
 foreach ($bisher as $p) {
-    $eigen[(int)$p['termin_id']] = $p['status'];
+    $eigen[(int)$p['termin_id']] = $p;
 }
 $dauerMin = fn(array $t) => minuten($t['ende']) - minuten($t['beginn']);
 foreach (anm_workshops() as $w):
@@ -24,19 +25,20 @@ foreach (anm_workshops() as $w):
     $warteZeilen = '';
     foreach ($w['termine'] as $t) {
         $tid = (int)$t['id'];
-        $st = $eigen[$tid] ?? null;
+        $st = $eigen[$tid]['status'] ?? null;
         if ($st === 'angebot') {
             $warteZeilen .= '<p class="meta klein">' . e($t['beginn'] . '–' . $t['ende']) . ': Platzangebot für dich – annehmen oder ablehnen oben unter „Platzangebot“.</p>';
             continue;
         }
-        $frei = anm_frei($tid);
+        $frei = $team ? anm_frei($tid) : anm_frei_selbst($tid, $st === 'warte' ? $eigen[$tid] : null);
+        $wartend = anm_wartend($tid) - ($st === 'warte' ? 1 : 0);
         $zeit = '<span class="zeit-chip">' . e($t['beginn'] . '–' . $t['ende']) . '</span> <span class="meta">· ' . $dauerMin($t) . ' min</span>';
         $titel = e(trim($w['kuerzel'] . ' ' . $t['beginn'] . '–' . $t['ende']));
         $festWaehlbar = $frei > 0 || $st === 'fest' || $team;
         if ($festWaehlbar) {
             $an = ($wahl['fest'][$wid] ?? 0) === $tid;
             // Team (AP-5): volle Termine wählbar, Überbuchen wird beim Speichern bestätigt
-            $rechts = $st === 'fest' ? ($team ? 'fest' : 'dein Platz') : ($frei > 0 ? $frei . ' frei' : 'voll · überbuchen');
+            $rechts = $st === 'fest' ? ($team ? 'fest' : 'dein Platz') : ($frei > 0 ? $frei . ' frei' . ($team && $wartend > 0 ? " · $wartend warten" : '') : 'voll · überbuchen');
             $festeZeilen .= '<label><input type="radio" name="ws[' . $wid . ']" value="' . $tid . '" data-von="' . minuten($t['beginn']) . '" data-bis="' . minuten($t['ende']) . '" data-titel="' . $titel . '"' . ($an ? ' checked' : '') . '>'
                 . '<span>' . $zeit . '<span class="grund" data-grund></span></span><span class="rechts">' . e($rechts) . '</span></label>';
         }
@@ -44,7 +46,6 @@ foreach (anm_workshops() as $w):
         // Team-Modus und wenn der Termin inzwischen frei ist (Review B-2, B-3)
         if (!$festWaehlbar || $st === 'warte') {
             $an = in_array($tid, $wahl['warte'], true);
-            $wartend = anm_wartend($tid) - ($st === 'warte' ? 1 : 0);
             if ($st === 'warte' && $team) {
                 $grund = 'Auf der Warteliste' . ($frei > 0 ? ' · ' . $frei . ' frei' : '');
             } elseif ($st === 'warte' && $frei > 0) {

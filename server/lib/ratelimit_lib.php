@@ -66,6 +66,23 @@ function rate_ip(): string
     return (string)($_SERVER['REMOTE_ADDR'] ?? 'cli');
 }
 
+/**
+ * Herkunft für den Ratenschutz: IPv4 die Adresse; IPv6 das /64-Netz, denn ein
+ * Anschluss hat dort beliebig viele Adressen (E-98 (5)).
+ */
+function rate_herkunft(): string
+{
+    $ip = rate_ip();
+    $roh = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false ? (string)inet_pton($ip) : '';
+    if ($roh === '') {
+        return $ip;
+    }
+    if (str_starts_with($roh, str_repeat("\0", 10) . "\xff\xff")) {
+        return (string)inet_ntop(substr($roh, 12)); // IPv4 in IPv6-Schreibweise
+    }
+    return inet_ntop(substr($roh, 0, 8) . str_repeat("\0", 8)) . '/64';
+}
+
 function rate_merkmal(string $wert): string
 {
     return hash_hmac('sha256', $wert, (string)konfig('geheimnis', ''));
@@ -73,7 +90,7 @@ function rate_merkmal(string $wert): string
 
 function rate_merkmal_ip(): string
 {
-    return rate_merkmal('ip:' . rate_ip());
+    return rate_merkmal('ip:' . rate_herkunft());
 }
 
 function rate_merkmal_kennung(string $kennung): string
@@ -156,7 +173,7 @@ const RATE_BEKANNT_TAGE = 30;
 /** HMAC aus Konto und IP; die IP selbst wird nie gespeichert (R-02). */
 function rate_merkmal_bekannt(int $kontoId): string
 {
-    return rate_merkmal('bekannt:' . $kontoId . ':' . rate_ip());
+    return rate_merkmal('bekannt:' . $kontoId . ':' . rate_herkunft());
 }
 
 /** Nach einem erfolgreichen Login: diese IP gilt für das Konto 30 Tage als bekannt. */

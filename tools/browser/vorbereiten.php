@@ -78,6 +78,8 @@ for ($i = 0; $i < 3; $i++) {
     db_ausfuehren('UPDATE anmeldung SET konto_id = ? WHERE id = ?', [$sk, $sa]);
     $storno[] = $se;
 }
+// AP-30: je Engine eine unbestätigte Anmeldung, die das Team erneut anschreibt, berichtigt und von Hand bestätigt
+$offen = array_map(fn(string $vor) => ['id' => (int)beispieldaten_person($vor, [], [], false)['id'], 'vorname' => $vor], ['Hanna', 'Henri', 'Helga']);
 db_ausfuehren('DELETE FROM mail_ausgang');
 
 // Eine Sicherung, damit die Seite „Daten“ eine Tabelle mit Aktionen zeigt
@@ -94,6 +96,7 @@ echo json_encode([
     'wanda_id' => $bd['warteliste']['wanda'],
     'wanda_termin' => $bd['warteliste']['termin'],
     'storno' => $storno,
+    'offen' => $offen,
     'lea' => ['email' => 'lea@example.org', 'passwort' => BEISPIEL_PASSWORT],
     'ada' => ['email' => 'ada.abend@example.org', 'passwort' => BEISPIEL_PASSWORT_ADMIN],
     'aktuell_id' => (int)va_aktuell_id(),
