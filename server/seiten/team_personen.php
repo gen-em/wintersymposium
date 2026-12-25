@@ -216,7 +216,7 @@ foreach ($gruppen as $g):
                     <td class="pz-tablet pz-kurz" title="<?= e($p['institution']) ?>"><?= e($p['institution']) ?></td>
                     <td class="pz-tablet"><?= e($p['berufsgruppe']) ?></td>
                     <td class="pz-breit"><?= $p['essen'] !== null ? e(ANM_ESSEN[$p['essen']] ?? '') : '–' ?></td>
-                    <td><?php if ($p['ws'] === []): ?>–<?php else: ?><span class="pz-ws"><?php foreach ($p['ws'] as $w): ?><span class="chip <?= e(PLATZ_STATUS_CHIP[$w['status']] ?? 'offen') ?>" title="<?= e($platzTitel[$w['status']] ?? '') ?>"><?= e($w['kurz'] . ($platzZusatz[$w['status']] ?? '')) ?></span><?php endforeach; ?></span><?php endif; ?></td>
+                    <td><?php if ($p['ws'] === []): ?>–<?php else: ?><span class="pz-ws"><?php foreach ($p['ws'] as $w): ?><?= chip(PLATZ_STATUS_CHIP[$w['status']] ?? 'offen', $w['kurz'] . ($platzZusatz[$w['status']] ?? ''), $platzTitel[$w['status']] ?? '') ?><?php endforeach; ?></span><?php endif; ?></td>
                     <?php if ($gruppe !== 'status'): ?><td><?= chip($farbe, $st) . $zusatz ?></td><?php endif; ?>
                 </tr>
             <?php $schonAnker[$anker] = true; endforeach; ?>
@@ -311,7 +311,7 @@ foreach ($gruppen as $g):
 <?php if ($k !== null): ?>
             <p class="unterkopf">Konto</p>
             <?php if ($k['rolle'] !== 'teilnehmend'): ?>
-                <p><span class="chip rolle"><?= e(ROLLEN[$k['rolle']]) ?></span> Team-Konto – verwalten unter <?= $betreiber ? '<a href="/team/konten">Team-Konten</a>' : '„Team-Konten“ (BetreiberIn)' ?>.</p>
+                <p><?= chip('rolle', ROLLEN[$k['rolle']]) ?> Team-Konto – verwalten unter <?= $betreiber ? '<a href="/team/konten">Team-Konten</a>' : '„Team-Konten“ (BetreiberIn)' ?>.</p>
             <?php else: ?>
                 <p><?= (int)$k['aktiv'] === 1 ? 'Konto aktiv' : chip('gesperrt', 'Konto gesperrt') ?> · <?= $k['email_bestaetigt_am'] !== null ? 'Adresse bestätigt' : 'Adresse noch nicht bestätigt' ?> · <?= $k['passwort_hash'] !== null ? 'Passwort gesetzt' : 'noch ohne Passwort' ?></p>
                 <div class="zellen-aktionen">

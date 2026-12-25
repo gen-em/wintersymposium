@@ -31,10 +31,10 @@ $chipFrei = function (array $t) use ($frei): string {
     }
     $f = $frei($t);
     if ($f > 0) {
-        return '<span class="chip ok">' . $f . ' frei</span>';
+        return chip('ok', $f . ' frei');
     }
     $w = anm_wartend((int)$t['id']);
-    return '<span class="chip wl">voll · ' . ($w > 0 ? $w . ' warten' : 'Warteliste') . '</span>';
+    return chip('wl', 'voll · ' . ($w > 0 ? $w . ' warten' : 'Warteliste'));
 };
 $format = function (array $p): string {
     $typ = PROGRAMM_TYPEN[$p['typ']];

@@ -53,9 +53,10 @@ team_seite_kopf($konto, 'Newsletter', '/team/newsletter');
 <p class="meta klein">Versand über <a href="/team/mailings?neu=1">Mailings</a> mit der Empfängerart „Newsletter-Listen“. Eingetragen ist nur, wer den Link in der Bestätigungsmail angeklickt hat (Double-Opt-In); unbestätigte Anfragen verschwinden nach <?= intdiv(NL_BESTAETIGEN_S, 86400) ?> Tagen, Abgemeldete werden gelöscht.</p>
 <div class="kacheln">
     <?php foreach ($zahlen as $lid => $z): ?>
-    <div class="kachel"><div class="lbl"><?= e($z['liste']['name']) ?><?= (int)$z['liste']['sichtbar'] === 0 ? ' · ausgeblendet' : '' ?></div><div class="zahl"><?= $z['bestaetigt'] ?></div>
-        <p class="meta klein"><?= $z['offen'] ?> warten auf Bestätigung · <?= $z['abgemeldet'] ?> abgemeldet<br><?= ($r = $reiheVon($z['liste'])) !== null ? 'gehört zur Reihe „' . e($r['name']) . '“' : ($z['liste']['art'] === 'dachmarke' ? 'Dachmarke · mit Interessen Klinik/Präklinik' : 'weitere Liste') ?></p>
-        <p class="aktionen"><?= knopf_link('/team/newsletter?bearbeiten=' . $lid . '#liste', 'Bearbeiten', 'zweit klein') ?> <?= export_knoepfe(['art' => 'newsletter', 't' => $lid]) ?></p></div>
+    <?= kachel($z['liste']['name'] . ((int)$z['liste']['sichtbar'] === 0 ? ' · ausgeblendet' : ''), $z['bestaetigt'], '', null,
+        '<p class="meta klein">' . e($z['offen'] . ' warten auf Bestätigung · ' . $z['abgemeldet'] . ' abgemeldet') . '<br>'
+        . e(($r = $reiheVon($z['liste'])) !== null ? 'gehört zur Reihe „' . $r['name'] . '“' : ($z['liste']['art'] === 'dachmarke' ? 'Dachmarke · mit Interessen Klinik/Präklinik' : 'weitere Liste')) . '</p>'
+        . '<p class="aktionen">' . knopf_link('/team/newsletter?bearbeiten=' . $lid . '#liste', 'Bearbeiten', 'zweit klein') . ' ' . export_knoepfe(['art' => 'newsletter', 't' => $lid]) . '</p>') ?>
     <?php endforeach; ?>
 </div>
 
