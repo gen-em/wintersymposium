@@ -60,7 +60,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-93 | Programm auf der Startseite im Kasten (ohne AP) | umgesetzt (1.7.2), lokal geprüft | lokal T-388; Browser Stufe 2 T-389 | Staging und Produktion T-390 (Claude nach Merge bzw. Release) |
 | E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | – (voller WebKit-Lauf mit T-399 nachgeholt) |
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
-| AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt; Teil 1 bis 3 auf Staging, Teil 4 lokal geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411 | Teil 4 auf Staging T-412 (Claude nach Merge) |
+| AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
 | AP-30 | Review-Behebung 3 (E-97, E-98) | in Arbeit; 30a und 30b umgesetzt, lokal geprüft; 30a auf Staging | 30a: T-413 bis T-416; 30b: T-418 bis T-420 | 30a auf Produktion T-417; 30b auf Staging und Produktion T-421, T-422 |
 
@@ -1422,10 +1422,11 @@ Nichts.
 | T-409 | 2026-12-23 | claude-dev | bestanden | 1.8.6 auf Staging: wie T-404, dazu alle Team-Seiten, Schubladen bei Personen und Programm, Einstellungs-Kachel öffnet beim Klick auf „Bearbeiten“ → **43 ok, 0 Fehler** | – |
 | T-410 | 2026-12-23 | claude-dev | bestanden | `lauf.php` in zwei Teilen auf zwei Datenbanken: alle Bereiche und Installer **910 ok**, HTTP **715 ok**, je 0 Fehler | – |
 | T-411 | 2026-12-23 | claude-dev | bestanden | Bildvergleich gegen `886ac9f` → 281 verglichen, 4 Abweichungen, alle auf dem Komponentenblatt (Text der Aufrufe, gewollt); Stufe 3: Chromium **3430 ok**, Firefox **3414 ok**, WebKit **3414 ok**, je 0 Fehler; Fotos angesehen | – |
+| T-412 | 2026-12-25 | claude-dev | bestanden | 1.8.8 auf Staging als BetreiberIn (Testkonto): alle 18 Team-Seiten, Schubladen bei Personen und Programm, Einstellungs-Kachel, Chips im Programm, Kacheln der Newsletter-Seite, je auf breitem Desktop und Handy → **47 ok, 0 Fehler** | Nur angesehen, nichts geändert |
 
 ### Noch zu prüfen
 
-T-412 (Teil 4 auf Staging, Claude nach dem Merge). Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung dazu.
+Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung dazu.
 
 ## AP-30 Review-Behebung 3 (E-97)
 
