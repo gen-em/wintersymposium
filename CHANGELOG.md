@@ -30,6 +30,7 @@ Veranstaltungstag und Bescheinigungen (AP-30, Teil 3): Mails kommen in der richt
 ### Geändert
 
 - **Bescheinigungs-Mails** und Mails zu neuen Uhrzeiten fallen unter das Tageslimit wie Mailings: Ein Teil kommt gegebenenfalls erst am nächsten Tag. Herunterladen geht sofort nach dem Freischalten.
+- **Liste eines Workshop-Termins** (Team-Bereich und Export): feste Plätze stehen vor offenen Angeboten.
 - **„Entfernen“** bei einem festen Platz oder Angebot fragt nach, mit „ohne Mail“ zur Wahl.
 - **Startseite:** weniger Datenbankabfragen, weil die aktuelle Veranstaltung je Seitenaufruf nur einmal gelesen wird.
 
