@@ -15,15 +15,13 @@ $eingabe = [];
 if (ist_post()) {
     $eingabe = $_POST;
     $email = mail_adresse(post_text('email'));
-    $gewaehlt = array_values(array_intersect(array_map('intval', (array)($_POST['listen'] ?? [])), array_map('intval', array_column($listen, 'id'))));
+    [$ids, $interessen] = nl_wahl_lesen($_POST);
+    $gewaehlt = array_values(array_intersect($ids, array_map('intval', array_column($listen, 'id'))));
     if ($email === null) {
         $fehler['email'] = 'Diese E-Mail-Adresse sieht nicht wie eine Adresse aus.';
     }
-    $interessen = nl_interessen((array)($_POST['nl_interesse'] ?? []));
     if ($gewaehlt === []) {
         $fehler['listen'] = 'Bitte mindestens einen Newsletter wählen.';
-    } elseif (($f = nl_wahl_fehler($gewaehlt, $interessen)) !== null) {
-        $fehler['listen'] = $f;
     }
     if (name_mit_link(post_text('vorname'))) {
         $fehler['vorname'] = NAME_LINK_TEXT;
@@ -46,7 +44,7 @@ if (ist_post()) {
 }
 seite_kopf('Newsletter', ['aktiv' => '/newsletter', 'skripte' => ['pow.js'], 'suchmaschinen' => true, 'teilen' => 'oeffentlich',
     'beschreibung' => 'Newsletter von ' . vorschau_marke() . ': Termine der nächsten Fortbildungen in der Notfallmedizin.']);
-echo seiten_kopfzeile('Newsletter', reihe_name(), 'Termine und Neuigkeiten per Mail. Kostenlos, jederzeit abbestellbar über den Link in jeder Mail.');
+echo seiten_kopfzeile('Newsletter', '', 'Termine und Neuigkeiten per Mail. Kostenlos, jederzeit abbestellbar über den Link in jeder Mail.');
 ?>
 <div class="innen">
     <?= meldung_html(flash_holen()) ?>
@@ -55,7 +53,7 @@ echo seiten_kopfzeile('Newsletter', reihe_name(), 'Termine und Neuigkeiten per M
         <?= csrf_feld() ?>
         <fieldset class="feld nl-listen"><legend>Welche Newsletter?</legend>
             <?php // Alle Reihen-Newsletter und Allgäu Akut mit Interessen (E-71 (7)) ?>
-            <?= nl_listen_html((array)($eingabe['listen'] ?? []), $eingabe === [] ? 'klinik,praeklinik' : nl_interessen((array)($eingabe['nl_interesse'] ?? []))) ?>
+            <?= nl_listen_html((array)($eingabe['listen'] ?? []), nl_interessen((array)($eingabe['nl_interesse'] ?? []))) ?>
             <?php if (isset($fehler['listen'])): // Fehler zur ganzen Gruppe, ohne eigenes Feld ?><p class="feldfehler" id="f-listen"><?= e($fehler['listen']) ?></p><?php endif; ?>
         </fieldset>
         <div class="paar">
@@ -65,7 +63,7 @@ echo seiten_kopfzeile('Newsletter', reihe_name(), 'Termine und Neuigkeiten per M
         <?= feld('einwilligung', '', ['typ' => 'haken', 'wert' => post_haken('einwilligung'), 'fehler' => $fehler['einwilligung'] ?? null,
             'label_html' => e(NL_EINWILLIGUNG) . ' Mehr in der <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.']) ?>
         <?= spam_felder() ?>
-        <?= spam_absenden('Newsletter bestellen', '', 'die Bestellung') ?>
+        <?= spam_absenden('Newsletter bestellen', '', 'die Bestellung', 'kostenlos') ?>
         <p class="meta klein">Schon eingetragen? Über den Link „Abmelden oder Listen ändern“ in jeder Newsletter-Mail änderst du deine Listen.</p>
     </form>
 </div>

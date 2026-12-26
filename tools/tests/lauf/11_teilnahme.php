@@ -61,9 +61,9 @@ function test_teilnahme(): void
     }
     $txt = fn(string $pdf): string => test_pdf_text($pdf);
     $zt = $txt($z);
-    pruefe(str_contains($zt, 'LEA BEISPIEL') && str_contains($zt, 'NICHT NUR') && str_contains($zt, 'Atemweg. Plan B.') && str_contains($zt, 'Kleine PatientInnen') && str_contains($zt, 'Nr. ' . zertifikat_nr($lea)), 'Zertifikat: Name, Titel, Workshops, Nummer');
+    pruefe(str_contains($zt, 'Lea Beispiel') && str_contains($zt, 'Nicht nur') && str_contains($zt, 'dabei gewesen.') && str_contains($zt, 'Atemweg. Plan B.') && str_contains($zt, 'Kleine PatientInnen') && str_contains($zt, 'Nr. ' . zertifikat_nr($lea)), 'Zertifikat: Name, Titel, Workshops, Nummer');
     pruefe(str_contains($zt, '4 Punkte') && str_contains($zt, 'Kategorie A') && str_contains($zt, 'Beispiel-Landesärztekammer') && str_contains($zt, 'Dr. Erika Erfunden') && !str_contains($zt, 'ÄrztIn'), 'Zertifikat: Punkte, Kammer, Leitung, keine Berufsgruppe');
-    pruefe(str_contains($zt, 'ALLGÄUER') && str_contains($zt, '3. AUFLAGE'), 'Zertifikat: Name der Veranstaltung und Auflage aus den Einstellungen');
+    pruefe(str_contains($zt, 'Allgäuer') && str_contains($zt, '3. Auflage'), 'Zertifikat: Name der Veranstaltung und Auflage aus den Einstellungen');
     $u1 = unterschriftenliste_pdf(false, 'vorname');
     $u2 = unterschriftenliste_pdf(true, 'nachname');
     if ($ausgabe !== '') {
@@ -71,7 +71,7 @@ function test_teilnahme(): void
         file_put_contents($ausgabe . '/unterschriften-aerzte.pdf', $u2);
     }
     $ut = $txt($u1);
-    pruefe(str_starts_with($u1, '%PDF-') && str_contains($ut, 'UNTERSCHRIFTENLISTE') && str_contains($ut, 'Beispiel') && str_contains($ut, 'Probe') && str_contains($ut, 'sortiert nach Vorname'), 'Unterschriftenliste: alle, sortiert');
+    pruefe(str_starts_with($u1, '%PDF-') && str_contains($ut, 'Unterschriftenliste') && str_contains($ut, 'Beispiel') && str_contains($ut, 'Probe') && str_contains($ut, 'Sortiert nach Vorname'), 'Unterschriftenliste: alle, sortiert');
     $ut2 = $txt($u2);
     pruefe(str_contains($ut2, 'EFN') && str_contains($ut2, 'Beispiel') && !str_contains($ut2, 'Probe'), 'Unterschriftenliste ÄrztInnen: mit EFN, ohne andere Berufsgruppen');
     // Unterschrift als Bild (die Beispieldaten bringen schon eine mit)
@@ -84,6 +84,13 @@ function test_teilnahme(): void
     imagepng($b);
     unterschrift_schreiben((string)ob_get_clean());
     pruefe(unterschrift_da() && str_starts_with(zertifikat_pdf(zertifikat_beispiel()), '%PDF-'), 'Unterschrift gespeichert, Zertifikat mit Bild');
+    // Langes Programm und langer Name (E-102): alles bleibt auf einer Seite, nichts geht verloren
+    $lang = zertifikat_beispiel();
+    $lang['name'] = 'Prof. Dr. med. Maximiliane-Charlotte von Beispielhausen-Musterfeld';
+    $lang['workshops'] = array_map(fn($i) => ['zeit' => "1$i:00–1$i:45", 'kuerzel' => "WS 1$i", 'titel' => "Workshop Nummer $i mit einem ziemlich langen Titel zum Umbrechen", 'beginn' => "1$i:00"], range(0, 7));
+    $pdfLang = zertifikat_pdf($lang);
+    $tl = preg_replace('/\s+/u', ' ', test_pdf_text($pdfLang));
+    pruefe(preg_match_all('~/Type\s*/Page\b(?!s)~', $pdfLang) === 1 && str_contains($tl, 'Beispielhausen-Musterfeld') && str_contains($tl, 'WS 10:') && str_contains($tl, 'WS 17:') && str_contains($tl, $lang['nr']), 'Bescheinigung mit acht Workshops und langem Namen: eine Seite, alles da');
     $abgelehnt = false;
     try {
         unterschrift_schreiben('<svg></svg>');

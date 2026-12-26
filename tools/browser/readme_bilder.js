@@ -4,8 +4,8 @@
  * Teilnahmebescheinigung – mit dem Test-Beispieldatensatz in neutraler
  * Fassung (beispieldaten_neutral(): keine Marke, erfundene Namen).
  *
- * Neutral nur im Bild: Das Logo und fest eingebaute Beschriftungen mit dem
- * Namen der Marke ersetzt das Skript im Browser, bevor es fotografiert; am
+ * Neutral nur im Bild: Fest eingebaute Beschriftungen mit dem Namen der
+ * Marke ersetzt das Skript im Browser, bevor es fotografiert; am
  * Code der App ändert sich nichts (Admin 2026-11-02, Variante A). Vor jedem
  * Foto prüft es, dass nirgends mehr „Allgäu“ steht, und bricht sonst ab.
  *
@@ -39,7 +39,7 @@ function totpCode(uri) {
   return execFileSync('php', [path.join(WURZEL, 'tools/tests/totp_code.php'), geheim], { encoding: 'utf8' }).trim();
 }
 
-/** Im Browser: Logo durch einen neutralen Schriftzug ersetzen, Markennamen in Texten tauschen. */
+/** Im Browser: Markennamen in Texten tauschen. */
 async function neutral(p) {
   await p.evaluate(() => {
     const ersetzen = [
@@ -48,32 +48,17 @@ async function neutral(p) {
       ['Allgäuer ', ''], ['Allgäu Akut', 'Fortbildung Notfallmedizin'], ['ALLGÄU AKUT', 'FORTBILDUNG NOTFALLMEDIZIN'], ['Allgäu', 'Musterstadt'],
     ];
     const tausch = t => ersetzen.reduce((s, [a, b]) => s.split(a).join(b), t);
-    document.querySelectorAll('img.logo').forEach(img => {
-      if (getComputedStyle(img).display === 'none') { img.remove(); return; }
-      const s = document.createElement('span');
-      s.textContent = 'FORTBILDUNG NOTFALLMEDIZIN';
-      s.style.cssText = 'display:block;font-family:Antonio,sans-serif;font-weight:700;font-size:20px;letter-spacing:.04em;line-height:46px;color:inherit;white-space:nowrap';
-      if (img.parentElement) img.parentElement.style.textDecoration = 'none';
-      img.replaceWith(s);
-    });
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeValue = tausch(n.nodeValue);
     document.querySelectorAll('[alt],[title],[placeholder],[aria-label]').forEach(el => {
       for (const a of ['alt', 'title', 'placeholder', 'aria-label']) if (el.hasAttribute(a)) el.setAttribute(a, tausch(el.getAttribute(a)));
     });
     document.querySelectorAll('input[value],textarea').forEach(el => { el.value = tausch(el.value); });
-    // Vorschau einer Mail im iframe: Logo-Bild durch Schriftzug, Texte tauschen
+    // Vorschau einer Mail im iframe: Texte tauschen
     document.querySelectorAll('iframe').forEach(f => {
       try {
         const d = f.contentDocument;
         if (!d || !d.body) return;
-        d.querySelectorAll('img').forEach(img => {
-          if (!/logo/i.test(img.getAttribute('src') || '')) return;
-          const s = d.createElement('div');
-          s.textContent = 'FORTBILDUNG NOTFALLMEDIZIN';
-          s.style.cssText = 'font-family:Arial,sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;color:#fff;text-align:center;padding:8px 0';
-          img.replaceWith(s);
-        });
         d.body.innerHTML = tausch(d.body.innerHTML);
       } catch (e) { /* fremde Herkunft */ }
     });
@@ -92,6 +77,7 @@ async function foto(p, name, opt = {}) {
   await p.waitForTimeout(300);
   const roh = path.join(ROH, name + '.png');
   if (opt.element) {
+    await p.evaluate(() => { document.querySelector('.kopf').style.position = 'static'; }); // stehende Kopfleiste nicht im Ausschnitt
     await p.locator(opt.element).first().screenshot({ path: roh });
   } else {
     await p.screenshot({ path: roh, fullPage: !!opt.ganz, clip: opt.clip });
@@ -111,13 +97,9 @@ async function foto(p, name, opt = {}) {
   // Hintergrund-Jobs einmal laufen lassen: sonst meldet die Übersicht „Cron noch nie gelaufen“
   php([path.join(WURZEL, 'server/cli/jobs.php')], vor.config);
   execFileSync('pdftoppm', ['-png', '-r', '110', '-singlefile', path.join(ROH, 'zertifikat.pdf'), path.join(ROH, 'zertifikat-roh')]);
-  // Bildmarke der Marke oben links (19 × 19 mm ab 15,6/12,5 mm) mit der Papierfarbe überdecken
-  const mm = 110 / 25.4;
-  execFileSync('convert', [path.join(ROH, 'zertifikat-roh.png'), '-fill', 'rgb(246,248,250)', '-draw',
-    `rectangle ${Math.floor(15 * mm)},${Math.floor(12 * mm)},${Math.ceil(36 * mm)},${Math.ceil(32 * mm)}`, path.join(ROH, 'zertifikat-ohne.png')]);
   const pdfText = execFileSync('pdftotext', [path.join(ROH, 'zertifikat.pdf'), '-'], { encoding: 'utf8' });
   if (/allg(ä|ae|a)u/i.test(pdfText)) throw new Error('Die Bescheinigung nennt noch „Allgäu“.');
-  execFileSync('convert', [path.join(ROH, 'zertifikat-ohne.png'), '-resize', '700x>', '-strip', '+dither', '-colors', '256', 'PNG8:' + path.join(ZIEL, 'zertifikat.png')]);
+  execFileSync('convert', [path.join(ROH, 'zertifikat-roh.png'), '-resize', '700x>', '-strip', '+dither', '-colors', '256', 'PNG8:' + path.join(ZIEL, 'zertifikat.png')]);
   console.log('  zertifikat.png');
 
   const port = 19000 + Math.floor(Math.random() * 900);

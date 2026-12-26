@@ -1,22 +1,22 @@
 <?php
 declare(strict_types=1);
 
-/* Testbereich: Startseite mit eigenen Feldern, Titel mit Lila und Trennstelle, Größenstufen, ohne aktuelle Veranstaltung, Einstellungen je Kachel (AP-18, E-70). */
+/* Testbereich: Startseite mit eigenen Feldern, Titel mit Betonung und Trennstelle, Größenstufen, ohne aktuelle Veranstaltung, Einstellungen je Kachel (AP-18, E-70). */
 
 function test_startseite(): void
 {
     abschnitt('Startseite: Felder je Veranstaltung (AP-18 Unterpunkt 1, T-309)');
     $f = test_frisch();
     $html = start_html(start_werte());
-    pruefe(str_contains($html, '<p class="kicker">Allgäu Akut · Wintersymposium</p>') && str_contains($html, '<span class="sticker hinweis frei">Kostenlos</span>'), 'Zeile leer: Dachmarke · Kurzname; Sticker aus dem Feld');
-    pruefe(substr_count($html, '<div class="kasten"><strong>') === 2 && str_contains($html, '<strong>Wie</strong>') && str_contains($html, '<p class="kicker">Worum es geht</p>'), 'leere dritte Kachel erscheint nicht (Beispieldatensatz)');
+    pruefe(str_contains($html, '<p class="kicker">Allgäu Akut · Wintersymposium</p>') && str_contains($html, '<span class="sticker">Kostenlos</span>'), 'Zeile leer: Dachmarke · Kurzname; Sticker aus dem Feld');
+    pruefe(substr_count($html, '<div class="start-kachel">') === 2 && str_contains($html, '<h3>Wie</h3>') && str_contains($html, '<p class="kicker">Worum es geht</p>'), 'leere dritte Kachel erscheint nicht (Beispieldatensatz)');
     pruefe(str_contains($html, '<p class="kicker">Programm</p><h2 class="zwischen" id="programm-titel">Der Abend im Überblick</h2>'), 'Programm-Abschnitt mit Zeile und Überschrift aus den Feldern');
     $w = start_werte();
     $leer = ['start_unter' => '', 'start_sticker' => '', 'start_cme' => '', 'start_programm_kicker' => '', 'start_programm_titel' => '',
         'start_kachel_1_titel' => '', 'start_kachel_1_text' => '', 'start_kachel_2_titel' => '', 'start_kachel_2_text' => ''];
     $h2 = start_html(array_merge($w, $leer));
-    pruefe(!str_contains($h2, 'class="unter"') && !str_contains($h2, 'class="sticker') && !str_contains($h2, 'class="merke"') && !str_contains($h2, 'Worum es geht') && !str_contains($h2, 'infos-titel'), 'leere Felder und leerer Abschnitt „Worum es geht“ erscheinen nicht');
-    pruefe(str_contains($h2, '<section class="abschnitt" id="programm"><div class="innen"><div class="kasten akzent-kasten"><ol class="programm">') && !str_contains($h2, 'programm-titel') && str_contains($h2, 'class="eckdaten"') && str_contains($h2, 'class="nl-hinweis"'), 'Programm ohne Überschrift; Eckdaten und Newsletter-Hinweis bleiben fest');
+    pruefe(!str_contains($h2, 'class="unter"') && !str_contains($h2, 'class="sticker') && !str_contains($h2, 'EFN') && !str_contains($h2, 'Worum es geht') && !str_contains($h2, 'infos-titel'), 'leere Felder und leerer Abschnitt „Worum es geht“ erscheinen nicht');
+    pruefe(str_contains($h2, '<section class="start-programm" id="programm"><div class="innen"><ol class="programm">') && !str_contains($h2, 'programm-titel') && str_contains($h2, 'class="eckdaten"') && str_contains($h2, '<a href="/newsletter">Newsletter bestellen</a>'), 'Programm ohne Überschrift; Eckdaten und Newsletter-Hinweis bleiben fest');
     pruefe(start_werte(['start_sticker' => "  Gratis   jetzt ", 'start_unter' => '<b>Fett</b><script>x()</script>'])['start_sticker'] === 'Gratis jetzt'
         && start_werte(['start_unter' => '<b>Fett</b><script>x()</script>'])['start_unter'] === '<strong>Fett</strong>', 'Werte aus dem Formular bereinigt wie beim Speichern (Vorschau)');
     [$g, $fe] = start_texte_speichern(['start_sticker' => str_repeat('x', START_TEXT_MAX + 1), 'start_unter' => 'Neu'], null);
@@ -80,4 +80,12 @@ function test_startseite(): void
 
     abschnitt('Beispieldatensatz Startseite (AP-18 Unterpunkt 8, T-316)');
     pruefe(str_contains(inhalt('start_titel'), "\u{AD}") && inhalt('start_kachel_3_titel') === '' && inhalt('start_kachel_3_text') === '' && start_hinweise(start_werte())['leer'] === [3], 'Beispieldatensatz: Trennstelle im Titel, dritte Kachel leer (Hinweis „leer“)');
+
+    abschnitt('Datumskasten auf Startseite, Anmelden und Meine Anmeldung (E-102)');
+    $f = test_frisch();
+    $k = va_datum_kasten_html('<p>unten</p>');
+    $tag = va('veranstaltung_datum');
+    pruefe(str_contains($k, 'datetime="' . $tag . '"') && str_contains($k, '>' . substr($tag, 8, 2) . '.' . substr($tag, 5, 2) . '.</time>') && str_contains($k, tag_lang($tag) . ', ' . va('veranstaltung_beginn')) && str_ends_with($k, '<p>unten</p></div>'), 'Tag groß, Wochentag und Zeit, Zusatz darunter');
+    pruefe(str_contains($k, 'google.com/maps') && !str_contains(va_datum_kasten_html('', false), 'google.com/maps'), 'Route nur, wo sie hingehört');
+    pruefe(va_datum_liste_html([]) === '' && str_contains(va_datum_liste_html([['Frist', '<b>']]), '<dt>Frist</dt><dd>&lt;b&gt;</dd>'), 'Fristen darunter, leer: nichts; Text escaped');
 }

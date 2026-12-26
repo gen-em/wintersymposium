@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Programm-Anzeige (AP-3 Schritt 3, E-39, E-40) nach den Mockups: Liste nach
  * Uhrzeit; Workshop-Blöcke als Zeitraster auf dem Desktop (assets/programm.js
  * setzt die Positionen) und als Liste auf dem Handy; Vortragsblöcke (E-94) als
- * Kasten mit den Vorträgen untereinander; Popups (<dialog>) für
+ * Liste mit den Vorträgen untereinander; Popups (<dialog>) für
  * Vorträge, Fallbesprechungen, Workshops und Stationen.
  *
  * Vorlage von programm_html() (V-27): sieht nur deren Parameter $punkte
@@ -34,7 +34,7 @@ $chipFrei = function (array $t) use ($frei): string {
         return chip('ok', $f . ' frei');
     }
     $w = anm_wartend((int)$t['id']);
-    return chip('wl', 'voll · ' . ($w > 0 ? $w . ' warten' : 'Warteliste'));
+    return chip('wl', 'voll, ' . ($w > 0 ? $w . ' warten' : 'Warteliste'));
 };
 // Blöcke und Pausen zeigen hier kein Kürzel, auch wenn eins eingetragen ist
 $format = fn(array $p): string => in_array($p['typ'], ['block', 'vblock', 'pause'], true) ? '' : programm_kuerzel_html($p);
@@ -53,6 +53,8 @@ if ($ich !== null && (int)($ich['veranstaltung_id'] ?? va_id()) === va_id()) {
         }
     }
 }
+// Notiz vom Team klein in der Liste (E-102); lange Notizen kürzt das CSS auf eine Zeile, ganz stehen sie im Popup
+$notiz = fn(array $p): string => $p['notiz'] !== '' ? '<span class="notiz">' . e($p['notiz']) . '</span>' : '';
 // Schild am eigenen Termin: Dein Platz, Platzangebot, Warteliste
 $schild = function (array $t) use ($meine): string {
     $pl = $meine[(int)$t['id']] ?? null;
@@ -60,9 +62,9 @@ $schild = function (array $t) use ($meine): string {
         return '';
     }
     return match ($pl['status']) {
-        'fest' => '<span class="schild sicher">Dein Platz</span>',
-        'angebot' => '<span class="schild angebot" title="annehmen bis ' . e(datum_zeit_text($pl['angebot_bis'])) . '">Platzangebot</span>',
-        default => '<span class="schild warte">Warteliste ' . anm_position($pl)[0] . '</span>',
+        'fest' => '<span class="schild">Dein Platz</span>',
+        'angebot' => '<span class="schild" title="annehmen bis ' . e(datum_zeit_text($pl['angebot_bis'])) . '">Platzangebot</span>',
+        default => '<span class="schild">Warteliste ' . anm_position($pl)[0] . '</span>',
     };
 };
 // Zeile unter dem Workshop-Titel: „Du: 19:30 Dein Platz · 20:30 Platzangebot bis …“
@@ -85,29 +87,29 @@ $terminNamen = fn(array $p, array $t) => isset($t['dozenten']) ? implode(', ', a
 
 // Eine Zeile (Vortrag, Fall, Pause, Station); im Vortragsblock (E-94) mit h4 unter dessen Titel
 $punktZeile = function (array $p, string $h = 'h3') use ($format, $hatPopup, $ausloeser, $namen): string {
-    $meta = array_filter([$namen($p), $p['typ'] === 'station' ? 'ohne Anmeldung' : '', $p['ort']]);
     return '    <li class="pp' . ($p['typ'] === 'pause' ? ' pause' : '') . '">
-        <div class="zeit">' . e($p['beginn']) . '<small>' . e($p['ende']) . '</small></div>
+        <div class="zeit">' . e($p['beginn']) . '<small>bis ' . e($p['ende']) . '</small></div>
+        <div class="pp-art">' . ($p['typ'] === 'pause' ? '' : e(PROGRAMM_TYPEN[$p['typ']]['name'])) . '</div>
         <div>
-            <div class="titelzeile">' . $format($p) . '<' . $h . '>' . ($hatPopup($p) ? $ausloeser($p, e($p['titel']) . ' <span class="pp-mehr">Infos</span>') : e($p['titel'])) . '</' . $h . '></div>'
-        . ($p['untertitel'] !== '' ? '<p>' . e($p['untertitel']) . '</p>' : '')
-        . ($meta !== [] ? '<p class="meta klein">' . e(implode(' · ', $meta)) . '</p>' : '') . '
+            <div class="titelzeile"><' . $h . '>' . ($hatPopup($p) ? $ausloeser($p, $format($p) . ' ' . e($p['titel']) . ' <span class="sr">Infos</span>' . icon('keyboard_arrow_right', 24)) : $format($p) . ' ' . e($p['titel'])) . '</' . $h . '></div>'
+        . ($p['untertitel'] !== '' ? '<p>' . e($p['untertitel']) . '</p>' : '') . '
         </div>
+        <div class="pp-wer">' . e(implode(' · ', array_filter([$namen($p), $p['typ'] === 'station' ? 'ohne Anmeldung' : '', $p['ort']]))) . '</div>
     </li>';
 };
 
 if ($gliederung === []): ?>
-<?= kasten_auf() ?><p class="hinweis-leer">Das Programm erscheint hier, sobald es veröffentlicht ist.</p><?= kasten_zu() ?>
+<p class="hinweis-leer">Das Programm erscheint hier, sobald es veröffentlicht ist.</p>
 <?php return; endif; ?>
 <ol class="programm">
 <?php foreach ($gliederung as $g):
     $p = $g['punkt'];
     if ($p['typ'] === 'vblock'): ?>
     <li class="pp wsblock">
-        <div class="zeit"><?= e($p['beginn']) ?><small><?= e($p['ende']) ?></small></div>
-        <div>
-            <div class="titelzeile"><h3><?= e($p['titel']) ?></h3></div>
-            <?php if ($p['untertitel'] !== ''): ?><p><?= e($p['untertitel']) ?></p><?php endif; ?>
+        <div class="zeit"><?= e($p['beginn']) ?><small>bis <?= e($p['ende']) ?></small></div>
+        <div class="pp-art">Vorträge</div>
+        <div><h3><?= e($p['titel']) ?></h3><?php if ($p['untertitel'] !== ''): ?><p><?= e($p['untertitel']) ?></p><?php endif; ?></div>
+        <div class="ws-inhalt">
             <?php if ($g['kinder'] === []): ?><p class="meta klein">Vorträge folgen.</p><?php else: ?>
             <ol class="vb-liste">
             <?php foreach ($g['kinder'] as $k): ?>
@@ -120,19 +122,20 @@ if ($gliederung === []): ?>
     </li>
     <?php elseif ($g['art'] === 'block'): ?>
     <li class="pp wsblock">
-        <div class="zeit"><?= e($p['beginn']) ?><small><?= e($p['ende']) ?></small></div>
-        <div>
-            <div class="titelzeile"><h3><?= e($p['titel']) ?></h3></div>
+        <div class="zeit"><?= e($p['beginn']) ?><small>bis <?= e($p['ende']) ?></small></div>
+        <div class="pp-art">Workshops</div>
+        <div><h3><?= e($p['titel']) ?></h3></div>
+        <div class="ws-inhalt">
             <?php if ($g['kinder'] === []): ?><p class="meta klein">Termine folgen.</p><?php else: ?>
             <ul class="ws-mobil">
             <?php foreach ($g['kinder'] as $k):
                 $kp = $k['punkt'];
                 if ($k['art'] === 'punkt' && $kp['typ'] !== 'station'): ?>
-                <li class="im-block <?= $kp['typ'] === 'fall' ? 'fb' : 'vt' ?>"><span class="mono"><?= e($kp['beginn'] . '–' . $kp['ende']) ?></span><span><?= $format($kp) ?> <?= $ausloeser($kp, e($kp['titel']), 'ws-link') ?><?php if ($namen($kp) !== '' || $kp['ort'] !== ''): ?><br><span class="meta klein"><?= e(implode(' · ', array_filter([$namen($kp), $kp['ort']]))) ?></span><?php endif; ?></span></li>
+                <li class="im-block"><span class="mono"><?= e($kp['beginn']) ?><br><small>bis <?= e($kp['ende']) ?></small></span><span><?= $ausloeser($kp, $format($kp) . ' ' . e($kp['titel']), 'ws-link') ?><?php if ($namen($kp) !== '' || $kp['ort'] !== ''): ?><br><small><?= e(implode(' · ', array_filter([$namen($kp), $kp['ort']]))) ?></small><?php endif; ?></span></li>
                 <?php elseif ($k['art'] === 'punkt'): ?>
-                <li class="offen"><span class="mono"><?= e($kp['beginn'] . '–' . $kp['ende']) ?></span><span><?= $format($kp) ?> <?= $ausloeser($kp, e($kp['titel']), 'ws-link') ?><br><span class="meta klein">ohne Anmeldung<?= $kp['ort'] !== '' ? ' · ' . e($kp['ort']) : '' ?></span></span></li>
-                <?php else: $t = $k['termin']; ?>
-                <li><button type="button" class="ws-zeile<?= isset($meine[(int)$t['id']]) ? ' meins' : '' ?>" aria-haspopup="dialog" data-dialog="pp-<?= $kp['id'] ?>"><span class="mono"><?= e($t['beginn'] . '–' . $t['ende']) ?><br><small><?= $dauer($t['beginn'], $t['ende']) ?> min</small></span><span><?= $format($kp) ?> <?= e($kp['titel']) ?><br><?= $chipFrei($t) ?> <?= $schild($t) ?></span><span class="pfeil" aria-hidden="true">›</span></button></li>
+                <li class="offen"><span class="mono"><?= e($kp['beginn']) ?><br><small>bis <?= e($kp['ende']) ?></small></span><span><?= $ausloeser($kp, e($kp['titel']), 'ws-link') ?><?= $kp['ort'] !== '' ? '<br><small>' . e($kp['ort']) . '</small>' : '' ?></span><span class="ws-stand">offen, ohne Anmeldung</span></li>
+                <?php else: $t = $k['termin']; $f = $frei($t); $sch = $schild($t); ?>
+                <li><button type="button" class="ws-zeile<?= $f > 0 || va_abgeschlossen() ? '' : ' voll' ?><?= $sch !== '' ? ' meins' : '' ?>" aria-haspopup="dialog" data-dialog="pp-<?= $kp['id'] ?>"><span class="mono"><?= e($t['beginn']) ?><br><small><?= $dauer($t['beginn'], $t['ende']) ?> min</small></span><span><?= $format($kp) ?> <?= e($kp['titel']) ?><?= $notiz($kp) ?></span><span class="ws-stand"><?= $sch !== '' ? $sch : (va_abgeschlossen() ? '' : ($f > 0 ? $f . ' frei' : 'voll, Warteliste')) ?></span></button></li>
                 <?php endif;
             endforeach; ?>
             </ul>
@@ -149,17 +152,17 @@ if ($gliederung === []): ?>
                     <div class="gz kopf"><span></span><div class="gs skala"></div></div>
                     <?php foreach ($zeilen as $z): $zp = $z['punkt'];
                         $du = $duZeile(array_map(fn($k) => $k['termin'], array_filter($z['balken'], fn($k) => $k['art'] !== 'punkt'))); ?>
-                    <div class="gz<?= $du !== '' ? ' meins' : '' ?>">
-                        <?= $ausloeser($zp, '<span class="gl-titel">' . $format($zp) . ' ' . e($zp['titel']) . '</span>' . $du, 'gl') ?>
+                    <div class="gz">
+                        <?= $ausloeser($zp, '<span class="gl-titel">' . ($zp['typ'] === 'station' ? '' : $format($zp) . ' ') . e($zp['titel']) . '</span>' . $notiz($zp) . $du, 'gl') ?>
                         <div class="gs">
                         <?php foreach ($z['balken'] as $k):
                             if ($k['art'] === 'punkt' && $zp['typ'] !== 'station'): ?>
-                            <button type="button" class="gb <?= $zp['typ'] === 'fall' ? 'fb' : 'vt' ?>" aria-haspopup="dialog" data-dialog="pp-<?= $zp['id'] ?>" data-von="<?= minuten($zp['beginn']) ?>" data-bis="<?= minuten($zp['ende']) ?>" title="<?= e(trim($zp['kuerzel'] . ' ' . $zp['beginn'] . '–' . $zp['ende'])) ?>"><b><?= e($zp['beginn']) ?></b> <?= e($namen($zp) !== '' ? $namen($zp) : PROGRAMM_TYPEN[$zp['typ']]['name']) ?></button>
+                            <button type="button" class="gb vt" aria-haspopup="dialog" data-dialog="pp-<?= $zp['id'] ?>" data-von="<?= minuten($zp['beginn']) ?>" data-bis="<?= minuten($zp['ende']) ?>" title="<?= e(trim($zp['kuerzel'] . ' ' . $zp['beginn'] . '–' . $zp['ende'])) ?>"><b><?= e($zp['beginn']) ?></b> <?= e($namen($zp) !== '' ? $namen($zp) : PROGRAMM_TYPEN[$zp['typ']]['name']) ?></button>
                             <?php elseif ($k['art'] === 'punkt'): ?>
-                            <span class="gb offen" data-von="<?= minuten($zp['beginn']) ?>" data-bis="<?= minuten($zp['ende']) ?>"><b><?= e($zp['beginn'] . '–' . $zp['ende']) ?></b> ohne Anmeldung<?= $zp['ort'] !== '' ? ' · ' . e($zp['ort']) : '' ?></span>
+                            <span class="gb offen" data-von="<?= minuten($zp['beginn']) ?>" data-bis="<?= minuten($zp['ende']) ?>">offen, ohne Anmeldung<?= $zp['ort'] !== '' ? ' · ' . e($zp['ort']) : '' ?></span>
                             <?php else: $t = $k['termin']; $f = $frei($t); ?>
                             <?php $sch = $schild($t); ?>
-                            <button type="button" class="gb <?= $f > 0 ? 'frei' : 'voll' ?><?= $sch !== '' ? ' meins' : '' ?>" aria-haspopup="dialog" data-dialog="pp-<?= $zp['id'] ?>" data-von="<?= minuten($t['beginn']) ?>" data-bis="<?= minuten($t['ende']) ?>" title="<?= e($zp['kuerzel'] . ' ' . $t['beginn'] . '–' . $t['ende']) ?>"><b><?= e($t['beginn']) ?></b> <?= $sch !== '' ? '' : (va_abgeschlossen() ? '' : ($f > 0 ? $f . ' frei' : 'voll')) ?><?= $sch ?></button>
+                            <button type="button" class="gb<?= $f > 0 || va_abgeschlossen() ? '' : ' voll' ?><?= $sch !== '' ? ' meins' : '' ?>" aria-haspopup="dialog" data-dialog="pp-<?= $zp['id'] ?>" data-von="<?= minuten($t['beginn']) ?>" data-bis="<?= minuten($t['ende']) ?>" title="<?= e($zp['kuerzel'] . ' ' . $t['beginn'] . '–' . $t['ende']) ?>"><span class="sr"><?= e($t['beginn']) ?></span> <?= $sch !== '' ? '' : (va_abgeschlossen() ? '' : ($f > 0 ? $f . ' frei' : 'voll, Warteliste')) ?><?= $sch ?></button>
                             <?php endif;
                         endforeach; ?>
                         </div>
@@ -172,12 +175,15 @@ if ($gliederung === []): ?>
     </li>
     <?php elseif ($g['art'] === 'termin'): $t = $g['termin']; ?>
     <li class="pp">
-        <div class="zeit"><?= e($t['beginn']) ?><small><?= e($t['ende']) ?></small></div>
+        <div class="zeit"><?= e($t['beginn']) ?><small>bis <?= e($t['ende']) ?></small></div>
+        <div class="pp-art">Workshop</div>
         <div>
-            <div class="titelzeile"><?= $format($p) ?><h3><?= $ausloeser($p, e($p['titel']) . ' <span class="pp-mehr">Infos</span>') ?></h3></div>
+            <div class="titelzeile"><h3><?= $ausloeser($p, $format($p) . ' ' . e($p['titel']) . ' <span class="sr">Infos</span>' . icon('keyboard_arrow_right', 24)) ?></h3></div>
             <?php if ($p['untertitel'] !== ''): ?><p><?= e($p['untertitel']) ?></p><?php endif; ?>
-            <p class="meta klein"><?= e(implode(' · ', array_filter([$terminNamen($p, $t), $p['ort']]))) ?> <?= $chipFrei($t) ?> <?= $schild($t) ?></p>
+            <?= $notiz($p) ?>
+            <p><?= $chipFrei($t) ?> <?= $schild($t) ?></p>
         </div>
+        <div class="pp-wer"><?= e(implode(' · ', array_filter([$terminNamen($p, $t), $p['ort']]))) ?></div>
     </li>
     <?php elseif ($p['typ'] !== 'workshop'): ?>
 <?= $punktZeile($p) ?>
@@ -186,7 +192,7 @@ endforeach; ?>
 </ol>
 
 <?php if ($meine !== []): ?>
-<p class="meta klein du-hinweis">Umrandet und mit Schild = deine Termine: Dein Platz, Platzangebot oder Warteliste. Nur für dich sichtbar. <a href="/deine-anmeldung">Meine Anmeldung</a></p>
+<p class="meta klein du-hinweis">Hervorgehoben sind deine Termine: Dein Platz, Platzangebot oder Warteliste. Nur für dich sichtbar. <a href="/deine-anmeldung">Meine Anmeldung</a></p>
 <?php endif; ?>
 <?php foreach (programm_sortieren($punkte) as $p): if (!$hatPopup($p)) continue;
     // Vorschau (AP-25): nur das Popup des bearbeiteten Punkts, aufgeklappt im Fluss der Seite
@@ -194,20 +200,28 @@ endforeach; ?>
     if ($statisch && $p['id'] !== (int)$anzeige['popup_offen']) continue; ?>
 <?php if ($statisch): ?><p class="kicker vorschau-popup-titel">Popup nach Klick</p><?php endif; ?>
 <dialog class="popup<?= $statisch ? ' popup-statisch' : '' ?>"<?= $statisch ? ' open' : '' ?> id="pp-<?= $p['id'] ?>" aria-labelledby="pp-<?= $p['id'] ?>-titel">
-    <div class="popup-innen <?= e($p['typ']) ?>">
-        <button type="button" class="popup-zu" aria-label="Schließen" data-schliessen>✕</button>
-        <p class="kicker"><?= $format($p) ?> &nbsp;<?= e(PROGRAMM_TYPEN[$p['typ']]['name']) ?><?= $p['ort'] !== '' ? ' · ' . e($p['ort']) : '' ?></p>
-        <h2 class="titel" id="pp-<?= $p['id'] ?>-titel"><?= e($p['titel']) ?></h2>
+    <div class="popup-innen">
+        <div class="popup-kopf">
+            <div>
+                <p class="kicker"><?= e(PROGRAMM_TYPEN[$p['typ']]['name']) ?> <?= $p['typ'] === 'station' ? '' : e($p['kuerzel']) ?><?= $p['ort'] !== '' ? ' · ' . e($p['ort']) : '' ?></p>
+                <h2 class="titel" id="pp-<?= $p['id'] ?>-titel"><?= e($p['titel']) ?></h2>
+            </div>
+            <?= knopf('Schließen', 'zweit', ['typ' => 'button', 'attr' => ['data-schliessen' => true]]) ?>
+        </div>
         <?php if ($p['typ'] !== 'workshop' && $p['beginn'] !== ''): ?><p class="mono"><?= e($p['beginn'] . '–' . $p['ende']) ?> · <?= $dauer($p['beginn'], $p['ende']) ?> min</p><?php endif; ?>
-        <?php if ($p['untertitel'] !== ''): ?><p class="unter-fett"><?= e($p['untertitel']) ?></p><?php endif; ?>
-        <?= editor_html($p['beschreibung']) ?>
-        <?php if ($p['typ'] === 'workshop'): ?>
-            <?php if ($p['bring'] !== ''): ?><p><strong>Bring:</strong> <?= e($p['bring']) ?></p><?php endif; ?>
+        <div class="popup-text<?= $p['notiz'] !== '' ? ' mit-zettel' : '' ?>">
+            <div>
+                <?php if ($p['untertitel'] !== ''): ?><p class="unter-fett"><?= e($p['untertitel']) ?></p><?php endif; ?>
+                <?= editor_html($p['beschreibung']) ?>
+                <?php if ($p['typ'] === 'workshop' && $p['bring'] !== ''): ?><p><strong>Bring:</strong> <?= e($p['bring']) ?></p><?php endif; ?>
+            </div>
             <?php if ($p['notiz'] !== ''): ?><div class="zettel"><p class="zettel-kopf">Notiz vom Team</p><p><?= e($p['notiz']) ?></p></div><?php endif; ?>
+        </div>
+        <?php if ($p['typ'] === 'workshop'): ?>
             <p class="unterkopf">Termine</p>
             <div class="pt-liste">
             <?php foreach ($p['termine'] as $t): ?>
-                <div class="pt-zeile"><span class="mono"><?= e($t['beginn'] . '–' . $t['ende']) ?> · <?= $dauer($t['beginn'], $t['ende']) ?> min</span> <?= $chipFrei($t) ?> <span class="meta klein"><?= (int)$t['plaetze'] ?> Plätze<?= isset($t['dozenten']) ? ' · mit ' . e($terminNamen($p, $t)) : '' ?></span></div>
+                <div class="pt-zeile"><span class="mono"><?= e($t['beginn'] . '–' . $t['ende']) ?> </span> <span class="klein"><?= $dauer($t['beginn'], $t['ende']) ?> min · <?= (int)$t['plaetze'] ?> Plätze<?= isset($t['dozenten']) ? ' · mit ' . e($terminNamen($p, $t)) : '' ?></span> <?= $chipFrei($t) ?></div>
             <?php endforeach; ?>
             </div>
         <?php endif; ?>
@@ -221,7 +235,7 @@ endforeach; ?>
         <?php if (in_array($p['typ'], ['vortrag', 'fall'], true)): ?><p class="meta klein">Vorträge und Fallbesprechungen brauchen keine eigene Anmeldung – sie gehören zur Anmeldung zum Symposium.</p><?php endif; ?>
         <?php if ($p['typ'] === 'station'): ?><p class="meta klein">Offene Station: ohne Anmeldung, komm einfach vorbei.</p><?php endif; ?>
         <?php if ($p['typ'] === 'workshop' && $anmeldungHinweis !== ''): ?><p class="meta klein"><?= e($anmeldungHinweis) ?></p><?php endif; ?>
-        <?php if ($p['typ'] === 'workshop' && anm_zeitraum() === 'offen'): ?><div class="aktionen"><?= knopf_link('/anmelden#workshops', 'Zur Anmeldung', 'haupt') ?><?= knopf_link('/deine-anmeldung', 'Schon angemeldet?', 'zweit') ?></div><?php endif; ?>
+        <?php if ($p['typ'] === 'workshop' && anm_zeitraum() === 'offen'): ?><div class="aktionen"><?= knopf_link('/anmelden#workshops', 'Zur Anmeldung', 'haupt') ?></div><?php endif; ?>
     </div>
 </dialog>
 <?php endforeach;

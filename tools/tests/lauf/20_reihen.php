@@ -7,7 +7,7 @@ function test_reihen(): void
 {
     abschnitt('Dachmarke (AP-19 Unterpunkt 1, T-317)');
     $f = test_frisch();
-    pruefe(reihe_name() === 'Allgäu Akut' && mail_kicker('newsletter') === 'Newsletter · Allgäu Akut', 'Dachmarke unverändert in Mails (Wert der Einstellung reihe_name)');
+    pruefe(reihe_name() === 'Allgäu Akut' && mail_kicker('newsletter') === 'Newsletter, Allgäu Akut', 'Dachmarke unverändert in Mails (Wert der Einstellung reihe_name)');
 
     abschnitt('Reihen als eigenes Objekt (AP-19 Unterpunkt 2, T-318)');
     $reihen = array_column(va_reihen(), null, 'name');
@@ -81,7 +81,8 @@ function test_reihen(): void
     ctx_weg('team_rolle', 'team_konto_zeile');
 
     abschnitt('Allgäu Akut mit Interessen (AP-19 Unterpunkt 5, T-321)');
-    pruefe(nl_wahl_fehler([$dm], '') !== null && nl_wahl_fehler([$dm], 'klinik') === null && nl_wahl_fehler([(int)$wl['id']], '') === null, 'Dachmarke ohne Interesse abgelehnt, andere Listen ohne');
+    pruefe(nl_wahl_lesen(['nl_interesse' => ['praeklinik', 'x']]) === [[$dm], 'praeklinik'] && nl_wahl_lesen(['listen' => [(string)$dm, (string)$wl['id']]]) === [[(int)$wl['id']], ''] && nl_wahl_lesen(['listen' => [$wl['id']], 'nl_interesse' => ['klinik', 'praeklinik']]) === [[(int)$wl['id'], $dm], 'klinik,praeklinik'] && nl_wahl_lesen([]) === [[], ''],
+        'Allgäu Akut ist gewählt, sobald ein Interesse angehakt ist, sonst nie (E-102)');
     pruefe(nl_interessen(['praeklinik', 'klinik', 'x']) === 'klinik,praeklinik' && nl_interessen_text('klinik,praeklinik') === 'Klinik, Präklinik', 'Interessen: Speicherform und Text');
     $nina = (int)nl_person_per_email('nina@example.org')['id'];
     pruefe(nl_interessen_von($nina) === 'klinik', 'Beispieldaten: Nina Klinik');
@@ -103,21 +104,15 @@ function test_reihen(): void
     pruefe($w['auswahl'] === 'nl:' . $dm . ';ziel:va:' . $vAbend && rm_nl_ziel_wirksam($w['auswahl']) === 'praeklinik' && rm_auswahl_text($w['auswahl'], '') === 'Newsletter: Allgäu Akut · Allgäu Akut nur Präklinik', 'Bezug auf eine Veranstaltung: deren Zielgruppe');
     $w2 = rm_pruefen(['art' => 'newsletter', 'listen' => [(int)$wl['id']], 'nl_ziel' => 'klinik', 'betreff' => 'x', 'html' => '<p>x</p>', 'postfach' => 'newsletter'])['werte'];
     pruefe($w2['auswahl'] === 'nl:' . $wl['id'], 'ohne Allgäu Akut keine Zielgruppe');
-    pruefe(va_interesse('NotfallsanitäterIn') === 'praeklinik' && va_interesse('Pflege/MFA') === 'klinik' && va_interesse('ÄrztIn') === 'beides', 'Vorauswahl je Berufsgruppe nach O-50');
-    $r = va_gruppe_pruefen([VA_BG_INTERESSE => ['ÄrztIn' => 'klinik', 'StudentIn' => 'praeklinik']], 'listen');
-    pruefe(isset($r['werte'][VA_BG_INTERESSE]) && $r['fehler'] === [], 'Vorauswahl als Einstellung (Zuordnung) prüfbar');
-    va_speichern($r['werte'], null);
-    pruefe(va_interesse('ÄrztIn') === 'klinik' && va_interesse('NotfallsanitäterIn') === 'praeklinik', 'gespeicherte Vorauswahl gilt, sonst die Regel');
-    pruefe(va_gruppe_pruefen([VA_BG_INTERESSE => ['ÄrztIn' => 'irgendwas']], 'listen')['fehler'] !== [], 'ungültige Zuordnung abgelehnt');
 
     abschnitt('Rückmeldung nach AP-19: Allgäu Akut zuerst, Überschrift Merke (T-326, T-330)');
     pruefe(nl_listen()[0]['art'] === 'dachmarke' && nl_listen(true)[0]['art'] === 'dachmarke' && array_key_first(nl_zahlen()) === $dm, 'Allgäu Akut steht in allen Listen zuerst');
-    pruefe(str_contains(nl_listen_html([], 'klinik'), '<div class="kasten akzent-kasten stapel">') && strpos(nl_listen_html([], 'klinik'), 'Allgäu Akut') < strpos(nl_listen_html([], 'klinik'), 'Wintersymposium'), 'Formular: Allgäu Akut zuerst, hervorgehoben');
+    pruefe(str_contains(nl_listen_html([], 'klinik'), '<fieldset class="feld nl-interessen"><legend>Newsletter Allgäu Akut') && !str_contains(nl_listen_html([], 'klinik'), 'name="listen[]" value="' . $dm . '"') && strpos(nl_listen_html([], 'klinik'), 'Allgäu Akut') < strpos(nl_listen_html([], 'klinik'), 'Wintersymposium'), 'Formular: Allgäu Akut zuerst, ohne eigenes Häkchen (E-102)');
     $w = start_werte();
-    pruefe($w['start_cme_titel'] === 'Merke · Fortbildungspunkte' && str_contains(start_html($w), '<div class="merke"><p class="kicker">Merke · Fortbildungspunkte</p>'), 'Überschrift Merke: Startwert (Migration 24)');
+    pruefe($w['start_cme_titel'] === 'Merke · Fortbildungspunkte' && str_contains(start_html($w), '<h2 class="zwischen kasten-titel">Merke · Fortbildungspunkte</h2><p>'), 'Überschrift Merke: Startwert (Migration 24)');
     $h = start_html(array_merge($w, ['start_cme_titel' => 'Gut zu wissen']));
     $h0 = start_html(array_merge($w, ['start_cme_titel' => '']));
-    pruefe(str_contains($h, '<p class="kicker">Gut zu wissen</p>') && str_contains($h0, '<div class="merke"><p>') && !str_contains($h0, 'Merke · Fortbildungspunkte'), 'Überschrift änderbar, leer: Kasten ohne Überschrift');
+    pruefe(str_contains($h, 'kasten-titel">Gut zu wissen</h2>') && str_contains($h0, 'EFN') && !str_contains($h0, 'Merke · Fortbildungspunkte'), 'Überschrift änderbar, leer: Kasten ohne Überschrift');
     db_ausfuehren("DELETE FROM inhalt WHERE schluessel = 'start_cme_titel'");
     db()->exec(migration_katalog()[24]['sql'][0]);
     ctx_weg('inhalt_cache');

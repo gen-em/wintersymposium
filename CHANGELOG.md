@@ -2,6 +2,37 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.10.0] – 2026-12-26
+
+Neues Erscheinungsbild für Website, Team-Bereich, Mails und PDFs (AP-29, E-102). Funktionen und Daten bleiben gleich, mit den unten genannten Ausnahmen. Keine Datenbank-Migration.
+
+### Neu
+
+- **Startseite** mit Gipfelbild, Datumskasten, Aufkleber und einem Foto der Notaufnahme; das Programm als Liste mit Linien, Notizen des Teams als Zettel.
+- **Teilnahmebescheinigung** mit Zettel, Klebeband, Stempel und dem Programm des Abends.
+- **Linkvorschau je Veranstaltung:** Ohne eigenes Icon zeichnet die App ein Bild mit Titel und Datum, das sich mit ihnen ändert.
+- **Symbole** aus Material Symbols (Sharp), auch in der Werkzeugleiste des Editors.
+- **Komponentenblatt:** Abschnitt mit den Bausteinen der öffentlichen Seiten.
+
+### Geändert
+
+- **Farben und Schriften:** Blau, Orange und Sand statt Nachtblau und Lila; Cairo und Lora statt Anton, Antonio, Tajawal und IBM Plex Mono. Rot steht nur noch für Fehler und Löschen.
+- **Name statt Logo:** Kopfleiste, Mails und PDFs nennen die Veranstaltung als Text; Mails haben keinen Bildanhang mehr.
+- **Newsletter Allgäu Akut:** kein eigenes Häkchen mehr. Wer Klinik oder Präklinik anhakt, bestellt ihn – unter Newsletter, Mein Konto und bei der Anmeldung. Bestehende Abos bleiben.
+- **Einloggen:** Formular links, Passkey und „Noch kein Konto?“ rechts daneben (auf dem Handy darunter).
+- **Lizenz:** Ausdrücklich nur der Code steht unter der AGPL; Name, Bilder und Erscheinungsbild sind ausgenommen (README, `server/public/assets/bilder/LIZENZ.txt`).
+
+### Entfernt
+
+- Vorauswahl der Newsletter-Interessen nach Berufsgruppe samt Einstellung.
+- Link „Schon angemeldet? Anmeldung ändern“ auf der Startseite; das Symbol rechts oben führt dorthin.
+- Alte Schriften, Logos und Symbole, `tools/schriften/`.
+
+### Behoben
+
+- Die Linkvorschau nennt das Bildformat, das sie wirklich ausliefert.
+- Einloggen: Browser ohne Passkeys zeigen den Knopf „Mit Passkey einloggen“ nicht mehr; bisher stand er da und tat nichts.
+
 ## [1.9.2] – 2026-12-26
 
 Nur Doku, keine Änderung an der Anwendung: Bericht zum Code-Review vom 25.12.2026.

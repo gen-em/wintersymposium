@@ -212,7 +212,7 @@ function feld_va_rechte(string $id, ?array $werte, ?string $fehler = null, array
             . '<span>' . e($v['name']) . ' ' . chip(VA_STATUS_CHIP[$v['status']] ?? 'offen', VA_STATUS[$v['status']] ?? $v['status'])
             . '<br><span class="mono klein meta">' . e($v['kuerzel']) . '</span> <span class="va-rechte-ueber"' . ($ueber ? '' : ' hidden') . '>· über die Reihe</span></span></label>';
     };
-    $auf = fn(string $innen) => '<button type="button" class="va-rechte-auf" aria-expanded="true" aria-controls="' . e($innen) . '" hidden><span class="va-rechte-stand"></span>' . icon('caret-down', 16) . '</button>';
+    $auf = fn(string $innen) => '<button type="button" class="va-rechte-auf" aria-expanded="true" aria-controls="' . e($innen) . '" hidden><span class="va-rechte-stand"></span>' . icon('keyboard_arrow_down', 16) . '</button>';
     $h = '';
     foreach ($auswahl['reihen'] as $r) {
         $innen = $id . '-r' . $r['id'];
@@ -445,12 +445,12 @@ function balken_html(float $teil, float $ganz, array $opt = []): string
 
 /** Ton der Chips je Status (V-23). */
 const VA_STATUS_CHIP = ['aktuell' => 'ok', 'entwurf' => 'offen', 'abgeschlossen' => 'gesperrt'];
-const PLATZ_STATUS_CHIP = ['fest' => 'ok', 'warte' => 'wl', 'angebot' => 'wl'];
+const PLATZ_STATUS_CHIP = ['fest' => 'ok', 'warte' => 'wl', 'angebot' => 'offen'];
 const RM_STATUS_CHIP = ['entwurf' => 'offen', 'geplant' => 'offen', 'versand' => 'offen', 'gesendet' => 'ok', 'abgebrochen' => 'gesperrt'];
 const ANM_STATUS_CHIP = ['bestaetigt' => 'ok', 'unbestaetigt' => 'offen'];
-const BETRIEB_AMPEL_CHIP = ['ok' => 'ok', 'warnung' => 'warnung', 'fehler' => 'wl'];
+const BETRIEB_AMPEL_CHIP = ['ok' => 'ok', 'warnung' => 'warnung', 'fehler' => 'fehler'];
 
-/** Chip (Etikett) mit Ton: ok, offen, wl, gesperrt, warnung, rolle, rolle-leise; $titel als title-Attribut. */
+/** Chip (Etikett) mit Ton: ok, offen, wl, gesperrt, warnung, fehler, rolle, rolle-leise; $titel als title-Attribut. */
 function chip(string $ton, string $text, string $titel = ''): string
 {
     return '<span' . attr_html(['class' => 'chip ' . $ton, 'title' => $titel !== '' ? $titel : null]) . '>' . e($text) . '</span>';

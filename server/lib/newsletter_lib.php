@@ -106,13 +106,6 @@ function nl_interessen_text(string $interessen): string
     return implode(', ', array_map(fn($i) => NL_INTERESSEN[$i], array_filter(explode(',', $interessen), fn($i) => isset(NL_INTERESSEN[$i]))));
 }
 
-/** Interessen einer Berufsgruppe für die Vorauswahl (O-50): Speicherform. */
-function nl_interessen_fuer(string $berufsgruppe): string
-{
-    $i = va_interesse($berufsgruppe);
-    return $i === 'beides' ? 'klinik,praeklinik' : $i;
-}
-
 /** Gespeicherte Interessen einer Person beim Dachmarken-Newsletter ('' ohne Abo). */
 function nl_interessen_von(int $personId): string
 {
@@ -122,43 +115,49 @@ function nl_interessen_von(int $personId): string
 }
 
 /**
- * Listenwahl aus einem Formular prüfen: Fehlertext oder null. Wer die Dachmarke
- * wählt, braucht mindestens ein Interesse (E-71 (4)).
+ * Listenwahl aus einem Formular (Bestellen, Verwalten, Mein Konto): [Listen-Ids,
+ * Interessen]. Der Newsletter der Dachmarke hat kein eigenes Häkchen (E-102): Er
+ * ist gewählt, sobald Klinik oder Präklinik angehakt ist.
  */
-function nl_wahl_fehler(array $listeIds, string $interessen): ?string
+function nl_wahl_lesen(array $post): array
 {
-    $d = nl_liste_dachmarke();
-    if ($d !== null && in_array((int)$d['id'], array_map('intval', $listeIds), true) && $interessen === '') {
-        return 'Bei „' . $d['name'] . '“ bitte Klinik, Präklinik oder beides wählen.';
+    $interessen = nl_interessen((array)($post['nl_interesse'] ?? []));
+    $d = (int)(nl_liste_dachmarke()['id'] ?? 0);
+    $ids = array_values(array_diff(array_map('intval', (array)($post['listen'] ?? [])), [$d]));
+    if ($d > 0 && $interessen !== '') {
+        $ids[] = $d;
     }
-    return null;
+    return [$ids, $interessen];
+}
+
+/** Die Interessen als Kästchen, darüber Name und Beschreibung des Newsletters der Dachmarke (E-102); $status: fertiges HTML hinter dem Namen. */
+function nl_interessen_html(array $liste, string $interessen, string $status = ''): string
+{
+    $iw = explode(',', $interessen);
+    $h = '<fieldset class="feld nl-interessen"><legend>Newsletter ' . e($liste['name']) . $status . '</legend>'
+        . '<p>' . ($liste['beschreibung'] !== '' ? editor_html($liste['beschreibung'], 'inline') . ' ' : '') . 'Wähl, was dich interessiert:</p><div class="wahl-reihe">';
+    foreach (NL_INTERESSEN as $ik => $it) {
+        $h .= '<label class="haken"><input type="checkbox" name="nl_interesse[]" value="' . e($ik) . '"' . (in_array($ik, $iw, true) ? ' checked' : '') . '><span>' . e($it) . '</span></label>';
+    }
+    return $h . '</div></fieldset>';
 }
 
 /**
  * Auswahl der öffentlichen Listen für die Formulare (Bestellen, Verwalten,
- * Mein Konto): je Liste ein Häkchen, beim Newsletter der Dachmarke darunter
- * die Interessen (E-71 (4), (7)). $abos: [liste_id => status] für „wartet auf
- * Bestätigung“.
+ * Mein Konto): je Liste ein Häkchen, beim Newsletter der Dachmarke nur die
+ * Interessen (E-71 (4), (7), E-102). $abos: [liste_id => status] für „wartet
+ * auf Bestätigung“.
  */
 function nl_listen_html(array $gewaehlt, string $interessen, array $abos = []): string
 {
     $gewaehlt = array_map('intval', $gewaehlt);
-    $iw = explode(',', $interessen);
     $h = '';
     foreach (nl_listen(true) as $l) {
         $lid = (int)$l['id'];
-        $dm = $l['art'] === 'dachmarke';
-        // Allgäu Akut hervorgehoben in einem Akzent-Kasten (Rückmeldung nach AP-19)
-        $h .= ($dm ? kasten_auf('akzent', ['klasse' => 'stapel']) : '') . feld('listen[]', $l['name'], ['typ' => 'haken', 'wert_haken' => $lid, 'wert' => in_array($lid, $gewaehlt, true),
-            'label_html' => '<strong>' . e($l['name']) . '</strong>' . ($dm ? ' ' . chip('rolle', 'alle Fortbildungen') : '') . (($abos[$lid] ?? '') === 'offen' ? ' ' . chip('offen', 'wartet auf Bestätigung') : '')
-                . ($l['beschreibung'] !== '' ? '<br><span class="meta klein">' . editor_html($l['beschreibung'], 'inline') . '</span>' : '')]);
-        if ($dm) {
-            $h .= '<fieldset class="feld nl-interessen"><legend>Interessiert an <span class="meta">(mindestens eins)</span></legend><div class="wahl wahl-reihe">';
-            foreach (NL_INTERESSEN as $ik => $it) {
-                $h .= '<label><input type="checkbox" name="nl_interesse[]" value="' . e($ik) . '"' . (in_array($ik, $iw, true) ? ' checked' : '') . '><span>' . e($it) . '</span></label>';
-            }
-            $h .= '</div></fieldset>' . kasten_zu();
-        }
+        $status = ($abos[$lid] ?? '') === 'offen' ? ' ' . chip('offen', 'wartet auf Bestätigung') : '';
+        $h .= $l['art'] === 'dachmarke' ? nl_interessen_html($l, $interessen, $status)
+            : feld('listen[]', $l['name'], ['typ' => 'haken', 'wert_haken' => $lid, 'wert' => in_array($lid, $gewaehlt, true),
+                'label_html' => '<strong>' . e($l['name']) . '</strong>' . $status . ($l['beschreibung'] !== '' ? '<br>' . editor_html($l['beschreibung'], 'inline') : '')]);
     }
     return $h;
 }

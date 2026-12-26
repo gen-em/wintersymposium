@@ -12,53 +12,34 @@ declare(strict_types=1);
  * Marke, die außerhalb dieser Datei fest im Code steht.
  */
 
-/** Name der Marke: Wortmarke (Fuß, Alternativtexte) und Schreibweise im Fließtext. */
-const MARKE_WORTMARKE = 'ALLGÄU AKUT';
+/** Name der Marke; steht immer als Text, Veranstaltungen tragen kein Logo (Markenregeln, AP-29). */
 const MARKE_NAME = 'Allgäu Akut';
 const MARKE_UNTERZEILE = 'Fortbildung Notfallmedizin';
-const MARKE_ZEILE = MARKE_WORTMARKE . ' – ' . MARKE_UNTERZEILE;
+const MARKE_ZEILE = MARKE_NAME . ' – ' . MARKE_UNTERZEILE;
 
-/** Logos der Website, relativ zu /assets/: je Akzent eins, die Seite zeigt das passende (body.akzent-…). */
-const MARKE_LOGO_SEITE = [
-    'lila' => 'logo/ALLGAEU-AKUT_Logo_kompakt_negativ-lila.svg',
-    'rot' => 'logo/ALLGAEU-AKUT_Logo_kompakt_negativ-rot.svg',
-];
-/** Logo der Mails (PNG, doppelte Auflösung), relativ zu public/. */
-const MARKE_LOGO_MAIL = 'assets/logo/mail-logo.png';
 /** Bild der Linkvorschau (1200 × 630); ?v= bei jeder Änderung hochzählen. */
-const MARKE_BILD_VORSCHAU = '/assets/logo/vorschau.png?v=1';
-/** Logos für PDF, relativ zu server/pdf/. */
-const MARKE_LOGO_PDF = 'ALLGAEU-AKUT_Logo_quer_farbig-lila.png';
-const MARKE_ZEICHEN_PDF = 'ALLGAEU-AKUT_Bildzeichen_lila.png';
+const MARKE_BILD_VORSCHAU = '/assets/bilder/vorschau.jpg?v=2';
 
 /** Farben, die auch die Website nutzt: Name und Wert wie der Token in site.css (dort mit --). */
 const FARBEN = [
-    'nachtblau' => '#001E3A',
     'weiss' => '#FFFFFF',
     'schwarz' => '#000000',
-    'lila' => '#B48CFF',
-    'lila-600' => '#6F52A8',
-    'rot' => '#FF5A5F',
-    'gruen' => '#B5BD00',
-    'papier' => '#F6F8FA',
+    'blau' => '#003D72',            // Text, Aktion, Linie
+    'blau-tief' => '#001D36',       // Schrift auf Orange
+    'blau-leise' => '#33648E',      // Nebentext
+    'blau-linie' => '#B3C5D5',      // leise Linien
+    'orange' => '#EC6607',          // Titelfläche; nie als Text auf Weiß
+    'orange-30' => '#F9D1B5',       // Datum, gewählt
+    'orange-60' => '#F4A36A',       // Notizen, Aufkleber
+    'orange-text' => '#BD5206',     // Orange als Schrift
+    'orange-tief' => '#8E3D04',
+    'sand' => '#E5DCD5',            // ruhige Flächen
+    'sand-50' => '#F2EEEA',         // gesperrt
+    'rot' => '#A8201A',             // Fehler, Löschen
 ];
 
-/** Farben nur für Mails und PDF (heller Grund); die Website kennt sie nicht. */
-const FARBEN_PAPIER = [
-    'blau-200' => '#CCD8E3',        // Linien im PDF
-    'blau-500' => '#33638D',        // Nebentext im PDF
-    'lila-500' => '#8E6CCE',        // Haken auf der Bescheinigung
-    'gruen-600' => '#6B7000',       // Fußnoten auf der Bescheinigung
-    'klebeband' => '#BFC626',       // Klebeband auf der Bescheinigung
-    'mail-grund' => '#E9ECF1',
-    'mail-lila' => '#6B3FD1',       // Lila als Text und Link
-    'mail-rot' => '#D2343A',        // Rot als Text
-    'mail-text' => '#33475B',
-    'mail-meta' => '#5B6B7C',
-    'mail-rahmen' => '#D5DBE3',
-    'mail-linie' => '#E3E7ED',
-    'mail-fuss' => '#B9C6D3',       // Text im dunklen Fuß
-];
+/** Farben nur für Mails und PDF, die die Website nicht kennt (zurzeit keine). */
+const FARBEN_PAPIER = [];
 
 /**
  * Farben der Mails nach Aufgabe (E-97, D-6): Mail-Code nennt nur diese Namen,
@@ -66,19 +47,18 @@ const FARBEN_PAPIER = [
  * Vorlagen. „auf-…“ ist die Schrift auf der Fläche davor.
  */
 const MAIL_FARBEN = [
-    'grund' => 'mail-grund', 'flaeche' => 'weiss', 'text' => 'nachtblau', 'text-ruhig' => 'mail-text', 'meta' => 'mail-meta',
-    'link' => 'mail-lila', 'knopf' => 'lila', 'auf-knopf' => 'nachtblau',
-    'kopf' => 'nachtblau', 'auf-kopf' => 'weiss', 'kicker' => 'lila', 'kopf-streifen' => 'gruen',
-    'fuss' => 'nachtblau', 'auf-fuss' => 'mail-fuss', 'fuss-marke' => 'lila',
-    'rahmen' => 'mail-rahmen', 'linie' => 'mail-linie',
-    'abend' => 'mail-lila', 'abend-streifen' => 'lila', 'workshop' => 'mail-rot', 'workshop-streifen' => 'rot',
-    'ok' => 'gruen', 'auf-ok' => 'nachtblau', 'angebot' => 'lila', 'auf-angebot' => 'nachtblau', 'warteliste' => 'mail-lila',
-    'vorschau-text' => 'blau-500',
+    'grund' => 'sand-50', 'flaeche' => 'weiss', 'text' => 'blau', 'text-ruhig' => 'blau', 'meta' => 'blau-leise',
+    'link' => 'blau', 'knopf' => 'blau', 'auf-knopf' => 'weiss',
+    'kopf' => 'weiss', 'auf-kopf' => 'blau',
+    'balken-1' => 'orange-30', 'balken-2' => 'orange-60', 'balken-3' => 'orange', 'balken-4' => 'orange-tief',
+    'fuss' => 'blau', 'auf-fuss' => 'weiss',
+    'rahmen' => 'blau', 'linie' => 'blau-linie', 'art' => 'orange-text',
+    'ok' => 'blau', 'auf-ok' => 'weiss', 'angebot' => 'orange-30', 'auf-angebot' => 'blau', 'warteliste' => 'sand', 'auf-warteliste' => 'blau',
+    'vorschau-text' => 'blau-leise',
 ];
-/** Schrift und Rundungen der Mails; Mailprogramme laden keine eigenen Schriften. */
-const MAIL_SCHRIFT = 'Arial,Helvetica,sans-serif';
+/** Schrift der Mails: Mailprogramme laden keine eigenen Schriften; wer Cairo hat, sieht Cairo. */
+const MAIL_SCHRIFT = 'Cairo,Arial,Helvetica,sans-serif';
 const MAIL_SCHRIFT_CODE = "'Courier New',monospace";
-const MAIL_RADIUS = ['knopf' => '999px', 'rahmen' => '8px', 'kasten' => '6px', 'schild' => '3px'];
 
 /** Farbe als „#RRGGBB“. Unbekannter Name: Fehler, damit ein Tippfehler auffällt. */
 function farbe(string $name): string

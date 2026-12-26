@@ -154,7 +154,7 @@ if (is_array($link)): ?>
             <td<?= $eigen ? '' : ' data-label="Aktionen"' ?>><div class="aktionen-zelle">
             <?php if (!$eigen): $kid = (int)$k['id']; $erlaubt = va_erlaubte_ids($k); ?>
                 <?php /* Ein Knopf je Zeile (AP-13, Entwurf 9): Menü, jede Aktion als Dialog */ ?>
-                <details class="zeilen-menue"><?= knopf('Bearbeiten ', 'zweit klein', ['html' => 'Bearbeiten ' . icon('caret-down', 14), 'tag' => 'summary']) ?>
+                <details class="zeilen-menue"><?= knopf('Bearbeiten ', 'zweit klein', ['html' => 'Bearbeiten ' . icon('keyboard_arrow_down', 14), 'tag' => 'summary']) ?>
                     <div class="menue-karte zeilen-liste" role="menu">
                         <?php if ($k['rolle'] === 'admin'): ?><button type="button" hidden class="menue-punkt" role="menuitem" id="m-va-<?= $kid ?>">Veranstaltungen …</button><?php endif; ?>
                         <button type="button" hidden class="menue-punkt" role="menuitem" id="m-rolle-<?= $kid ?>">Rolle ändern …</button>

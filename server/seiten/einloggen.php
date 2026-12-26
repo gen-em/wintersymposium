@@ -132,24 +132,36 @@ if ($halb !== null && !$zs['eingerichtet'] && !$mailWahl) {
 
 $skripte[] = 'passkey.js'; // Passkeys (E-55)
 seite_kopf('Einloggen', ['nav' => false, 'skripte' => $skripte]);
-echo seiten_kopfzeile('Einloggen', 'Konto') . '<div class="innen schmal">';
+echo seiten_kopfzeile('Einloggen') . '<div class="innen' . ($halb !== null ? ' schmal' : '') . '">';
 echo meldung_html(flash_holen()) . fehler_html($fehler);
 
 if ($halb === null): ?>
-<form method="post" action="/einloggen" class="formular">
+<div class="team-raster">
+<div>
+<form method="post" action="/einloggen" class="formular" data-login-form>
     <?= csrf_feld() ?>
     <input type="hidden" name="aktion" value="passwort">
     <?= feld('email', 'E-Mail-Adresse', ['typ' => 'email', 'pflicht' => true, 'wert' => $email, 'ohne_rahmen' => true, 'attr' => ['maxlength' => 254, 'autocomplete' => 'username webauthn']]) ?>
     <?= feld('passwort', 'Passwort', ['typ' => 'passwort', 'pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['autocomplete' => 'current-password']]) ?>
     <?= knopf('Weiter') ?>
 </form>
-<div class="pk-login" data-passkey-login<?= pk_ursprung() !== null ? ' data-passkey-direkt' : '' ?> hidden>
-    <p class="trenner-text"><span>oder</span></p>
-    <?= knopf('Mit Passkey einloggen', 'zweit', ['html' => icon('key', 18) . 'Mit Passkey einloggen', 'klasse' => 'pk-knopf', 'typ' => 'button', 'attr' => ['data-passkey-los' => true]]) ?>
-    <p class="meta klein">Ohne Passwort, mit Fingerabdruck, Gesicht oder Geräte-PIN – wenn du unter „Mein Konto“ einen Passkey angelegt hast.</p>
-    <p class="feldfehler" data-passkey-meldung role="alert" hidden></p>
+<p><a href="/konto/passwort-vergessen">Passwort vergessen?</a></p>
 </div>
-<p class="meta klein"><a href="/konto/passwort-vergessen">Passwort vergessen?</a> · Noch kein Konto? <a href="/konto/neu">Konto anlegen</a></p>
+<div class="spalte">
+<?= kasten_auf('', ['klasse' => 'pk-login', 'attr' => ['data-passkey-login' => true, 'data-passkey-direkt' => pk_ursprung() !== null, 'hidden' => true]]) ?>
+    <?= kasten_titel('Ohne Passwort') ?>
+    <p>Mit Fingerabdruck, Gesicht oder Geräte-PIN, wenn du unter „Mein Konto“ einen Passkey angelegt hast.</p>
+    <?= knopf('Mit Passkey einloggen', 'zweit', ['html' => icon('key', 18) . 'Mit Passkey einloggen', 'klasse' => 'pk-knopf', 'typ' => 'button', 'attr' => ['data-passkey-los' => true]]) ?>
+    <p class="feldfehler" data-passkey-meldung role="alert" hidden></p>
+    <p class="trenner-text" hidden><span>oder</span></p>
+<?= kasten_zu() ?>
+<?= kasten_auf() ?>
+    <?= kasten_titel('Noch kein Konto?') ?>
+    <p>Zum Ansehen und Ändern deiner Anmeldung reicht auch ein Link per Mail.</p>
+    <div class="aktionen"><?= knopf_link('/konto/neu', 'Konto anlegen', 'zweit') ?> <?= knopf_link('/deine-anmeldung', 'Link schicken', 'zweit') ?></div>
+<?= kasten_zu() ?>
+</div>
+</div>
 <?php elseif ($mailWahl): ?>
 <form method="post" action="/einloggen" class="formular">
     <?= csrf_feld() ?>

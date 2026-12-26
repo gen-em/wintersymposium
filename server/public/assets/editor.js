@@ -22,18 +22,19 @@
  */
 (function () {
     "use strict";
+    // Name je Befehl (Tooltip und für Screenreader); das Symbol setzt site.css über data-befehl
     var KNOPF = {
-        fett: ['<b>B</b>', "Fett (Strg+B)"],
-        kursiv: ['<i>I</i>', "Kursiv (Strg+I)"],
-        titel: ["H", "Zwischenüberschrift"],
-        liste: ["• Liste", "Aufzählung"],
-        nliste: ["1. Liste", "Nummerierte Liste"],
-        link: ["Link", "Link einfügen"],
-        bild: ["Bild", "Bild hochladen und einfügen"],
-        knopf: ["Knopf", "Knopf (Link als Schaltfläche) einfügen"],
-        html: ["&lt;/&gt; HTML", "HTML-Quelltext bearbeiten"],
-        betonen: ["Betonen", "Markiertes Wort in der Akzentfarbe (Strg+I)"],
-        trennstelle: ["Trennstelle", "Trennstelle an der Schreibmarke setzen oder entfernen"]
+        fett: "Fett (Strg+B)",
+        kursiv: "Kursiv (Strg+I)",
+        titel: "Zwischenüberschrift",
+        liste: "Aufzählung",
+        nliste: "Nummerierte Liste",
+        link: "Link einfügen",
+        bild: "Bild hochladen und einfügen",
+        knopf: "Knopf (Link als Schaltfläche) einfügen",
+        html: "HTML-Quelltext bearbeiten",
+        betonen: "Markiertes Wort betonen (Strg+I)",
+        trennstelle: "Trennstelle an der Schreibmarke setzen oder entfernen"
     };
     var STANDARD = { block: "fett kursiv titel liste nliste link", inline: "fett kursiv link", titel: "betonen trennstelle" };
     var TRENN = "<span class=\"trennstelle\" contenteditable=\"false\" title=\"Trennstelle\"></span>"; // beim Laden
@@ -64,14 +65,13 @@
         leiste.setAttribute("aria-label", "Formatierung" + (label ? ": " + label.textContent.trim() : ""));
         var html = "";
         werkzeug.forEach(function (w) {
-            if (w === "|") { html += '<span class="trenn"></span>'; return; }
+            if (w === "|") { return; }
             if (!KNOPF[w] || (w === "bild" && !bildUrl)) { return; }
             var toggle = ["fett", "kursiv", "titel", "liste", "nliste", "html", "betonen", "trennstelle"].indexOf(w) !== -1;
-            html += '<button type="button" data-befehl="' + w + '" title="' + KNOPF[w][1] + '"' + (toggle ? ' aria-pressed="false"' : "") + ">" + KNOPF[w][0] + "</button>";
+            html += '<button type="button" data-befehl="' + w + '" title="' + KNOPF[w] + '" aria-label="' + KNOPF[w] + '"' + (toggle ? ' aria-pressed="false"' : "") + "></button>";
         });
         var phs = Object.keys(platzhalter);
         if (phs.length) {
-            html += '<span class="trenn"></span>';
             phs.forEach(function (p) { html += '<button type="button" data-platzhalter="' + esc(p) + '" title="Platzhalter: ' + esc(platzhalter[p]) + '">' + esc(p) + "</button>"; });
         }
         leiste.innerHTML = html;

@@ -14,7 +14,16 @@ function test_vorschau(): void
     pruefe(str_starts_with($v['titel'], va('veranstaltung_name')) && str_contains($v['titel'], $jahr) && str_ends_with($v['titel'], ' – Allgäu Akut'), 'Startseite: Titel „<Name> <Jahr> – Allgäu Akut“');
     pruefe(str_contains($v['beschreibung'], tag_text(va('veranstaltung_datum'))) && str_contains($v['beschreibung'], 'Fortbildung Notfallmedizin'), 'Beschreibung mit Datum und Unterzeile');
     pruefe($v['url'] === url('/') && $v['kanonisch'], 'Startseite: kanonische Adresse /');
-    pruefe($v['bild'] === url(MARKE_BILD_VORSCHAU), 'ohne Icon: Standard-Vorschaubild');
+    // Ohne Icon ein gezeichnetes Bild je Veranstaltung (E-102): neuer Titel, neuer Name, altes Bild weg
+    $karte = basename($v['bild']);
+    $mass = getimagesize(foto_ordner() . '/' . $karte);
+    pruefe(preg_match('/^karte-' . va_id() . '-[0-9a-f]{16}\.jpg$/', $karte) === 1 && $v['bild'] === url('/bild/' . $karte) && $mass[0] === VORSCHAU_BREITE && $mass[1] === VORSCHAU_HOEHE && filesize(foto_ordner() . '/' . $karte) < 300_000, 'ohne Icon: gezeichnetes Vorschaubild 1200 × 630, unter 300 KB');
+    pruefe(str_contains(vorschau_kopf_html($v), 'content="image/jpeg"'), 'og:image:type passt zum Bild');
+    $titelAlt = inhalt('start_titel');
+    inhalt_setzen('start_titel', 'Ganz anderer Titel');
+    $neu = vorschau_karte_datei();
+    pruefe($neu !== null && $neu !== $karte && !is_file(foto_ordner() . '/' . $karte) && is_file(foto_ordner() . '/' . $neu), 'neuer Titel: neues Bild, das alte fällt weg');
+    inhalt_setzen('start_titel', $titelAlt);
     va_speichern(['veranstaltung_ort' => 'Kempten, Hörsaal 1', 'veranstaltung_auflage' => '4. Auflage'], $f['betreiber']);
     va_zwischenspeicher_leeren();
     $v = vorschau_angaben('veranstaltung', ['titel' => 'Start', 'start' => true]);
@@ -170,7 +179,7 @@ function test_vorschau(): void
     pruefe($groesse('icon')[0] === 512 && $groesse('touch')[0] === 180 && $groesse('vorschau')[0] === 1200 && $groesse('vorschau')[1] === 630, 'drei Dateien: 512, 180, 1200 × 630');
     pruefe(vorschau_bild_url(true) === url('/bild/' . $name . '-vorschau.png') && vorschau_bild_url(false) === url(MARKE_BILD_VORSCHAU), 'Vorschaubild der Veranstaltung nur bei Seiten der Veranstaltung');
     $farbe = imagecolorat(imagecreatefrompng($ordner . '/' . va_icon_datei('vorschau')), 5, 5);
-    pruefe((($farbe >> 16) & 0xFF) === 0x00 && (($farbe >> 8) & 0xFF) === 0x1E && ($farbe & 0xFF) === 0x3A, 'Vorschaubild: Rand in Nachtblau');
+    pruefe((($farbe >> 16) & 0xFF) === farbe_rgb(VA_ICON_GRUND)[0] && (($farbe >> 8) & 0xFF) === farbe_rgb(VA_ICON_GRUND)[1] && ($farbe & 0xFF) === farbe_rgb(VA_ICON_GRUND)[2], 'Vorschaubild mit Icon: Rand in hellem Orange');
     // Sicherung nimmt die Icons mit (sonst fehlten sie nach dem Wiederherstellen)
     $sich = sicherung_anlegen('Test Icon');
     foreach (VA_ICON_ARTEN as $endung) {

@@ -30,7 +30,11 @@ function test_kontoregeln_ecke(GdImage $g, string $farbe): string
     return '–';
 }
 
-/** Wörter eines PDF mit Lage in mm: [['wort', 'x1', 'y1', 'x2', 'y2'], …]. */
+/**
+ * Wörter eines PDF mit Lage in mm: [['wort', 'x1', 'y1', 'x2', 'y2'], …]. pdftotext nennt die
+ * ganze Zeilenhöhe der Schrift, bei Cairo das 1,9-Fache der Schriftgröße; gemessen wird die
+ * Höhe der Buchstaben in der Mitte davon (E-102).
+ */
 function test_kontoregeln_woerter(string $pdf): array
 {
     $f = tempnam(sys_get_temp_dir(), 'wsp');
@@ -38,7 +42,7 @@ function test_kontoregeln_woerter(string $pdf): array
     preg_match_all('~<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>~', (string)shell_exec('pdftotext -bbox ' . escapeshellarg($f) . ' - 2>/dev/null'), $m, PREG_SET_ORDER);
     @unlink($f);
     $mm = fn(string $pt): float => (float)$pt * 25.4 / 72;
-    return array_map(fn($w) => ['wort' => html_entity_decode($w[5]), 'x1' => $mm($w[1]), 'y1' => $mm($w[2]), 'x2' => $mm($w[3]), 'y2' => $mm($w[4])], $m);
+    return array_map(fn($w) => ['wort' => html_entity_decode($w[5]), 'x1' => $mm($w[1]), 'y1' => $mm($w[2]) * 0.7 + $mm($w[4]) * 0.3, 'x2' => $mm($w[3]), 'y2' => $mm($w[2]) * 0.3 + $mm($w[4]) * 0.7], $m);
 }
 
 function test_kontoregeln(): void
@@ -215,24 +219,24 @@ function test_kontoregeln(): void
     foreach ([['Dr. Lea Beispiel', array_slice($vortraege, 0, 4), array_slice($ws, 0, 1)], [$name, $vortraege, $ws], [$name, array_merge($vortraege, $vortraege), $ws], [str_repeat('Alexandra-Maria ', 5) . 'Hohenlohe-Waldenburg-Schillingsfürst zu Oettingen', $vortraege, []], [str_repeat('Donaudampfschiff', 5) . ' Test', [], []]] as $nr => [$n, $v, $w]) {
         $pdf = zertifikat_pdf(['name' => $n, 'efn' => '802760012345673', 'nr' => zertifikat_nr(1), 'plenum' => $v === [] ? null : ['zeit' => '14:00–21:30', 'art' => 'Vorträge', 'titel' => $v], 'workshops' => $w]);
         $wo = test_kontoregeln_woerter($pdf);
-        // Der Stempel ist gedreht, seine Wörter zerfallen in Stücke; Mitte aus allen Stücken um „TEILNA…“, Radius 17,1 mm
-        $kopf = array_values(array_filter($wo, fn($x) => str_starts_with($x['wort'], 'TEILNA') && $x['y1'] > 190))[0];
-        $stueck = fn(array $x): bool => str_contains('TEILNAHME BESTÄTIGT ' . datum_text(va('veranstaltung_datum')), $x['wort']) && hypot($x['x1'] - $kopf['x1'], $x['y1'] - $kopf['y1']) < 25;
+        // Der Stempel ist gedreht, seine Wörter zerfallen in Stücke; Mitte aus allen Stücken um „Teilna…“, Radius 16,7 mm
+        $kopf = array_values(array_filter($wo, fn($x) => str_starts_with($x['wort'], 'Teilna') && $x['y1'] > 120 && $x['y1'] < 268))[0];
+        $stueck = fn(array $x): bool => str_contains('Teilnahme bestätigt ' . datum_text(va('veranstaltung_datum')), $x['wort']) && hypot($x['x1'] - $kopf['x1'], $x['y1'] - $kopf['y1']) < 25;
         $st = array_filter($wo, $stueck);
         [$mx, $my] = [(min(array_column($st, 'x1')) + max(array_column($st, 'x2'))) / 2, (min(array_column($st, 'y1')) + max(array_column($st, 'y2'))) / 2];
         $rest = array_filter($wo, fn($x) => !$stueck($x));
-        $drauf = array_filter($rest, fn($x) => hypot(max($x['x1'], min($mx, $x['x2'])) - $mx, max($x['y1'], min($my, $x['y2'])) - $my) < 17.0);
-        $text = implode(' ', array_column($wo, 'wort'));
-        $ganz = array_filter(preg_split('/[\s-]+/u', mb_strtoupper($n)) ?: [], fn($t) => !str_contains($text, $t)) === [];
-        $unterschrift = $mx + 17.1 > 124.4 && $my + 17.1 > 238.2; // Bild der Unterschrift: ab x 124,4, y 238,2 bis 254,2
+        $drauf = array_filter($rest, fn($x) => hypot(max($x['x1'], min($mx, $x['x2'])) - $mx, max($x['y1'], min($my, $x['y2'])) - $my) < 16.7);
+        $text = implode('', array_column($wo, 'wort')); // gedrehte Wörter zerfallen in Stücke
+        $ganz = array_filter(preg_split('/[\s-]+/u', $n) ?: [], fn($t) => !str_contains($text, $t)) === [];
+        $unterschrift = $mx + 16.7 > 121.5 && $my + 16.7 > 237.2; // Bild der Unterschrift: ab x 121,5, y 237,2 bis 251,2
         if (!$ganz || $drauf !== [] || $unterschrift || max(array_column($wo, 'x2')) > 210 - 16 || max(array_column($wo, 'y2')) > 297) {
             echo json_encode([$nr, $ganz, round($mx), round($my), $unterschrift, array_column($drauf, 'wort'), round(max(array_column($wo, 'x2')))], JSON_UNESCAPED_UNICODE), "\n";
             $falsch[] = $nr;
         }
     }
-    pruefe($falsch === [], 'Name vollständig und im Rand, Programm über dem Stempel, Stempel nicht auf der Unterschrift' . ($falsch === [] ? '' : ' – falsch: Fall ' . implode(', ', $falsch)));
+    pruefe($falsch === [], 'Name vollständig und im Rand, Programm neben oder über dem Stempel, Stempel nicht auf der Unterschrift' . ($falsch === [] ? '' : ' – falsch: Fall ' . implode(', ', $falsch)));
     $p = export_pdf_neu(false, 'x', '');
-    pruefe(zertifikat_name_zeilen($p, 'Dr. Lea Beispiel', 159.0) === [33, ['DR. LEA BEISPIEL']], 'üblicher Name: eine Zeile in voller Größe wie bisher');
+    pruefe(zertifikat_name_zeilen($p, 'Dr. Lea Beispiel', 159.0) === [34, ['Dr. Lea Beispiel']], 'üblicher Name: eine Zeile in voller Größe');
     [$gr, $zl] = zertifikat_name_zeilen($p, $name, 159.0);
     pruefe(count($zl) === 2 && $gr >= 22, 'langer Name: zwei Zeilen, gut lesbar (' . $gr . ' pt)');
 }

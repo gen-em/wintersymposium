@@ -1036,7 +1036,7 @@ function dozent_auftritte(): array
 function programm_kuerzel_html(array $p): string
 {
     if ($p['typ'] === 'station') {
-        return '<span class="format station">OFFEN</span>';
+        return '<span class="format station">Offen</span>';
     }
     if ($p['kuerzel'] === '') {
         return '';

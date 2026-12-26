@@ -148,6 +148,7 @@ pruefe(editor_text('<p>a <b>b</b></p><ul><li>c</li></ul>') === "a b\nc", 'Klarte
 $abs = editor_abschnitte('<h2>Für wen</h2><p>Alle.</p><h2>Wie</h2><p>So.</p>');
 pruefe(count($abs) === 2 && $abs[1]['titel'] === 'Wie' && $abs[1]['text'] === '<p>So.</p>', 'Abschnitte für Infokästen');
 pruefe(tag_text('2027-01-20') === 'Mi 20.01.2027', 'Wochentag zum Datum');
+pruefe(tag_lang('2027-01-20') === 'Mittwoch' && tag_lang('2027-01-24') === 'Sonntag' && tag_lang('') === '', 'Wochentag ausgeschrieben');
 
 abschnitt('Installer-Eingaben');
 $gut = ['name' => 'Test', 'email' => 'a@b.de', 'passwort' => str_repeat('x', 12), 'passwort2' => str_repeat('x', 12), 'weitere_hosts' => "www.beispiel.de\n"];

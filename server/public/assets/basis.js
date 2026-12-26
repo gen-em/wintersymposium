@@ -119,7 +119,7 @@
         dlg.setAttribute("aria-labelledby", "dlg-t-" + nr);
         var karte = document.createElement("div");
         karte.className = "dlg-karte";
-        karte.innerHTML = "<div class=\"dlg-griff\" aria-hidden=\"true\"></div><h2 class=\"dlg-titel\" id=\"dlg-t-" + nr + "\"></h2><div class=\"dlg-inhalt\"></div><div class=\"dlg-knoepfe\"></div>";
+        karte.innerHTML = "<h2 class=\"dlg-titel\" id=\"dlg-t-" + nr + "\"></h2><div class=\"dlg-inhalt\"></div><div class=\"dlg-knoepfe\"></div>";
         karte.querySelector(".dlg-titel").textContent = opt.titel || "";
         var inhalt = karte.querySelector(".dlg-inhalt");
         [].concat(opt.inhalt || []).forEach(function (n) {
@@ -237,7 +237,7 @@
     });
 
     /* ---- Stehende Kopfleiste (bisher kopf.js; AP-12, E-60) ---------------------
-     * Desktop: Die Leiste bleibt oben (CSS sticky), mit Schatten beim Scrollen; ihre
+     * Desktop: Die Zeile mit Name und Navigation bleibt oben (CSS sticky), beim Scrollen mit Linie; ihre
      * Höhe ändert sich nie. Handy: Beim Scrollen nach unten verschwindet sie, rechts
      * oben bleibt ein kleiner „Menü“-Knopf; beim Scrollen nach oben kommt sie zurück. */
     (function () {
