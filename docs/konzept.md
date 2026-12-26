@@ -791,7 +791,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {nr: 30a, titel: "Newsletter-Formular", frist: sofort, stand: "erledigt 2026-12-25, auf Produktion"}
     - {nr: 30b, titel: "Anmeldung und Konten", frist: 2027-01-04, stand: "erledigt 2026-12-25, auf Produktion"}
     - {nr: 30c, titel: "Veranstaltungstag und Bescheinigungen", frist: 2027-01-15, stand: "erledigt 2026-12-26, auf Produktion"}
-    - {nr: 30d, titel: "Vorbereitung auf das neue Design ohne sichtbare Änderung: Farben nach Aufgabe, Tokens für Formen, Mail-Stile zentral, fehlende Bausteine, schnellere Tests", frist: "vor AP-29", stand: "umgesetzt 2026-12-26; Staging und Produktion offen"}
+    - {nr: 30d, titel: "Vorbereitung auf das neue Design ohne sichtbare Änderung: Farben nach Aufgabe, Tokens für Formen, Mail-Stile zentral, fehlende Bausteine, schnellere Tests", frist: "vor AP-29", stand: "umgesetzt 2026-12-26, auf Staging geprüft; Produktion offen"}
     - {nr: 30e, titel: "Restliche Fehler; dazu verworfene Formular-Absendungen zählen und unter Status zeigen", frist: "nach dem Symposium", stand: offen}
     - {nr: 30f, titel: "Code verschlanken: weniger Datenbankabfragen, alte Reste, doppelte Bausteine", frist: "nach dem Symposium", stand: offen}
   abnahmekriterien:
