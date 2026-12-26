@@ -242,14 +242,14 @@ function feld_va_rechte(string $id, ?array $werte, ?string $fehler = null, array
 /* ---- Knopf und Kasten (AP-27) --------------------------------------------- */
 
 /** Arten eines Knopfs: '' = Haupt-Knopf (Akzent gefüllt), sonst Ring, Grün (Anmelden) oder Rot (folgenreich). */
-const KNOPF_ARTEN = ['zweit', 'gruen', 'gefahr'];
+const KNOPF_ARTEN = ['zweit', 'haupt', 'gefahr'];
 /** Aktionen, die wie ein Link aussehen (für aktion_knopf und bestaetigung_html). */
 const KNOPF_ALS_LINK = ['klein-link', 'link-knopf'];
 /** Arten eines Kastens; '' = Standardfläche. */
 const KASTEN_ARTEN = ['akzent' => 'akzent-kasten', 'gefahr' => 'gefahr-kasten'];
 
 /**
- * Klassen eines Knopfs aus seiner Art: '', 'zweit', 'gruen', 'gefahr', dazu
+ * Klassen eines Knopfs aus seiner Art: '', 'zweit', 'haupt', 'gefahr', dazu
  * 'klein' (z. B. 'zweit klein').
  */
 function knopf_klasse(string $art, string $klasse = ''): string
@@ -280,7 +280,7 @@ function knopf(string $text, string $art = '', array $opt = []): string
         . ($opt['html'] ?? e($text)) . '</' . $tag . '>';
 }
 
-/** Link, der wie ein Knopf aussieht: knopf_link('/anmelden', 'Zur Anmeldung', 'gruen'). $opt: html, klasse, attr. */
+/** Link, der wie ein Knopf aussieht: knopf_link('/anmelden', 'Zur Anmeldung', 'haupt'). $opt: html, klasse, attr. */
 function knopf_link(string $ziel, string $text, string $art = '', array $opt = []): string
 {
     return '<a' . attr_html(['class' => knopf_klasse($art, (string)($opt['klasse'] ?? '')), 'href' => $ziel] + ($opt['attr'] ?? [])) . '>'
@@ -304,6 +304,13 @@ function kasten_auf(string $art = '', array $opt = []): string
 function kasten_zu(string $tag = 'div'): string
 {
     return '</' . $tag . '>';
+}
+
+/** Überschrift im Kasten. $opt: stufe (2, Standard, oder 3), id. */
+function kasten_titel(string $text, array $opt = []): string
+{
+    $h = 'h' . (int)($opt['stufe'] ?? 2);
+    return '<' . $h . attr_html(['class' => 'zwischen kasten-titel', 'id' => $opt['id'] ?? null]) . '>' . e($text) . '</' . $h . '>';
 }
 
 /* ---- Tabelle (AP-27) ------------------------------------------------------- */
@@ -377,7 +384,7 @@ function aktion_knopf(string $ziel, string $aktion, array $felder, string $text,
  *
  * $opt:
  *   ziel        Formularziel (Standard: aktueller Pfad)
- *   art         rot (Standard) | gruen | lila – Farbe des Dialogs
+ *   art         gefahr (Standard) | bestaetigen | info – Aufgabe des Dialogs
  *   titel       Überschrift im Dialog (Standard in basis.js: Auslöser mit „?“)
  *   ausloeser   id eines anderen Knopfs, der den Dialog öffnet
  *   knopfklasse Art des Auslösers wie bei aktion_knopf() (Standard: 'zweit klein')
@@ -391,14 +398,14 @@ function aktion_knopf(string $ziel, string $aktion, array $felder, string $text,
  */
 function bestaetigung_html(string $knopf, string $frage, string $jaText, array $felder = [], array $opt = []): string
 {
-    $art = (string)($opt['art'] ?? 'rot');
+    $art = (string)($opt['art'] ?? 'gefahr');
     $frageHtml = isset($opt['frage_html']) ? (string)$opt['frage_html'] : ($frage !== '' ? e($frage) : '');
     $frageHtml = $frageHtml !== '' ? '<p>' . $frageHtml . '</p>' : '';
     $inhalt = (string)($opt['inhalt_html'] ?? '');
     $mitte = !empty($opt['vor_frage']) ? $inhalt . $frageHtml : $frageHtml . $inhalt;
-    $jaKlasse = (string)($opt['ja_klasse'] ?? ($art === 'rot' ? 'gefahr' : ''));
+    $jaKlasse = (string)($opt['ja_klasse'] ?? ($art === 'gefahr' ? 'gefahr' : ''));
     $h = '<details class="' . e(trim('bestaetigen ' . ($opt['klasse'] ?? ''))) . '"'
-        . ($art !== 'rot' ? ' data-art="' . e($art) . '"' : '')
+        . ($art !== 'gefahr' ? ' data-art="' . e($art) . '"' : '')
         . (isset($opt['ausloeser']) ? ' data-ausloeser="' . e($opt['ausloeser']) . '"' : '')
         . (isset($opt['titel']) ? ' data-titel="' . e($opt['titel']) . '"' : '')
         . (!empty($opt['offen']) ? ' open' : '') . '>'
@@ -420,6 +427,20 @@ function kachel(string $label, string|int $zahl, string $meta = '', ?array $link
     return '<div class="kachel"><div class="lbl">' . e($label) . '</div><div class="zahl">' . e($zahl) . '</div>'
         . ($meta !== '' ? '<p class="meta klein">' . e($meta) . '</p>' : '')
         . ($link !== null ? '<p><a href="' . e($link[0]) . '">' . e($link[1]) . '</a></p>' : '') . $zusatzHtml . '</div>';
+}
+
+/**
+ * Waagrechter Balken als SVG, $teil von $ganz (höchstens voll); die Zahl steht
+ * als Text daneben. Breite als SVG-Attribut, weil die CSP kein style="…" erlaubt.
+ * $opt: klasse, titel (Text beim Zeigen), ohne_grund (true = nur der Wert).
+ */
+function balken_html(float $teil, float $ganz, array $opt = []): string
+{
+    $rechteck = fn(float $breite, string $klasse) => '<rect x="0" y="1" width="' . $breite . '" height="8" rx="1" class="' . $klasse . '"/>';
+    return '<svg class="' . e(trim('balken-svg ' . ($opt['klasse'] ?? ''))) . '" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">'
+        . (isset($opt['titel']) ? '<title>' . e($opt['titel']) . '</title>' : '')
+        . (empty($opt['ohne_grund']) ? $rechteck(100, 'balken-grund') : '')
+        . $rechteck($ganz > 0 ? min(100, round(100 * $teil / $ganz, 2)) : 0, 'balken-wert') . '</svg>';
 }
 
 /** Ton der Chips je Status (V-23). */

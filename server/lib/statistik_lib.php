@@ -84,10 +84,8 @@ function stat_balken(array $daten, string $titel): string
     $max = max(1, max($daten ?: [0]));
     $h = '<div class="balken-liste" role="list" aria-label="' . e($titel) . '">';
     foreach ($daten as $label => $wert) {
-        $breite = round(100 * $wert / $max, 2);
         $h .= '<div class="balken-zeile" role="listitem"><span class="balken-label">' . e((string)$label) . '</span>'
-            . '<svg class="balken-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><title>' . e($label . ': ' . $wert) . '</title>'
-            . '<rect x="0" y="1" width="' . $breite . '" height="8" rx="1" class="balken-wert"/></svg>'
+            . balken_html($wert, $max, ['titel' => $label . ': ' . $wert, 'ohne_grund' => true])
             . '<span class="balken-zahl mono">' . (int)$wert . '</span></div>';
     }
     return $h . '</div>';

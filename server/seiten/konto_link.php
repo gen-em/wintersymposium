@@ -36,5 +36,5 @@ if (!$gueltig) {
 [$titel, $text, $knopf] = ['bestaetigen' => ['Adresse bestätigen', 'Ein Klick, dann legst du dein Passwort fest.', 'Bestätigen'],
     'passwort' => ['Neues Passwort', 'Weiter zum neuen Passwort. Der Link gilt nur einmal.', 'Weiter'],
     'email' => ['Neue Adresse bestätigen', 'Bestätige, dass dein Konto künftig diese Adresse nutzt.', 'Adresse bestätigen']][$f['link']['zweck']];
-echo seiten_kopfzeile($titel, 'Konto', $text, true) . aktion_knopf('/konto/link', 'einloesen', ['t' => $token], $knopf, 'gruen') . '</div>';
+echo seiten_kopfzeile($titel, 'Konto', $text, true) . aktion_knopf('/konto/link', 'einloesen', ['t' => $token], $knopf, 'haupt') . '</div>';
 seite_fuss();

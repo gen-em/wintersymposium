@@ -138,11 +138,11 @@ $zusammenfassung = function (string $g): string {
 $kachel = function (string $g) use ($formular, $zusammenfassung, $nurLesen, $istOffen, $eingabe): string {
     [$titel, $hilfe] = VA_GRUPPEN[$g];
     if ($nurLesen) {
-        return kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel', 'attr' => ['id' => $g]]) . '<h2 class="zwischen klein-titel">' . e($titel) . '</h2>' . $zusammenfassung($g) . kasten_zu('section');
+        return kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel', 'attr' => ['id' => $g]]) . kasten_titel($titel) . $zusammenfassung($g) . kasten_zu('section');
     }
     // Eine Kachel zur Zeit (name); nach einem Fehler dürfen mehrere offen sein
     return kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel', 'attr' => ['id' => $g]]) . '<details class="einst-auf"' . ($eingabe === null ? ' name="einstellungen"' : '') . ($istOffen($g) ? ' open' : '') . '>'
-        . '<summary class="einst-kopf"><h2 class="zwischen klein-titel">' . e($titel) . '</h2>' . knopf('Bearbeiten', 'zweit klein', ['tag' => 'span', 'klasse' => 'einst-zu', 'attr' => ['aria-hidden' => 'true']]) . '<span class="meta klein einst-offen">wird bearbeitet</span></summary>'
+        . '<summary class="einst-kopf">' . kasten_titel($titel) . knopf('Bearbeiten', 'zweit klein', ['tag' => 'span', 'klasse' => 'einst-zu', 'attr' => ['aria-hidden' => 'true']]) . '<span class="meta klein einst-offen">wird bearbeitet</span></summary>'
         . $formular($g, $hilfe) . '</details>' . $zusammenfassung($g) . kasten_zu('section');
 };
 
@@ -156,7 +156,7 @@ team_seite_kopf($konto, 'Einstellungen', '/team/einstellungen');
     <?= $kachel('veranstaltung') ?>
     <?= $kachel('bausteine') ?>
     <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel', 'attr' => ['id' => 'icon']]) ?>
-        <h2 class="zwischen klein-titel">Icon</h2>
+        <?= kasten_titel('Icon') ?>
         <?php if (($icon = va_icon_datei('icon')) !== null): ?>
         <p><img class="einst-icon" src="/bild/<?= e($icon) ?>" alt="Icon der Veranstaltung" width="96" height="96"></p>
         <?php if (!$nurLesen): ?><?= aktion_knopf('/team/einstellungen#icon', 'icon_weg', [], 'Icon entfernen', 'klein-link') ?><?php endif; ?>
@@ -166,13 +166,13 @@ team_seite_kopf($konto, 'Einstellungen', '/team/einstellungen');
         <?php if (!$nurLesen): ?>
         <form class="formular" method="post" action="/team/einstellungen#icon" enctype="multipart/form-data"><?= csrf_feld() . versteckt_html(['aktion' => 'icon']) ?>
             <?= feld('icon', $icon !== null ? 'Neues Icon' : 'Icon hochladen', ['typ' => 'file', 'pflicht' => true, 'attr' => ['accept' => 'image/png'],
-                'hilfe' => 'PNG, quadratisch, mindestens ' . VA_ICON_MIN . ' × ' . VA_ICON_MIN . ' px (gern mit durchsichtigem Hintergrund). Ersetzt auf den Seiten dieser Veranstaltung das Logo links oben, ist ihr Symbol im Browser-Tab und auf dem Handy und steht mittig auf Nachtblau in der Vorschau geteilter Links.']) ?>
+                'hilfe' => 'PNG, quadratisch, mindestens ' . VA_ICON_MIN . ' × ' . VA_ICON_MIN . ' px (gern mit durchsichtigem Hintergrund). Ersetzt auf den Seiten dieser Veranstaltung das Logo links oben, ist ihr Symbol im Browser-Tab und auf dem Handy und steht mittig auf der Grundfarbe in der Vorschau geteilter Links.']) ?>
             <div class="aktionen"><?= knopf('Hochladen') ?></div>
         </form>
         <?php endif; ?>
     <?= kasten_zu('section') ?>
     <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel einst-start', 'attr' => ['id' => 'startseite']]) ?>
-        <div class="einst-kopf"><h2 class="zwischen klein-titel">Startseite</h2><?= knopf_link('/team/startseite', 'Startseite bearbeiten', 'klein') ?></div>
+        <div class="einst-kopf"><?= kasten_titel('Startseite') ?><?= knopf_link('/team/startseite', 'Startseite bearbeiten', 'klein') ?></div>
         <div class="einst-mini" aria-label="Kopf der Startseite">
             <?php if (($k = start_kicker_text($w['start_kicker'])) !== ''): ?><p class="kicker"><?= e($k) ?></p><?php endif; ?>
             <p class="titel"><?= $startTitel ?></p>

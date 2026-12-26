@@ -63,7 +63,7 @@ foreach (anm_workshops() as $w):
     $festeZeilen .= '<label><input type="radio" name="ws[' . $wid . ']" value=""' . ($keiner ? ' checked' : '') . '><span>Keinen festen Platz</span></label>';
 ?>
 <div class="ws-gruppe">
-    <div class="kopfzeile"><span class="format rot"><?= e($w['kuerzel']) ?></span><strong><?= e($w['titel']) ?></strong><?php if ($w['ort'] !== ''): ?><span class="meta klein"><?= e($w['ort']) ?></span><?php endif; ?></div>
+    <div class="kopfzeile"><?= programm_kuerzel_html(['typ' => 'workshop', 'kuerzel' => $w['kuerzel']]) ?><strong><?= e($w['titel']) ?></strong><?php if ($w['ort'] !== ''): ?><span class="meta klein"><?= e($w['ort']) ?></span><?php endif; ?></div>
     <p class="unterkopf">Fester Platz <span class="meta">– wähle einen</span></p>
     <div class="wahl"><?= $festeZeilen ?></div>
     <?php if ($warteZeilen !== ''): ?>

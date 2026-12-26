@@ -69,12 +69,6 @@ $w = fn(string $k) => wert($eingabe ?? [], $bearbeiten ?? [], $k);
 $listeUrl = fn(array $mehr = []): string => '/team/dozierende' . (($qs = http_build_query(array_filter($mehr + ['q' => $q, 'f' => $filter, 's' => $sort !== 'name' ? $sort : ''], fn($v) => $v !== null && $v !== ''))) !== '' ? '?' . $qs : '');
 $zu = $listeUrl() . ($bearbeiten !== null ? '#doz-' . (int)$bearbeiten['id'] : '');
 $fotoHtml = fn(array $d): string => !empty($d['foto']) ? '<img class="foto" src="/bild/' . e($d['foto']) . '" alt="" width="40" height="40">' : '<span class="foto" aria-hidden="true">' . e(mb_substr($d['name'], 0, 1)) . '</span>';
-$format = function (array $p): string {
-    if ($p['typ'] === 'station') {
-        return '<span class="format offen">OFFEN</span>';
-    }
-    return $p['kuerzel'] !== '' ? '<span class="format' . (PROGRAMM_TYPEN[$p['typ']]['farbe'] === 'rot' ? ' rot' : '') . '">' . e($p['kuerzel']) . '</span>' : '';
-};
 
 team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorschau.js'], 'schublade' => $bearbeiten !== null || $neu]);
 ?>
@@ -94,7 +88,7 @@ team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorsch
     <?php foreach ($liste as $d): $did = (int)$d['id']; $gewaehlt = (int)($bearbeiten['id'] ?? 0) === $did; ?>
         <tr id="doz-<?= $did ?>"<?= $gewaehlt ? ' class="gewaehlt"' : '' ?>>
             <td><a class="doz" href="<?= e($listeUrl(['id' => $did]) . '#doz-' . $did) ?>"<?= $gewaehlt ? ' aria-current="true"' : '' ?>><?= $fotoHtml($d) ?><span><strong><?= e($d['name']) ?></strong><br><span class="meta klein"><?= e($d['funktion'] !== '' ? $d['funktion'] : '–') ?></span></span></a></td>
-            <td><?php if (($auftritte[$did] ?? []) === []): ?><span class="meta klein">noch kein Programmpunkt</span><?php else: ?><span class="doz-punkte"><?php foreach ($auftritte[$did] as $ap): ?><a href="/team/programm?id=<?= (int)$ap['id'] ?>#pg-<?= (int)$ap['id'] ?>" title="<?= e($ap['titel']) ?>"><?= $format($ap) ?: e($ap['titel']) ?> <span class="mono klein"><?= e($ap['beginn'] !== '' ? $ap['beginn'] : '--:--') ?></span></a><?php endforeach; ?></span><?php endif; ?></td>
+            <td><?php if (($auftritte[$did] ?? []) === []): ?><span class="meta klein">noch kein Programmpunkt</span><?php else: ?><span class="doz-punkte"><?php foreach ($auftritte[$did] as $ap): ?><a href="/team/programm?id=<?= (int)$ap['id'] ?>#pg-<?= (int)$ap['id'] ?>" title="<?= e($ap['titel']) ?>"><?= programm_kuerzel_html($ap) ?: e($ap['titel']) ?> <span class="mono klein"><?= e($ap['beginn'] !== '' ? $ap['beginn'] : '--:--') ?></span></a><?php endforeach; ?></span><?php endif; ?></td>
             <td class="pz-tablet"><?= !empty($d['foto']) ? chip('ok', 'Foto') : chip('offen', 'fehlt') ?></td>
             <td class="pz-tablet"><?= trim(editor_text((string)$d['kurzbio'])) !== '' ? chip('ok', 'Kurzbio') : chip('offen', 'fehlt') ?></td>
         </tr>

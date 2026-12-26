@@ -40,6 +40,13 @@
  *   Bericht die geänderten Dateien. Feiner als je Engine geht es nicht: die
  *   Abläufe innerhalb einer Engine bauen aufeinander auf.
  *   Zum Prüfen: WS_TEST_ABBRUCH=firefox bricht Firefox nach der ersten Seite ab.
+ *
+ * Schneller mit einer Datenbank je Engine (E-97):
+ *   WS_TEST_DB_NAMES=ws_test1,ws_test2,ws_test3 node tools/browser/durchlauf.js
+ *   startet je Engine einen eigenen Prozess: Chromium und Firefox gleichzeitig,
+ *   WebKit danach allein – neben anderen Browsern bricht es mit internen
+ *   Fehlern ab. Bericht, Fotos und ergebnis.json wie beim Lauf nacheinander,
+ *   dazu <engine>.log. Ohne WS_TEST_DB_NAMES laufen alle in WS_TEST_DB_NAME.
  */
 'use strict';
 // Eigener Ordner mit allen drei Engines (tools/browser/einrichten.sh); die
@@ -93,6 +100,12 @@ const mailSuchen = async (p, vor, an, muster) => {
   }
   return '';
 };
+// Eine Datenbank je Engine: eigene Prozesse, siehe oben
+const DBS = (process.env.WS_TEST_DB_NAMES || '').split(',').map(x => x.trim()).filter(Boolean);
+const GETEILT = DBS.length >= ENGINES.length && ENGINES.length > 1;
+if (DBS.length && !GETEILT && ENGINES.length > 1) {
+  console.log(`WS_TEST_DB_NAMES nennt ${DBS.length} Datenbanken für ${ENGINES.length} Engines: Lauf nacheinander in WS_TEST_DB_NAME.`);
+}
 const seiteGewaehlt = name => SEITEN.length === 0 || SEITEN.some(x => name.startsWith(x));
 
 fs.mkdirSync(AUS, { recursive: true });
@@ -311,18 +324,42 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
   await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-${name}.png`), fullPage: true });
 }
 
-(async () => {
+/** Eine Engine als eigener Prozess in ihrer Datenbank; übernimmt Ergebnis und Fotos in den gemeinsamen Ordner. */
+async function engineProzess(engine, db, engineInfo) {
+  const ordner = path.join(AUS, 'teil-' + engine);
+  const umgebung = { ...process.env, WS_TEST_DB_NAME: db, WS_ENGINES: engine, WS_STUFE: STUFE2 ? '2' : '3', WS_BREITEN: BREITEN.map(b => b[0]).join(','), WS_SEITEN: SEITEN.join(',') };
+  delete umgebung.WS_TEST_DB_NAMES;
+  delete umgebung.WS_WIEDERHOLEN;
+  const start = Date.now();
+  const log = fs.openSync(path.join(AUS, engine + '.log'), 'w');
+  await new Promise(fertig => spawn(process.execPath, [__filename, ordner], { env: umgebung, stdio: ['ignore', log, log] }).on('close', fertig));
+  const datei = path.join(ordner, 'ergebnis.json');
+  if (!fs.existsSync(datei)) {
+    // Nicht einmal gestartet (Datenbank, Browser): zählt als Abbruch
+    notiere(engine, '-', 'abbruch', 'Lauf der Engine abgebrochen', false, `kein Ergebnis, siehe ${engine}.log`);
+    engineInfo[engine] = { status: 'abgebrochen', ok: 0, fehler: 1, version: '', abbruch: `kein Ergebnis, siehe ${engine}.log`, stand: codeStand(), ordner: AUS, zeit: new Date().toISOString() };
+    return;
+  }
+  const teil = JSON.parse(fs.readFileSync(datei, 'utf8'));
+  engineInfo[engine] = { ...teil.engines[engine], ordner: AUS };
+  ergebnisse.push(...teil.ergebnisse);
+  teil.ergebnisse.filter(x => !x.ok).forEach(x => console.log(`  FEHLER ${engine} ${x.breite} ${x.seite}: ${x.was} ${x.info}`));
+  fs.readdirSync(ordner).filter(d => d.startsWith(engine + '-')).forEach(d => fs.renameSync(path.join(ordner, d), path.join(AUS, d)));
+  fs.rmSync(ordner, { recursive: true });
+  console.log(`== ${engine}: ${engineInfo[engine].status}, ${Math.round((Date.now() - start) / 1000)} s`);
+}
+
+/** Engines nacheinander in einem Prozess und einer Datenbank. */
+async function engines(engineInfo, STAND) {
   // Vorbereitung: Datenbank, Installation, Server
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ws-durchlauf-'));
   const vor = JSON.parse(php([path.join(WURZEL, 'tools/browser/vorbereiten.php'), tmp], ''));
-  const port = 19000 + Math.floor(Math.random() * 900);
+  const port = 19000 + process.pid % 900; // Prozesse je Engine haben verschiedene Nummern
   const basis = `http://127.0.0.1:${port}`;
   const server = spawn('php', ['-d', 'output_buffering=0', '-S', `127.0.0.1:${port}`, '-t', path.join(WURZEL, 'server/public'), path.join(WURZEL, 'server/public/index.php')],
     { env: { ...process.env, WS_CONFIG: vor.config }, stdio: ['ignore', fs.openSync(path.join(tmp, 'server.log'), 'a'), fs.openSync(path.join(tmp, 'server.log'), 'a')] });
   await new Promise(r => setTimeout(r, 700));
 
-  const STAND = codeStand();
-  const engineInfo = {};
   if (ENGINES.length === 0) console.log('Nichts zu wiederholen: im alten Lauf waren alle Engines grün.');
   try {
     // Eine Engine: alle Seiten und Abläufe. merk hält Browser und Seite für den Abbruch fest.
@@ -985,7 +1022,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       await Promise.all([p.waitForNavigation(), p.click('button[value=speichern]')]);
       notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Entwurf gespeichert, Vorschau zeigt Knopf', (await p.textContent('.meldung')).includes('gespeichert') && (await vorschau.locator('body').textContent({ timeout: 5000 }).catch(() => '')).includes('Programm ' + engine));
       await p.click('#rm-senden');
-      notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Senden fragt im Dialog (grün)', await p.isVisible('dialog.dlg-gruen[open] button[value=senden]'));
+      notiere(engine, 'desktop-breit', 'team-mailing-entwurf', 'Senden fragt im Dialog (grün)', await p.isVisible('dialog.dlg-bestaetigen[open] button[value=senden]'));
       await p.waitForTimeout(400);
       await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-dialog-senden.png`) });
       await p.keyboard.press('Escape');
@@ -1030,7 +1067,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       notiere(engine, 'desktop-breit', 'team-person-unbestaetigt', 'Adresse berichtigt: neuer Bestätigungslink an die richtige Adresse', (await p.textContent('.meldung')).includes('neuer Bestätigungslink')
         && (await mailSuchen(p, vor, offenNeu, /\/link\?t=[A-Za-z0-9_-]{43}/)) !== '', await p.textContent('.meldung'));
       await p.click('.detail summary:has-text("Von Hand bestätigen"), .detail button:has-text("Von Hand bestätigen")');
-      notiere(engine, 'desktop-breit', 'team-person-unbestaetigt', 'Von Hand bestätigen fragt im Dialog (grün) mit der Adresse', await p.isVisible('dialog.dlg-gruen[open]') && (await p.textContent('dialog[open]')).includes(offenNeu));
+      notiere(engine, 'desktop-breit', 'team-person-unbestaetigt', 'Von Hand bestätigen fragt im Dialog (grün) mit der Adresse', await p.isVisible('dialog.dlg-bestaetigen[open]') && (await p.textContent('dialog[open]')).includes(offenNeu));
       await p.waitForTimeout(400);
       await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-dialog-bestaetigen.png`) });
       await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, bestätigen")')]);
@@ -1096,7 +1133,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         (await p.locator('.meldung').allTextContents()).join(' | ') + ' ' + p.url());
       await p.setViewportSize({ width: 1440, height: 900 });
       await p.click('.entwurf-banner button:has-text("Verwerfen")');
-      notiere(engine, 'desktop-breit', 'team-programm', 'Verwerfen fragt im einheitlichen Dialog (rot)', await p.isVisible('dialog.dlg-rot[open]'));
+      notiere(engine, 'desktop-breit', 'team-programm', 'Verwerfen fragt im einheitlichen Dialog (rot)', await p.isVisible('dialog.dlg-gefahr[open]'));
       await p.waitForTimeout(400);
       const dlgBox = await p.locator('dialog[open]').boundingBox();
       const fensterH = p.viewportSize().height;
@@ -1141,7 +1178,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         await p.setViewportSize({ width: w, height: h });
         await p.goto(basis + '/team/programm');
         await p.click('.entwurf-banner summary:has-text("Jetzt veröffentlichen"), .entwurf-banner button:has-text("Jetzt veröffentlichen")');
-        const dlg = await p.isVisible('dialog.dlg-gruen[open]') ? await p.textContent('dialog[open]') : '';
+        const dlg = await p.isVisible('dialog.dlg-bestaetigen[open]') ? await p.textContent('dialog[open]') : '';
         notiere(engine, breite, 'team-programm-neue-zeit', 'Dialog: neue und alte Uhrzeit, Überschneidung, Mail vorausgewählt', dlg.includes('Neue Uhrzeiten veröffentlichen?') && /20:10–20:55 statt 20:30–21:15 \(\d+ Personen\)/.test(dlg)
           && dlg.includes('überschneiden sich') && dlg.includes(verlegt.vorname) && await p.isChecked('dialog[open] input[name=mail]'), dlg.slice(0, 300));
         await p.waitForTimeout(400);
@@ -1155,7 +1192,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       // Platz entfernen fragt nach; danach die alte Uhrzeit wieder
       await p.goto(basis + '/team/personen?a=' + verlegt.id);
       await p.click('.detail .liste-def div:has-text("WS 02") :is(summary, button):has-text("Entfernen")');
-      notiere(engine, 'desktop-breit', 'team-person-entfernen', 'Entfernen fragt im Dialog (rot), ohne Mail wählbar', await p.isVisible('dialog.dlg-rot[open]') && (await p.textContent('dialog[open]')).includes('Platz entfernen?') && await p.isVisible('dialog[open] input[name=ohne_mail]'));
+      notiere(engine, 'desktop-breit', 'team-person-entfernen', 'Entfernen fragt im Dialog (rot), ohne Mail wählbar', await p.isVisible('dialog.dlg-gefahr[open]') && (await p.textContent('dialog[open]')).includes('Platz entfernen?') && await p.isVisible('dialog[open] input[name=ohne_mail]'));
       await p.waitForTimeout(400);
       await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-dialog-entfernen.png`) });
       await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, entfernen")')]);
@@ -1266,7 +1303,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       notiere(engine, 'desktop-breit', 'team-status', 'Fehlerprotokoll auf Abruf', await p.isVisible('#zeile-fehlerlog details[open]'));
       await p.click('#zeile-fehlerlog button:has-text("Leeren")');
       await p.waitForTimeout(300);
-      notiere(engine, 'desktop-breit', 'team-status', 'Leeren fragt im Dialog nach', await p.isVisible('dialog.dlg-rot[open]'));
+      notiere(engine, 'desktop-breit', 'team-status', 'Leeren fragt im Dialog nach', await p.isVisible('dialog.dlg-gefahr[open]'));
       await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, leeren")')]);
       notiere(engine, 'desktop-breit', 'team-status', 'Leeren meldet Erfolg', (await p.textContent('body')).includes('Fehlerprotokoll geleert'));
       await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-team-status-geleert.png`), fullPage: true });
@@ -1277,14 +1314,14 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       await p.click('button:has-text("Testdaten laden")');
       await p.waitForTimeout(400);
       const unten = await p.locator('dialog[open]').boundingBox();
-      notiere(engine, 'handy', 'team-daten', 'Dialog kommt von unten (rot)', unten !== null && Math.abs(unten.y + unten.height - 844) < 4 && await p.isVisible('dialog.dlg-rot[open]'), JSON.stringify(unten));
+      notiere(engine, 'handy', 'team-daten', 'Dialog kommt von unten (rot)', unten !== null && Math.abs(unten.y + unten.height - 844) < 4 && await p.isVisible('dialog.dlg-gefahr[open]'), JSON.stringify(unten));
       await p.screenshot({ path: path.join(AUS, `${engine}-handy-dialog-testdaten.png`) });
       await p.keyboard.press('Escape');
       // Staging zurücksetzen (Admin 2026-11-01): Dialog mit Code-Feld, hier nur öffnen und schließen
       await p.click('button:has-text("Staging zurücksetzen")');
       await p.waitForSelector('dialog[open]');
       await p.waitForTimeout(400);
-      notiere(engine, 'handy', 'team-daten', 'Zurücksetzen fragt im roten Dialog nach dem Code', await p.isVisible('dialog.dlg-rot[open] input[name=totp]') && await p.isVisible('dialog[open] button:has-text("Ja, zurücksetzen")'));
+      notiere(engine, 'handy', 'team-daten', 'Zurücksetzen fragt im roten Dialog nach dem Code', await p.isVisible('dialog.dlg-gefahr[open] input[name=totp]') && await p.isVisible('dialog[open] button:has-text("Ja, zurücksetzen")'));
       await p.screenshot({ path: path.join(AUS, `${engine}-handy-dialog-zuruecksetzen.png`) });
       await p.keyboard.press('Escape');
       await p.setViewportSize({ width: 1440, height: 900 });
@@ -1356,11 +1393,11 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
       }
       await titel.press('End');
       for (let i = 0; i < 9; i++) await p.keyboard.press('Shift+ArrowLeft');
-      await leiste.locator('[data-befehl=lila]').click();
-      const lilaAn = await titel.locator('em, i').count() === 1 && await leiste.locator('[data-befehl=lila]').getAttribute('aria-pressed') === 'true';
-      await leiste.locator('[data-befehl=lila]').click();
+      await leiste.locator('[data-befehl=betonen]').click();
+      const lilaAn = await titel.locator('em, i').count() === 1 && await leiste.locator('[data-befehl=betonen]').getAttribute('aria-pressed') === 'true';
+      await leiste.locator('[data-befehl=betonen]').click();
       const lilaAus = await titel.locator('em, i').count() === 0;
-      notiere(engine, 'desktop-breit', 'team-startseite', 'Knopf „Lila“ setzt und entfernt', lilaAn && lilaAus, await titel.innerHTML());
+      notiere(engine, 'desktop-breit', 'team-startseite', 'Knopf „Betonen“ setzt und entfernt', lilaAn && lilaAus, await titel.innerHTML());
       await titel.press('End');
       for (let i = 0; i < 5; i++) await p.keyboard.press('ArrowLeft');
       await leiste.locator('[data-befehl=trennstelle]').click();
@@ -1674,6 +1711,18 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
   } finally {
     server.kill();
   }
+}
+
+(async () => {
+  const STAND = codeStand();
+  const engineInfo = {};
+  if (GETEILT) {
+    const db = engine => DBS[ENGINES.indexOf(engine)];
+    await Promise.all(ENGINES.filter(e => e !== 'webkit').map(e => engineProzess(e, db(e), engineInfo)));
+    if (ENGINES.includes('webkit')) await engineProzess('webkit', db('webkit'), engineInfo);
+  } else {
+    await engines(engineInfo, STAND);
+  }
 
   // Teilwiederholung: grüne Engines aus dem alten Lauf übernehmen (Einträge und Fotos)
   const kopf = [];
@@ -1685,9 +1734,9 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
         fs.copyFileSync(path.join(ALT_ORDNER, datei), path.join(AUS, datei));
       }
     }
-    ergebnisse.sort((a, b) => ENGINES_GESAMT.indexOf(a.engine) - ENGINES_GESAMT.indexOf(b.engine));
     kopf.push(`Teilwiederholung von ${ALT_ORDNER}: neu ${ENGINES.join(', ') || '-'}; übernommen ${ENGINES_GESAMT.filter(e => !ENGINES.includes(e)).join(', ') || '-'}`);
   }
+  ergebnisse.sort((a, b) => ENGINES_GESAMT.indexOf(a.engine) - ENGINES_GESAMT.indexOf(b.engine));
   for (const engine of ENGINES_GESAMT) {
     const i = engineInfo[engine];
     if (!i) continue;

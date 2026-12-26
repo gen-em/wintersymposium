@@ -36,16 +36,8 @@ $chipFrei = function (array $t) use ($frei): string {
     $w = anm_wartend((int)$t['id']);
     return chip('wl', 'voll · ' . ($w > 0 ? $w . ' warten' : 'Warteliste'));
 };
-$format = function (array $p): string {
-    $typ = PROGRAMM_TYPEN[$p['typ']];
-    if ($p['typ'] === 'station') {
-        return '<span class="format offen">OFFEN</span>';
-    }
-    if ($p['kuerzel'] === '' || $typ['kurz'] === '') {
-        return '';
-    }
-    return '<span class="format' . ($typ['farbe'] === 'rot' ? ' rot' : '') . '">' . e($p['kuerzel']) . '</span>';
-};
+// Blöcke und Pausen zeigen hier kein Kürzel, auch wenn eins eingetragen ist
+$format = fn(array $p): string => in_array($p['typ'], ['block', 'vblock', 'pause'], true) ? '' : programm_kuerzel_html($p);
 $hatPopup = fn(array $p) => in_array($p['typ'], ['vortrag', 'fall', 'workshop'], true) || ($p['typ'] === 'station' && $p['beschreibung'] !== '');
 $ausloeser = fn(array $p, string $inhalt, string $klasse = 'pp-link') => $hatPopup($p)
     ? '<button type="button" class="' . $klasse . '" aria-haspopup="dialog" data-dialog="pp-' . $p['id'] . '">' . $inhalt . '</button>'
@@ -61,7 +53,7 @@ if ($ich !== null && (int)($ich['veranstaltung_id'] ?? va_id()) === va_id()) {
         }
     }
 }
-// Schild am eigenen Termin: grün Dein Platz, lila Platzangebot, gestrichelt Warteliste
+// Schild am eigenen Termin: Dein Platz, Platzangebot, Warteliste
 $schild = function (array $t) use ($meine): string {
     $pl = $meine[(int)$t['id']] ?? null;
     if ($pl === null) {
@@ -194,16 +186,15 @@ endforeach; ?>
 </ol>
 
 <?php if ($meine !== []): ?>
-<p class="meta klein du-hinweis">Weißer Rahmen und Schild = deine Termine: grün Dein Platz, lila Platzangebot, gestrichelt Warteliste. Nur für dich sichtbar. <a href="/deine-anmeldung">Meine Anmeldung</a></p>
+<p class="meta klein du-hinweis">Umrandet und mit Schild = deine Termine: Dein Platz, Platzangebot oder Warteliste. Nur für dich sichtbar. <a href="/deine-anmeldung">Meine Anmeldung</a></p>
 <?php endif; ?>
 <?php foreach (programm_sortieren($punkte) as $p): if (!$hatPopup($p)) continue;
-    $rot = PROGRAMM_TYPEN[$p['typ']]['farbe'] === 'rot';
     // Vorschau (AP-25): nur das Popup des bearbeiteten Punkts, aufgeklappt im Fluss der Seite
     $statisch = isset($anzeige['popup_offen']);
     if ($statisch && $p['id'] !== (int)$anzeige['popup_offen']) continue; ?>
 <?php if ($statisch): ?><p class="kicker vorschau-popup-titel">Popup nach Klick</p><?php endif; ?>
 <dialog class="popup<?= $statisch ? ' popup-statisch' : '' ?>"<?= $statisch ? ' open' : '' ?> id="pp-<?= $p['id'] ?>" aria-labelledby="pp-<?= $p['id'] ?>-titel">
-    <div class="popup-innen<?= $rot ? ' rot' : '' ?>">
+    <div class="popup-innen <?= e($p['typ']) ?>">
         <button type="button" class="popup-zu" aria-label="Schließen" data-schliessen>✕</button>
         <p class="kicker"><?= $format($p) ?> &nbsp;<?= e(PROGRAMM_TYPEN[$p['typ']]['name']) ?><?= $p['ort'] !== '' ? ' · ' . e($p['ort']) : '' ?></p>
         <h2 class="titel" id="pp-<?= $p['id'] ?>-titel"><?= e($p['titel']) ?></h2>
@@ -230,7 +221,7 @@ endforeach; ?>
         <?php if (in_array($p['typ'], ['vortrag', 'fall'], true)): ?><p class="meta klein">Vorträge und Fallbesprechungen brauchen keine eigene Anmeldung – sie gehören zur Anmeldung zum Symposium.</p><?php endif; ?>
         <?php if ($p['typ'] === 'station'): ?><p class="meta klein">Offene Station: ohne Anmeldung, komm einfach vorbei.</p><?php endif; ?>
         <?php if ($p['typ'] === 'workshop' && $anmeldungHinweis !== ''): ?><p class="meta klein"><?= e($anmeldungHinweis) ?></p><?php endif; ?>
-        <?php if ($p['typ'] === 'workshop' && anm_zeitraum() === 'offen'): ?><div class="aktionen"><?= knopf_link('/anmelden#workshops', 'Zur Anmeldung', 'gruen') ?><?= knopf_link('/deine-anmeldung', 'Schon angemeldet?', 'zweit') ?></div><?php endif; ?>
+        <?php if ($p['typ'] === 'workshop' && anm_zeitraum() === 'offen'): ?><div class="aktionen"><?= knopf_link('/anmelden#workshops', 'Zur Anmeldung', 'haupt') ?><?= knopf_link('/deine-anmeldung', 'Schon angemeldet?', 'zweit') ?></div><?php endif; ?>
     </div>
 </dialog>
 <?php endforeach;

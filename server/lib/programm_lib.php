@@ -18,13 +18,13 @@ declare(strict_types=1);
  */
 
 const PROGRAMM_TYPEN = [
-    'vortrag' => ['kurz' => 'VT', 'name' => 'Vortrag', 'farbe' => 'lila', 'zeit' => true],
-    'fall' => ['kurz' => 'FB', 'name' => 'Fallbesprechung', 'farbe' => 'rot', 'zeit' => true],
-    'workshop' => ['kurz' => 'WS', 'name' => 'Workshop', 'farbe' => 'rot', 'zeit' => false],
-    'station' => ['kurz' => '', 'name' => 'Offene Station', 'farbe' => 'offen', 'zeit' => true],
-    'block' => ['kurz' => '', 'name' => 'Workshop-Block (Zeitfenster)', 'farbe' => '', 'zeit' => true],
-    'vblock' => ['kurz' => '', 'name' => 'Vortragsblock (Überschrift)', 'farbe' => '', 'zeit' => false],
-    'pause' => ['kurz' => '', 'name' => 'Pause / Info', 'farbe' => '', 'zeit' => true],
+    'vortrag' => ['kurz' => 'VT', 'name' => 'Vortrag', 'zeit' => true],
+    'fall' => ['kurz' => 'FB', 'name' => 'Fallbesprechung', 'zeit' => true],
+    'workshop' => ['kurz' => 'WS', 'name' => 'Workshop', 'zeit' => false],
+    'station' => ['kurz' => '', 'name' => 'Offene Station', 'zeit' => true],
+    'block' => ['kurz' => '', 'name' => 'Workshop-Block (Zeitfenster)', 'zeit' => true],
+    'vblock' => ['kurz' => '', 'name' => 'Vortragsblock (Überschrift)', 'zeit' => false],
+    'pause' => ['kurz' => '', 'name' => 'Pause / Info', 'zeit' => true],
 ];
 /** Typen, denen andere Punkte zugeordnet werden, mit den Typen, die hineinpassen (Vortragsblock: E-94). */
 const PROGRAMM_BLOECKE = [
@@ -1027,6 +1027,21 @@ function dozent_auftritte(): array
         }
     }
     return $r;
+}
+
+/**
+ * Kürzel eines Punkts als Etikett („WS 01“), offene Stationen als „OFFEN“;
+ * '' ohne Kürzel. $p braucht typ und kuerzel; die Klasse ist der Typ (.format.workshop …).
+ */
+function programm_kuerzel_html(array $p): string
+{
+    if ($p['typ'] === 'station') {
+        return '<span class="format station">OFFEN</span>';
+    }
+    if ($p['kuerzel'] === '') {
+        return '';
+    }
+    return '<span class="format' . (PROGRAMM_TYPEN[$p['typ']]['kurz'] !== '' ? ' ' . $p['typ'] : '') . '">' . e($p['kuerzel']) . '</span>';
 }
 
 /** Eine Person, wie sie im Popup eines Programmpunkts steht (Startseite und Vorschau, AP-25). */

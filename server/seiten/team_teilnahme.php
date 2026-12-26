@@ -83,7 +83,7 @@ team_seite_kopf($konto, 'Teilnahme', '/team/teilnahme');
 
 <div class="team-raster abstand-oben">
     <?= kasten_auf() ?>
-        <h2 class="zwischen klein-zwischen">Listen zum Ausdrucken</h2>
+        <?= kasten_titel('Listen zum Ausdrucken') ?>
         <form class="formular" method="get" action="/team/teilnahme/liste">
             <?= feld('liste', 'Unterschriftenliste', ['typ' => 'auswahl', 'optionen' => ['alle' => 'Alle Teilnehmenden (mit Berufsgruppe)', 'aerzte' => 'Nur ' . (va_liste('berufsgruppen')[0] ?? 'ÄrztInnen') . ' (mit EFN-Barcode)']]) ?>
             <?= feld('sort', 'Sortiert nach', ['typ' => 'auswahl', 'optionen' => TN_SORTIERUNG]) ?>
@@ -95,7 +95,7 @@ team_seite_kopf($konto, 'Teilnahme', '/team/teilnahme');
         <p class="aktionen"><?= export_knoepfe(['art' => 'cme']) ?></p>
     <?= kasten_zu() ?>
     <?= kasten_auf('', ['attr' => ['id' => 'zertifikat']]) ?>
-        <h2 class="zwischen klein-zwischen">Zertifikate</h2>
+        <?= kasten_titel('Zertifikate') ?>
         <p class="meta klein">Freigeschaltet bekommen Anwesende eine Mail mit Link und laden das PDF unter „Meine Anmeldung“ herunter. Wer als „nicht erschienen“ markiert ist, bekommt keins.</p>
         <p class="aktionen"><?= knopf_link('/team/teilnahme/zertifikat?beispiel=1', 'Vorschau mit Beispiel', 'zweit klein', ['attr' => ['target' => '_blank', 'rel' => 'noopener']]) ?> <a class="klein-link" href="/team/einstellungen#zertifikat">Angaben auf dem Zertifikat</a></p>
         <?php if (!$abHeute): ?>

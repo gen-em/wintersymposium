@@ -35,6 +35,60 @@ function test_db_leeren(): void
     }
     db()->exec('SET FOREIGN_KEY_CHECKS = 1');
     @unlink(install_sperrdatei());
+    test_anfrage_leeren();
+}
+
+/** Aufbau aller Tabellen (Name => CREATE TABLE ohne Zählerstand), um Schema-Änderungen eines Tests zu erkennen. */
+function test_tabellen_aufbau(): array
+{
+    $aufbau = [];
+    foreach (db_zeilen('SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name') as $z) {
+        $aufbau[$z['t']] = preg_replace('/ AUTO_INCREMENT=\d+/', '', (string)db_zeile('SHOW CREATE TABLE `' . $z['t'] . '`')['Create Table']);
+    }
+    return $aufbau;
+}
+
+/** Dateien aus den Beispieldaten (Fotos, Unterschriften): Pfad => Inhalt. */
+function test_dateien(): array
+{
+    $dateien = [];
+    foreach ([foto_ordner() . '/*', laufzeit_pfad('zertifikat') . '/*/*'] as $muster) {
+        foreach (array_filter(glob($muster) ?: [], is_file(...)) as $d) {
+            $dateien[$d] = (string)file_get_contents($d);
+        }
+    }
+    return $dateien;
+}
+
+/**
+ * Gemerkten Stand zurückspielen: Zeilen, Zähler und Dateien. false, wenn der
+ * Tabellenaufbau inzwischen anders ist – dann baut test_frisch() neu auf.
+ */
+function test_stand_laden(array $stand): bool
+{
+    if (test_tabellen_aufbau() !== $stand['aufbau']) {
+        return false;
+    }
+    db()->exec('SET FOREIGN_KEY_CHECKS = 0');
+    foreach ($stand['zeilen'] as $tabelle => $zeilen) {
+        db()->exec("TRUNCATE `$tabelle`");
+        foreach (array_chunk($zeilen, 200) as $teil) {
+            $platz = '(' . implode(',', array_fill(0, count($teil[0]), '?')) . ')';
+            db_ausfuehren("INSERT INTO `$tabelle` (`" . implode('`,`', array_keys($teil[0])) . '`) VALUES ' . implode(',', array_fill(0, count($teil), $platz)), array_merge(...array_map(array_values(...), $teil)));
+        }
+    }
+    db()->exec('SET FOREIGN_KEY_CHECKS = 1');
+    foreach ($stand['dateien'] as $pfad => $inhalt) {
+        @mkdir(dirname($pfad), 0700, true);
+        file_put_contents($pfad, $inhalt);
+    }
+    file_put_contents(install_sperrdatei(), $stand['sperre']);
+    return true;
+}
+
+/** Zustand der Anfrage vergessen, wie zu Beginn eines neuen Aufrufs. */
+function test_anfrage_leeren(): void
+{
     $host = ctx('host');
     ctx_leeren();
     ctx_setzen('host', $host);
@@ -43,7 +97,9 @@ function test_db_leeren(): void
 }
 
 /**
- * Frischer Stand für einen Testbereich. Gibt zurück:
+ * Frischer Stand für einen Testbereich. Der erste Aufruf je $opt baut ihn auf
+ * (rund 1,7 s), weitere spielen die gemerkten Zeilen und Dateien zurück
+ * (E-97, C-9). Gibt zurück:
  *   bd        IDs aus beispieldaten_laden() (programm, anmeldungen, mailings …)
  *   betreiber ID der BetreiberIn (TEST_BETREIBER, Passwort TEST_PASSWORT)
  *   admin     ID der Admin (TEST_ADMIN, nur Team-Rolle admin)
@@ -52,6 +108,15 @@ function test_db_leeren(): void
  */
 function test_frisch(array $opt = []): array
 {
+    static $staende = [];
+    $art = json_encode([$opt['beispiel'] ?? true, !empty($opt['warteliste'])]);
+    if (isset($staende[$art])) {
+        test_anfrage_leeren();
+        if (test_stand_laden($staende[$art])) {
+            va_zwischenspeicher_leeren();
+            return $staende[$art]['ergebnis'];
+        }
+    }
     test_db_leeren();
     migration_anwenden();
     install_ausfuehren('127.0.0.1', ['name' => 'Bea Betreiberin', 'email' => TEST_BETREIBER, 'passwort' => TEST_PASSWORT, 'weitere_hosts' => 'localhost']);
@@ -70,6 +135,14 @@ function test_frisch(array $opt = []): array
     db_ausfuehren('DELETE FROM mail_ausgang');
     va_zwischenspeicher_leeren();
     ctx_weg('team_konto', 'team_rolle', 'va_id', 'ich', 'anmeldung_konto', 'anm_workshops');
+    $aufbau = test_tabellen_aufbau();
+    $staende[$art] = [
+        'ergebnis' => $erg,
+        'aufbau' => $aufbau,
+        'zeilen' => array_map(fn(string $t) => db_zeilen("SELECT * FROM `$t`"), array_combine(array_keys($aufbau), array_keys($aufbau))),
+        'dateien' => test_dateien(),
+        'sperre' => (string)file_get_contents(install_sperrdatei()),
+    ];
     return $erg;
 }
 

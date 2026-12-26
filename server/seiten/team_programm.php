@@ -136,10 +136,10 @@ if ($st['offen']):
             ['ziel' => '/team/programm', 'titel' => 'Änderungen verwerfen?', 'knopfklasse' => 'zweit']) ?>
         <?php endif; ?>
         <?php if ($zeiten['personen'] === []): ?>
-        <?= aktion_knopf('/team/programm', 'veroeffentlichen', [], 'Jetzt veröffentlichen', 'gruen') ?>
+        <?= aktion_knopf('/team/programm', 'veroeffentlichen', [], 'Jetzt veröffentlichen', 'haupt') ?>
         <?php else: // Neue Uhrzeiten gebuchter Workshops: vorher zeigen, wen das betrifft (E-99) ?>
         <?= bestaetigung_html('Jetzt veröffentlichen', '', 'Ja, veröffentlichen', ['aktion' => 'veroeffentlichen', 'zeiten' => $zeiten['kennung']],
-            ['ziel' => '/team/programm', 'art' => 'gruen', 'titel' => 'Neue Uhrzeiten veröffentlichen?', 'knopfklasse' => 'gruen',
+            ['ziel' => '/team/programm', 'art' => 'bestaetigen', 'titel' => 'Neue Uhrzeiten veröffentlichen?', 'knopfklasse' => 'haupt',
              'inhalt_html' => '<p>' . ($nBetroffen === 1 ? 'Eine angemeldete Person ist' : $nBetroffen . ' Angemeldete sind') . ' betroffen:</p><ul class="tausch">'
                 . implode('', array_map(fn($t) => '<li>' . e($t['name'] . ': ' . $t['neu'] . ' statt ' . $t['alt'] . ' (' . ($t['personen'] === 1 ? '1 Person' : $t['personen'] . ' Personen') . ')') . '</li>', $zeiten['termine'])) . '</ul>'
                 . ($doppelt === [] ? '<p>Bei niemandem überschneiden sich dadurch Workshops.</p>' : '<p><strong>Bei ' . (count($doppelt) === 1 ? 'einer Person' : count($doppelt) . ' Personen') . ' überschneiden sich dadurch Workshops:</strong></p><ul class="tausch">'
@@ -159,7 +159,7 @@ if ($st['offen']):
 
 <?= kasten_auf('', ['klasse' => 'pg-plan']) ?>
         <p class="unterkopf"><?= e(tag_text(va('veranstaltung_datum'))) ?> · Tagesplan</p>
-        <p class="meta klein">Sortiert nach Uhrzeit. Zeile anklicken zum Bearbeiten. Am Griff ⋮⋮ zwischen zwei Punkte ziehen – die weiße Linie zeigt, wo: Der Punkt beginnt, wo der darüber endet, nachfolgende Punkte rücken bis zur nächsten Lücke nach hinten. Auf die Mitte eines Blocks ziehen ordnet ihn dem Block zu (grün umrandet). Punkte ohne Uhrzeit stehen oben hell-lila.</p>
+        <p class="meta klein">Sortiert nach Uhrzeit. Zeile anklicken zum Bearbeiten. Am Griff ⋮⋮ zwischen zwei Punkte ziehen – eine Linie zeigt, wo: Der Punkt beginnt, wo der darüber endet, nachfolgende Punkte rücken bis zur nächsten Lücke nach hinten. Auf die Mitte eines Blocks ziehen ordnet ihn dem Block zu (dann gestrichelt umrandet). Punkte ohne Uhrzeit stehen hervorgehoben ganz oben.</p>
         <?= $gliederung === [] ? leer_hinweis('Noch keine Programmpunkte. Lege mit „+ Programmpunkt“ den ersten an.') : '' ?>
         <?php if ($gliederung !== []): ?>
         <div class="pg-kopf" aria-hidden="true"><span>Zeit</span><span>Titel</span><span class="pz-breit">Ort</span><span class="pz-breit">Dozierende</span><span class="pz-tablet">Plätze</span><span>Status</span><span></span></div>
@@ -178,8 +178,7 @@ if ($st['offen']):
             $doz = $termin !== null && isset($termin['dozenten']) ? $termin['dozenten'] : $p['dozenten'];
             if ($termin !== null) {
                 $belegt = termin_belegt((int)$termin['id']);
-                $plaetze = '<svg class="balken-svg pg-balken" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="1" width="100" height="8" rx="1" class="balken-grund"/><rect x="0" y="1" width="'
-                    . ($termin['plaetze'] > 0 ? min(100, round(100 * $belegt / $termin['plaetze'], 2)) : 0) . '" height="8" rx="1" class="balken-wert"/></svg><span class="mono klein">' . $belegt . '/' . (int)$termin['plaetze'] . '</span>';
+                $plaetze = balken_html($belegt, (int)$termin['plaetze'], ['klasse' => 'pg-balken']) . '<span class="mono klein">' . $belegt . '/' . (int)$termin['plaetze'] . '</span>';
             } else {
                 $plaetze = $p['typ'] === 'workshop' ? '<span class="meta klein">noch ohne Termin</span>' : '<span class="meta">–</span>';
             }
@@ -194,11 +193,8 @@ if ($st['offen']):
                 . '</div>';
         };
         $chip = function (array $p): string {
-            $t = PROGRAMM_TYPEN[$p['typ']];
-            if ($p['typ'] === 'station') {
-                return '<span class="format offen">OFFEN</span> ';
-            }
-            return $p['kuerzel'] !== '' ? '<span class="format' . ($t['farbe'] === 'rot' ? ' rot' : '') . '">' . e($p['kuerzel']) . '</span> ' : '';
+            $k = programm_kuerzel_html($p);
+            return $k !== '' ? $k . ' ' : '';
         };
         $unter = fn(array $p): string => $p['untertitel'] !== '' ? '<span class="meta klein pg-unter">' . e($p['untertitel']) . '</span>' : '';
         foreach ($gliederung as $g):

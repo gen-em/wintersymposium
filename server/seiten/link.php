@@ -55,5 +55,5 @@ if ($link === null) {
     'zugang' => ['Deine Anmeldung', 'Weiter zu deiner Anmeldung. Der Link gilt nur einmal.', 'Weiter'],
     'email' => ['Neue Adresse bestätigen', 'Bestätige, dass deine Anmeldung künftig an diese Adresse gehen soll.', 'Adresse bestätigen'],
     'uebernehmen' => ['Wieder dabei', 'Weiter zur Anmeldung – deine Angaben vom letzten Mal sind schon eingetragen.', 'Zur Anmeldung']][$link['zweck']];
-echo seiten_kopfzeile($titel, 'Wintersymposium', $text, true) . aktion_knopf('/link', 'einloesen', ['t' => $token], $knopf, 'gruen') . '</div>';
+echo seiten_kopfzeile($titel, 'Wintersymposium', $text, true) . aktion_knopf('/link', 'einloesen', ['t' => $token], $knopf, 'haupt') . '</div>';
 seite_fuss();

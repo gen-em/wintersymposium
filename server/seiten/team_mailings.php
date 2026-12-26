@@ -93,7 +93,7 @@ if (ist_post()) {
 $stand = mail_stand();
 $versandKasten = function () use ($stand): void { ?>
     <?= kasten_auf() ?>
-        <h2 class="zwischen klein-titel">Versand</h2>
+        <?= kasten_titel('Versand') ?>
         <ul class="schlicht">
         <?php foreach ($stand['postfaecher'] as $p => $pf): ?>
             <li><?= e($pf['titel']) ?>: <?php if ($pf['da']): ?><strong class="mono"><?= $pf['heute'] ?> / <?= $pf['limit'] ?></strong> heute<?= $pf['offen'] > 0 ? ' · ' . $pf['offen'] . ' warten' : '' ?><?php else: ?><span class="meta">nicht eingerichtet</span><?php endif; ?></li>
@@ -106,7 +106,7 @@ $liste = rm_liste();
 $zuletzt = array_slice(array_values(array_filter($liste, fn($r) => in_array($r['status'], ['gesendet', 'versand', 'abgebrochen'], true))), 0, 5);
 $zuletztKasten = function () use ($zuletzt, $id): void { ?>
     <?= kasten_auf() ?>
-        <h2 class="zwischen klein-titel">Zuletzt gesendet</h2>
+        <?= kasten_titel('Zuletzt gesendet') ?>
         <?php if ($zuletzt === []): ?><?= leer_hinweis('Noch nichts gesendet.') ?><?php else: ?>
         <ul class="schlicht zuletzt">
             <?php foreach ($zuletzt as $r): ?><li><a href="/team/mailings?id=<?= (int)$r['id'] ?>"<?= $id === (int)$r['id'] ? ' aria-current="true"' : '' ?>><?= e($r['betreff'] !== '' ? $r['betreff'] : '(ohne Betreff)') ?></a> <span class="mono meta"><?= (int)$r['empfaenger_zahl'] ?> · <?= e(datum_text($r['gesendet_am'])) ?></span></li><?php endforeach; ?>
@@ -177,7 +177,7 @@ elseif ($rm !== null && $rm['status'] !== 'entwurf'):
     <?= kasten_zu() ?>
     <div class="stapel">
         <?= kasten_auf() ?>
-            <div class="stat-kopf"><h2 class="zwischen klein-titel">So sah die Mail aus</h2></div>
+            <div class="stat-kopf"><?= kasten_titel('So sah die Mail aus') ?></div>
             <div class="ml-vorschau-rahmen"><iframe class="ml-vorschau-frame" title="Vorschau der Mail" src="/team/mailings/vorschau?id=<?= $id ?>" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></div>
         <?= kasten_zu() ?>
         <?php $zuletztKasten(); ?>
@@ -244,7 +244,7 @@ $jetztLokal = (new DateTimeImmutable('now', new DateTimeZone(ANZEIGE_ZEITZONE)))
                     <?= knopf('Planen', 'klein', ['attr' => ['name' => 'aktion', 'value' => 'planen']]) ?></div>
             </details>
             <?= bestaetigung_html('An ' . count($empfaenger) . ' senden', '', 'Ja, jetzt senden', ['aktion' => 'senden'], [
-                'im_formular' => true, 'art' => 'gruen', 'titel' => 'Mailing senden?', 'klasse' => 'senden', 'knopfklasse' => '', 'knopf_id' => 'rm-senden',
+                'im_formular' => true, 'art' => 'bestaetigen', 'titel' => 'Mailing senden?', 'klasse' => 'senden', 'knopfklasse' => '', 'knopf_id' => 'rm-senden',
                 'frage_html' => 'Jetzt an <strong id="rm-zahl2">' . count($empfaenger) . '</strong> Empfänger senden? Das lässt sich nur für noch nicht versandte Mails abbrechen.']) ?>
         </div>
         <?php if ($id !== null): ?>
@@ -253,7 +253,7 @@ $jetztLokal = (new DateTimeImmutable('now', new DateTimeZone(ANZEIGE_ZEITZONE)))
     <?= kasten_zu('form') ?>
     <div class="stapel">
         <?= kasten_auf() ?>
-            <div class="stat-kopf"><h2 class="zwischen klein-titel">Vorschau</h2>
+            <div class="stat-kopf"><?= kasten_titel('Vorschau') ?>
                 <?php if ($id !== null): ?><div class="filter" role="group" aria-label="Vorschau-Breite"><?= knopf('Handy', 'klein', ['typ' => 'button', 'attr' => ['data-breite' => 'handy', 'aria-pressed' => 'true']]) ?><?= knopf('Desktop', 'klein zweit', ['typ' => 'button', 'attr' => ['data-breite' => 'desktop', 'aria-pressed' => 'false']]) ?></div><?php endif; ?></div>
             <?php if ($id === null): ?><?= leer_hinweis('Die Vorschau erscheint nach dem ersten Speichern.') ?><?php else: ?>
             <p class="meta klein">Gespeicherter Stand<?= $empfaenger !== [] ? ', mit den Daten von ' . e(person_name($empfaenger[0])) : '' ?>. „Entwurf speichern“ aktualisiert sie.</p>

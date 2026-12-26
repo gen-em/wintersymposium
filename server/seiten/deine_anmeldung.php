@@ -170,7 +170,7 @@ if ($a === null) {
             <p>Die Anmeldung öffnet am <strong><?= e(datum_zeit_text(va('anmeldung_start'))) ?> Uhr</strong>. Dann meldest du dich hier mit deinem Konto an – Name und Adresse sind schon ausgefüllt.</p>
         <?php elseif ($zr === 'offen'): ?>
             <p>Mit deinem Konto sind Name und Adresse schon ausgefüllt, eine Bestätigung per Mail entfällt.</p>
-            <?= knopf_link('/anmelden', 'Jetzt anmelden', 'gruen') ?>
+            <?= knopf_link('/anmelden', 'Jetzt anmelden', 'haupt') ?>
             <p class="meta klein"><?= $kap !== null ? 'Noch ' . anm_frei_selbst(0) . ' von ' . $kap . ' Plätzen frei · ' : '' ?>Anmeldeschluss <?= e(datum_text(anm_schluss_utc())) ?></p>
         <?php else: ?>
             <p class="meta"><?= $zr === 'geschlossen' ? 'Derzeit gibt es keine Veranstaltung.' : 'Die Anmeldung ist geschlossen.' ?></p>
@@ -210,7 +210,7 @@ $linkKasten = function () use ($zr, $frueher, $fehler): void { ?>
             <h2 class="zwischen">Neu anmelden</h2>
             <p>Name, Berufsgruppe, Workshops, Essen – zwei Minuten.</p>
             <?php if ($zr === 'offen'): ?>
-                <?= knopf_link('/anmelden', 'Zur Anmeldung', 'gruen') ?>
+                <?= knopf_link('/anmelden', 'Zur Anmeldung', 'haupt') ?>
                 <p class="meta klein"><?= $kap !== null ? 'Noch ' . anm_frei_selbst(0) . ' von ' . $kap . ' Plätzen frei · ' : '' ?>Anmeldeschluss <?= e(datum_text(anm_schluss_utc())) ?></p>
             <?php else: ?>
                 <p class="meta"><?= $zr === 'geschlossen' ? 'Derzeit gibt es keine Veranstaltung.' : 'Die Anmeldung ist geschlossen.' ?></p>
@@ -346,7 +346,7 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
         <?php endforeach; ?>
 
         <?= kasten_auf() ?>
-            <h2 class="zwischen klein-zwischen"><?= va_an('mit_essen') ? 'Workshops und Essen' : 'Workshops' ?></h2>
+            <?= kasten_titel(va_an('mit_essen') ? 'Workshops und Essen' : 'Workshops') ?>
             <dl class="liste-def">
                 <?php if ($sym !== 'fest'):
                     $sp = array_values(array_filter($plaetze, fn($p) => (int)$p['termin_id'] === 0))[0] ?? null;
@@ -369,7 +369,7 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
         <?= kasten_zu() ?>
 
         <?= kasten_auf() ?>
-            <h2 class="zwischen klein-zwischen">Deine Daten</h2>
+            <?= kasten_titel('Deine Daten') ?>
             <dl class="liste-def">
                 <div><dt>Name</dt><dd><?= e(person_name($a)) ?></dd></div>
                 <div><dt>E-Mail</dt><dd><?= e($a['email']) ?></dd></div>

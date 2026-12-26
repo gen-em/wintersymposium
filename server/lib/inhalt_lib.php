@@ -69,12 +69,12 @@ const EDITOR_MAX = 60000;
  * (Titel, Untertitel) nur fett, kursiv und Link. Platzhalter gibt es nur in
  * Mails, weil nur dort beim Versand ersetzt wird.
  */
-const EDITOR_LEISTE = ['block' => 'fett kursiv titel | liste nliste link bild knopf | html', 'inline' => 'fett kursiv link', 'titel' => 'lila trennstelle'];
+const EDITOR_LEISTE = ['block' => 'fett kursiv titel | liste nliste link bild knopf | html', 'inline' => 'fett kursiv link', 'titel' => 'betonen trennstelle'];
 
 /**
  * Attribute für ein <textarea> mit Editor. $mail: Bilder der Mailings,
  * Platzhalter und {link} als Knopf-Ziel; sonst Bilder der Webseite.
- * Art 'titel': Titel der Startseite, nur „Lila“ und „Trennstelle“ (E-70 (3), (4)).
+ * Art 'titel': Titel der Startseite, nur „Betonen“ und „Trennstelle“ (E-70 (3), (4)).
  */
 function editor_attribute(string $art = 'block', bool $mail = false): string
 {
@@ -103,7 +103,7 @@ function editor_attr(string $art = 'block', bool $mail = false): array
  * Ein Einstieg für alle HTML-Bereinigungen (V-13): Profil 'inline' (eine
  * Zeile: fett, kursiv, Link), 'block' (Absätze, Überschriften, Listen,
  * Links; mit $bilder auch Bilder der Texte), 'titel' (Titel der Startseite:
- * nur Lila als em und Trennstellen als weiches Trennzeichen, E-70 (3), (4))
+ * nur Betontes als em und Trennstellen als weiches Trennzeichen, E-70 (3), (4))
  * und 'mail' (Mailings: wie block,
  * dazu Bilder der Mailings und der Platzhalter {link}). Unter 'mail' arbeitet
  * der Bereiniger der Mailings (rm_html_bereinigen), weil derselbe Durchlauf
@@ -284,7 +284,7 @@ function editor_abschnitte(string $s): array
  */
 const START_TEXTE = [
     'start_kicker' => ['Zeile über dem Titel', 'text', 'Leer: Dachmarke · Kurzname.', 'kopf'],
-    'start_titel' => ['Titel', 'titel', 'Leer: Name der Veranstaltung. „Lila“ färbt das markierte Wort; ohne Markierung ist das erste Wort weiß, der Rest lila. Eine Trennstelle erlaubt die Trennung nur dort – der Titel bleibt dann größer.', 'kopf'],
+    'start_titel' => ['Titel', 'titel', 'Leer: Name der Veranstaltung. „Betonen“ färbt das markierte Wort in der Akzentfarbe; ohne Markierung bekommt sie alles nach dem ersten Wort. Eine Trennstelle erlaubt die Trennung nur dort – der Titel bleibt dann größer.', 'kopf'],
     'start_unter' => ['Untertitel', 'inline', 'Ein, zwei Sätze unter dem Titel.', 'kopf'],
     'start_sticker' => ['Sticker', 'text', 'Schräger Aufkleber oben rechts, z. B. „Kostenlos“. Leer: kein Sticker.', 'kopf'],
     'start_infos_kicker' => ['Zeile darüber', 'text', '', 'infos'],
@@ -524,7 +524,7 @@ function start_html(array $w): string
         $h .= '<p class="mono meta klein anmeldung-ab">' . e('Anmeldung ab ' . datum_text(va('anmeldung_start'))) . '</p>';
     }
     if (anm_zeitraum() === 'offen') {
-        $h .= '<div class="held-knoepfe">' . knopf_link('/anmelden', 'Jetzt anmelden', 'gruen') . knopf_link('/deine-anmeldung', 'Anmeldung ändern', 'zweit') . '</div>';
+        $h .= '<div class="held-knoepfe">' . knopf_link('/anmelden', 'Jetzt anmelden', 'haupt') . knopf_link('/deine-anmeldung', 'Anmeldung ändern', 'zweit') . '</div>';
     }
     $h .= '</div>';
 

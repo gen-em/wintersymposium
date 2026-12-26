@@ -28,7 +28,7 @@ team_seite_kopf($konto, 'Statistik', '/team/statistik');
 
 <div class="team-raster abstand-oben">
     <?= kasten_auf() ?>
-        <h2 class="zwischen klein-zwischen">Anmeldungen seit Start</h2>
+        <?= kasten_titel('Anmeldungen seit Start') ?>
         <p class="meta klein">bestätigte Anmeldungen, kumuliert</p>
         <?= stat_verlauf($d['verlauf']) ?>
         <?php if ($d['verlauf'] !== []): ?>
@@ -39,41 +39,41 @@ team_seite_kopf($konto, 'Statistik', '/team/statistik');
         <?php endif; ?>
     <?= kasten_zu() ?>
     <?= kasten_auf() ?>
-        <h2 class="zwischen klein-zwischen">Workshop-Termine</h2>
+        <?= kasten_titel('Workshop-Termine') ?>
         <p class="meta klein">belegt (Balken) von Plätzen; Warteliste in Klammern</p>
         <?php if ($d['termine'] === []): ?><?= leer_hinweis('Noch kein veröffentlichtes Programm mit Workshops.') ?><?php else: ?>
         <div class="balken-liste" role="list" aria-label="Workshop-Termine">
             <?php foreach ($d['termine'] as $t): ?>
             <div class="balken-zeile" role="listitem"><span class="balken-label"><?= e($t['text']) ?></span>
-                <svg class="balken-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><title><?= e($t['text'] . ': ' . $t['belegt'] . ' von ' . $t['kap']) ?></title><rect x="0" y="1" width="100" height="8" rx="1" class="balken-grund"/><rect x="0" y="1" width="<?= $t['kap'] > 0 ? min(100, round(100 * $t['belegt'] / $t['kap'], 2)) : 0 ?>" height="8" rx="1" class="balken-wert"/></svg>
+                <?= balken_html($t['belegt'], $t['kap'], ['titel' => $t['text'] . ': ' . $t['belegt'] . ' von ' . $t['kap']]) ?>
                 <span class="balken-zahl mono"><?= $t['belegt'] ?>/<?= $t['kap'] ?><?= $t['warte'] > 0 ? ' (' . $t['warte'] . ')' : '' ?></span></div>
             <?php endforeach; ?>
         </div>
         <?php endif; ?>
     <?= kasten_zu() ?>
     <?= kasten_auf() ?>
-        <h2 class="zwischen klein-zwischen">Berufsgruppen</h2>
+        <?= kasten_titel('Berufsgruppen') ?>
         <?= stat_balken($d['berufsgruppen'], 'Berufsgruppen') ?>
     <?= kasten_zu() ?>
     <?= kasten_auf() ?>
-        <h2 class="zwischen klein-zwischen">Institutionen</h2>
+        <?= kasten_titel('Institutionen') ?>
         <?= $d['institutionen'] === [] ? leer_hinweis('Noch keine.') : stat_balken($d['institutionen'], 'Institutionen (höchstens 15)') ?>
     <?= kasten_zu() ?>
     <?= kasten_auf() ?>
-        <h2 class="zwischen klein-zwischen">Essen</h2>
+        <?= kasten_titel('Essen') ?>
         <?= stat_balken(array_combine(array_map(fn($k) => ANM_ESSEN[$k], array_keys($d['essen'])), array_values($d['essen'])), 'Essen') ?>
         <p class="meta klein"><?= $d['essen']['egal'] + $d['essen']['vegetarisch'] ?> Essen zu bestellen (ohne Warteliste) · Essens-Stichtag <?= e(tag_text(anm_stichtag('stichtag_essen'))) ?></p>
     <?= kasten_zu() ?>
     <?php if ($konto['rolle'] === 'betreiber'): // Newsletter gilt für alle Veranstaltungen: nur Betreiber (AP-12, E-60) ?>
     <?= kasten_auf() ?>
-        <h2 class="zwischen klein-zwischen">Newsletter</h2>
+        <?= kasten_titel('Newsletter') ?>
         <?php $nlz = nl_zahlen(); ?>
         <?= stat_balken(array_combine(array_map(fn($z) => $z['liste']['name'], $nlz), array_map(fn($z) => $z['bestaetigt'], $nlz)) ?: [], 'Bestätigte Abonnierende je Liste') ?>
         <p class="meta klein">nur bestätigte Einträge (Double-Opt-In) · <?= array_sum(array_column($nlz, 'offen')) ?> warten auf Bestätigung · <?= array_sum(array_column($nlz, 'abgemeldet')) ?> abgemeldet · <a href="/team/newsletter">Newsletter</a></p>
     <?= kasten_zu() ?>
     <?php endif; ?>
     <?= kasten_auf() ?>
-        <h2 class="zwischen klein-zwischen">Anwesenheit</h2>
+        <?= kasten_titel('Anwesenheit') ?>
         <?php $tz = tn_zahlen(); ?>
         <div class="zahl"><?= $tz['anwesend'] ?> / <?= $tz['angemeldet'] ?></div>
         <p class="meta klein">anwesend / mit Platz · <?= $tz['nicht_erschienen'] ?> nicht erschienen · <?= $tz['freigeschaltet'] ?> Zertifikate freigeschaltet. Erfassen unter <a href="/team/teilnahme">Teilnahme</a>; Standard ist „anwesend“.</p>

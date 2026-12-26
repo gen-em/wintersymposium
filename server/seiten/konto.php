@@ -130,7 +130,7 @@ seite_kopf('Mein Konto', ['aktiv' => '/konto', 'skripte' => ['anmelden.js', 'pas
 <?= meldung_html($meldung) ?>
 <?php if ($pwNoetig): ?>
     <?= kasten_auf('', ['klasse' => 'schmal-kasten']) ?>
-        <h2 class="zwischen klein-zwischen">Passwort festlegen</h2>
+        <?= kasten_titel('Passwort festlegen') ?>
         <p>Mindestens <?= $pwMin ?> Zeichen. Am besten eins aus deinem Passwortmanager.</p>
         <form class="form" method="post" action="/konto" novalidate>
             <?= csrf_feld() ?><input type="hidden" name="aktion" value="passwort_setzen">
@@ -168,7 +168,7 @@ $emailOffen = isset($fehler['email']);
     <div class="spalte">
         <h2 class="gruppen-titel">Profil und Veranstaltungen</h2>
         <?= kasten_auf('', ['tag' => 'section', 'attr' => ['aria-labelledby' => 'h-profil']]) ?>
-            <h3 class="zwischen klein-zwischen" id="h-profil">Profil</h3>
+            <?= kasten_titel('Profil', ['stufe' => 3, 'id' => 'h-profil']) ?>
             <dl class="liste-def">
                 <div><dt>Name</dt><dd><?= e(person_name($namen)) ?></dd></div>
                 <div><dt>E-Mail</dt><dd><?= e($k['email']) ?></dd></div>
@@ -195,7 +195,7 @@ $emailOffen = isset($fehler['email']);
         <?= kasten_zu('section') ?>
 
         <?= kasten_auf('', ['tag' => 'section', 'attr' => ['id' => 'veranstaltungen', 'aria-labelledby' => 'h-va']]) ?>
-            <h3 class="zwischen klein-zwischen" id="h-va">Deine Veranstaltungen</h3>
+            <?= kasten_titel('Deine Veranstaltungen', ['stufe' => 3, 'id' => 'h-va']) ?>
             <?php if ($vaAktuell !== null && $vaAktuell['status'] !== 'abgeschlossen'): ?>
             <div class="als-naechstes">
                 <p class="va-label">Als Nächstes</p>
@@ -206,7 +206,7 @@ $emailOffen = isset($fehler['email']);
                     <div class="aktionen"><?= knopf_link('/deine-anmeldung', 'Workshops, Essen, absagen') ?><?php if (zertifikat_verfuegbar($a)): ?><?= knopf_link('/konto/zertifikat?a=' . (int)$a['id'], 'Bescheinigung (PDF)', 'zweit') ?><?php endif; ?></div>
                 <?php elseif (anm_zeitraum() === 'offen'): ?>
                     <p class="meta klein">Mit deinem Konto sind Name und Adresse schon ausgefüllt, eine Bestätigung per Mail entfällt.</p>
-                    <div><?= knopf_link('/anmelden', 'Jetzt anmelden', 'gruen') ?></div>
+                    <div><?= knopf_link('/anmelden', 'Jetzt anmelden', 'haupt') ?></div>
                 <?php else: ?>
                     <p class="meta klein"><?= anm_zeitraum() === 'vorher' ? 'Die Anmeldung öffnet am ' . e(datum_zeit_text(va('anmeldung_start'))) . ' Uhr – mit Konto sind deine Angaben schon ausgefüllt.' : 'Die Anmeldung ist geschlossen.' ?></p>
                 <?php endif; ?>
@@ -231,7 +231,7 @@ $emailOffen = isset($fehler['email']);
 
         <?php $np = nl_person_per_email((string)$k['email']); $abos = $np !== null ? nl_abos((int)$np['id']) : []; ?>
         <?= kasten_auf('', ['tag' => 'section', 'attr' => ['aria-labelledby' => 'h-nl']]) ?>
-            <h3 class="zwischen klein-zwischen" id="h-nl">Newsletter</h3>
+            <?= kasten_titel('Newsletter', ['stufe' => 3, 'id' => 'h-nl']) ?>
             <form class="form" method="post" action="/konto"><?= csrf_feld() ?><input type="hidden" name="aktion" value="newsletter">
                 <fieldset class="feld nl-listen"><legend class="sr">Newsletter</legend>
                 <?= nl_listen_html(array_keys(array_filter($abos, fn($st) => $st === 'bestaetigt')), ($np !== null ? nl_interessen_von((int)$np['id']) : '') ?: 'klinik,praeklinik') ?>
@@ -250,7 +250,7 @@ $emailOffen = isset($fehler['email']);
             <?php endif; ?>
 
             <div class="sicherheit-teil">
-                <h3 class="zwischen klein-zwischen">Passwort</h3>
+                <?= kasten_titel('Passwort', ['stufe' => 3]) ?>
                 <details class="aufklapp"<?= $pwOffen ? ' open' : '' ?>><?= knopf('Passwort ändern', 'zweit klein', ['tag' => 'summary']) ?>
                     <form class="form" method="post" action="/konto" novalidate>
                         <?= csrf_feld() ?><input type="hidden" name="aktion" value="passwort_aendern">
@@ -265,7 +265,7 @@ $emailOffen = isset($fehler['email']);
 
             <?php if ($team): $zf = totp_zustand($id); ?>
             <div class="sicherheit-teil">
-                <h3 class="zwischen klein-zwischen">Zweiter Schritt beim Einloggen</h3>
+                <?= kasten_titel('Zweiter Schritt beim Einloggen', ['stufe' => 3]) ?>
                 <p class="meta klein">Nach dem Passwort fragen wir einen Code ab – aus einer App auf deinem Handy oder per E-Mail. So kommt niemand nur mit deinem Passwort hinein.</p>
                 <dl class="liste-def zustand-liste">
                     <div><dt>Code aus der App</dt><dd><?= $zf['an'] ? chip('ok', 'eingerichtet') : chip('offen', 'nicht eingerichtet') ?></dd></div>
@@ -278,14 +278,14 @@ $emailOffen = isset($fehler['email']);
 
             <?php $pks = pk_liste($id); $pkHier = pk_ursprung(); ?>
             <div class="sicherheit-teil" id="passkeys"<?= $pkMerkerWeg ? ' data-passkey-merker-weg' : '' ?>>
-                <h3 class="zwischen klein-zwischen">Einloggen ohne Passwort</h3>
+                <?= kasten_titel('Einloggen ohne Passwort', ['stufe' => 3]) ?>
                 <p class="meta klein">Mit einem <strong>Passkey</strong> wird dein Handy oder Computer zum Schlüssel – entsperrt mit Fingerabdruck, Gesicht oder PIN.<?= $team ? ' Zählt auch als zweiter Schritt.' : ' Freiwillig.' ?></p>
                 <?php if ($pks === []): ?><?= leer_hinweis('Noch kein Passkey.') ?><?php else: ?>
                 <ul class="pk-liste">
                 <?php foreach ($pks as $p): $name = $p['bezeichnung'] !== '' ? $p['bezeichnung'] : 'Passkey vom ' . datum_text(substr((string)$p['erstellt_am'], 0, 10)); ?>
                     <li><div><strong><?= e($name) ?></strong><span class="meta klein">angelegt <?= e(datum_zeit_text($p['erstellt_am'])) ?> · <?= $p['zuletzt_am'] !== null ? 'zuletzt benutzt ' . e(datum_zeit_text($p['zuletzt_am'])) : 'noch nicht benutzt' ?><?= $pkHier !== null && $p['rp_id'] !== $pkHier['rp_id'] ? ' · gilt nur unter ' . e($p['rp_id']) : '' ?></span></div>
                         <div class="pk-aktionen">
-                            <?= bestaetigung_html('Umbenennen', '', 'Speichern', ['aktion' => 'pk_umbenennen', 'pk' => (int)$p['id']], ['ziel' => '/konto', 'art' => 'lila', 'titel' => 'Passkey umbenennen', 'knopfklasse' => 'klein-link',
+                            <?= bestaetigung_html('Umbenennen', '', 'Speichern', ['aktion' => 'pk_umbenennen', 'pk' => (int)$p['id']], ['ziel' => '/konto', 'art' => 'info', 'titel' => 'Passkey umbenennen', 'knopfklasse' => 'klein-link',
                                 'inhalt_html' => feld('bezeichnung', 'Neuer Name', ['id' => 'pk-name-' . (int)$p['id'], 'wert' => $p['bezeichnung'], 'ohne_rahmen' => true, 'attr' => ['maxlength' => 40]])]) ?>
                             <?= bestaetigung_html('Entfernen', '„' . $name . '“ gilt danach nicht mehr. Lösch ihn auch im Passwortmanager bzw. auf dem Gerät.', 'Ja, entfernen', ['aktion' => 'pk_entfernen', 'pk' => (int)$p['id']],
                                 ['ziel' => '/konto', 'titel' => 'Passkey entfernen?', 'knopfklasse' => 'klein-link']) ?>
@@ -310,7 +310,7 @@ $emailOffen = isset($fehler['email']);
 
         <?php if (!$team): ?>
         <?= kasten_auf('gefahr', ['tag' => 'section', 'attr' => ['aria-labelledby' => 'h-loeschen']]) ?>
-            <h3 class="zwischen klein-zwischen" id="h-loeschen">Konto löschen</h3>
+            <?= kasten_titel('Konto löschen', ['stufe' => 3, 'id' => 'h-loeschen']) ?>
             <p class="meta klein">Ohne Login löschen wir dein Konto nach <?= KONTO_LOESCHEN_MONATE ?> Monaten von selbst; <?= KONTO_ERINNERN_TAGE ?> Tage vorher schicken wir dir eine Erinnerung. Einloggen genügt, damit es bleibt.</p>
             <?= isset($fehler['loeschen']) ? '<p class="feldfehler" id="f-loeschen">' . e($fehler['loeschen']) . '</p>' : '' ?>
             <?php

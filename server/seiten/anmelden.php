@@ -163,7 +163,7 @@ echo seiten_kopfzeile('Anmelden', $kicker, 'Dauert zwei Minuten. Danach bekommst
                 'label_html' => 'Ich habe die <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben für die Organisation des Symposiums verarbeitet werden.']) ?>
         </div>
         <?= spam_felder() ?>
-        <?= spam_absenden('Anmelden', 'gruen', 'die Anmeldung') ?>
+        <?= spam_absenden('Anmelden', 'haupt', 'die Anmeldung') ?>
     </form>
 </div>
 <?php
