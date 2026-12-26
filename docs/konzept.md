@@ -1684,7 +1684,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
 
 ## 9. Checkliste Anmeldestart (2026-11-25)
 
-- [ ] winter-notfallsymposium.de mit HTTPS, Mail-DNS (SPF, DKIM, DMARC) geprüft
+- [x] winter-notfallsymposium.de mit HTTPS, Mail-DNS (SPF, DKIM, DMARC) geprüft – erledigt 2026-12-26: SPF-Eintrag ergänzt, alle drei Einträge im DNS geprüft (T-165)
 - [ ] Impressum und Datenschutz online
 - [ ] Programm vollständig eingetragen, Veranstaltungs-Einstellungen gesetzt
 - [ ] Testanmeldungen inkl. Warteliste, Nachrück-Angebot, Storno, Einmal-Links und Stichtagen bestanden (Konten, falls AP-4b fertig)
