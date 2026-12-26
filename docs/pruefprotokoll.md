@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
-| AP-30 | Review-Behebung 3 (E-97 bis E-100) | in Arbeit; 30a bis 30c auf Staging und Produktion geprüft, 30d lokal | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-431 | 30d auf Staging und Produktion (Claude nach Merge und Release); Admin: Reste zu T-416, T-417, T-422 und T-427 |
+| AP-30 | Review-Behebung 3 (E-97 bis E-100) | in Arbeit; 30a bis 30d auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433 | Admin: Rest zu T-427 |
 
 ## Wie geprüft wird
 
@@ -341,7 +341,7 @@ Automatisch: `php tools/tests/lauf.php` (lokal und im Workflow „Prüfung“ be
 - {id: T-162, ap: AP-6, was: "Tageslimit", wie: "Limit testweise auf 5 setzen, 8 Mails einreihen → 5 heute, 3 morgen", status: "lokal bestanden (Limit 5: Mailing über anmeldung@ 4 heute, Rest morgen; newsletter@ Limit 3 eigenes Kontingent)"}
 - {id: T-163, ap: AP-6, was: "Wiederholung bei Fehler", wie: "SMTP-Passwort kurz falsch → Mail bleibt in der Warteschlange, Versand nach Korrektur", status: "lokal bestanden seit AP-4 (Wiederholungen 5/30/120/360 min); auf Staging nicht nötig"}
 - {id: T-164, ap: AP-6, was: "Inhalt nach Versand geleert", wie: "DB-Zeile nach Versand ohne Empfänger und Text", status: "lokal bestanden (Zeilen ohne Empfänger und Text; Mailings stehen nur als Verweis in der Warteschlange)"}
-- {id: T-165, ap: AP-6, was: "Zustellbarkeit", wie: "Testmails an Gmail, GMX, Web.de, Outlook; SPF/DKIM/DMARC pass in den Kopfzeilen; Spamscore (mail-tester.com)", status: "offen: der Admin auf Staging (Gmail, GMX/Web.de, Outlook; mail-tester.com); SPF/DKIM beim Hoster"}
+- {id: T-165, ap: AP-6, was: "Zustellbarkeit", wie: "Testmails an Gmail, GMX, Web.de, Outlook; SPF/DKIM/DMARC pass in den Kopfzeilen; Spamscore (mail-tester.com)", status: "teils: DKIM und DMARC „pass“ in einer Mail von Staging (2026-12-26), SPF-Eintrag seit 2026-12-26 gesetzt und im DNS geprüft; Mail von Produktion mit SPF, DKIM und DMARC „pass“; offen beim Admin: mail-tester.com, Gmail, GMX/Web.de, Outlook"}
 - {id: T-166, ap: AP-6, was: "Rundmail-Filter und Testversand", wie: "Filter je Workshop-Termin und Berufsgruppe zählt richtig; Testversand nur an sich selbst", status: "lokal bestanden (Auswahl Termin, Berufsgruppe, ohne Essen zählt richtig; Testmail nur an die eigene Adresse)"}
 - {id: T-167, ap: AP-6, was: "Editor, Bilder, Vorschau", wie: "Bild hochladen (verkleinert, eingebettet per Content-ID), Knopf und Platzhalter einfügen, HTML bereinigt (keine Skripte, fremden Bilder, javascript:), Vorschau ohne Skripte", status: "lokal bestanden (Bibliothek, HTTP, Browser in drei Engines)"}
 - {id: T-168, ap: AP-6, was: "Planen, Abbrechen, Archiv", wie: "geplant → Job startet zum Zeitpunkt; Planung aufheben; Rest abbrechen; Empfängerliste im Archiv, nach 14 Monaten gelöscht; kopieren", status: "lokal bestanden"}
@@ -365,7 +365,7 @@ Automatisch: `php tools/tests/lauf.php` (lokal und im Workflow „Prüfung“ be
 4. Den Entwurf an „Alle Angemeldeten“ senden (Staging leitet alle Mails an die Umleitungsadresse um) → Mails kommen an, mit persönlichem Link.
 5. Ein Mailing für in 5 Minuten planen → nach dem Cron-Lauf „Wird gesendet“ / „Gesendet“.
 6. Team-Konten: ein Konto mit deiner zweiten Adresse anlegen → Einladung kommt. Beim Einloggen „Passwort vergessen?“ mit einer Team-Adresse → Link kommt (T-169).
-7. T-165: Testmail an eine Adresse bei mail-tester.com → Ergebnis notieren.
+7. T-165: Testmail an eine Adresse bei mail-tester.com (nur über Newsletter → „Einladen“, siehe T-434) → Ergebnis notieren.
 
 ## Rückmeldungen 2026-10-30 (E-51)
 
@@ -1473,11 +1473,16 @@ Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung
 | T-429 | 2026-12-26 | claude-dev | bestanden | Komponentenblatt und die neuen Texte angesehen: Programm-Hinweis, Personen, Tagesplan, Startseite mit Knopf „Betonen“, Einstellungen | – |
 | T-430 | 2026-12-26 | claude-dev | bestanden | Neue Grep-Tests für die Gestaltung: ein Muster mit einem Verstoß je Regel wird zwölfmal erkannt, `site.css` ist ohne Fund; `lauf.php` in acht Teilen auf acht Datenbanken: **340**, **365**, **418**, **365**, **283**, **311**, **264** und **312 ok**, Installer **211 ok**, je 0 Fehler; nach den letzten Texten im Komponentenblatt am Stück **1677 ok**, 0 Fehler in 2,5 Minuten (vorher 3,5) | Teil ohne Datenbank läuft in jedem der Teile mit |
 | T-431 | 2026-12-26 | claude-dev | bestanden | Stufe 3 mit eigener Datenbank je Engine: Chromium **3547 ok**, Firefox **3531 ok**, WebKit **3531 ok**, je 0 Fehler, 4 Breiten, zusammen 12 Minuten | Gemeinsame Teile (CSS, `basis.js`, Knöpfe, Dialoge) geändert, daher Stufe 3; WebKit allein nach den beiden anderen |
+| T-432 | 2026-12-26 | claude-dev | bestanden | 1.8.11 auf Staging: 17 Seiten vor und nach der Auslieferung auf Handy und Desktop fotografiert, 34 Bilder verglichen: Unterschiede nur bei Versionsnummer, Uhrzeiten und den neuen Texten (auf dem Handy eine Zeile länger, darunter um einen Bildpunkt anders gerundet). Knopf „Betonen“ schaltet um, vier Hinweistexte da, keine alten Klassennamen, sechs Dialoge (`gefahr` und `bestaetigen`) geöffnet und mit Escape geschlossen, Komponentenblatt lädt, keine Konsolenfehler | Nichts gespeichert oder gesendet. Dialog der Art `info` und der Hinweis am eigenen Termin nur lokal geprüft; Mails nur lokal (T-428), das Postfach sieht nur der Admin |
+| T-433 | 2026-12-26 | claude-dev | bestanden | 1.8.11 auf Produktion: acht öffentliche Seiten in drei Browsern auf Handy-Breite ohne Konsolenfehler, Rechenaufgabe im Newsletter gelöst, Linkvorschau, `robots.txt` und `sitemap.xml` in Ordnung; 16 Fotos (Chromium, Handy und Desktop) direkt vor und nach der Auslieferung **pixelgleich** | Ohne Anmeldung, nichts abgesendet |
+| T-416 | 2026-12-26 | Admin | bestanden | Rest: Bestätigungsmail der Newsletter-Bestellung auf Staging liegt im umgeleiteten Postfach, vier Sekunden nach dem Absenden; Claude hat die Datei gelesen: Textfassung, HTML, Logo und Link vollständig, DKIM und DMARC „pass“ | Für SPF fand der Empfänger keinen Eintrag, siehe T-165 |
+| T-417 | 2026-12-26 | Admin | bestanden | Rest: Anmeldung zum Newsletter auf Produktion geht; eine zweite Bestellung meldet „schon eingetragen“, der Link der ersten war also bestätigt | – |
+| T-422 | 2026-12-26 | Admin | bestanden | Rest: System → Status auf Produktion mit 1.8.11: Datenbank „In Ordnung“, Schema 28 aktuell; Cron, Jobs, Mailversand, Sicherung, Fehlerprotokoll und Umgebung ebenfalls „In Ordnung“ | – |
+| T-165 | 2026-12-26 | claude-dev | teils bestanden | Der Admin hat den SPF-Eintrag gesetzt: alle drei Nameserver des Hosters und zwei öffentliche Resolver liefern genau einen Eintrag, er erlaubt die Mailserver des Hosters und damit auch den, der die Mail vom 25.12. verschickt hat; DKIM-Schlüssel, DMARC (`p=quarantine`) und MX unverändert | Abfrage über einen Server des Admins, die Umgebung von Claude beantwortet TXT-Abfragen nicht verlässlich. `team` und `files` verschicken laut Admin über Postfächer beim Hoster, also abgedeckt |
+| T-165 | 2026-12-26 | Admin, claude-dev | bestanden | Mail von Produktion (1.8.11, „Dein Newsletter bei Allgäu Akut“) nach dem SPF-Eintrag, Kopfzeilen von Claude gelesen: SPF, DKIM und DMARC „pass“, als erwünscht eingestuft, nach einer Sekunde zugestellt; Textfassung, HTML, Knopf und Logo vollständig | Mail-tester.com und Postfächer bei Gmail, GMX/Web.de, Outlook noch offen |
+| T-434 | 2026-12-26 | claude-dev | bestanden | Admin: An die Adresse von mail-tester.com kommt nichts an. Ursache: Die Domain steht auf der Sperrliste für Wegwerfadressen; Anmeldung, Konto und Newsletter-Formular verschicken dorthin nichts und melden trotzdem Erfolg (gewollt, sie geben keine Auskunft). Weg über Team → Newsletter → „Einladen“ lokal ausprobiert: Bestätigungsmail wird eingereiht, ohne Klick kein Newsletter, nach 7 Tagen von selbst gelöscht → **5 ok, 0 Fehler**; `lauf.php` in acht Teilen: **340**, **365**, **418**, **365**, **283**, **311**, **264** und **312 ok**, Installer **211 ok**, je 0 Fehler | Nur Doku geändert, daher kein Browser-Lauf |
 
 ### Noch zu prüfen
 
-1. T-416, Rest: Admin schaut, ob die Bestätigungsmail der Newsletter-Bestellung im umgeleiteten Postfach liegt.
-2. T-417, Rest: Admin bestellt auf Produktion einmal den Newsletter mit eigener Adresse und bestätigt den Link.
-3. T-422, Rest: Admin sieht auf Produktion unter System → Status nach (Datenbank „In Ordnung“, Schema 28).
-4. T-431, Rest: Claude prüft 30d nach dem Merge auf Staging und nach dem Release auf Produktion (Dialoge, Editor-Knopf „Betonen“, Texte, eine Mail).
-5. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
+1. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
+2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.

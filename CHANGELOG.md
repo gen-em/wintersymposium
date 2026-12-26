@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.12] – 2026-12-26
+
+Nur Doku, keine Änderung an der Anwendung: 1.8.11 auf Staging und Produktion geprüft, Mail-DNS vollständig.
+
+### Doku
+
+- **Prüfprotokoll:** 1.8.11 auf Staging (T-432) und Produktion (T-433) bestanden; Rückmeldungen des Admins zu T-416, T-417 und T-422; SPF-Eintrag gesetzt, Mail von Produktion mit SPF, DKIM und DMARC „pass“ (T-165).
+- **Test mit mail-tester.com berichtigt:** Eine Testanmeldung mit dieser Adresse geht nicht, die Domain steht auf der Sperrliste für Wegwerfadressen. Der Weg führt über Newsletter → „Einladen“ (T-434; Checkliste und E-76 im Konzept, Hinweis in `betrieb.md`).
+
 ## [1.8.11] – 2026-12-26
 
 Vorbereitung auf das neue Design (AP-30, Teil 4): Aussehen und Namen richten sich nach der Aufgabe, nicht nach der Farbe. Sichtbar ändern sich nur sechs Hinweistexte. Keine Datenbank-Migration.
