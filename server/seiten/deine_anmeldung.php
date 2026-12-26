@@ -199,14 +199,12 @@ $linkKasten = function () use ($zr, $frueher, $fehler): void { ?>
     <div class="zg-raster drei-spalten">
 <?php if ($zr === 'vorher'): ?>
         <?= kasten_auf('', ['klasse' => $frueher ? 'zg' : 'zg zg-zwei']) ?>
-            <p class="kicker">Noch nicht möglich</p>
             <h2 class="zwischen">Anmeldung noch nicht möglich</h2>
             <p>Die Anmeldung öffnet am <strong><?= e(datum_zeit_text(va('anmeldung_start'))) ?> Uhr</strong>. Dann kannst du dich hier anmelden.</p>
         <?= kasten_zu() ?>
         <?php if ($frueher) { $linkKasten(); } ?>
 <?php else: ?>
         <?= kasten_auf('', ['klasse' => 'zg']) ?>
-            <p class="kicker">Noch nicht angemeldet</p>
             <h2 class="zwischen">Neu anmelden</h2>
             <p>Name, Berufsgruppe, Workshops, Essen – zwei Minuten.</p>
             <?php if ($zr === 'offen'): ?>
@@ -219,7 +217,6 @@ $linkKasten = function () use ($zr, $frueher, $fehler): void { ?>
         <?php $linkKasten(); ?>
 <?php endif; ?>
         <?= kasten_auf('', ['klasse' => 'zg']) ?>
-            <p class="kicker">Mit Konto</p>
             <h2 class="zwischen">Einloggen</h2>
             <form method="post" action="/deine-anmeldung" class="zg-form" novalidate>
                 <?= csrf_feld() ?><?= versteckt_html(['aktion' => 'einloggen']) ?>
@@ -248,9 +245,9 @@ $fristText = function (string $schluessel): string {
 $status = $a['status'] === 'unbestaetigt' ? 'Noch nicht bestätigt' : ($sym === 'fest' ? 'Anmeldung bestätigt' : ($sym === 'angebot' ? 'Platzangebot' : 'Warteliste'));
 
 seite_kopf('Meine Anmeldung', ['aktiv' => '/deine-anmeldung', 'teilnehmer' => $a, 'skripte' => ['anmelden.js']]);
-echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va_kurz() . ' · ' . tag_text(va('veranstaltung_datum')), '', true);
+echo seiten_kopfzeile('Hallo ' . $a['vorname'], 'Deine Anmeldung, Nr. ' . anm_nummer((int)$id), '', true);
 ?>
-    <div class="status-band"><span class="sticker<?= $a['status'] === 'unbestaetigt' || $sym !== 'fest' ? ' hinweis' : '' ?>"><?= e($status) ?></span><span class="mono">Anmeldung Nr. <?= anm_nummer((int)$id) ?></span></div>
+    <div class="status-band"><?= chip($a['status'] === 'unbestaetigt' || $sym === 'angebot' ? 'offen' : ($sym === 'fest' ? 'ok' : 'wl'), $status) ?></div>
 </div>
 <div class="innen">
     <?= meldung_html($meldung) ?>
@@ -313,19 +310,19 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
             $vorschau = anm_tausch($id, $o);
             $bestaetigen = $tausch !== null && $tauschPlatz === (int)$o['id']; ?>
         <div class="angebot" id="angebot-<?= (int)$o['id'] ?>">
-            <p class="kicker">Platzangebot</p>
-            <h2 class="zwischen"><?= e(anm_termin_text($tid)) ?></h2>
+            <h2 class="zwischen">Ein Platz ist frei geworden</h2>
+            <p><strong><?= e(anm_termin_text($tid)) ?></strong></p>
             <p>Du standest auf der Warteliste. Der Platz ist für dich reserviert bis</p>
             <p class="uhr"><?= e(datum_zeit_text($o['angebot_bis'])) ?> Uhr</p>
             <?php if ($vorschau !== [] && !$bestaetigen): ?>
-            <div class="ersetzt"><p class="kicker">Achtung · Tausch</p><p>Nimmst du an, <strong>fällt dafür weg</strong>:</p>
-                <?php foreach ($vorschau as $x): ?><p class="tausch-zeile"><span class="alt mono"><?= e(anm_termin_text((int)$x['termin_id'])) ?></span><span aria-hidden="true">→</span><span class="neu mono"><?= e(anm_termin_text($tid)) ?></span></p><?php endforeach; ?>
+            <div class="ersetzt"><p>Nimmst du an, <strong>fällt dafür weg</strong>:</p>
+                <?php foreach ($vorschau as $x): ?><p class="tausch-zeile"><span class="alt mono"><?= e(anm_termin_text((int)$x['termin_id'])) ?></span><span>wird zu</span><span class="neu mono"><?= e(anm_termin_text($tid)) ?></span></p><?php endforeach; ?>
                 <p class="meta klein">Dein alter Platz geht sofort an die Warteliste.</p></div>
             <?php endif; ?>
             <p class="meta klein">Lässt du die Frist verstreichen, geht das Angebot an die nächste Person und du rückst ans Ende der Warteliste.</p>
             <?php if ($bestaetigen): ?>
             <div class="tausch-bestaetigen" role="alert">
-                <p class="kicker">Bitte bestätigen</p>
+                <p><strong>Bitte bestätigen</strong></p>
                 <ul class="tausch">
                     <li><?= chip('ok', 'Wird gebucht') ?> <?= e(anm_termin_text($tid)) ?></li>
                     <?php foreach ($tausch as $x): ?><li><?= chip('wl', 'Wird storniert') ?> <?= e(anm_termin_text((int)$x['termin_id'])) ?> <span class="meta">– <?= e($x['grund']) ?>, Platz geht an die Warteliste</span></li><?php endforeach; ?>
@@ -347,7 +344,7 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
 
         <?= kasten_auf() ?>
             <?= kasten_titel(va_an('mit_essen') ? 'Workshops und Essen' : 'Workshops') ?>
-            <dl class="liste-def">
+            <dl class="liste-def termine">
                 <?php if ($sym !== 'fest'):
                     $sp = array_values(array_filter($plaetze, fn($p) => (int)$p['termin_id'] === 0))[0] ?? null;
                     $r = $sp !== null ? anm_platz_zeile($sp, $a['status'] === 'bestaetigt') : null; ?>
@@ -355,7 +352,7 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
                 <?php endif; ?>
                 <?php $hatWs = false; foreach ($plaetze as $p): if ((int)$p['termin_id'] === 0) continue; $hatWs = true;
                     $t = anm_termin((int)$p['termin_id']); $r = anm_platz_zeile($p, $a['status'] === 'bestaetigt'); ?>
-                <div><dt class="mono"><?= e($t !== null ? $t['beginn'] . '–' . $t['ende'] : '–') ?></dt><dd><?= e($t !== null ? trim($t['workshop']['kuerzel'] . ' ' . $t['workshop']['titel']) : $r['text']) ?><br><?= chip(PLATZ_STATUS_CHIP[$p['status']] ?? 'wl', $p['status'] === 'angebot' ? 'Angebot offen, siehe oben' : $r['status']) ?></dd></div>
+                <div><dt class="mono"><?= e($t !== null ? $t['beginn'] . '–' . $t['ende'] : '–') ?></dt><dd><?= e($t !== null ? trim($t['workshop']['kuerzel'] . ' ' . $t['workshop']['titel']) : $r['text']) ?> <?= chip(PLATZ_STATUS_CHIP[$p['status']] ?? 'wl', $p['status'] === 'angebot' ? 'Angebot offen, siehe oben' : $r['status']) ?></dd></div>
                 <?php endforeach; ?>
                 <?php if (!$hatWs && $sym === 'fest'): ?><div><dt>Workshops</dt><dd class="meta">Keine gewählt.</dd></div><?php endif; ?>
                 <?php if (va_an('mit_essen')): ?><div><dt>Essen</dt><dd><?= e(ANM_ESSEN[$a['essen']] ?? $a['essen']) ?></dd></div><?php endif; ?>
@@ -384,21 +381,26 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'] . '.', 'Deine Anmeldung · ' . va
         <?= kasten_zu() ?>
     </div>
     <div class="spalte">
+        <?= va_datum_kasten_html(va_datum_liste_html(array_values(array_filter([
+            anm_workshops() !== [] ? ['Workshops ändern bis', tag_text(anm_stichtag('stichtag_workshop'))] : null,
+            va_an('mit_essen') ? ['Essen ändern bis', tag_text(anm_stichtag('stichtag_essen'))] : null,
+            ['Absagen bis', tag_text(anm_stichtag('stichtag_storno'))],
+        ])))) ?>
         <?php $tk = tk_aktuell(); if ($tk !== null): ?>
-        <?= kasten_auf() ?><strong>Mit Konto eingeloggt</strong><p class="meta klein">Profil, Adresse und Passwort änderst du unter „Mein Konto“. Bist du <?= e(dauer_text(SITZUNG_LEERLAUF_S)) ?> nicht aktiv, loggst du dich neu ein.</p><p><?= knopf_link('/konto', 'Mein Konto', 'zweit') ?></p><?= kasten_zu() ?>
+        <?= kasten_auf() ?><?= kasten_titel('Mit Konto eingeloggt') ?><p class="meta klein">Profil, Adresse und Passwort änderst du unter „Mein Konto“. Bist du <?= e(dauer_text(SITZUNG_LEERLAUF_S)) ?> nicht aktiv, loggst du dich neu ein.</p><p><?= knopf_link('/konto', 'Mein Konto', 'zweit') ?></p><?= kasten_zu() ?>
         <?php else: ?>
-        <?= kasten_auf() ?><strong>Wie du hierher kommst</strong><p class="meta klein">Du hast einen Link aus deiner Mail geöffnet. Er funktioniert nur einmal. Bist du <?= e(dauer_text(SITZUNG_LEERLAUF_S)) ?> nicht aktiv, lass dir unter „Deine Anmeldung“ einen neuen schicken.</p><?= kasten_zu() ?>
+        <?= kasten_auf() ?><?= kasten_titel('Wie du hierher kommst') ?><p class="meta klein">Du hast einen Link aus deiner Mail geöffnet. Er funktioniert nur einmal. Bist du <?= e(dauer_text(SITZUNG_LEERLAUF_S)) ?> nicht aktiv, lass dir unter „Deine Anmeldung“ einen neuen schicken.</p><?= kasten_zu() ?>
         <?php if ($a['status'] === 'bestaetigt' && $a['konto_id'] === null && (konto_per_email($a['email'])['rolle'] ?? 'teilnehmend') === 'teilnehmend'): ?>
-        <?= kasten_auf() ?><strong>Konto anlegen?</strong><p>Mit Konto brauchst du keinen Link per Mail mehr. Deine Anmeldung wird übernommen; du legst nur ein Passwort fest.</p>
+        <?= kasten_auf() ?><?= kasten_titel('Konto anlegen?') ?><p>Mit Konto brauchst du keinen Link per Mail mehr. Deine Anmeldung wird übernommen; du legst nur ein Passwort fest.</p>
             <?= aktion_knopf('/deine-anmeldung', 'konto_anlegen', [], 'Konto anlegen', 'zweit') ?><?= kasten_zu() ?>
         <?php endif; endif; ?>
         <?php if ($a['status'] === 'bestaetigt' && zertifikat_verfuegbar($a)): ?>
-        <?= kasten_auf('akzent') ?><strong>Deine Teilnahmebescheinigung</strong><p>Danke, dass du dabei warst! Hier ist dein Zertifikat als PDF – mit deinen Workshops<?= va('cme_punkte') !== '' ? ' und den Fortbildungspunkten' : '' ?>.</p>
+        <?= kasten_auf('akzent') ?><?= kasten_titel('Deine Teilnahmebescheinigung') ?><p>Danke, dass du dabei warst! Hier ist dein Zertifikat als PDF – mit deinen Workshops<?= va('cme_punkte') !== '' ? ' und den Fortbildungspunkten' : '' ?>.</p>
             <p><?= knopf_link('/deine-anmeldung/zertifikat', 'Zertifikat herunterladen (PDF)') ?></p><?= kasten_zu() ?>
         <?php else: ?>
-        <?= kasten_auf() ?><strong>Teilnahmebescheinigung</strong><p class="meta klein">Gibt es nach dem Symposium. Sobald sie freigeschaltet ist, bekommst du eine Mail und lädst sie hier herunter.</p><?= kasten_zu() ?>
+        <?= kasten_auf() ?><?= kasten_titel('Teilnahmebescheinigung') ?><p class="meta klein">Gibt es nach dem Symposium. Sobald sie freigeschaltet ist, bekommst du eine Mail und lädst sie hier herunter.</p><?= kasten_zu() ?>
         <?php endif; ?>
-        <?= kasten_auf() ?><strong>Doch nicht dabei?</strong><p>Sag bitte ab – dein Platz geht an jemanden von der Warteliste.</p>
+        <?= kasten_auf() ?><?= kasten_titel('Doch nicht dabei?') ?><p>Sag bitte ab – dein Platz geht an jemanden von der Warteliste.</p>
             <?php if (anm_frist_offen('stichtag_storno')): ?>
             <?= bestaetigung_html('Anmeldung stornieren', 'Deine Anmeldung und alle Plätze werden gelöscht. Das lässt sich nicht rückgängig machen.', 'Ja, stornieren',
                 ['aktion' => 'storno'], ['ziel' => '/deine-anmeldung', 'knopfklasse' => 'gefahr']) ?>

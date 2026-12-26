@@ -17,8 +17,6 @@ declare(strict_types=1);
 
 /** Arten von Veranstaltungen (E-58): beeinflussen nur Texte, das Grundmuster ist für alle gleich. */
 /** Vorauswahl bei „Allgäu Akut“ je Berufsgruppe (O-50), gespeichert als JSON {Berufsgruppe: klinik|praeklinik|beides}. */
-const VA_BG_INTERESSE = 'berufsgruppen_interesse';
-const VA_INTERESSEN = ['klinik' => 'Klinik', 'praeklinik' => 'Präklinik', 'beides' => 'beides'];
 
 /** Zielgruppe je Veranstaltung (E-71 (5)). */
 const VA_ZIELGRUPPEN = ['beide' => 'Klinik und Präklinik', 'klinik' => 'Klinik', 'praeklinik' => 'Präklinik'];
@@ -38,7 +36,7 @@ const VA_GRUPPEN = [
     'stichtage' => ['Stichtage', 'Bis einschließlich dieses Tages können Teilnehmende selbst ändern; danach nur noch das Team (E-31). Leer: bis zur Veranstaltung.'],
     'cme' => ['Fortbildungspunkte', 'Die Anzeige erscheint auf der Startseite; Punkte, Kategorie, Kammer und Nummer stehen auf der Teilnahmebescheinigung (AP-10).'],
     'zertifikat' => ['Bescheinigung', 'Steht auf der Teilnahmebescheinigung (AP-10, E-57). Die Unterschrift als Bild lädst du unter „Teilnahme“ hoch.'],
-    'listen' => ['Berufsgruppen', 'Je Zeile ein Eintrag; die Reihenfolge gilt im Formular. Darunter je Berufsgruppe die Vorauswahl bei „' . MARKE_NAME . '“ in der Anmeldung (O-50).'],
+    'listen' => ['Berufsgruppen', 'Je Zeile ein Eintrag; die Reihenfolge gilt im Formular.'],
 ];
 
 /**
@@ -82,7 +80,6 @@ const VA_KATALOG = [
     'stichtag_storno' => ['gruppe' => 'stichtage', 'typ' => 'datum', 'titel' => 'Selbst stornieren bis', 'start' => ''],
     'zielgruppe' => ['gruppe' => 'reihe', 'typ' => 'auswahl', 'titel' => 'Zielgruppe', 'start' => 'beide', 'optionen' => VA_ZIELGRUPPEN, 'hilfe' => 'Ein Mailing an „' . MARKE_NAME . '“ mit Bezug auf diese Veranstaltung geht nur an Abonnierende mit passendem Interesse; „Klinik und Präklinik“ = an alle.'],
     'berufsgruppen' => ['gruppe' => 'listen', 'typ' => 'liste', 'titel' => 'Berufsgruppen', 'start' => "ÄrztIn\nNotfallsanitäterIn\nRettungssanitäterIn\nPflege/MFA\nStudentIn\nSonstige", 'max_zeilen' => 30, 'hilfe' => 'Die erste Zeile fragt die EFN ab (ÄrztInnen, E-22); „Sonstige“ erlaubt einen Freitext (E-21).'],
-    VA_BG_INTERESSE => ['gruppe' => 'listen', 'typ' => 'zuordnung', 'titel' => 'Vorauswahl „' . MARKE_NAME . '“ je Berufsgruppe', 'start' => ''],
 ];
 
 /** Ein Baustein (mit_essen, mit_cme, mit_zertifikat) ist eingeschaltet; leer gilt der Startwert. */
@@ -532,17 +529,6 @@ function va_pruefen(array $eingabe): array
                     $fehler[$k] = "„{$titel}“: bitte eine der Möglichkeiten wählen.";
                 }
                 break;
-            case 'zuordnung':
-                // {Berufsgruppe: klinik|praeklinik|beides}; die Seite schickt ein Feld je Berufsgruppe
-                $map = json_decode($roh, true);
-                if (!is_array($map) || array_filter($map, fn($v, $k) => !is_string($k) || !isset(VA_INTERESSEN[$v]), ARRAY_FILTER_USE_BOTH) !== []) {
-                    $fehler[$k] = "„{$titel}“: bitte je Berufsgruppe Klinik, Präklinik oder beides wählen.";
-                    $roh = '';
-                } else {
-                    ksort($map);
-                    $roh = json_encode($map, JSON_UNESCAPED_UNICODE);
-                }
-                break;
             case 'liste':
                 $zeilen = array_values(array_filter(array_map(fn($z) => trim(preg_replace('/\s+/u', ' ', $z) ?? ''), explode("\n", $roh)), fn($z) => $z !== ''));
                 if (count($zeilen) > $d['max_zeilen'] || array_filter($zeilen, fn($z) => mb_strlen($z) > 60) !== []) {
@@ -625,8 +611,8 @@ function va_speichern(array $werte, ?int $kontoId): array
             if (!array_key_exists($k, $werte)) {
                 continue;
             }
-            if (!va_gleich($k, $werte[$k]) || einstellung($k) === null) {
-                if (!va_gleich($k, $werte[$k])) {
+            if (!(va($k) === $werte[$k]) || einstellung($k) === null) {
+                if (!(va($k) === $werte[$k])) {
                     $geaendert[] = $k;
                 }
                 einstellung_setzen($k, $werte[$k]);
@@ -637,28 +623,6 @@ function va_speichern(array $werte, ?int $kontoId): array
         audit_schreiben('einstellungen', 'Geändert: ' . implode(', ', $geaendert), $kontoId);
     }
     return $geaendert;
-}
-
-/**
- * Ob $neu dem gespeicherten Wert entspricht. Leer gespeicherte Zuordnung je
- * Berufsgruppe gilt als die Regel (va_interesse), die das Formular anzeigt –
- * sonst meldete das erste Speichern ohne Änderung „geändert“ (Staging-Durchlauf 2026-11-01).
- */
-function va_gleich(string $schluessel, string $neu): bool
-{
-    $alt = va($schluessel);
-    if ($alt === $neu) {
-        return true;
-    }
-    if ($alt === '' && VA_KATALOG[$schluessel]['typ'] === 'zuordnung') {
-        $regel = [];
-        foreach (va_liste('berufsgruppen') as $bg) {
-            $regel[$bg] = va_interesse($bg);
-        }
-        ksort($regel);
-        $alt = json_encode($regel, JSON_UNESCAPED_UNICODE);
-    }
-    return $alt === $neu;
 }
 
 /**
@@ -696,8 +660,7 @@ function va_zusammenfassung(string $gruppe): array
         ],
         'zertifikat' => [['Unterschrift', implode(', ', array_filter([va('zertifikat_leitung'), va('zertifikat_leitung_rolle')], fn($x) => $x !== '')) ?: '–']],
         'reihe' => [['Reihe', ($r = va_reihe_von(va_id())) !== null ? $r['name'] : 'einzeln'], ['Zielgruppe', VA_ZIELGRUPPEN[va('zielgruppe')] ?? VA_ZIELGRUPPEN['beide']]],
-        'listen' => [['Berufsgruppen', implode(' · ', va_liste('berufsgruppen'))],
-            [MARKE_NAME, implode(' · ', array_map(fn($bg) => $bg . ': ' . VA_INTERESSEN[va_interesse($bg)], va_liste('berufsgruppen')))]],
+        'listen' => [['Berufsgruppen', implode(' · ', va_liste('berufsgruppen'))]],
         default => [],
     };
 }
@@ -719,14 +682,45 @@ function va_eckdaten(): array
         $eck[] = va_route_url() !== '' ? ['Ort', $ort, va_route_url()] : ['Ort', $ort];
     }
     if (va('cme_anzeige') !== '') {
-        $eck[] = ['CME', va('cme_anzeige')];
+        $eck[] = ['Fortbildungspunkte', va('cme_anzeige')];
     }
     $kap = va_zahl('veranstaltung_kapazitaet');
     if ($kap > 0 && !va_abgeschlossen()) {
         // Belegt: feste Plätze und offene Angebote, auch unbestätigte Anmeldungen (E-40, E-46); Wartende gehen vor (E-98 (1))
-        $eck[] = ['Freie Plätze', anm_frei_selbst(0) . ' / ' . $kap];
+        $eck[] = ['Freie Plätze', anm_frei_selbst(0) . ' von ' . $kap];
+    }
+    if (anm_zeitraum() === 'offen') {
+        $eck[] = ['Anmelden bis', datum_text(anm_schluss_utc())];
     }
     return $eck;
+}
+
+/**
+ * Datumskasten (E-101): Tag groß, Wochentag und Zeit, Ort mit Route; darunter
+ * $unten (fertiges HTML, z. B. Eckdaten oder Fristen). '' ohne Datum und Ort.
+ */
+function va_datum_kasten_html(string $unten = '', bool $route = true): string
+{
+    $eck = array_column(va_eckdaten(), null, 0);
+    $tag = va('veranstaltung_datum');
+    $h = '';
+    if ($tag !== '') {
+        $h .= '<p class="datum"><time datetime="' . e($tag) . '" title="' . e(tag_text($tag)) . '">' . e(substr($tag, 8, 2) . '.' . substr($tag, 5, 2) . '.') . '</time></p>';
+    }
+    $wann = implode(', ', array_filter([$tag !== '' ? tag_lang($tag) : '', isset($eck['Zeit']) ? $eck['Zeit'][1] . ' Uhr' : '']));
+    if ($wann !== '') {
+        $h .= '<p class="wann">' . e($wann) . '</p>';
+    }
+    if (isset($eck['Ort'])) {
+        $h .= '<p>' . e($eck['Ort'][1]) . ($route && isset($eck['Ort'][2]) ? ' · <a href="' . e($eck['Ort'][2]) . '" target="_blank" rel="noopener">Route planen</a>' : '') . '</p>';
+    }
+    return $h . $unten === '' ? '' : '<div class="datum-kasten">' . $h . $unten . '</div>';
+}
+
+/** Zeilen unter dem Datumskasten: [[Bezeichnung, Text], …] mit Linien dazwischen (Fristen auf Anmelden und Meine Anmeldung). */
+function va_datum_liste_html(array $zeilen): string
+{
+    return $zeilen === [] ? '' : '<dl class="datum-liste">' . implode('', array_map(fn($z) => '<div><dt>' . e($z[0]) . '</dt><dd>' . e($z[1]) . '</dd></div>', $zeilen)) . '</dl>';
 }
 
 /* ---- Icon der Veranstaltung (AP-21, E-79) --------------------------------- */
@@ -737,12 +731,12 @@ function va_eckdaten(): array
  * Links. Nur PNG (kein SVG: hochgeladene Dateien werden nie im Original
  * ausgeliefert, bild_lib). Der Upload wird neu geschrieben: Icon 512 px
  * (durchsichtig), App-Symbol 180 px und Vorschaubild 1200 × 630 (beide auf
- * Nachtblau). Gespeichert ist nur der Grundname (va_einstellung „icon“, nicht im
+ * hellem Orange). Gespeichert ist nur der Grundname (va_einstellung „icon“, nicht im
  * Katalog der Formulare); eine Kopie der Veranstaltung übernimmt das Icon.
  */
 const VA_ICON_MIN = 512;
 const VA_ICON_MAX_BYTES = 8 * 1024 * 1024;
-const VA_ICON_GRUND = [0x00, 0x1E, 0x3A]; // Nachtblau, wie Kopf und Standard-Vorschaubild
+const VA_ICON_GRUND = 'orange-30'; // heller Grund hinter dem Icon (App-Symbol, Vorschaubild)
 /** Dateien je Art: Endung hinter dem Grundnamen. */
 const VA_ICON_ARTEN = ['icon' => '-512', 'touch' => '-180', 'vorschau' => '-vorschau'];
 
@@ -817,10 +811,10 @@ function va_icon_schreiben(string $daten): string
     $seite = min($w, $h);
     imagecopyresampled($mitAlpha, $quelle, 0, 0, intdiv($w - $seite, 2), intdiv($h - $seite, 2), VA_ICON_MIN, VA_ICON_MIN, $seite, $seite);
     bild_schreiben($mitAlpha, $ordner . '/' . $name . VA_ICON_ARTEN['icon'] . '.png', true, 9);
-    // App-Symbol und Vorschaubild auf Nachtblau (iOS zeigt Transparenz schwarz)
+    // App-Symbol und Vorschaubild auf hellem Orange (iOS zeigt Transparenz schwarz)
     $flaeche = function (int $b, int $h, int $kante) use ($mitAlpha): GdImage {
         $z = imagecreatetruecolor($b, $h);
-        imagefill($z, 0, 0, imagecolorallocate($z, ...VA_ICON_GRUND));
+        imagefill($z, 0, 0, imagecolorallocate($z, ...farbe_rgb(VA_ICON_GRUND)));
         imagealphablending($z, true);
         imagecopyresampled($z, $mitAlpha, intdiv($b - $kante, 2), intdiv($h - $kante, 2), 0, 0, $kante, $kante, VA_ICON_MIN, VA_ICON_MIN);
         return $z;
@@ -1005,24 +999,6 @@ function va_reihe_setzen(int $vaId, ?int $reiheId, ?int $kontoId): void
     }
     db_ausfuehren('UPDATE veranstaltung SET reihe_id = ? WHERE id = ?', [$reiheId, $vaId]);
     audit_schreiben('einstellungen', audit_text('veranstaltung', $vaId, 'Reihe: ' . ($reiheId === null ? 'einzeln' : va_reihe($reiheId)['name'])), $kontoId, ['veranstaltung' => $vaId]);
-}
-
-/**
- * Vorauswahl bei „Allgäu Akut“ für eine Berufsgruppe (O-50): eingestellt je
- * Veranstaltung, sonst Regel – NotSan, RettSan → Präklinik; Pflege/MFA → Klinik;
- * alle anderen → beides.
- */
-function va_interesse(string $berufsgruppe): string
-{
-    $map = json_decode(va(VA_BG_INTERESSE), true);
-    if (is_array($map) && isset($map[$berufsgruppe], VA_INTERESSEN[$map[$berufsgruppe]])) {
-        return $map[$berufsgruppe];
-    }
-    $b = mb_strtolower($berufsgruppe);
-    if (str_contains($b, 'notfallsan') || str_contains($b, 'rettungssan')) {
-        return 'praeklinik';
-    }
-    return str_contains($b, 'pflege') || str_contains($b, 'mfa') ? 'klinik' : 'beides';
 }
 
 /* ---- Rechte je Veranstaltung (AP-12, E-60) -------------------------------- */

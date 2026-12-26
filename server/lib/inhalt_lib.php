@@ -284,9 +284,9 @@ function editor_abschnitte(string $s): array
  */
 const START_TEXTE = [
     'start_kicker' => ['Zeile über dem Titel', 'text', 'Leer: Dachmarke · Kurzname.', 'kopf'],
-    'start_titel' => ['Titel', 'titel', 'Leer: Name der Veranstaltung. „Betonen“ färbt das markierte Wort in der Akzentfarbe; ohne Markierung bekommt sie alles nach dem ersten Wort. Eine Trennstelle erlaubt die Trennung nur dort – der Titel bleibt dann größer.', 'kopf'],
+    'start_titel' => ['Titel', 'titel', 'Leer: Name der Veranstaltung. „Betonen“ setzt das markierte Wort kräftig, der Rest bleibt leicht; ohne Markierung steht alles nach dem ersten Wort kräftig, ein einzelnes Wort ganz. Eine Trennstelle erlaubt die Trennung nur dort – der Titel bleibt dann größer.', 'kopf'],
     'start_unter' => ['Untertitel', 'inline', 'Ein, zwei Sätze unter dem Titel.', 'kopf'],
-    'start_sticker' => ['Sticker', 'text', 'Schräger Aufkleber oben rechts, z. B. „Kostenlos“. Leer: kein Sticker.', 'kopf'],
+    'start_sticker' => ['Aufkleber auf dem Bild', 'text', 'Schräger Aufkleber oben rechts im Gipfelbild, z. B. „Kostenlos“. Leer: kein Aufkleber.', 'kopf'],
     'start_infos_kicker' => ['Zeile darüber', 'text', '', 'infos'],
     'start_infos_titel' => ['Überschrift', 'inline', '', 'infos'],
     'start_kachel_1_titel' => ['Kachel 1 – Titel', 'text', '', 'infos'],
@@ -302,10 +302,10 @@ const START_TEXTE = [
 ];
 
 /** Abschnitte der Seite „Startseite“ in der Reihenfolge der Startseite. */
-const START_ABSCHNITTE = ['kopf' => 'Kopf', 'infos' => 'Worum es geht', 'programm' => 'Programm', 'merke' => 'Merke · Fortbildungspunkte'];
+const START_ABSCHNITTE = ['kopf' => 'Kopf', 'programm' => 'Programm', 'merke' => 'Fortbildungspunkte', 'infos' => 'Worum es geht (drei Kacheln)'];
 
 /** Startwerte für eine neue Veranstaltung ohne Vorlage und beim Update (Migration 22): die bisher festen Texte. */
-const START_STANDARD = ['start_infos_kicker' => 'Worum es geht', 'start_programm_kicker' => 'Programm', 'start_programm_titel' => 'Der Abend im Überblick', 'start_cme_titel' => 'Merke · Fortbildungspunkte'];
+const START_STANDARD = ['start_infos_kicker' => 'Worum es geht', 'start_programm_kicker' => 'Programm', 'start_programm_titel' => 'Der Abend im Überblick', 'start_cme_titel' => 'Fortbildungspunkte'];
 
 /** Längste Zeile einfacher Textfelder (Sticker, Zeilen über Überschriften). */
 const START_TEXT_MAX = 120;
@@ -406,8 +406,8 @@ function start_texte_speichern(array $eingabe, ?int $kontoId): array
 /**
  * Titel als HTML (E-70 (3), E-68): gespeicherter Titel oder, wenn leer, der
  * Name der Veranstaltung (ohne Veranstaltung die Dachmarke, E-70 (7)). Ohne
- * Lila-Markierung ist das erste Wort weiß und der Rest lila, ein einzelnes
- * Wort ganz lila.
+ * Betonung steht das erste Wort leicht und der Rest kräftig, ein einzelnes
+ * Wort ganz kräftig.
  */
 function start_titel_html(string $titel): string
 {
@@ -491,7 +491,8 @@ function start_hinweise(array $w): array
 
 /**
  * Inhalt der Startseite (ohne Rahmen) aus den Werten von start_werte():
- * Kopf mit Eckdaten, „Worum es geht“, Programm, Merke, Newsletter-Hinweis.
+ * Titelfläche, Gipfelbild, Datumskasten, Programm, Fortbildungspunkte und
+ * Newsletter, Bild und „Worum es geht“ als drei Kacheln (E-101).
  * Leere Felder und leere Abschnitte erscheinen nicht (E-70 (2)).
  */
 function start_html(array $w): string
@@ -509,53 +510,49 @@ function start_html(array $w): string
     }
     $titel = start_titel_html($w['start_titel']);
     $kicker = start_kicker_text($w['start_kicker']);
-    $h .= '<div class="innen held"><div>'
+    // Eckdaten ohne die, die schon groß im Datumskasten stehen
+    $eck = $keine ? [] : array_filter(va_eckdaten(), fn($x) => !in_array($x[0], ['Datum', 'Zeit', 'Ort'], true));
+    $unten = $eck === [] ? '' : '<dl class="eckdaten">' . implode('', array_map(fn($x) => '<div><dt>' . e($x[0]) . '</dt><dd>' . e($x[1]) . '</dd></div>', $eck)) . '</dl>';
+    if (!$keine && !$archiv && va_anmeldung_vor_start()) {
+        $unten .= '<p class="anmeldung-ab">' . e('Anmeldung ab ' . datum_text(va('anmeldung_start'))) . '</p>';
+    }
+    $h .= '<div class="held"><div class="held-raster"><div class="held-titel">'
         . ($kicker !== '' ? '<p class="kicker">' . e($kicker) . '</p>' : '')
         . '<h1 class="titel ' . start_titel_stufe($titel)['klasse'] . '">' . $titel . '</h1>'
         . ($w['start_unter'] !== '' ? '<p class="unter">' . editor_html($w['start_unter'], 'inline') . '</p>' : '')
-        . '</div>'
-        . ($w['start_sticker'] !== '' ? '<span class="sticker hinweis frei">' . e($w['start_sticker']) . '</span>' : '');
-    $eck = $keine ? [] : va_eckdaten();
-    if ($eck !== []) {
-        $h .= '<dl class="eckdaten">' . implode('', array_map(fn($x) => '<div><dt>' . e($x[0]) . '</dt><dd>' . e($x[1])
-            . (isset($x[2]) ? '<a href="' . e($x[2]) . '" target="_blank" rel="noopener">Route planen</a>' : '') . '</dd></div>', $eck)) . '</dl>';
-    }
-    if (!$keine && !$archiv && va_anmeldung_vor_start()) {
-        $h .= '<p class="mono meta klein anmeldung-ab">' . e('Anmeldung ab ' . datum_text(va('anmeldung_start'))) . '</p>';
-    }
-    if (anm_zeitraum() === 'offen') {
-        $h .= '<div class="held-knoepfe">' . knopf_link('/anmelden', 'Jetzt anmelden', 'haupt') . knopf_link('/deine-anmeldung', 'Anmeldung ändern', 'zweit') . '</div>';
-    }
-    $h .= '</div>';
+        . '</div><div class="held-seite"><div class="held-bild"><img src="' . seite_asset('bilder/gipfel-quer.jpg') . '" alt="Rettungshubschrauber vor einem verschneiten Gipfel mit Sendemast" width="1400" height="879">'
+        . ($w['start_sticker'] !== '' ? '<span class="sticker">' . e($w['start_sticker']) . '</span>' : '') . '</div>'
+        . ($keine ? '' : va_datum_kasten_html($unten))
+        . (anm_zeitraum() === 'offen' ? '<a class="held-anmelden" href="/anmelden"><span>Jetzt anmelden</span>' . icon('arrow_forward', 32) . '</a>' : '')
+        . '</div></div></div>';
 
-    $kacheln = [];
+    if (!$keine) {
+        $h .= start_abschnitt_kopf_html('programm', $w['start_programm_kicker'], $w['start_programm_titel'], ' id="programm"', 'start-programm')
+            . programm_html(programm_veroeffentlicht()['punkte'] ?? []) . '</div></section>';
+    }
+    // Fortbildungspunkte und Newsletter nebeneinander
+    $h .= '<section class="abschnitt"><div class="innen start-zwei">'
+        . ($w['start_cme'] !== '' ? kasten_auf() . ($w['start_cme_titel'] !== '' ? kasten_titel($w['start_cme_titel']) : '') . editor_html($w['start_cme']) . kasten_zu() : '')
+        . kasten_auf() . kasten_titel('Newsletter') . '<p>Termine und Neuigkeiten per Mail, kostenlos und jederzeit abbestellbar. <a href="/newsletter">Newsletter bestellen</a></p>' . kasten_zu()
+        . '</div></section>';
+
+    $kacheln = '';
     for ($i = 1; $i <= 3; $i++) {
         if ($w["start_kachel_{$i}_titel"] !== '' || $w["start_kachel_{$i}_text"] !== '') {
-            $kacheln[] = kasten_auf() . ($w["start_kachel_{$i}_titel"] !== '' ? '<strong>' . e($w["start_kachel_{$i}_titel"]) . '</strong>' : '') . editor_html($w["start_kachel_{$i}_text"]) . kasten_zu();
+            $kacheln .= '<div class="start-kachel">' . ($w["start_kachel_{$i}_titel"] !== '' ? '<h3>' . e($w["start_kachel_{$i}_titel"]) . '</h3>' : '') . editor_html($w["start_kachel_{$i}_text"]) . '</div>';
         }
     }
-    if ($kacheln !== []) {
-        $h .= start_abschnitt_kopf_html('infos', $w['start_infos_kicker'], $w['start_infos_titel'])
-            . '<div class="drei">' . implode('', $kacheln) . '</div></div></section>';
+    if ($kacheln !== '' && ($w['start_infos_kicker'] !== '' || $w['start_infos_titel'] !== '')) {
+        $h .= start_abschnitt_kopf_html('infos', $w['start_infos_kicker'], $w['start_infos_titel']) . '</div></section>';
     }
-    if (!$keine) {
-        $h .= start_abschnitt_kopf_html('programm', $w['start_programm_kicker'], $w['start_programm_titel'], ' id="programm"', true)
-            . programm_html(programm_veroeffentlicht()['punkte'] ?? []) . kasten_zu() . '</div></section>';
-    }
-    if ($w['start_cme'] !== '') {
-        $h .= '<section class="abschnitt"><div class="innen"><div class="merke">' . ($w['start_cme_titel'] !== '' ? '<p class="kicker">' . e($w['start_cme_titel']) . '</p>' : '') . editor_html($w['start_cme']) . '</div></div></section>';
-    }
-    return $h . '<section class="abschnitt"><div class="innen">'
-        . '<p class="nl-hinweis"><span class="kicker">Newsletter</span> Termine und Neuigkeiten per Mail – kostenlos, jederzeit abbestellbar. <a href="/newsletter">Newsletter bestellen</a></p>'
-        . '</div></section>';
+    return $h . '<img class="start-bild" src="' . seite_asset('bilder/notaufnahme.jpg') . '" srcset="' . seite_asset('bilder/notaufnahme-klein.jpg') . ' 960w, ' . seite_asset('bilder/notaufnahme.jpg') . ' 1920w" sizes="100vw" alt="Zwei Rettungswagen im Schnee vor einer Notaufnahme" width="1920" height="1080" loading="lazy">'
+        . ($kacheln !== '' ? '<div class="start-kacheln">' . $kacheln . '</div>' : '');
 }
 
-/** Anfang eines Abschnitts der Startseite mit Zeile und Überschrift (beide nur, wenn ausgefüllt).
- *  $kasten: Inhalt im Kasten mit Akzent oben (Programm, Admin 2026-12-17); der Aufrufer schließt ihn mit kasten_zu(). */
-function start_abschnitt_kopf_html(string $id, string $kicker, string $titel, string $attr = '', bool $kasten = false): string
+/** Anfang eines Abschnitts der Startseite mit Zeile und Überschrift (beide nur, wenn ausgefüllt); der Aufrufer schließt div und section. */
+function start_abschnitt_kopf_html(string $id, string $kicker, string $titel, string $attr = '', string $klasse = 'abschnitt'): string
 {
-    $h = '<section class="abschnitt"' . $attr . ($titel !== '' ? ' aria-labelledby="' . $id . '-titel"' : '') . '><div class="innen">'
-        . ($kasten ? kasten_auf('akzent') : '');
+    $h = '<section class="' . $klasse . '"' . $attr . ($titel !== '' ? ' aria-labelledby="' . $id . '-titel"' : '') . '><div class="innen">';
     if ($kicker !== '') {
         $h .= '<p class="kicker">' . e($kicker) . '</p>';
     }

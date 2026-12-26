@@ -35,7 +35,13 @@ function tag_text(string $tag): string
     return $wt . ' ' . $dt->format('d.m.Y');
 }
 
-/** „20.01.2027, 14:30" */
+/** Wochentag eines Kalendertags ausgeschrieben: „Mittwoch". */
+function tag_lang(string $tag): string
+{
+    $dt = DateTimeImmutable::createFromFormat('!Y-m-d', $tag, new DateTimeZone(ANZEIGE_ZEITZONE));
+    return $dt === false ? '' : ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][(int)$dt->format('w')];
+}
+
 /** „30.01.2027, 19:30“, mit $uhr „30.01.2027, 19:30 Uhr“ (Konzept 5a K-g). */
 function datum_zeit_text(?string $utc, bool $uhr = false): string
 {

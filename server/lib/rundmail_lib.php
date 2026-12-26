@@ -402,12 +402,9 @@ function rm_zusammensetzen(array $rm, array $werte, string $bildArt, string $dom
     // Newsletter (AP-7): Grund, Abmelden und Listen ändern; Mailings an Angemeldete ohne Abmeldelink (E-50)
     $fuss = $nl === null ? 'Du bekommst diese Mail, weil du zum ' . va_kurz() . ' angemeldet bist.' : 'Du bekommst diese Mail, weil du den Newsletter „' . $nl['listen'] . '“ abonniert hast.';
     $text .= "\n\n-- \n" . $fuss . ($nl !== null ? "\nAbmelden oder Listen ändern: " . $nl['url'] : '') . "\nImpressum: " . url('/impressum') . "\nDatenschutz: " . url('/datenschutz') . "\n";
-    // Rahmen wie alle Mails (O-40, Variante A); Fuß mit Grund, Abmelden, Impressum und Datenschutz
+    // Rahmen wie alle Mails (E-101); Fuß mit Grund, Abmelden, Impressum und Datenschutz
     $fussHtml = mail_fuss_html(e($fuss) . ($nl !== null ? '<br><a href="' . e($nl['url']) . '" style="' . mail_stil('fuss-link') . '">Abmelden oder Listen ändern</a>' : ''));
     $html = mail_rahmen($betreff, $nl === null ? mail_kicker() : mail_kicker('newsletter'), $betreff, $inhalt, $fussHtml);
-    if ($bildArt === 'url') {
-        $html = mail_logo_einsetzen($html, '/' . MARKE_LOGO_MAIL);
-    }
     return ['betreff' => $betreff, 'html' => $html, 'text' => $text, 'bilder' => $bilder];
 }
 

@@ -1,6 +1,6 @@
 /*
  * Programm-Pflege im Team-Bereich (AP-3 Schritt 3, E-39):
- * - Ziehen am Griff ⋮⋮ zwischen zwei Punkte (Admin 2026-10-29), mit Maus,
+ * - Ziehen am Griff zwischen zwei Punkte (Admin 2026-10-29), mit Maus,
  *   Finger oder Stift: eine weiße Linie zeigt, ob vor oder nach der Zeile
  *   unter dem Zeiger eingefügt wird. Neuer Beginn = Ende des Punkts darüber
  *   (als erster Punkt in einem Workshop-Block: dessen Beginn; ganz oben:

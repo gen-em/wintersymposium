@@ -332,15 +332,15 @@ function http_installer(array $u): void
     $r = http_anfrage($basis, 'GET', '/gibtesnicht', $h);
     pruefe($r['status'] === 404, 'unbekannte Seite 404');
     $r = http_anfrage($basis, 'GET', '/assets/site.css', $h);
-    pruefe($r['status'] === 200 && str_contains($r['text'], '--lila'), 'Stylesheet mit Design-Tokens ausgeliefert');
+    pruefe($r['status'] === 200 && str_contains($r['text'], '--haupt'), 'Stylesheet mit Design-Tokens ausgeliefert');
 
     abschnitt('HTTP: Öffentliche Seiten und Erscheinungsbild (T-112 bis T-116, lokal)');
     $r = http_anfrage($basis, 'GET', '/', $h);
     $html = $r['text'];
-    pruefe(str_contains($html, 'ALLGAEU-AKUT_Logo_kompakt_negativ-lila.svg'), 'Logo (kompakt, E-80) eingebunden');
-    pruefe(str_contains($html, '<h1 class="titel titel-l">Allgäuer <em>Winter-Notfallsymposium</em></h1>') && str_contains($html, '<p class="kicker">Allgäu Akut · Wintersymposium</p>'), 'Titel und Zeile aus der Veranstaltung (erstes Wort weiß, Rest lila; Größenstufe L nach „Notfallsymposium“)');
+    pruefe(preg_match('~class="kopf-name"[^>]*>(?:<span>)?Wintersymposium~', $html) === 1 && !str_contains($html, 'Logo_'), 'Kopf: Name als Text, kein Logo (E-101)');
+    pruefe(str_contains($html, '<h1 class="titel titel-l">Allgäuer <em>Winter-Notfallsymposium</em></h1>') && str_contains($html, '<p class="kicker">Allgäu Akut · Wintersymposium</p>'), 'Titel und Zeile aus der Veranstaltung (erstes Wort leicht, Rest betont; Größenstufe L nach „Notfallsymposium“)');
     pruefe(str_contains($html, 'Für wen') && str_contains($html, 'id="programm"'), 'Infokästen und Programmabschnitt vorhanden');
-    pruefe(str_contains($html, '<dl class="eckdaten">') && str_contains($html, '240 / 240') && str_contains($html, 'Mi 20.01.2027'), 'Eckdaten aus den Einstellungen (Startwerte)');
+    pruefe(str_contains($html, '<dl class="eckdaten">') && str_contains($html, '240 von 240') && str_contains($html, 'title="Mi 20.01.2027">20.01.</time>') && str_contains($html, 'Mittwoch, '), 'Eckdaten aus den Einstellungen (Startwerte)');
     pruefe(str_contains($html, 'Das Programm erscheint hier, sobald es veröffentlicht ist') && !str_contains($html, 'Tigerente'), 'ohne veröffentlichtes Programm: Hinweis, kein Beispielprogramm');
     pruefe(str_contains($html, 'href="/impressum"') && str_contains($html, 'href="/datenschutz"') && str_contains($html, 'Quelltext (AGPL)'), 'Fußzeile mit Impressum, Datenschutz, Quelltext');
     preg_match_all('/(?:src|href)="(https?:[^"]+)"/', $html, $m);
@@ -348,12 +348,12 @@ function http_installer(array $u): void
     $fremd = array_filter($m[1], fn($u) => !str_starts_with($u, 'https://github.com/gen-em/') && parse_url($u, PHP_URL_HOST) !== $h);
     pruefe($fremd === [], 'keine externen Ressourcen (nur Quelltext-Link nach GitHub)');
     pruefe(!str_contains(file_get_contents($wurzel . '/server/public/assets/site.css'), 'http'), 'CSS ohne externe Adressen');
-    foreach (['Anton-Regular', 'Antonio-Bold', 'Tajawal-Regular', 'IBMPlexMono-Regular'] as $font) {
+    foreach (['Cairo-latin', 'Lora-latin'] as $font) {
         $r = http_anfrage($basis, 'GET', '/assets/fonts/' . $font . '.woff2', $h);
         pruefe($r['status'] === 200 && strlen($r['text']) > 10000, "Schrift $font ausgeliefert");
     }
     $r = http_anfrage($basis, 'GET', '/favicon.svg', $h);
-    pruefe($r['status'] === 200 && str_contains($r['text'], 'prefers-color-scheme: dark'), 'Favicon ausgeliefert, passt sich hell/dunkel an');
+    pruefe($r['status'] === 200 && str_contains($r['text'], '<svg'), 'Favicon ausgeliefert');
     foreach (['/impressum' => 'Impressum', '/datenschutz' => 'Datenschutz'] as $pf => $titel) {
         $r = http_anfrage($basis, 'GET', $pf, $h);
         pruefe($r['status'] === 200 && str_contains($r['text'], $titel) && str_contains($r['text'], 'wird gerade erstellt'), "$titel erreichbar (noch leer)");
@@ -543,7 +543,7 @@ function http_bereich_einstellungen(array $u): void
     pruefe($r['status'] === 303 && va('veranstaltung_ort') === 'Klinikum Test', 'gespeichert');
     $r = http_anfrage($basis, 'GET', '/', $h);
     // 120 Plätze, belegt von den vier Beispiel-Anmeldungen (Lea, Paula, Tom und Adas untergeschobene)
-    pruefe(str_contains($r['text'], 'Klinikum Test') && str_contains($r['text'], 'Freie Plätze</dt><dd>116 / 120'), 'Startseite zeigt die neuen Werte sofort (T-121)');
+    pruefe(str_contains($r['text'], 'Klinikum Test') && str_contains($r['text'], 'Freie Plätze</dt><dd>116 von 120'), 'Startseite zeigt die neuen Werte sofort (T-121)');
     pruefe((int)db_wert("SELECT COUNT(*) FROM audit WHERE art = 'einstellungen'") === $audit + 1, 'Änderung im Audit-Protokoll');
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['veranstaltung_ort' => 'Ohne Login'] + $form, "$tmp/kekse-leer.txt");
     pruefe($r['status'] === 303 && va('veranstaltung_ort') === 'Klinikum Test', 'ohne Login nicht speicherbar');
@@ -596,7 +596,7 @@ function http_bereich_programm(array $u): void
     $ws3 = (int)db_wert("SELECT id FROM programmpunkt WHERE kuerzel = 'WS 03' AND veranstaltung_id = ?", [va_aktuell_id()]);
     pruefe((int)db_wert('SELECT COUNT(*) FROM programmpunkt WHERE veranstaltung_id = ?', [va_aktuell_id()]) === $punkte + 3 && (int)db_wert('SELECT COUNT(*) FROM workshop_termin WHERE punkt_id = ?', [$ws3]) === 2, 'Workshop mit zwei Terminen und Station gespeichert');
     $r = http_anfrage($basis, 'GET', '/team/programm', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'Gespeichert, aber nicht veröffentlicht') && substr_count($r['text'], '<span class="st ges">nicht veröffentlicht</span>') >= 3, 'Banner und Markierung „nicht veröffentlicht“');
+    pruefe(str_contains($r['text'], 'Gespeichert, aber nicht veröffentlicht') && substr_count($r['text'], '<span class="chip wl">nicht veröffentlicht</span>') >= 3, 'Banner und Markierung „nicht veröffentlicht“');
     pruefe(str_contains($r['text'], 'Skills-Lab 1 ist 19:30–20:15 doppelt belegt'), 'Hinweis: Raum doppelt belegt');
     pruefe(preg_match('#<ol class="pg-kinder">.*WS 03.*Ultraschall zum Anfassen#s', $r['text']) === 1, 'neue Termine und Station hängen unter dem Block');
     $r = http_anfrage($basis, 'GET', '/', $h);
@@ -622,7 +622,7 @@ function http_bereich_programm(array $u): void
     pruefe(($r['kopf']['location'] ?? '') === '/team/programm?markiert=' . $vtId . '#pg-' . $vtId, 'nach dem Ziehen: Liste mit markiertem Punkt statt Schublade (AP-25)');
     $r = http_anfrage($basis, 'GET', '/team/programm', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'Neue Uhrzeit vorgeschlagen: 18:30–19:00'), 'Meldung nennt neue Uhrzeit von–bis');
-    pruefe(str_contains($r['text'], '<span class="st ges">nicht veröffentlicht</span>') && str_contains($r['text'], 'Gespeichert, aber nicht veröffentlicht'), 'geändert markiert');
+    pruefe(str_contains($r['text'], '<span class="chip wl">nicht veröffentlicht</span>') && str_contains($r['text'], 'Gespeichert, aber nicht veröffentlicht'), 'geändert markiert');
     http_anfrage($basis, 'POST', '/team/programm', $h, [], ['csrf' => $csrf, 'aktion' => 'verschieben', 'art' => 'punkt', 'id' => $blockId, 'beginn' => '20:00'], $b);
     pruefe(db_wert('SELECT MIN(t.beginn) FROM workshop_termin t JOIN programmpunkt p ON p.id = t.punkt_id WHERE p.veranstaltung_id = ?', [va_aktuell_id()]) === '20:00:00' && db_wert('SELECT beginn FROM programmpunkt WHERE id = ?', [$stId]) === '20:00:00', 'Block verschieben nimmt Termine und Station mit');
     http_anfrage($basis, 'POST', '/team/programm', $h, [], ['csrf' => $csrf, 'aktion' => 'verwerfen'], $b);
@@ -726,7 +726,7 @@ function http_bereich_anmeldung(array $u): void
     $r = http_anfrage($basis, 'GET', $link, $h, [], null, $k1);
     pruefe(str_contains($r['text'], 'Link abgelaufen'), 'Link danach ungültig (T-135)');
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k1);
-    pruefe($r['status'] === 200 && str_contains($r['text'], 'Hallo Lena.') && str_contains($r['text'], 'Anmeldung bestätigt') && str_contains($r['text'], 'Platz bestätigt') && str_contains($r['text'], '80276 00123 45673'), 'Deine Anmeldung: Status, Workshop, EFN');
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Hallo Lena</h1>') && str_contains($r['text'], 'Anmeldung bestätigt') && str_contains($r['text'], 'Platz bestätigt') && str_contains($r['text'], '80276 00123 45673'), 'Deine Anmeldung: Status, Workshop, EFN');
     pruefe(str_contains($r['text'], '<strong>Lena Test</strong>') && str_contains($r['text'], 'action="/ausloggen"'), 'Personen-Menü zeigt Name und „Ausloggen“ (E-40, E-54)');
     $csrf = http_csrf($r['text']);
     $r = http_anfrage($basis, 'POST', '/deine-anmeldung', $h, [], ['csrf' => $csrf, 'aktion' => 'essen', 'essen' => 'kein'], $k1);
@@ -774,7 +774,7 @@ function http_bereich_anmeldung(array $u): void
     pruefe(http_anfrage($basis, 'GET', '/team/personen', $h, [], null, "$tmp/kekse-niemand.txt")['status'] === 303, 'Team-Liste nur mit Login');
     $r = http_anfrage($basis, 'GET', '/', $h);
     // 240 Plätze: vier Beispiel-Anmeldungen (Lea, Paula, Tom, Adas untergeschobene) und Lena
-    pruefe(preg_match('~Freie Plätze</dt><dd>235 / 240~u', $r['text']) === 1, 'Startseite: freie Plätze X / Y (E-40)');
+    pruefe(preg_match('~Freie Plätze</dt><dd>235 von 240~u', $r['text']) === 1, 'Startseite: freie Plätze X von Y (E-40)');
     $r = http_anfrage($basis, 'POST', '/deine-anmeldung', $h, [], ['csrf' => $csrf, 'aktion' => 'storno'], $k1);
     pruefe($r['status'] === 303 && anm_laden($aId) === null && db_wert('SELECT COUNT(*) FROM platz WHERE anmeldung_id = ?', [$aId]) == 0 && $anzahl() === $vorher, 'Storno löscht Anmeldung und Plätze');
     pruefe(http_mail_an($tmp, 'neu@example.org', 20, 'ist storniert') !== '', 'Storno-Mail');
@@ -821,11 +821,11 @@ function http_bereich_konto(array $u): void
     $k2 = "$tmp/kekse-konto2.txt";
     $r = http_anfrage($basis, 'GET', '/einloggen', $h, [], null, $k2);
     $r = http_anfrage($basis, 'POST', '/einloggen', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'passwort', 'email' => 'karla@example.org', 'passwort' => 'karlas-passwort'], $k2);
-    pruefe($r['status'] === 303 && ($r['kopf']['location'] ?? '') === '/konto' && str_contains(http_anfrage($basis, 'GET', '/konto', $h, [], null, $k2)['text'], 'Hallo Karla.'), 'Login unter /einloggen führt Teilnehmende ohne Anmeldung zu „Mein Konto“');
+    pruefe($r['status'] === 303 && ($r['kopf']['location'] ?? '') === '/konto' && str_contains(http_anfrage($basis, 'GET', '/konto', $h, [], null, $k2)['text'], 'Hallo Karla<'), 'Login unter /einloggen führt Teilnehmende ohne Anmeldung zu „Mein Konto“');
     $k2 = "$tmp/kekse-konto2b.txt";
     $r = http_anfrage($basis, 'GET', '/einloggen', $h, [], null, $k2);
     $r = http_anfrage($basis, 'POST', '/einloggen', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'passwort', 'email' => 'lea@example.org', 'passwort' => BEISPIEL_PASSWORT], $k2);
-    pruefe($r['status'] === 303 && ($r['kopf']['location'] ?? '') === '/deine-anmeldung' && str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k2)['text'], 'Hallo Lea.'), 'Login unter /einloggen führt Teilnehmende mit Anmeldung zu ihrer Anmeldung');
+    pruefe($r['status'] === 303 && ($r['kopf']['location'] ?? '') === '/deine-anmeldung' && str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k2)['text'], 'Hallo Lea</h1>'), 'Login unter /einloggen führt Teilnehmende mit Anmeldung zu ihrer Anmeldung');
     // Login im Kasten auf „Deine Anmeldung“
     $k3 = "$tmp/kekse-konto3.txt";
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k3);
@@ -834,7 +834,7 @@ function http_bereich_konto(array $u): void
     $r = http_anfrage($basis, 'POST', '/deine-anmeldung', $h, [], ['csrf' => $c3, 'aktion' => 'einloggen', 'email' => 'lea@example.org', 'passwort' => 'falsch-falsch'], $k3);
     pruefe($r['status'] === 200 && str_contains($r['text'], 'E-Mail-Adresse oder Passwort stimmt nicht'), 'falsches Passwort: Meldung');
     $r = http_anfrage($basis, 'POST', '/deine-anmeldung', $h, [], ['csrf' => $c3, 'aktion' => 'einloggen', 'email' => 'lea@example.org', 'passwort' => BEISPIEL_PASSWORT], $k3);
-    pruefe($r['status'] === 303 && ($r['kopf']['location'] ?? '') === '/deine-anmeldung' && str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k3)['text'], 'Hallo Lea.'), 'Login im Kasten, danach die eigene Anmeldung');
+    pruefe($r['status'] === 303 && ($r['kopf']['location'] ?? '') === '/deine-anmeldung' && str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k3)['text'], 'Hallo Lea</h1>'), 'Login im Kasten, danach die eigene Anmeldung');
     $k4 = "$tmp/kekse-konto4.txt";
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k4);
     $r = http_anfrage($basis, 'POST', '/deine-anmeldung', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'einloggen', 'email' => 'anna@example.org', 'passwort' => TEST_PASSWORT], $k4);
@@ -968,7 +968,7 @@ function komponenten_http_tests(string $basis, string $h, string $b): void
 {
     abschnitt('HTTP: Komponentenblatt (AP-17 Unterpunkt 6)');
     $r = http_anfrage($basis, 'GET', '/team/komponenten', $h, [], null, $b);
-    $abschnitte = ['typografie', 'knoepfe', 'felder', 'kaesten', 'chips', 'meldungen', 'kacheln', 'filter', 'tabellen', 'dialoge', 'menues', 'navigation'];
+    $abschnitte = ['typografie', 'knoepfe', 'felder', 'kaesten', 'chips', 'meldungen', 'kacheln', 'filter', 'tabellen', 'dialoge', 'menues', 'navigation', 'startseite', 'oeffentlich'];
     $da = array_filter($abschnitte, fn($a) => str_contains($r['text'], 'id="' . $a . '"'));
     pruefe($r['status'] === 200 && count($da) === count($abschnitte), 'Betreiber: Komponentenblatt mit allen ' . count($abschnitte) . ' Abschnitten');
     pruefe(substr_count($r['text'], 'class="kb-code"') >= count($abschnitte) && str_contains($r['text'], 'class="bestaetigen"') && str_contains($r['text'], 'class="kachel"'), 'je Abschnitt der Aufruf als Text, Helfer erzeugen das Markup');
@@ -1015,7 +1015,7 @@ function http_bereich_team(array $u): void
     // Rückmeldung 2026-10-31: eingeloggt zeigt auch die Startseite das Personen-Menü (nicht „Einloggen“)
     $r = http_anfrage($basis, 'GET', '/', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'class="person-menue"') && !str_contains($r['text'], '>Einloggen</a>') && str_contains($r['text'], 'href="/team"'), 'Startseite erkennt das eingeloggte Team-Konto');
-    pruefe(str_contains($r['text'], '<a class="person-punkt team" href="/team"'), 'Personen-Menü: Team-Bereich für Team-Konten (Rückmeldung 2026-10-31)');
+    pruefe(str_contains($r['text'], '<a class="person-punkt" href="/team"'), 'Personen-Menü: Team-Bereich für Team-Konten (Rückmeldung 2026-10-31)');
     foreach (['/team' => 'Zu erledigen', '/team/personen' => '+ Person anlegen', '/team/workshops' => 'Termin anklicken', '/team/statistik' => 'Anmeldungen seit Start', '/team/texte' => 'Datenschutzerklärung', '/team/protokoll' => 'Einträge', '/team/daten' => 'Hostnamen'] as $pfad => $text) {
         $r = http_anfrage($basis, 'GET', $pfad, $h, [], null, $b);
         pruefe($r['status'] === 200 && str_contains($r['text'], $text), "Seite $pfad");
@@ -1108,7 +1108,7 @@ function http_bereich_team(array $u): void
     http_anfrage($basis, 'POST', '/link', $h, [], ['csrf' => http_csrf($r['text']), 't' => $lt], $kp);
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung/zertifikat', $h, [], null, $kp);
     $r2 = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $kp)['text'];
-    pruefe($r['status'] === 303 && str_contains($r2, 'Hallo Paula.') && str_contains($r2, 'Teilnahmebescheinigung') && !str_contains($r2, 'Zertifikat herunterladen'), 'Ohne Freischaltung kein Download');
+    pruefe($r['status'] === 303 && str_contains($r2, 'Hallo Paula</h1>') && str_contains($r2, 'Teilnahmebescheinigung') && !str_contains($r2, 'Zertifikat herunterladen'), 'Ohne Freischaltung kein Download');
     einstellung_setzen('veranstaltung_datum', gmdate('Y-m-d', time() - 86400));
     $vorher = http_mail_anzahl($tmp, 'paula@example.org');
     http_anfrage($basis, 'POST', '/team/teilnahme', $h, [], ['csrf' => $c, 'aktion' => 'freischalten', 'a' => $paula], $b);
@@ -1128,7 +1128,7 @@ function http_bereich_team(array $u): void
     $kach = ['start_kachel_1_titel' => 'Für alle', 'start_kachel_1_text' => '<p>Kachel eins</p>', 'start_kachel_2_titel' => 'Ablauf', 'start_kachel_2_text' => '<p>Kachel zwei</p>', 'start_kachel_3_titel' => 'Kosten', 'start_kachel_3_text' => '<p>Kachel drei</p>'];
     http_anfrage($basis, 'POST', '/team/startseite', $h, [], ['csrf' => $c] + $kach, $b);
     $start = http_anfrage($basis, 'GET', '/', $h)['text'];
-    pruefe(str_contains($start, '<strong>Für alle</strong>') && str_contains($start, 'Kachel drei') && !str_contains($start, 'Für wen') && inhalt('start_infos') === '', 'Startseite: drei Kacheln von der Seite „Startseite“, alte Infokästen ersetzt');
+    pruefe(str_contains($start, '<h3>Für alle</h3>') && str_contains($start, 'Kachel drei') && !str_contains($start, 'Für wen') && inhalt('start_infos') === '', 'Startseite: drei Kacheln von der Seite „Startseite“, alte Infokästen ersetzt');
     pruefe(http_anfrage($basis, 'GET', '/team/startseite', $h, [], null, $b)['status'] === 200, 'Seite „Startseite“ wieder eigene Seite (E-70 (1))');
     $r = http_anfrage($basis, 'GET', '/team/protokoll?art=texte', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'start_sticker'), 'Protokoll mit Filter');
@@ -1225,12 +1225,12 @@ function http_bereich_rueckmeldung(array $u): void
     pruefe($r['status'] === 200 && str_contains($r['text'], 'href="/team"') && str_contains($r['text'], 'Meine Anmeldung') && !str_contains($r['text'], 'class="nav-anmelden"'), 'Team eingeloggt: „Meine Anmeldung“ und Team-Bereich, nicht ausgeloggt');
     pruefe(http_anfrage($basis, 'GET', '/team', $h, [], null, $b)['status'] === 200, 'Team-Sitzung bleibt danach bestehen');
     $r = http_anfrage($basis, 'GET', '/', $h, [], null, $gast);
-    pruefe(str_contains($r['text'], 'class="nav-anmelden" href="/deine-anmeldung"') && !str_contains($r['text'], 'Meine Anmeldung') && !str_contains($r['text'], '>Team</a>'), 'Gäste: grüner Knopf „Anmelden“, kein Team-Link in der Fußzeile');
+    pruefe(preg_match('~href="/deine-anmeldung"[^>]*>Anmelden</a>~', $r['text']) === 1 && !str_contains($r['text'], 'Meine Anmeldung') && !str_contains($r['text'], '>Team</a>'), 'Gäste: Menüpunkt „Anmelden“, kein Team-Link in der Fußzeile');
     pruefe(str_contains($r['text'], '/assets/basis.js') && !str_contains($r['text'], '/assets/dialog.js'), 'JS-Basis (mit Dialogen, AP-17) auf jeder Seite');
     // E-88: Version an CSS, JavaScript und Logo, damit Browser nach einem Release neu laden (Hoster speichert CSS 30 Tage)
     $v = rawurlencode(app_version());
-    pruefe(str_contains($r['text'], 'href="/assets/site.css?v=' . $v . '"') && str_contains($r['text'], 'src="/assets/basis.js?v=' . $v . '"') && str_contains($r['text'], 'negativ-lila.svg?v=' . $v . '"')
-        && preg_match('~(href|src)="/assets/[^"?]+"~', $r['text']) === 0, 'CSS, Skripte und Logo mit Version (?v=' . app_version() . '), keine Datei ohne');
+    pruefe(str_contains($r['text'], 'href="/assets/site.css?v=' . $v . '"') && str_contains($r['text'], 'src="/assets/basis.js?v=' . $v . '"')
+        && preg_match('~(href|src)="/assets/[^"?]+"~', $r['text']) === 0, 'CSS und Skripte mit Version (?v=' . app_version() . '), keine Datei ohne');
     $r2 = http_anfrage($basis, 'GET', '/assets/site.css?v=' . $v, $h);
     pruefe($r2['status'] === 200 && str_contains($r2['text'], '.pz-gruppe'), 'CSS mit Versionsangabe wird ausgeliefert');
     pruefe(str_contains(http_anfrage($basis, 'GET', '/anmelden', $h, [], null, $gast)['text'], 'data-pow-worker="/assets/pow-worker.js?v=' . $v . '"'), 'Spamschutz-Worker mit Version');
@@ -1326,7 +1326,7 @@ function http_bereich_konto_alles(array $u): void
     pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Anmeldungen"') && str_contains($r['text'], 'href="/team/workshops"') && str_contains($r['text'], '>Mailings<') && !str_contains($r['text'], '>Kommunikation<') && !str_contains($r['text'], '>Team-Konten<') && !str_contains($r['text'], '>System<') && !str_contains($r['text'], 'Neue Veranstaltung'), 'Team-Navigation: Bereiche mit Unterseiten; System (Team-Konten, Neue Veranstaltung) nur für Betreiber (AP-12)');
     pruefe(str_contains($r['text'], 'class="person-menue"') && str_contains($r['text'], '<strong>Anna Admin</strong>') && str_contains($r['text'], 'href="/konto"'), 'Personen-Menü mit Name und „Mein Konto“');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Verwaltung"') && str_contains($r['text'], '>Startseite<') && preg_match('#<a href="/team/status" class="alle"><svg[^>]*>.*?</svg><span>System</span>#s', $r['text']) === 1, 'Betreiber: Verwaltung mit Startseite, Reiter System (mit Zahnrad) führt zu Status (AP-15, E-85)');
+    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Verwaltung"') && str_contains($r['text'], '>Startseite<') && preg_match('#<a href="/team/status" class="alle">(?:<span>)?System#s', $r['text']) === 1, 'Betreiber: Verwaltung mit Startseite, Reiter System führt zu Status (AP-15, E-85)');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'aria-label="Unterseiten von System"') && str_contains($r['text'], '>Team-Konten<') && str_contains($r['text'], '>Newsletter<') && str_contains($r['text'], '>Texte<') && str_contains($r['text'], 'class="va-wechsler"') && str_contains($r['text'], 'Neue Veranstaltung'), 'Betreiber: Reiter System mit Unterseiten, Wechsler mit „Neue Veranstaltung“ (AP-12)');
     // E-85: Hinweis „Gilt für …“ an der Unterzeile, Handy-Menü mit der aktuellen Stelle und zwei Gruppen
@@ -1345,7 +1345,7 @@ function http_bereich_konto_alles(array $u): void
     pruefe(!str_contains($ru, 'class="team-unter"') && str_contains($ru, '<strong>Übersicht</strong>') && str_contains($ru, '<a href="/team" aria-current="page">Übersicht</a>') && !str_contains($ru, 'Alle Veranstaltungen</p>'),
         'Übersicht (Admin): keine Unterzeile, Handy-Menü ohne Gruppe „Alle Veranstaltungen“');
     pruefe(str_contains(http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b)['text'], '<h1 class="titel">Technik</h1>') && AUDIT_ARTEN['betrieb'] === 'System'
-        && icon('gear') !== '' && icon('list') !== '' && icon('arrow-elbow-down-right') !== '', 'Seite „Technik“ (bisher „Betrieb“), Protokoll-Art heißt „System“, neue Icons vorhanden');
+        && icon('drag_indicator') !== '' && icon('list') !== '' && icon('gibtsnicht') === '', 'Seite „Technik“ (bisher „Betrieb“), Protokoll-Art heißt „System“, Symbole vorhanden');
     $r = http_anfrage($basis, 'GET', '/team/profil', $h, [], null, $k2);
     pruefe($r['status'] === 303 && ($r['kopf']['location'] ?? '') === '/konto', 'Alte Adresse „Mein Konto“ im Team-Bereich führt zu /konto');
     $r = http_anfrage($basis, 'GET', '/konto', $h, [], null, $k2);
@@ -1365,8 +1365,8 @@ function http_bereich_konto_alles(array $u): void
     pruefe(($a['status'] ?? '') === 'bestaetigt' && (int)($a['konto_id'] ?? 0) === $mk, 'Team-Konto: eigene Anmeldung, verknüpft und gleich bestätigt');
     $mAnm = (int)($a['id'] ?? 0);
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k2);
-    pruefe(str_contains($r['text'], 'Hallo Anna.'), 'Meine Anmeldung zeigt die eigene Anmeldung');
-    pruefe(str_contains($r['text'], 'class="nav-team" href="/team"'), 'Meine Anmeldung zeigt dem Team-Konto den Team-Bereich in der Leiste');
+    pruefe(str_contains($r['text'], 'Hallo Anna</h1>'), 'Meine Anmeldung zeigt die eigene Anmeldung');
+    pruefe(str_contains($r['text'], 'href="/team">Team-Bereich</a>'), 'Meine Anmeldung zeigt dem Team-Konto den Team-Bereich in der Leiste');
     // AP-14 Unterpunkt 1 (S-1, T-275): Adresse eines Team-Kontos nicht über die Anmeldung
     $r = http_anfrage($basis, 'GET', '/team/personen?a=' . $mAnm, $h, [], null, $b);
     pruefe(str_contains($r['text'], 'value="' . TEST_ADMIN . '" readonly') && str_contains($r['text'], 'Bitte wende dich an eine BetreiberIn'), 'Team: E-Mail-Feld eines Team-Kontos schreibgeschützt mit Hinweis');
@@ -1391,7 +1391,7 @@ function http_bereich_konto_alles(array $u): void
     pruefe(($r['kopf']['location'] ?? '') === '/deine-anmeldung' && str_contains(http_anfrage($basis, 'GET', '/konto', $h, [], null, $k3)['text'], 'Konto löschen'), 'Teilnehmend: Login ohne zweiten Faktor, Mein Konto mit Löschen');
     // AP-14 Unterpunkt 5 (B-5, T-279): Storno lässt den Konto-Login bestehen
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k3);
-    $sv = str_contains($r['text'], 'Hallo Lea.');
+    $sv = str_contains($r['text'], 'Hallo Lea</h1>');
     $r = http_anfrage($basis, 'POST', '/deine-anmeldung', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'storno'], $k3);
     pruefe($sv && $r['status'] === 303 && ($r['kopf']['location'] ?? '') === '/deine-anmeldung' && anm_laden($lea['lea']) === null, 'Konto: Anmeldung stornieren → 303 auf /deine-anmeldung');
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k3);
@@ -1692,14 +1692,14 @@ function http_bereich_ap16(array $u): void
     // Unterpunkt 4 (S-3, T-291): unbestätigte Anmeldung mit der Team-Adresse ist nicht „Meine Anmeldung“
     $s = http_team_einloggen($u, 'ada.abend@example.org', BEISPIEL_PASSWORT_ADMIN)['keks'];
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $s);
-    pruefe(anm_laden($fremdAda)['status'] === 'unbestaetigt' && !str_contains($r['text'], 'Hallo Ada.') && str_contains($r['text'], 'Eingeloggt als Ada Abend'), 'S-3: unbestätigte Anmeldung mit Team-Adresse nicht als eigene gezeigt');
+    pruefe(anm_laden($fremdAda)['status'] === 'unbestaetigt' && !str_contains($r['text'], 'Hallo Ada</h1>') && str_contains($r['text'], 'Eingeloggt als Ada Abend'), 'S-3: unbestätigte Anmeldung mit Team-Adresse nicht als eigene gezeigt');
     db_ausfuehren("UPDATE anmeldung SET status = 'bestaetigt' WHERE id = ?", [$fremdAda]);
-    pruefe(str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $s)['text'], 'Hallo Ada.'), 'S-3: bestätigt mit gleicher Adresse: übernommen');
+    pruefe(str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $s)['text'], 'Hallo Ada</h1>'), 'S-3: bestätigt mit gleicher Adresse: übernommen');
 
     // Unterpunkt 1 (B-4, T-288): Team-Seite einer alten Veranstaltung legt deren Anmeldung nicht in die Sitzung
     $r = http_anfrage($basis, 'GET', '/team/personen?va=' . $vAbend, $h, [], null, $s);
     $r2 = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $s);
-    pruefe($r['status'] === 200 && str_contains($r['text'], 'Kai Abend') && str_contains($r2['text'], 'Hallo Ada.') && str_contains($r2['text'], 'Untergeschoben') && !str_contains($r2['text'], 'Abendklinik') && !str_contains($r2['text'], 'Diese Veranstaltung ist vorbei'), 'B-4: nach der alten Veranstaltung im Team-Bereich zeigt „Meine Anmeldung“ die aktuelle');
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Kai Abend') && str_contains($r2['text'], 'Hallo Ada</h1>') && str_contains($r2['text'], 'Untergeschoben') && !str_contains($r2['text'], 'Abendklinik') && !str_contains($r2['text'], 'Diese Veranstaltung ist vorbei'), 'B-4: nach der alten Veranstaltung im Team-Bereich zeigt „Meine Anmeldung“ die aktuelle');
     $r = http_anfrage($basis, 'GET', '/fortbildungsabend-notfallmedizin', $h, [], null, $s);
     $r2 = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $s);
     pruefe($r['status'] === 200 && !str_contains($r['text'], 'Abendklinik') && str_contains($r2['text'], 'Untergeschoben') && !str_contains($r2['text'], 'Abendklinik'), 'B-4: Archivseite ändert die Anmeldung der Sitzung nicht');
@@ -1804,7 +1804,7 @@ function http_bereich_ap18(array $u): void
     $alleFelder = array_map(fn($k) => start_text_wert($k), array_combine(array_keys(START_TEXTE), array_keys(START_TEXTE)));
     $r = http_anfrage($basis, 'POST', '/team/startseite', $h, [], ['csrf' => $c, 'start_titel' => 'Neuer <i>Abend</i>', 'start_programm_titel' => 'Unser Abend', 'start_kachel_2_text' => ''] + $alleFelder, $k);
     $start = http_anfrage($basis, 'GET', '/', $h)['text'];
-    pruefe($r['status'] === 303 && str_contains($start, '>Neuer <em>Abend</em></h1>') && str_contains($start, 'id="programm-titel">Unser Abend</h2>') && str_contains($start, '<strong>Wie</strong>'), 'Speichern: Startseite zeigt Titel und eigene Programm-Überschrift (Kachel mit Titel bleibt)');
+    pruefe($r['status'] === 303 && str_contains($start, '>Neuer <em>Abend</em></h1>') && str_contains($start, 'id="programm-titel">Unser Abend</h2>') && str_contains($start, '<h3>Wie</h3>'), 'Speichern: Startseite zeigt Titel und eigene Programm-Überschrift (Kachel mit Titel bleibt)');
     $r = http_anfrage($basis, 'POST', '/team/startseite', $h, [], ['csrf' => $c, 'start_sticker' => str_repeat('x', START_TEXT_MAX + 1), 'start_unter' => 'Nicht gespeichert'], $k);
     pruefe($r['status'] === 200 && str_contains($r['text'], 'Nicht gespeichert') && str_contains($r['text'], 'aria-invalid="true"') && inhalt('start_unter') !== 'Nicht gespeichert', 'Fehler: markiert, nichts gespeichert');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $k);
@@ -1821,7 +1821,7 @@ function http_bereich_ap18(array $u): void
     $kopf = $r['kopf'];
     pruefe($r['status'] === 200 && str_contains($r['text'], '>Vorschau <em>Titel</em></h1>') && inhalt('start_titel') === $vorher, 'Vorschau zeigt die Formularwerte, speichert nichts');
     pruefe(($kopf['x-frame-options'] ?? '') === 'SAMEORIGIN' && str_contains($kopf['content-security-policy'] ?? '', "frame-ancestors 'self'") && ($kopf['cache-control'] ?? '') === 'no-store', 'nur in derselben Herkunft einbettbar, nicht zwischengespeichert');
-    $hw = preg_match('/<body class="akzent-lila vorschau-seite" data-hinweise="([^"]*)">/', $r['text'], $m) === 1 ? json_decode(html_entity_decode($m[1], ENT_QUOTES), true) : null;
+    $hw = preg_match('/<body class="vorschau-seite" data-hinweise="([^"]*)">/', $r['text'], $m) === 1 ? json_decode(html_entity_decode($m[1], ENT_QUOTES), true) : null;
     pruefe(is_array($hw) && $hw['stufe'] === 'XL' && $hw['leer'] === [1, 3], 'Hinweise am body: Größenstufe, leere Kacheln');
     pruefe(!str_contains($r['text'], 'nav-team') && !str_contains($r['text'], 'person-menue') && str_contains($r['text'], 'href="/einloggen"'), 'Navigation wie für Besucherinnen und Besucher');
     $normal = http_anfrage($basis, 'GET', '/team/startseite', $h, [], null, $k)['kopf'];
@@ -1918,7 +1918,7 @@ function http_bereich_ap19(array $u): void
     $vJc = (int)(va_per_kuerzel('jc-maerz')['id'] ?? 0);
     pruefe($r['status'] === 303 && va_reihe_von($vJc)['id'] === $jc['id'] && va_von($vJc, 'veranstaltung_kurz') === 'Journal Club', 'neue Veranstaltung mit Reihe, Kurzname vorbelegt');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen?va=' . $vAkt, $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'id="reihe"') && str_contains($r['text'], '<dt>Reihe</dt><dd>Wintersymposium</dd>') && str_contains($r['text'], 'name="zielgruppe"') && str_contains($r['text'], 'name="berufsgruppen_interesse[NotfallsanitäterIn]"'), 'Einstellungen: Kachel „Reihe & Zielgruppe“, Vorauswahl je Berufsgruppe');
+    pruefe(str_contains($r['text'], 'id="reihe"') && str_contains($r['text'], '<dt>Reihe</dt><dd>Wintersymposium</dd>') && str_contains($r['text'], 'name="zielgruppe"') && !str_contains($r['text'], 'berufsgruppen_interesse'), 'Einstellungen: Kachel „Reihe & Zielgruppe“, keine Vorauswahl je Berufsgruppe mehr (E-101)');
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $c, 'gruppe' => 'reihe', 'reihe_id' => '0', 'zielgruppe' => 'klinik'], $b);
     pruefe($r['status'] === 303 && va_reihe_von($vAkt) === null && va('zielgruppe') === 'klinik', 'BetreiberIn ändert Reihe und Zielgruppe');
     $wid = (int)array_column(va_reihen(), 'id', 'name')['Wintersymposium'];
@@ -1995,16 +1995,16 @@ function http_bereich_ap19(array $u): void
     preg_match('/name="pow_aufgabe" value="([0-9a-f]{64})"/', $r['text'], $m);
     $spam = ['zeit' => spam_stempel(time() - 10), 'pow_aufgabe' => $m[1] ?? '', 'pow_loesung' => http_pow($m[1] ?? ''), 'website' => '', 'einwilligung' => '1'];
     $r = http_anfrage($basis, 'POST', '/newsletter', $h, [], ['csrf' => http_csrf($r['text']), 'email' => 'ina@example.org', 'listen' => [$dm]] + $spam, $g);
-    pruefe($r['status'] === 200 && str_contains($r['text'], 'Klinik, Präklinik oder beides') && nl_person_per_email('ina@example.org') === null, 'Allgäu Akut ohne Interesse: Fehler, nichts angefragt');
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'class="feldfehler"') && nl_person_per_email('ina@example.org') === null, 'nichts angehakt (Allgäu Akut nur als Liste): Fehler, nichts angefragt');
 
     abschnitt('HTTP: Anmeldung mit zwei Häkchen (AP-19 Unterpunkt 7, T-323)');
     $a = "$tmp/kekse-ap19-anm.txt";
     $r = http_anfrage($basis, 'GET', '/anmelden', $h, [], null, $a);
-    pruefe(str_contains($r['text'], 'Newsletter „Wintersymposium“: Infos zum nächsten Wintersymposium.') && str_contains($r['text'], 'name="nl_dachmarke"') && str_contains($r['text'], 'data-vorauswahl=') && !str_contains($r['text'], 'bei_anmeldung'), 'Formular: Häkchen Reihe und Allgäu Akut mit Vorauswahl');
+    pruefe(str_contains($r['text'], 'Newsletter „Wintersymposium“: Infos zum nächsten Wintersymposium.') && !str_contains($r['text'], 'name="nl_dachmarke"') && preg_match_all('~name="nl_interesse\[\]" value="[a-z]+"( checked)?>~', $r['text'], $im) === 2 && array_unique($im[1]) === [''] && !str_contains($r['text'], 'bei_anmeldung'), 'Formular: Häkchen Reihe, Allgäu Akut nur über Klinik/Präklinik, nichts vorausgewählt (E-101)');
     $r = http_anmelden($basis, $h, $a, ['vorname' => 'Nils', 'nachname' => 'Notsan', 'email' => 'nils@example.org', 'berufsgruppe' => 'NotfallsanitäterIn', 'beruf_sonstige' => '', 'institution' => 'Rettungswache', 'efn' => '', 'essen' => 'egal',
-        'newsletter' => '1', 'nl_dachmarke' => '1']);
+        'newsletter' => '1', 'nl_interesse' => ['praeklinik']]);
     $an = db_zeile("SELECT * FROM anmeldung WHERE email = 'nils@example.org'");
-    pruefe($an !== null && (int)$an['newsletter'] === 1 && $an['nl_interessen'] === 'praeklinik', 'ohne gewähltes Interesse: Vorauswahl der Berufsgruppe (Präklinik, O-50)');
+    pruefe($an !== null && (int)$an['newsletter'] === 1 && $an['nl_interessen'] === 'praeklinik', 'gewähltes Interesse gespeichert (Präklinik)');
     $mail = http_mail_an($tmp, 'nils@example.org');
     preg_match('~(/link\?t=[A-Za-z0-9_-]{43})~', $mail, $lm);
     $r = http_anfrage($basis, 'GET', $lm[1] ?? '/link?t=x', $h, [], null, $a);
@@ -2095,7 +2095,7 @@ function http_bereich_vorschau(array $u): void
     $r = http_anfrage($basis, 'GET', '/', $h, ['User-Agent: WhatsApp/2.24'], null, "$tmp/kekse-vorschau.txt");
     $t = $r['text'];
     pruefe(substr_count($t, 'property="og:title"') === 1 && str_contains($t, 'property="og:title" content="' . e(vorschau_va_titel()) . ' – Allgäu Akut"'), 'Startseite: og:title mit Name und Jahr');
-    pruefe(str_contains($t, 'property="og:image" content="' . url(MARKE_BILD_VORSCHAU)) && str_contains($t, '<link rel="canonical" href="' . url('/') . '">'), 'Standard-Vorschaubild und canonical');
+    pruefe(str_contains($t, 'property="og:image" content="' . url('/bild/karte-')) && str_contains($t, '<link rel="canonical" href="' . url('/') . '">'), 'gezeichnetes Vorschaubild und canonical');
     pruefe(str_contains($t, '<script type="application/ld+json">') && str_contains($t, '"@type":"EducationEvent"'), 'strukturierte Daten auf der Startseite');
     pruefe(str_contains($t, 'name="robots" content="noindex"'), 'Schalter aus: weiter noindex (Vorschau trotzdem da)');
     pruefe(stripos($t, '<meta charset="utf-8">') < 300, 'charset bleibt ganz vorne');
@@ -2105,8 +2105,8 @@ function http_bereich_vorschau(array $u): void
     pruefe(str_contains($r['text'], 'property="og:title" content="Allgäu Akut"') && !str_contains($r['text'], str_repeat('ab', 20) . '"') && !str_contains($r['text'], 'rel="canonical"'), 'Einmal-Link: allgemeine Vorschau ohne Schlüssel');
     $r = http_anfrage($basis, 'GET', '/einloggen', $h);
     pruefe(str_contains($r['text'], 'property="og:title" content="Allgäu Akut"') && str_contains($r['text'], '<title>Einloggen – '), 'Login: allgemeine Vorschau, Tab-Titel unverändert');
-    pruefe(str_contains($r['text'], 'ALLGAEU-AKUT_Logo_kompakt_negativ-lila.svg') && !str_contains($r['text'], 'Logo_quer'), 'Kopf: Logo kompakt (E-80)');
-    $r = http_anfrage($basis, 'GET', '/assets/logo/vorschau.png', $h);
+    pruefe(str_contains($r['text'], 'class="kopf-name"') && !str_contains($r['text'], 'Logo_'), 'Kopf: Name als Text (E-101)');
+    $r = http_anfrage($basis, 'GET', MARKE_BILD_VORSCHAU, $h);
     pruefe($r['status'] === 200 && strlen($r['text']) < 300_000 && (getimagesizefromstring($r['text'])[0] ?? 0) === 1200, 'Standard-Vorschaubild 1200 px, unter 300 KB');
 
     abschnitt('HTTP: robots.txt und sitemap.xml (21c)');
@@ -2138,7 +2138,7 @@ function http_bereich_vorschau(array $u): void
     pruefe($r['status'] === 303 && $icon !== null && str_contains($r['seite'], 'Icon gespeichert') && str_contains($r['seite'], 'class="einst-icon"'), 'PNG 640 px: gespeichert, Vorschau in der Kachel');
     pruefe(db_zahl("SELECT COUNT(*) FROM audit WHERE art = 'einstellungen' AND text = 'Icon der Veranstaltung hochgeladen'") === 1, 'Upload im Protokoll');
     $t = http_anfrage($basis, 'GET', '/', $h)['text'];
-    pruefe(str_contains($t, '<img class="logo logo-icon" src="/bild/' . $icon . '"') && !str_contains($t, 'Logo_kompakt'), 'Kopf: Icon statt Logo (Variante a)');
+    pruefe(str_contains($t, '<img class="logo-icon" src="/bild/' . $icon . '"'), 'Kopf: Icon vor dem Namen (Variante a)');
     pruefe(str_contains($t, '<link rel="icon" href="/bild/' . $icon . '"') && str_contains($t, 'apple-touch-icon" href="/bild/' . va_icon_datei('touch') . '"') && !str_contains($t, '/favicon.svg'), 'Favicon und App-Symbol der Veranstaltung');
     pruefe(str_contains($t, 'property="og:image" content="' . url('/bild/' . va_icon_datei('vorschau')) . '"'), 'Vorschaubild der Veranstaltung');
     $r = http_anfrage($basis, 'GET', '/bild/' . va_icon_datei('vorschau'), $h);
@@ -2146,7 +2146,7 @@ function http_bereich_vorschau(array $u): void
     pruefe(http_anfrage($basis, 'GET', '/bild/va-0123456789abcdef-512.png', $h)['status'] === 404, 'unbekanntes Icon: 404');
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $csrf, 'aktion' => 'icon_weg'], $b);
     va_zwischenspeicher_leeren();
-    pruefe($r['status'] === 303 && va_icon_name() === null && str_contains(http_anfrage($basis, 'GET', '/', $h)['text'], 'Logo_kompakt'), 'entfernt: wieder das Logo');
+    pruefe($r['status'] === 303 && va_icon_name() === null && !str_contains(http_anfrage($basis, 'GET', '/', $h)['text'], 'logo-icon'), 'entfernt: nur noch der Name');
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $csrf, 'aktion' => 'icon_weg'], "$tmp/kekse-leer.txt");
     pruefe($r['status'] === 303 && !str_contains((string)($r['kopf']['location'] ?? ''), '#icon'), 'ohne Login: keine Aktion');
 }

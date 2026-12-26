@@ -143,10 +143,10 @@ function spam_felder(): string
         . '<input type="hidden" name="pow_loesung" value="">';
 }
 
-/** Knopf mit Zustandszeile; $was steht ohne JavaScript da: „Ohne JavaScript lässt sich … nicht absenden“. */
-function spam_absenden(string $text, string $art, string $was): string
+/** Großer Knopf mit Zustandszeile; $zusatz steht rechts im Knopf („kostenlos“); $was steht ohne JavaScript da: „Ohne JavaScript lässt sich … nicht absenden“. */
+function spam_absenden(string $text, string $art, string $was, string $zusatz = ''): string
 {
-    return '<div class="absenden">' . knopf($text, $art, ['attr' => ['data-pow-knopf' => true]])
+    return '<div class="absenden">' . knopf($text, $art, ['klasse' => 'gross', 'html' => '<span>' . e($text) . '</span>' . ($zusatz !== '' ? '<span class="zusatz">' . e($zusatz) . '</span>' : ''), 'attr' => ['data-pow-knopf' => true]])
         . '<p class="meta klein zustand" data-pow-zustand>Ohne JavaScript lässt sich ' . e($was) . ' nicht absenden (Sicherheitsprüfung gegen Spam).</p></div>';
 }
 

@@ -60,7 +60,7 @@ function beispieldaten_einstellungen(): void
 }
 
 /**
- * Startseite der aktuellen Veranstaltung (AP-18, E-70): Titel mit Lila und
+ * Startseite der aktuellen Veranstaltung (AP-18, E-70): Titel mit Betonung und
  * einer Trennstelle in „Notfall­symposium“ (Größe XL statt L), zwei Kacheln,
  * die dritte leer (erscheint nicht), eigene Überschrift des Programms.
  */

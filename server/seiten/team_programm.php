@@ -113,7 +113,7 @@ foreach (PROGRAMM_TYPEN as $t => $_) {
     $vorschlaege[$t] = kuerzel_vorschlag($t);
 }
 // Ein Label für alles noch nicht Veröffentlichte (Rückmeldung 2026-10-30: gespeichert ist immer alles)
-$statusText = ['veroeffentlicht' => ['pub', '✓ veröffentlicht'], 'geaendert' => ['ges', 'nicht veröffentlicht'], 'neu' => ['ges', 'nicht veröffentlicht']];
+$statusText = ['veroeffentlicht' => ['offen', 'veröffentlicht'], 'geaendert' => ['wl', 'nicht veröffentlicht'], 'neu' => ['wl', 'nicht veröffentlicht']];
 $fuer = fn(array $typen) => ' data-fuer="' . implode(' ', $typen) . '"';
 $feldOpt = fn(string $k, string $id, array $opt = []): array => $opt + ['id' => $id, 'wert' => $w($k), 'fehler' => $fehler[$k] ?? null];
 
@@ -158,11 +158,11 @@ if ($st['offen']):
 </div>
 
 <?= kasten_auf('', ['klasse' => 'pg-plan']) ?>
-        <p class="unterkopf"><?= e(tag_text(va('veranstaltung_datum'))) ?> · Tagesplan</p>
-        <p class="meta klein">Sortiert nach Uhrzeit. Zeile anklicken zum Bearbeiten. Am Griff ⋮⋮ zwischen zwei Punkte ziehen – eine Linie zeigt, wo: Der Punkt beginnt, wo der darüber endet, nachfolgende Punkte rücken bis zur nächsten Lücke nach hinten. Auf die Mitte eines Blocks ziehen ordnet ihn dem Block zu (dann gestrichelt umrandet). Punkte ohne Uhrzeit stehen hervorgehoben ganz oben.</p>
+        <?= kasten_titel('Tagesplan, ' . tag_text(va('veranstaltung_datum'))) ?>
+        <p class="meta klein">Sortiert nach Uhrzeit. Zeile anklicken zum Bearbeiten. Am Griff rechts zwischen zwei Punkte ziehen – eine Linie zeigt, wo: Der Punkt beginnt, wo der darüber endet, nachfolgende Punkte rücken bis zur nächsten Lücke nach hinten. Auf die Mitte eines Blocks ziehen ordnet ihn dem Block zu (dann gestrichelt umrandet). Punkte ohne Uhrzeit stehen hervorgehoben ganz oben.</p>
         <?= $gliederung === [] ? leer_hinweis('Noch keine Programmpunkte. Lege mit „+ Programmpunkt“ den ersten an.') : '' ?>
         <?php if ($gliederung !== []): ?>
-        <div class="pg-kopf" aria-hidden="true"><span>Zeit</span><span>Titel</span><span class="pz-breit">Ort</span><span class="pz-breit">Dozierende</span><span class="pz-tablet">Plätze</span><span>Status</span><span></span></div>
+        <div class="pg-kopf" aria-hidden="true"><span>Zeit</span><span>Titel</span><span class="pz-breit">Ort</span><span class="pz-breit">Dozierende</span><span class="pz-tablet">Plätze</span><span class="pz-tablet">Status</span><span></span></div>
         <?php endif; ?>
         <ol class="pg-liste" id="pg-liste">
         <?php
@@ -182,14 +182,14 @@ if ($st['offen']):
             } else {
                 $plaetze = $p['typ'] === 'workshop' ? '<span class="meta klein">noch ohne Termin</span>' : '<span class="meta">–</span>';
             }
-            $status = $s !== 'veroeffentlicht' ? '<span class="st ges">nicht veröffentlicht</span>' : '<span class="meta klein" title="veröffentlicht">✓</span>';
+            $status = $s !== 'veroeffentlicht' ? chip('wl', 'nicht veröffentlicht') : chip('offen', 'veröffentlicht');
             $zellen = isset(PROGRAMM_BLOECKE[$p['typ']])
                 ? '<span class="pg-titel pg-weit">' . $inhalt . '</span><span>' . $status . '</span>'
                 : '<span class="pg-titel">' . $inhalt . '</span><span class="pz-breit klein">' . e($p['ort']) . '</span><span class="pz-breit klein">' . e(implode(', ', array_column($doz, 'name'))) . '</span>'
                     . '<span class="pz-tablet pg-plaetze">' . $plaetze . '</span><span>' . $status . '</span>';
             return '<div class="' . $klasse . '"' . $anker . ' data-art="' . $art . '" data-id="' . $zid . '" data-punkt="' . (int)$p['id'] . '" data-typ="' . e($p['typ']) . '" data-beginn="' . e($von) . '" data-ende="' . e($bis) . '">'
                 . '<a class="pg-link" href="/team/programm?id=' . $p['id'] . '#pg-' . (int)$p['id'] . '"><span class="mono">' . ($von !== '' ? e($von . '–' . $bis) : '--:--') . '</span>' . $zellen . '</a>'
-                . ((($p['typ'] !== 'workshop' || $art === 'termin' || $p['termine'] === []) && ($p['typ'] !== 'vblock' || $von !== '')) ? '<span class="griff" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span>' : '<span class="griff-platz" aria-hidden="true"></span>')
+                . ((($p['typ'] !== 'workshop' || $art === 'termin' || $p['termine'] === []) && ($p['typ'] !== 'vblock' || $von !== '')) ? '<span class="griff" title="Ziehen zum Verschieben" aria-hidden="true">' . icon('drag_indicator', 24) . '</span>' : '<span class="griff-platz" aria-hidden="true"></span>')
                 . '</div>';
         };
         $chip = function (array $p): string {
@@ -238,7 +238,7 @@ if ($st['offen']):
 <?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'pg-form schublade breit', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => $zu]]) ?>
         <div class="schublade-kopf"><p class="kicker"><?= $bearbeiten !== null ? 'Programmpunkt' : 'Neu' ?></p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
         <?= meldung_html(flash_holen()) ?>
-        <div class="stat-kopf"><h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e(trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel'])) . ' bearbeiten' : 'Neuer Programmpunkt' ?></h2><span class="st <?= $statusText[$s][0] ?>"><?= $statusText[$s][1] ?></span></div>
+        <div class="stat-kopf"><h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e(trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel'])) . ' bearbeiten' : 'Neuer Programmpunkt' ?></h2><?= chip(...$statusText[$s]) ?></div>
         <?= $fehler !== [] ? meldung_html(NICHT_GESPEICHERT_TEXT, 'fehler') : '' ?>
         <form method="post" action="/team/programm" class="pg-formular" id="pg-formular" data-vorschau="/team/programm/punkt-vorschau" data-vorschau-ziel="pg-vorschau" data-vorschlaege="<?= e(json_encode($vorschlaege, JSON_UNESCAPED_UNICODE)) ?>" novalidate>
             <?= csrf_feld() . versteckt_html(['aktion' => 'speichern', 'id' => $bearbeiten['id'] ?? null]) ?>

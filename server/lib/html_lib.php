@@ -27,8 +27,8 @@ function seite_asset(string $pfad): string
 }
 
 /**
- * Seitenkopf mit Logo und Navigation.
- * $opt: 'akzent' => 'lila'|'rot', 'aktiv' => Pfad des aktiven Menüpunkts,
+ * Seitenkopf mit dem Namen der Veranstaltung und Navigation (AP-29).
+ * $opt: 'aktiv' => Pfad des aktiven Menüpunkts,
  *       'nav' => false für Seiten ohne Navigation (Installer, Fehler),
  *       'konto' => angemeldetes Konto (zeigt Name und „Ausloggen“, E-40/E-42),
  *       'skripte' => Liste eigener Skripte unter /assets/,
@@ -46,7 +46,6 @@ function seite_kopf(string $titel, array $opt = []): void
 {
     $vorschau = isset($opt['vorschau']);
     kopfzeilen_seite($vorschau);
-    $akzent = ($opt['akzent'] ?? 'lila') === 'rot' ? 'rot' : 'lila';
     $nav = $opt['nav'] ?? true;
     $aktiv = (string)($opt['aktiv'] ?? '');
     if ($nav) {
@@ -68,7 +67,7 @@ function seite_kopf(string $titel, array $opt = []): void
     // Vor der Installation (Meldungsseiten, Installer) ohne Datenbank: keine Angaben
     $teilen = $vorschau ? 'allgemein' : (string)($opt['teilen'] ?? 'allgemein');
     $angaben = !installiert() ? null : vorschau_angaben($teilen, ['titel' => $titel, 'start' => $opt['start'] ?? false] + (isset($opt['beschreibung']) ? ['beschreibung' => $opt['beschreibung']] : []));
-    // Icon der Veranstaltung (E-79): ersetzt Logo, Favicon und App-Symbol auf ihren Seiten
+    // Icon der Veranstaltung (E-79): steht links oben neben dem Namen, ist Favicon und App-Symbol auf ihren Seiten
     $icon = vorschau_va_da() ? va_icon_datei('icon') : null;
     $touch = vorschau_va_da() ? va_icon_datei('touch') : null;
     echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
@@ -87,64 +86,63 @@ function seite_kopf(string $titel, array $opt = []): void
             ? '<link rel="icon" href="/bild/' . e($icon) . '" type="image/png" sizes="512x512">'
             : '<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml">')
         . '<link rel="apple-touch-icon" href="' . ($touch !== null ? '/bild/' . e($touch) : '/apple-touch-icon.png') . '">'
-        . '<meta name="theme-color" content="' . farbe('nachtblau') . '">'
+        . '<meta name="theme-color" content="' . farbe('weiss') . '">'
         // CSRF für Skripte (ws.post in basis.js), nur mit Sitzung
         . (session_status() === PHP_SESSION_ACTIVE ? '<meta name="csrf" content="' . e(csrf_token()) . '">' : '')
         // basis.js zuerst (AP-17, V-42): window.ws, Bestätigungsdialoge, Kopfleiste
         . implode('', array_map(fn($js) => '<script src="' . e(seite_asset($js)) . '" defer></script>', array_values(array_unique(array_merge(['basis.js'], $opt['skripte'] ?? [])))))
-        . '</head><body class="akzent-' . $akzent . ($vorschau ? ' vorschau-seite" data-hinweise="' . e(json_encode($opt['vorschau'], JSON_UNESCAPED_UNICODE)) : '') . '">'
+        . '</head><body' . ($vorschau ? ' class="vorschau-seite" data-hinweise="' . e(json_encode($opt['vorschau'], JSON_UNESCAPED_UNICODE)) . '"' : '') . '>'
         . '<a class="sprung" href="#inhalt">Zum Inhalt</a>'
-        . '<header class="kopf"><div class="innen">'
-        . '<a href="/" aria-label="Zur Startseite">'
-        // Logo kompakt ohne Unterzeile (E-80); mit Icon der Veranstaltung nur dieses (E-79, Variante a)
-        . ($icon !== null
-            ? '<img class="logo logo-icon" src="/bild/' . e($icon) . '" alt="' . e(va_kurz()) . '" width="46" height="46">'
-            : '<img class="logo logo-lila" src="' . e(seite_asset(MARKE_LOGO_SEITE['lila'])) . '" alt="' . MARKE_WORTMARKE . '" width="170" height="46">'
-            . '<img class="logo logo-rot" src="' . e(seite_asset(MARKE_LOGO_SEITE['rot'])) . '" alt="' . MARKE_WORTMARKE . '" width="170" height="46">')
+        . '<header class="kopf"><div class="farbbalken" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="innen">'
+        . '<a class="kopf-name" href="/">'
+        // Name der Veranstaltung als Text (Markenregel: Veranstaltungen ohne Logo); ein eigenes Icon steht davor (E-79)
+        . ($icon !== null ? '<img class="logo-icon" src="/bild/' . e($icon) . '" alt="" width="44" height="44">' : '')
+        . '<span>' . e(seiten_name()) . '</span>'
         . '</a>';
     if ($nav) {
-        $a = fn(string $href, string $text, string $pfad, string $klasse = '') => '<li><a' . ($klasse !== '' ? ' class="' . $klasse . '"' : '') . ' href="' . e($href) . '"'
+        $a = fn(string $href, string $text, string $pfad) => '<li><a href="' . e($href) . '"'
             . ($aktiv === $pfad ? ' aria-current="page"' : '') . '>' . e($text) . '</a></li>';
         // Ohne aktuelle Veranstaltung gibt es kein Programm (E-70 (7))
         $liste = va_tabellen_da() && va_aktuell_id() === null ? '' : $a('/#programm', 'Programm', '/');
-        // Rückmeldung 2026-10-30: erkannt „Meine Anmeldung“, sonst der grüne Knopf „Anmelden“ zur Einstiegsseite (E-42)
-        $liste .= $erkannt ? $a('/deine-anmeldung', 'Meine Anmeldung', '/deine-anmeldung') : $a('/deine-anmeldung', 'Anmelden', in_array($aktiv, ['/anmelden', '/deine-anmeldung'], true) ? $aktiv : '-', 'nav-anmelden');
+        // Rückmeldung 2026-10-30: erkannt „Meine Anmeldung“, sonst „Anmelden“ zur Einstiegsseite (E-42)
+        $liste .= $erkannt ? $a('/deine-anmeldung', 'Meine Anmeldung', '/deine-anmeldung') : $a('/deine-anmeldung', 'Anmelden', in_array($aktiv, ['/anmelden', '/deine-anmeldung'], true) ? $aktiv : '-');
         if (is_array($team)) {
-            // Team-Bereich grün abgesetzt: kein Teil der öffentlichen Seite (Rückmeldung 2026-10-31)
-            $liste .= $a('/team', 'Team-Bereich', '/team', 'nav-team');
+            $liste .= $a('/team', 'Team-Bereich', '/team');
         }
-        // Personen-Menü (Mockup Variante A): ausgeloggt „Einloggen“, sonst Name mit Menü
+        // Personen-Menü: ausgeloggt ein Symbol, das zum Einloggen führt, sonst Vorname mit Menü. Auf dem Handy
+        // steht neben „Menü“ immer das Symbol; eingeloggt führt es zum Konto (AP-29)
         if (!$erkannt) {
-            $person = '<a class="person-knopf" href="/einloggen"' . ($aktiv === '/einloggen' ? ' aria-current="page"' : '') . '>'
-                . icon('user-circle', 20) . 'Einloggen</a>';
+            $person = '<a class="person-knopf" href="/einloggen" aria-label="Einloggen" title="Einloggen"' . ($aktiv === '/einloggen' ? ' aria-current="page"' : '') . '>'
+                . icon('person', 26) . '</a>';
+            $symbol = $person;
             $flach = $a('/einloggen', 'Einloggen', '/einloggen');
         } else {
             $name = is_array($ich) ? (string)$ich['name'] : person_name($tn);
             $teile = preg_split('/\s+/u', trim($name)) ?: [''];
-            $kuerzel = mb_strtoupper(mb_substr($teile[0], 0, 1) . (count($teile) > 1 ? mb_substr((string)end($teile), 0, 1) : ''));
             $unter = is_array($ich) ? (konto_ist_team($ich) ? (ROLLEN[$ich['rolle']] ?? '') . ' · ' : '') . $ich['email'] : 'über den Link aus der Mail';
-            // Personen-Menü (AP-12, E-60, Entwurf A): Kopf zum Lesen, darunter Punkte mit Icons; der Team-Bereich steht in der Leiste
-            $eintraege = [['/deine-anmeldung', 'Meine Anmeldung', 'Workshops, Essen, absagen', 'ticket']];
+            // Personen-Menü (AP-12, E-60): Kopf zum Lesen, darunter die Punkte
+            $eintraege = [['/deine-anmeldung', 'Meine Anmeldung']];
             if (is_array($team)) {
-                // Team-Bereich auch im Personen-Menü, grün wie in der Leiste (Rückmeldung 2026-10-31)
-                array_unshift($eintraege, ['/team', 'Team-Bereich', 'Anmeldungen, Programm, Mailings', 'shield-check', ' team']);
+                // Team-Bereich auch im Personen-Menü (Rückmeldung 2026-10-31)
+                array_unshift($eintraege, ['/team', 'Team-Bereich']);
             }
             if (is_array($ich)) {
-                $eintraege[] = ['/konto', 'Mein Konto', konto_ist_team($ich) ? 'Profil, Passwort, Zwei-Faktor, Newsletter' : 'Profil, Passwort, Newsletter', 'user-circle'];
+                $eintraege[] = ['/konto', 'Mein Konto'];
             }
-            $ab = '<form method="post" action="/ausloggen">' . csrf_feld() . '<button type="submit" class="person-ab">' . icon('sign-out', 22) . '<span>Ausloggen</span></button></form>';
+            $ab = '<form method="post" action="/ausloggen">' . csrf_feld() . '<button type="submit" class="person-ab">Ausloggen</button></form>';
             $rolle = is_array($ich) && konto_ist_team($ich) ? '<span class="person-rolle">' . e(ROLLEN[$ich['rolle']] ?? '') . '</span>' : '';
             $adresse = is_array($ich) ? (string)$ich['email'] : 'über den Link aus der Mail';
-            $person = '<details class="person-menue"><summary aria-label="Konto-Menü: ' . e($name) . '"><span class="person-kuerzel" aria-hidden="true">' . e($kuerzel) . '</span><span>' . e($teile[0]) . '</span>' . icon('caret-down', 14, 'icon person-pfeil') . '</summary>'
-                . '<div class="menue-karte person-liste"><div class="person-kopf"><span class="person-kuerzel gross" aria-hidden="true">' . e($kuerzel) . '</span><span class="person-wer"><strong>' . e($name) . '</strong><span>' . e($adresse) . '</span>' . $rolle . '</span></div>'
-                . implode('', array_map(fn($x) => '<a class="person-punkt' . ($x[4] ?? '') . '" href="' . $x[0] . '"' . ($aktiv === $x[0] ? ' aria-current="page"' : '') . '>' . icon($x[3], 22) . '<span class="person-text"><span class="person-titel">' . e($x[1]) . '</span><small>' . e($x[2]) . '</small></span>' . icon('caret-right', 16, 'icon person-weiter') . '</a>', $eintraege))
+            $person = '<details class="person-menue"><summary aria-label="Konto-Menü: ' . e($name) . '">' . icon('person', 24) . '<span>' . e($teile[0]) . '</span>' . icon('keyboard_arrow_down', 22, 'icon person-pfeil') . '</summary>'
+                . '<div class="menue-karte person-liste"><div class="person-kopf"><span class="person-wer"><strong>' . e($name) . '</strong><span>' . e($adresse) . '</span>' . $rolle . '</span></div>'
+                . implode('', array_map(fn($x) => '<a class="person-punkt" href="' . $x[0] . '"' . ($aktiv === $x[0] ? ' aria-current="page"' : '') . '>' . e($x[1]) . '</a>', $eintraege))
                 . $ab . '</div></details>';
+            $symbol = '<a class="person-knopf" href="' . (is_array($ich) ? '/konto' : '/deine-anmeldung') . '" aria-label="' . (is_array($ich) ? 'Mein Konto' : 'Meine Anmeldung') . ': ' . e($name) . '">' . icon('person', 26) . '</a>';
             $flach = '<li class="person-flach"><p class="person-flach-kopf"><strong>' . e($name) . '</strong><span>' . e($unter) . '</span></p></li>'
                 . (is_array($ich) ? $a('/konto', 'Mein Konto', '/konto') : '') . '<li>' . $ab . '</li>';
         }
         // Zwei Darstellungen: aufklappbar (Handy) und daneben (Desktop), ohne JavaScript.
         echo '<nav aria-label="Hauptnavigation"><ul class="nav-liste nav-gross">' . $liste . '<li class="person">' . $person . '</li></ul>'
-            . '<details class="menue"><summary>Menü</summary><ul class="nav-liste">' . $liste . $flach . '</ul></details></nav>';
+            . '<div class="kopf-handy">' . $symbol . '<details class="menue"><summary><span class="menue-zu">Menü</span><span class="menue-offen">Schließen</span></summary><ul class="nav-liste">' . $liste . $flach . '</ul></details></div></nav>';
     }
     echo '</div></header><main id="inhalt">';
     if (!empty($opt['meldung'])) {
@@ -163,10 +161,10 @@ function seite_ende(): never
 function seite_fuss(): void
 {
     echo '</main><footer class="fuss"><div class="innen">'
-        . '<span>' . MARKE_ZEILE . '</span>'
+        . '<strong class="fuss-marke">' . MARKE_NAME . '</strong>'
         // Version außerhalb der Produktion sichtbar (Admin 2026-10-29), damit klar ist, welcher Stand läuft
         . (umgebung() !== 'produktion' ? '<span class="version mono">Version ' . e(app_version()) . ' · ' . e(ucfirst(umgebung())) . '</span>' : '')
-        . '<nav aria-label="Rechtliches"><ul>'
+        . '<nav aria-label="Rechtliches"><ul><li>' . MARKE_UNTERZEILE . '</li>'
         . '<li><a href="/newsletter">Newsletter</a></li>'
         . '<li><a href="/impressum">Impressum</a></li>'
         . '<li><a href="/datenschutz">Datenschutz</a></li>'
@@ -175,21 +173,21 @@ function seite_fuss(): void
 }
 
 /**
- * Icon aus dem Phosphor-Set (lib/vendor/phosphor, MIT) als Inline-SVG; Farbe
+ * Symbol aus Material Symbols Sharp (lib/vendor/material-symbols, Apache 2.0) als Inline-SVG; Farbe
  * über currentColor, nur Schmuck (aria-hidden). Unbekannte Namen: leer.
  */
 function icon(string $name, int $groesse = 20, string $klasse = 'icon'): string
 {
     static $cache = [];
     if (!isset($cache[$name])) {
-        $datei = __DIR__ . '/vendor/phosphor/' . $name . '.svg';
-        $svg = preg_match('/^[a-z0-9-]+$/', $name) === 1 && is_file($datei) ? (string)file_get_contents($datei) : '';
+        $datei = __DIR__ . '/vendor/material-symbols/' . $name . '.svg';
+        $svg = preg_match('/^[a-z0-9_-]+$/', $name) === 1 && is_file($datei) ? (string)file_get_contents($datei) : '';
         $cache[$name] = preg_match('#<svg[^>]*>(.*)</svg>#s', $svg, $m) === 1 ? $m[1] : '';
     }
     if ($cache[$name] === '') {
         return '';
     }
-    return '<svg class="' . e($klasse) . '" width="' . $groesse . '" height="' . $groesse . '" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false">' . $cache[$name] . '</svg>';
+    return '<svg class="' . e($klasse) . '" width="' . $groesse . '" height="' . $groesse . '" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true" focusable="false">' . $cache[$name] . '</svg>';
 }
 
 /**
@@ -241,26 +239,26 @@ function team_reiter(array $konto, string $aktiv): string
         $klasse = trim(($an ? 'an' : '') . ($alle ? ' alle' : ''));
         $haupt .= '<a href="' . e($seiten[0][0]) . '"' . ($klasse !== '' ? ' class="' . $klasse . '"' : '')
             . ($an ? ' aria-current="' . ($aktiv === $seiten[0][0] && !$mehr ? 'page' : 'true') . '"' : '') . '>'
-            . ($alle ? icon('gear', 16) : '') . '<span>' . e($bereich) . '</span>' . ($mehr ? icon('caret-down', 12, 'icon team-pfeil') : '') . '</a>';
+            . '<span>' . e($bereich) . '</span>' . ($mehr ? icon('keyboard_arrow_down', 20, 'icon team-pfeil') : '') . '</a>';
         if ($an) {
             $wo = $bereich . ($mehr ? ' › ' . $seiten[(int)array_search($aktiv, array_column($seiten, 0), true)][1] : '');
         }
         if ($an && $mehr) {
             $gilt = $alle ? 'alle Veranstaltungen' : $vaName;
-            $unter = '<nav class="team-unter" aria-label="Unterseiten von ' . e($bereich) . '">' . icon('arrow-elbow-down-right', 16, 'icon team-winkel') . $kinder
+            $unter = '<nav class="team-unter" aria-label="Unterseiten von ' . e($bereich) . '">' . $kinder
                 . ($gilt !== '' ? '<span class="team-gilt">Gilt für ' . e($gilt) . '</span>' : '') . '</nav>';
         }
         if ($alle) {
             $liste .= '<p class="team-gruppe alle">Alle Veranstaltungen</p>' . $kinder;
         } elseif ($mehr) {
-            $liste .= '<details class="team-zweig" name="team-zweig"' . ($an ? ' open' : '') . '><summary><span>' . e($bereich) . '</span>' . icon('caret-down', 14, 'icon team-pfeil') . '</summary>'
+            $liste .= '<details class="team-zweig" name="team-zweig"' . ($an ? ' open' : '') . '><summary><span>' . e($bereich) . '</span>' . icon('keyboard_arrow_down', 22, 'icon team-pfeil') . '</summary>'
                 . '<div class="team-kinder">' . $kinder . '</div></details>';
         } else {
             $liste .= $kinder;
         }
     }
-    $menue = '<details class="team-menue"><summary>' . icon('list', 22) . '<span class="team-menue-wo"><span class="etikett">Menü</span><strong>' . e($wo !== '' ? $wo : 'Team-Bereich') . '</strong></span>'
-        . icon('caret-down', 16, 'icon team-pfeil') . '</summary><nav class="team-menue-liste" aria-label="Team-Bereich">' . $liste . '</nav></details>';
+    $menue = '<details class="team-menue"><summary>' . icon('menu', 24) . '<span class="team-menue-wo"><span class="etikett">Menü</span><strong>' . e($wo !== '' ? $wo : 'Team-Bereich') . '</strong></span>'
+        . icon('keyboard_arrow_down', 24, 'icon team-pfeil') . '</summary><nav class="team-menue-liste" aria-label="Team-Bereich">' . $liste . '</nav></details>';
     return '<div class="team-navi">' . $menue . '<nav class="team-nav" aria-label="Team-Bereich">' . $haupt . '</nav>' . $unter . '</div>';
 }
 
@@ -274,7 +272,7 @@ function team_seite_kopf(array $konto, string $titel, string $aktiv, array $opt 
     // Ein Editor für alle Textfelder (E-54): auf jeder Team-Seite geladen, wirkt nur auf textarea[data-editor]
     $opt['skripte'] = array_values(array_unique(array_merge(['editor.js'], $opt['skripte'] ?? [])));
     seite_kopf($titel, $opt + ['konto' => $konto, 'aktiv' => '/team']);
-    echo '<div class="innen team-kopf"><div><p class="kicker">Team-Bereich</p><h1 class="titel">' . e($titel) . '</h1></div>' . team_veranstaltung_wechsler($konto, $aktiv) . '</div>'
+    echo '<div class="innen team-kopf"><div><h1 class="titel">' . e($titel) . '</h1></div>' . team_veranstaltung_wechsler($konto, $aktiv) . '</div>'
         . '<div class="innen">' . team_reiter($konto, $aktiv) . team_veranstaltung_hinweis() . (empty($opt['schublade']) ? meldung_html(flash_holen()) : '');
 }
 
@@ -299,13 +297,13 @@ function team_veranstaltung_wechsler(array $konto, string $aktiv): string
         }
         $unter = implode(' · ', array_filter([VA_ARTEN[va_von($x['id'], 'veranstaltung_art')] ?? '', $x['datum'] !== '' ? tag_text($x['datum']) : '']));
         $liste .= '<a class="va-eintrag" href="' . e($aktiv) . '?va=' . $x['id'] . '"' . ($gewaehlt ? ' aria-current="true"' : '') . '>'
-            . '<span class="va-haken">' . ($gewaehlt ? icon('check', 16) : '') . '</span>'
+            . '<span class="va-haken">' . ($gewaehlt ? icon('check', 20) : '') . '</span>'
             . '<span class="va-text"><span class="va-name">' . e($x['name']) . '</span><small>' . e($unter) . '</small></span>' . $chip($x['status']) . '</a>';
     }
-    $aktionen = $konto['rolle'] === 'betreiber' ? '<div class="va-aktionen"><a href="/team/veranstaltungen#neu">' . icon('plus', 18) . '<span>Neue Veranstaltung …</span></a>'
-        . '<a class="va-verwalten" href="/team/veranstaltungen">' . icon('list-bullets', 18) . '<span>Alle Veranstaltungen verwalten</span></a></div>' : '';
+    $aktionen = $konto['rolle'] === 'betreiber' ? '<div class="va-aktionen"><a href="/team/veranstaltungen#neu">' . icon('add', 22) . '<span>Neue Veranstaltung …</span></a>'
+        . '<a class="va-verwalten" href="/team/veranstaltungen">' . icon('list', 22) . '<span>Alle Veranstaltungen verwalten</span></a></div>' : '';
     return '<details class="va-wechsler"><summary aria-label="Veranstaltung wechseln, gewählt: ' . e($gewaehltName) . '">'
-        . '<span class="va-wahl"><span class="va-label">Veranstaltung</span><span class="va-name">' . e($gewaehltName) . '</span></span>' . $chip($v['status']) . icon('caret-down', 16, 'icon va-pfeil') . '</summary>'
+        . '<span class="va-wahl"><span class="va-label">Veranstaltung</span><span class="va-name">' . e($gewaehltName) . '</span></span>' . $chip($v['status']) . icon('keyboard_arrow_down', 24, 'icon va-pfeil') . '</summary>'
         . '<div class="menue-karte va-menue"><p class="va-label">Wechseln zu</p>' . $liste . $aktionen . '</div></details>';
 }
 

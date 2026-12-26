@@ -178,7 +178,7 @@ function test_veranstaltungstag(): void
         }
     }
     pruefe(str_contains($pdf, 'Doğan') && str_contains($pdf, 'Kovačević') && str_contains($pdf, 'Şule'), 'Teilnehmendenliste als PDF: Doğan, Kovačević, Şule richtig geschrieben');
-    pruefe(str_contains($pdf, 'Nguyen') && !str_contains($pdf, 'Nguyễn'), 'fehlt ein Zeichen der Schrift, steht der Grundbuchstabe da statt eines Kästchens');
+    pruefe(str_contains($pdf, 'Nguyễn') && str_contains($pdf, 'Thi') && !str_contains($pdf, 'Thị'), 'fehlt ein Zeichen der Schrift, steht der Grundbuchstabe da statt eines Kästchens');
 
     abschnitt('Essen zu bestellen (AP-30)');
     $f = test_frisch();

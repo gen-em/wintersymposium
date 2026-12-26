@@ -138,11 +138,11 @@
         }
         /** Knopf nach oben und hervorgehoben (Browser verlangt einen Tipp); „oder“ wandert unter den Knopf. */
         function hervorheben() {
-            var form = bereich.previousElementSibling;
+            var form = document.querySelector("[data-login-form]") || bereich.previousElementSibling;
             var trenner = bereich.querySelector(".trenner-text");
-            if (trenner) { bereich.appendChild(trenner); }
+            if (trenner) { bereich.appendChild(trenner); trenner.hidden = false; }
             knopf.classList.remove("zweit");
-            if (form) { bereich.parentNode.insertBefore(bereich, form); }
+            if (form) { form.parentNode.insertBefore(bereich, form); }
         }
         /** Mit Merker: normale Abfrage beim Öffnen der Seite (E-75). */
         function vonSelbst() {

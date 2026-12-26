@@ -49,7 +49,7 @@ Entstanden für ein jährliches Notfallmedizin-Symposium (rund 250 Teilnehmende,
 |---|---|
 | ![Statistik mit Verlauf und Workshop-Belegung](docs/bilder/team-statistik.png) | ![Mailing-Editor mit Mail-Vorschau](docs/bilder/team-mailing.png) |
 
-Die Bilder zeigen erfundene Beispieldaten; Logo und Name der Marke sind darin durch einen neutralen Schriftzug ersetzt. Erzeugt mit `node tools/browser/readme_bilder.js`.
+Die Bilder zeigen erfundene Beispieldaten; der Name der Marke ist darin durch einen neutralen ersetzt. Erzeugt mit `node tools/browser/readme_bilder.js`.
 
 ## Datenschutz und Sicherheit
 
@@ -84,7 +84,7 @@ Alles Weitere – Auslieferung per GitHub Actions, Staging und Produktion, Siche
 - Oberfläche und Mails nur auf **Deutsch**.
 - Ausgelegt auf Veranstaltungen mit **einigen hundert** Teilnehmenden; das Mail-Tageslimit des Hosters setzt die Grenze für Rundmails.
 - **Keine Bezahlfunktion**: gedacht für kostenlose Veranstaltungen.
-- Erscheinungsbild (Farben, Schriften, Logo) ist auf die ursprüngliche Veranstaltung zugeschnitten und steht in `server/public/assets/site.css` und `server/lib/html_lib.php`; wer die Software selbst nutzt, ersetzt Logo und Namen (siehe Lizenz).
+- Das Erscheinungsbild (Farben, Bilder, Gestaltung) gehört zur ursprünglichen Veranstaltung und ist **nicht** frei nutzbar; es steht in `server/public/assets/site.css`, `server/public/assets/bilder/` und `server/lib/gestaltung_lib.php`. Wer die Software selbst nutzt, braucht dort ein eigenes (siehe Lizenz).
 
 ## Dokumentation
 
@@ -114,14 +114,20 @@ Bitte **nicht** als öffentliches Issue, sondern privat über GitHub: Reiter **S
 
 Maßgeblich ist allein der Lizenztext in [`LICENSE`](LICENSE).
 
-**Ausgenommen von der AGPL-3.0** sind **Logo und Name „Allgäu Akut“** (Dateien in `server/public/assets/logo/` und `server/pdf/`, Name in Texten und Voreinstellungen). Sie dürfen nicht für eigene Veranstaltungen verwendet werden; wer die Software selbst einsetzt, ersetzt sie durch eigene.
+**Ausgenommen von der AGPL-3.0** sind, sie gehören dem Krankenhaus und dürfen nicht übernommen werden:
+
+- der **Name „Allgäu Akut“** (in Texten und Voreinstellungen),
+- alle **Bilder** in [`server/public/assets/bilder/`](server/public/assets/bilder/LIZENZ.txt),
+- das **Erscheinungsbild**: Farbwelt, Gestaltung der Seiten, Mails und Bescheinigungen, Farbbalken, Favicon und App-Symbole (auch auf den Bildern in `docs/bilder/`), ebenso das frühere Design in `docs/designsystem/` und `docs/mockups/`.
+
+Genutzt werden darf also der Code, nicht das Aussehen. Wer die Software selbst einsetzt, gibt ihr einen eigenen Namen, eigene Bilder und eine eigene Gestaltung (Farben und Maße stehen gesammelt in `:root` in `site.css` und in `gestaltung_lib.php`).
 
 **Fremde Bestandteile** mit eigener Lizenz (Lizenztexte liegen jeweils daneben):
 
 | Bestandteil | Lizenz | Ort |
 |---|---|---|
-| Schriften Anton, Antonio, IBM Plex Mono, Tajawal (für PDFs um Akzent-Buchstaben erweitert) | SIL Open Font License 1.1 | `server/public/assets/fonts/`, `server/pdf/` |
-| Phosphor Icons | MIT | `server/public/assets/icons/`, `server/lib/vendor/phosphor/` |
+| Schriften Cairo und Lora | SIL Open Font License 1.1 | `server/public/assets/fonts/`, `server/pdf/` |
+| Material Symbols (Google) | Apache License 2.0 | `server/public/assets/icons/`, `server/lib/vendor/material-symbols/` |
 | qrcode-generator (Kazuhiko Arase) | MIT | `server/public/assets/vendor/` |
 | tFPDF (PDF-Erzeugung) | LGPL-2.1 | `server/lib/vendor/tfpdf/` |
 

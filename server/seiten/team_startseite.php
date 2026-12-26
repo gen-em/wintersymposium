@@ -76,7 +76,7 @@ team_seite_kopf($konto, 'Startseite', '/team/startseite', ['skripte' => ['starts
             <p class="hilfe">Darunter das veröffentlichte Programm.</p>
         </fieldset><?= kasten_zu('section') ?>
         <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'stapel']) ?>
-            <?= kasten_titel('Merke · Fortbildungspunkte') ?>
+            <?= kasten_titel('Fortbildungspunkte') ?>
             <fieldset class="st-gruppe stapel"<?= $nurLesen ? ' disabled' : '' ?>>
             <?= $startFeld('start_cme_titel') ?>
             <?= $startFeld('start_cme') ?>

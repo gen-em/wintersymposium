@@ -118,10 +118,105 @@ function vorschau_kanonisch(): string
     return url(preg_match('#^/[A-Za-z0-9/_.-]*$#', $pfad) === 1 ? $pfad : '/');
 }
 
-/** Absolute Adresse des Vorschaubilds: das der Veranstaltung (Icon, E-79) oder das Standardbild. */
+/**
+ * Vorschaubild zeichnen (E-101): links die Titelfläche mit Zeile, Titel und
+ * Unterzeile, rechts das Gipfelbild, darunter Datum und Zeit (ohne Datum nur das
+ * Bild). $t: 'zeile', 'titel' (weiche Trennzeichen erlaubt), 'unten', 'datum', 'wann'.
+ */
+function vorschau_karte_zeichnen(array $t): GdImage
+{
+    $schrift = fn(string $schnitt): string => dirname(__DIR__) . '/pdf/Cairo-' . $schnitt . '.ttf';
+    $bild = imagecreatetruecolor(VORSCHAU_BREITE, VORSCHAU_HOEHE);
+    $farbe = fn(string $name): int => (int)imagecolorallocate($bild, ...farbe_rgb($name));
+    $breit = fn(string $text, string $schnitt, float $pt): int => ($k = imagettfbbox($pt, 0, $schrift($schnitt), $text)) === false ? 0 : $k[2] - $k[0];
+    imagefilledrectangle($bild, 0, 0, 719, VORSCHAU_HOEHE, $farbe('orange'));
+    // Gipfelbild auf die Fläche rechts zuschneiden
+    $hoehe = $t['datum'] !== '' ? 380 : VORSCHAU_HOEHE;
+    $quelle = imagecreatefromjpeg(dirname(__DIR__) . '/public/assets/bilder/gipfel-quer.jpg');
+    if ($quelle === false) {
+        throw new RuntimeException('Vorschaubild: Gipfelbild fehlt.');
+    }
+    $faktor = max(480 / imagesx($quelle), $hoehe / imagesy($quelle));
+    [$qb, $qh] = [(int)(480 / $faktor), (int)($hoehe / $faktor)];
+    imagecopyresampled($bild, $quelle, 720, 0, (int)((imagesx($quelle) - $qb) * ($t['datum'] !== '' ? 0.5 : 0.15)), (int)((imagesy($quelle) - $qh) * 0.3), 480, $hoehe, $qb, $qh);
+    imagedestroy($quelle);
+    // Titel: größte Schrift, bei der er in 600 × 370 px passt; getrennt nach Leerzeichen, Bindestrichen und Trennstellen
+    preg_match_all('/[^\s\x{00AD}-]+[\s\x{00AD}-]*/u', trim($t['titel']), $m);
+    for ($pt = 78.0; ; $pt -= 2) {
+        $zeilen = [];
+        $zeile = '';
+        foreach ($m[0] as $teil) {
+            $probe = str_replace("\u{AD}", '', $zeile) . $teil;
+            if ($zeile !== '' && $breit(rtrim(str_replace("\u{AD}", '-', $probe)), 'Black', $pt) > 600) {
+                $zeilen[] = rtrim(str_replace("\u{AD}", '-', $zeile));
+                $zeile = $teil;
+            } else {
+                $zeile = $probe;
+            }
+        }
+        $zeilen[] = rtrim(str_replace("\u{AD}", '', $zeile));
+        $abstand = $pt * 1.36;
+        if ($pt <= 24 || (count($zeilen) * $abstand <= 370 && max(array_map(fn($z) => $breit($z, 'Black', $pt), $zeilen)) <= 600)) {
+            break;
+        }
+    }
+    $tief = $farbe('blau-tief');
+    imagettftext($bild, 24, 0, 60, 88, $tief, $schrift('Bold'), $t['zeile']);
+    $y = 315 - count($zeilen) * $abstand / 2 + $abstand * 0.76;
+    foreach ($zeilen as $z) {
+        imagettftext($bild, $pt, 0, 60, (int)$y, $tief, $schrift('Black'), $z);
+        $y += $abstand;
+    }
+    imagettftext($bild, 21, 0, 60, 566, $tief, $schrift('Bold'), $t['unten']);
+    if ($t['datum'] !== '') {
+        $blau = $farbe('blau');
+        imagefilledrectangle($bild, 720, $hoehe, VORSCHAU_BREITE, VORSCHAU_HOEHE, $farbe('orange-30'));
+        imagettftext($bild, 72, 0, 756, 522, $blau, $schrift('Black'), $t['datum']);
+        imagettftext($bild, 21, 0, 756, 564, $blau, $schrift('Bold'), $t['wann']);
+    }
+    return $bild;
+}
+
+/**
+ * Datei des Vorschaubilds der Veranstaltung im Kontext (unter /bild/) oder null.
+ * Der Name enthält eine Prüfsumme der Texte: Ändern sich Titel oder Datum,
+ * entsteht beim nächsten Aufruf ein neues Bild und das alte fällt weg.
+ */
+function vorschau_karte_datei(): ?string
+{
+    try {
+        $w = start_werte();
+        $tag = va('veranstaltung_datum');
+        $t = [
+            'zeile' => va('veranstaltung_auflage') !== '' ? va('veranstaltung_auflage') : vorschau_marke(),
+            'titel' => html_entity_decode(strip_tags(start_titel_html($w['start_titel'])), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            'unten' => MARKE_UNTERZEILE . (va_beitrag_text() === 'kostenlos' ? ', kostenlos' : ''),
+            'datum' => $tag !== '' ? substr($tag, 8, 2) . '.' . substr($tag, 5, 2) . '.' : '',
+            'wann' => $tag !== '' ? tag_lang($tag) . (va('veranstaltung_beginn') !== '' ? ', ' . va('veranstaltung_beginn') . ' Uhr' : '') : '',
+        ];
+        $vor = foto_ordner() . '/karte-' . va_id() . '-';
+        $pfad = $vor . substr(hash('sha256', (string)json_encode([1, $t])), 0, 16) . '.jpg'; // 1: Stand der Gestaltung
+        if (!is_file($pfad)) {
+            $neu = $pfad . '.' . bin2hex(random_bytes(4));
+            bild_schreiben(vorschau_karte_zeichnen($t), $neu, false);
+            rename($neu, $pfad);
+            foreach (glob($vor . '*.jpg') ?: [] as $alt) {
+                if ($alt !== $pfad) {
+                    @unlink($alt);
+                }
+            }
+        }
+        return basename($pfad);
+    } catch (Throwable $ex) {
+        error_log('Vorschaubild: ' . $ex->getMessage());
+        return null; // dann das Standardbild
+    }
+}
+
+/** Absolute Adresse des Vorschaubilds: Icon der Veranstaltung (E-79), sonst ihr gezeichnetes Bild (E-101), sonst das Standardbild. */
 function vorschau_bild_url(bool $veranstaltung): string
 {
-    $eigen = $veranstaltung && vorschau_va_da() ? va_icon_datei('vorschau') : null;
+    $eigen = $veranstaltung && vorschau_va_da() ? (va_icon_datei('vorschau') ?? vorschau_karte_datei()) : null;
     return url($eigen !== null ? '/bild/' . $eigen : MARKE_BILD_VORSCHAU);
 }
 
@@ -138,7 +233,7 @@ function vorschau_kopf_html(array $v): string
         . $m('property', 'og:title', $v['titel'])
         . $m('property', 'og:description', $v['beschreibung'])
         . $m('property', 'og:image', $v['bild'])
-        . $m('property', 'og:image:type', 'image/png')
+        . $m('property', 'og:image:type', str_ends_with(strtok($v['bild'], '?'), '.png') ? 'image/png' : 'image/jpeg')
         . $m('property', 'og:image:width', (string)VORSCHAU_BREITE)
         . $m('property', 'og:image:height', (string)VORSCHAU_HOEHE)
         . $m('property', 'og:image:alt', $v['marke'])

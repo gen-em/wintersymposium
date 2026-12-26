@@ -28,11 +28,7 @@ if (ist_post()) {
     switch (aktion()) {
         case 'newsletter':
             // AP-7: Adresse ist durch das bestätigte Konto bewiesen – Listen gelten gleich
-            $ids = array_map('intval', (array)($_POST['listen'] ?? []));
-            $interessen = nl_interessen((array)($_POST['nl_interesse'] ?? []));
-            if (($wf = nl_wahl_fehler($ids, $interessen)) !== null) {
-                fertig('fehler', $wf . ' Nichts geändert.', '/konto');
-            }
+            [$ids, $interessen] = nl_wahl_lesen($_POST);
             $np = nl_person_per_email((string)$k['email']);
             if ($ids === [] && $np !== null) {
                 nl_listen_setzen((int)$np['id'], [], 'konto'); // nur sichtbare Listen (Review B-6)
@@ -125,7 +121,7 @@ $benutzer = '<input type="email" name="email" value="' . e($k['email']) . '" aut
 
 seite_kopf('Mein Konto', ['aktiv' => '/konto', 'skripte' => ['anmelden.js', 'passkey.js']]);
 ?>
-<?= seiten_kopfzeile('Hallo ' . $namen['vorname'] . '.', 'Mein Konto') ?>
+<?= seiten_kopfzeile('Hallo ' . $namen['vorname'], 'Mein Konto') ?>
 <div class="innen">
 <?= meldung_html($meldung) ?>
 <?php if ($pwNoetig): ?>
@@ -234,7 +230,7 @@ $emailOffen = isset($fehler['email']);
             <?= kasten_titel('Newsletter', ['stufe' => 3, 'id' => 'h-nl']) ?>
             <form class="form" method="post" action="/konto"><?= csrf_feld() ?><input type="hidden" name="aktion" value="newsletter">
                 <fieldset class="feld nl-listen"><legend class="sr">Newsletter</legend>
-                <?= nl_listen_html(array_keys(array_filter($abos, fn($st) => $st === 'bestaetigt')), ($np !== null ? nl_interessen_von((int)$np['id']) : '') ?: 'klinik,praeklinik') ?>
+                <?= nl_listen_html(array_keys(array_filter($abos, fn($st) => $st === 'bestaetigt')), $np !== null ? nl_interessen_von((int)$np['id']) : '') ?>
                 </fieldset>
                 <p class="meta klein"><?= e(NL_EINWILLIGUNG) ?></p>
                 <div><?= knopf('Newsletter speichern', 'zweit') ?></div>
@@ -246,7 +242,7 @@ $emailOffen = isset($fehler['email']);
         <h2 class="gruppen-titel">Einloggen und Sicherheit</h2>
         <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'sicherheit', 'attr' => ['aria-label' => 'Einloggen und Sicherheit']]) ?>
             <?php if ($team): ?>
-            <div class="pflicht-balken" role="note"><?= icon('shield-check', 26) ?><span><strong>Pflicht für Team-Konten:</strong> der zweite Schritt beim Einloggen. Richte mindestens einen Weg ein und bewahre die Notfall-Codes gut auf.</span></div>
+            <div class="pflicht-balken" role="note"><?= icon('verified_user', 26) ?><span><strong>Pflicht für Team-Konten:</strong> der zweite Schritt beim Einloggen. Richte mindestens einen Weg ein und bewahre die Notfall-Codes gut auf.</span></div>
             <?php endif; ?>
 
             <div class="sicherheit-teil">

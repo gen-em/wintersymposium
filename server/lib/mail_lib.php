@@ -398,11 +398,6 @@ function mail_nachricht(array $c, string $an, string $betreff, string $text, arr
         return implode("\r\n", $kopf) . "\r\n\r\n" . mail_qp($text) . "\r\n";
     }
     $bilder = $opt['bilder'] ?? [];
-    if (str_contains((string)$html, MAIL_LOGO_PLATZHALTER)) {
-        // Logo eingebettet (O-40): erscheint ohne Nachladen, auch wenn Bilder von außen gesperrt sind
-        $html = mail_logo_einsetzen((string)$html, 'cid:logo@' . $domain);
-        $bilder = ['logo' => mail_logo()] + $bilder;
-    }
     $ga = 'alt-' . bin2hex(random_bytes(8));
     $alt = '--' . $ga . "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n" . mail_qp($text) . "\r\n"
         . '--' . $ga . "\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n" . mail_qp((string)$html) . "\r\n"

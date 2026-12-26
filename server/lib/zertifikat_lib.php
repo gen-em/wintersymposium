@@ -220,7 +220,22 @@ function unterschrift_entfernen(?int $kontoId): void
     }
 }
 
-/** Teilnahmebescheinigung als PDF (Bytes). $d aus zertifikat_daten() oder zertifikat_beispiel(). */
+/** Text verkleinern, bis er in die Breite passt (Schrift wird gesetzt); gibt die Größe in Punkt zurück. */
+function zertifikat_passend(tFPDF $pdf, string $schrift, string $text, float $breite, float $groesse, float $mindestens): float
+{
+    $pdf->SetFont($schrift, '', $groesse);
+    while ($pdf->GetStringWidth($text) > $breite && $groesse > $mindestens) {
+        $groesse -= 0.5;
+        $pdf->SetFont($schrift, '', $groesse);
+    }
+    return $groesse;
+}
+
+/**
+ * Teilnahmebescheinigung als PDF (Bytes). $d aus zertifikat_daten() oder
+ * zertifikat_beispiel(). Langes Programm: Zeilen und Schrift des Zettels werden
+ * schrittweise kleiner, bis er über der Fußzone endet.
+ */
 function zertifikat_pdf(array $d): string
 {
     $pdf = export_pdf_neu(false, 'Teilnahmebescheinigung ' . $d['name'], '');
@@ -231,178 +246,162 @@ function zertifikat_pdf(array $d): string
     $f = array_map(farbe_rgb(...), PDF_FARBEN);
     $links = 17.0;
     $breite = 176.0;
+    $tag = va('veranstaltung_datum');
+    $pdf->farbbalken(127.0, 10.6);
 
-    // Grund: Papier hell (blue-50)
-    $pdf->SetFillColor(...farbe_rgb('papier'));
-    $pdf->Rect(0, 0, 210, 297, 'F');
-
-    // Kopf: Logo, Name der Veranstaltung, Badge „3. Auflage · 2027“
-    // Nur die Bildmarke (Admin 2026-10-30); die Datei hat eine Schutzzone von 7 % rundum
-    $pdf->Image(export_pdf_ordner() . '/' . MARKE_ZEICHEN_PDF, $links - 1.35, 12.5, 19.0);
-    // Name der Veranstaltung groß über die ganze Breite neben der Bildmarke (Admin 2026-10-30)
-    $name = mb_strtoupper(tn_name());
-    $nb = $links + $breite - 38.5;
-    $groesse = 30.0;
-    $pdf->SetFont('antonio', 'B', $groesse);
-    while ($pdf->GetStringWidth($name) > $nb && $groesse > 12) {
-        $groesse -= 0.5;
-        $pdf->SetFont('antonio', 'B', $groesse);
-    }
-    $pdf->SetTextColor(...$f['text']);
-    // Versalien optisch mittig zur Bildmarke (sichtbar 13,8–25,1 mm, Mitte 19,5 mm)
-    $pdf->SetXY(38.5, 19.47 - $groesse * 0.3528 * 0.476);
-    $pdf->Cell($nb, $groesse * 0.3528 * 1.24, $name, 0, 0, 'L');
-    // Badge „3. Auflage · 2027“ darunter rechts, leicht gedreht
-    $jahr = substr(va('veranstaltung_datum'), 0, 4);
-    $badge = mb_strtoupper(trim(va('veranstaltung_auflage') !== '' ? va('veranstaltung_auflage') . ' · ' . $jahr : $jahr));
-    $pdf->SetFont('anton', '', 13.5);
-    $bw = $pdf->GetStringWidth($badge) + 7.4;
-    $bx = $links + $breite - $bw;
-    $by = 31.0;
-    $pdf->drehen(-3, $bx + $bw / 2, $by + 4.6);
-    $pdf->SetFillColor(...farbe_rgb('gruen'));
-    $pdf->Rect($bx + 1.6, $by + 1.6, $bw, 9.2, 'F');
-    $pdf->SetFillColor(...$f['text']);
-    $pdf->Rect($bx, $by, $bw, 9.2, 'F');
-    $pdf->SetTextColor(...farbe_rgb('weiss'));
-    $pdf->SetXY($bx, $by + 0.2);
-    $pdf->Cell($bw, 9, $badge, 0, 0, 'C');
+    // Aufkleber „3. Auflage, 2027“ rechts, links daneben der Name der Veranstaltung
+    $badge = implode(', ', array_filter([va('veranstaltung_auflage'), substr($tag, 0, 4)]));
+    $pdf->SetFont('cairo-900', '', 15);
+    $bw = $pdf->GetStringWidth($badge) + 6.6;
+    [$bx, $by, $bh] = [$links + $breite - $bw, 20.0, 9.0];
+    $pdf->drehen(-3, $bx + $bw / 2, $by + $bh / 2);
+    $pdf->SetFillColor(...$f['kante']);
+    $pdf->Rect($bx + 1.4, $by + 1.4, $bw, $bh, 'F');
+    $pdf->SetFillColor(...$f['aufkleber']);
+    $pdf->Rect($bx, $by, $bw, $bh, 'F');
+    $pdf->SetTextColor(...$f['auf-aufkleber']);
+    $pdf->SetXY($bx, $by);
+    $pdf->Cell($bw, $bh, $badge, 0, 0, 'C');
     $pdf->drehen_ende();
+    $pdf->SetTextColor(...$f['text']);
+    zertifikat_passend($pdf, 'cairo-900', tn_name(), $bx - $links - 8, 19.5, 11);
+    $pdf->SetXY($links, $by);
+    $pdf->Cell($bx - $links - 8, $bh, tn_name(), 0, 0, 'L');
 
-    // Kicker, Titel, Einleitung
-    $pdf->SetXY($links, 43.5);
-    $pdf->SetFont('antonio', 'B', 13.5);
+    // Zeile, Titel, Einleitung
+    $pdf->SetXY($links, 40.5);
+    $pdf->SetFont('cairo', 'B', 13.5);
     $pdf->SetTextColor(...$f['akzent']);
-    $pdf->Cell(0, 6, 'TEILNAHMEBESCHEINIGUNG · ' . mb_strtoupper(tag_text(va('veranstaltung_datum'))), 0, 1);
-    $pdf->SetFont('anton', '', 64);
+    $pdf->Cell(0, 6, 'Teilnahmebescheinigung, ' . tag_text($tag), 0, 1);
+    $pdf->SetFont('cairo-900', '', 66);
     $pdf->SetTextColor(...$f['text']);
-    $pdf->SetXY($links, 53.0);
-    $pdf->Cell(0, 24, 'NICHT NUR', 0, 1);
-    $pdf->SetX($links);
+    $pdf->SetXY($links - 0.8, 49.0);
+    $pdf->Cell(0, 23.2, 'Nicht nur', 0, 1);
+    $pdf->SetX($links - 0.8);
     $pdf->SetTextColor(...$f['akzent']);
-    $pdf->Cell(0, 24, 'DABEI GEWESEN.', 0, 1);
-    $pdf->SetXY($links, 104.5);
-    $pdf->SetFont('tajawal', '', 12.5);
+    $pdf->Cell(0, 23.2, 'dabei gewesen.', 0, 1);
     $pdf->SetTextColor(...$f['text']);
-    $pdf->Cell(0, 6.5, 'Zugehört, mitgemacht, geübt: beim ' . tn_name() . '.', 0, 1);
+    $satz = 'Zugehört, mitgemacht, geübt: beim ' . tn_name() . '.';
+    zertifikat_passend($pdf, 'lora', $satz, $breite, 15, 10);
+    $pdf->SetXY($links, 100.5);
+    $pdf->Cell(0, 7, $satz, 0, 1);
+    $wo = implode(', ', array_filter([va('veranstaltung_beginn') !== '' ? va('veranstaltung_beginn') . (va('veranstaltung_ende') !== '' ? '–' . va('veranstaltung_ende') : '') . ' Uhr' : '', va('veranstaltung_ort')]));
+    zertifikat_passend($pdf, 'cairo', $wo, $breite, 12.5, 9);
     $pdf->SetX($links);
-    $pdf->SetFont('mono', '', 10.5);
-    $pdf->SetTextColor(...$f['meta']);
-    $pdf->Cell(0, 6, implode(' · ', array_filter([tag_text(va('veranstaltung_datum')), va('veranstaltung_beginn') . '–' . va('veranstaltung_ende'), va('veranstaltung_ort')])), 0, 1);
+    $pdf->Cell(0, 6.5, $wo, 0, 1);
 
     // Zettel mit Name und Programm (leicht gedreht, Klebeband oben)
-    $zy = 127.0;
-    $innen = $breite - 17.0;
-    $pdf->SetFont('tajawal', '', 11.25);
     $zeilen = [];
     if ($d['plenum'] !== null) {
-        $zeilen[] = ['zeit' => $d['plenum']['zeit'], 'fett' => $d['plenum']['art'], 'text' => implode(', ', $d['plenum']['titel'])];
+        $zeilen[] = ['zeit' => $d['plenum']['zeit'], 'fett' => $d['plenum']['art'] . ':', 'text' => implode(', ', $d['plenum']['titel'])];
     }
     foreach ($d['workshops'] as $w) {
-        $zeilen[] = ['zeit' => $w['zeit'], 'fett' => $w['kuerzel'] !== '' ? $w['kuerzel'] : 'Workshop', 'text' => $w['titel']];
+        $zeilen[] = ['zeit' => $w['zeit'], 'fett' => ($w['kuerzel'] !== '' ? $w['kuerzel'] : 'Workshop') . ':', 'text' => $w['titel']];
     }
-    $textBreite = $innen - 37.0;
-    $hoehen = [];
-    foreach ($zeilen as $i => $z) {
-        $hoehen[$i] = 5.6 * export_pdf_linien($pdf, $textBreite, $z['fett'] . ' · ' . $z['text']);
-    }
-    $zh = 8.5 + 4.5 + 13.0 + ($d['efn'] !== '' ? 6.0 : 0) + 4.8 + array_sum($hoehen) + 2.6 * max(0, count($zeilen) - 1) + 7.5;
-    $pdf->drehen(0.8, $links + $breite / 2, $zy + $zh / 2);
-    $pdf->SetFillColor(...farbe_rgb('weiss'));
-    $pdf->SetDrawColor(...$f['linie']);
-    $pdf->SetLineWidth(0.26);
-    $pdf->Rect($links, $zy, $breite, $zh, 'DF');
-    $y = $zy + 8.5;
-    $pdf->SetXY($links + 8.5, $y);
-    $pdf->SetFont('antonio', 'B', 9.75);
-    $pdf->SetTextColor(...$f['meta']);
-    $pdf->Cell(0, 4.5, 'TEILGENOMMEN HAT', 0, 1);
-    $y += 4.5;
-    $groesse = 33.0;
-    $pdf->SetFont('anton', '', $groesse);
-    while ($pdf->GetStringWidth(mb_strtoupper($d['name'])) > $innen && $groesse > 18) {
-        $groesse -= 1;
-        $pdf->SetFont('anton', '', $groesse);
-    }
+    $zy = 122.0;
+    $rand = 8.5;
+    $innen = $breite - 2 * $rand;
+    $textX = $links + $rand + 41.0;
+    $textBreite = $innen - 41.0;
+    $kopf = 9.5 + 5.5 + 14.0 + ($d['efn'] !== '' ? 6.0 : 0) + 5.5;
+    $schrift = 12.5;
+    do {
+        // Fett ist breiter als normal: kleiner Zuschlag, damit die Höhe sicher reicht
+        $zeile = $schrift * 0.52;
+        $pdf->SetFont('cairo', '', $schrift);
+        $hoehen = array_map(fn($z) => $zeile * export_pdf_linien($pdf, $textBreite - 3, $z['fett'] . ' ' . $z['text']), $zeilen);
+        // Reichen die letzten Zeilen bis unter den Stempel, rückt der untere Rand nach
+        $lang = array_filter(array_slice($zeilen, -2), fn($z) => $pdf->GetStringWidth($z['fett'] . ' ' . $z['text']) > $textBreite - 42.0) !== [];
+        $zh = $kopf + array_sum($hoehen) + 3.0 * max(0, count($zeilen) - 1) + ($lang ? 24.0 : 12.0);
+        $schrift -= 0.5;
+    } while ($zy + $zh > 232.0 && $schrift >= 6.5);
+    $schrift += 0.5;
+
+    $pdf->drehen(-0.8, $links + $breite / 2, $zy + $zh / 2);
+    $pdf->SetFillColor(...$f['zettel']);
+    $pdf->Rect($links, $zy, $breite, $zh, 'F');
     $pdf->SetTextColor(...$f['text']);
-    $pdf->SetXY($links + 8.5, $y);
-    $pdf->Cell(0, 13.0, mb_strtoupper($d['name']), 0, 1);
-    $y += 13.0;
+    $y = $zy + 9.5;
+    $pdf->SetXY($links + $rand, $y);
+    $pdf->SetFont('cairo', '', 12.5);
+    $pdf->Cell(0, 5.5, 'Teilgenommen hat', 0, 1);
+    $y += 5.5;
+    zertifikat_passend($pdf, 'cairo-900', $d['name'], $innen, 34, 14);
+    $pdf->SetXY($links + $rand, $y);
+    $pdf->Cell(0, 14.0, $d['name'], 0, 1);
+    $y += 14.0;
     if ($d['efn'] !== '') {
-        $pdf->SetXY($links + 8.5, $y);
-        $pdf->SetFont('mono', '', 10.5);
-        $pdf->SetTextColor(...$f['meta']);
+        $pdf->SetXY($links + $rand, $y);
+        $pdf->SetFont('cairo', '', 12.5);
         $pdf->Cell(0, 6, 'EFN ' . $d['efn'], 0, 1);
         $y += 6.0;
     }
-    $y += 4.8;
+    $y += 5.5;
     foreach ($zeilen as $i => $z) {
-        $pdf->SetDrawColor(...farbe_rgb('lila-500'));
-        $pdf->SetLineWidth(0.8);
-        $pdf->linienzug([[$links + 9.0, $y + 2.9], [$links + 10.4, $y + 4.3], [$links + 12.8, $y + 1.5]]);
-        $pdf->SetFont('mono', '', 9.75);
-        $pdf->SetTextColor(...$f['text']);
-        $pdf->SetXY($links + 15.5, $y);
-        $pdf->Cell(27, 5.6, $z['zeit'], 0, 0);
-        $pdf->SetXY($links + 8.5 + 37.0, $y);
-        $pdf->SetFont('tajawal', 'B', 11.25);
-        $pdf->Write(5.6, $z['fett']);
-        $pdf->SetFont('tajawal', '', 11.25);
-        // Umbruch innerhalb der Spalte: rechter Rand vorübergehend auf die Textspalte
-        $pdf->SetRightMargin(210 - ($links + 8.5 + 37.0 + $textBreite));
-        $pdf->SetLeftMargin($links + 8.5 + 37.0);
-        $pdf->Write(5.6, ' · ' . $z['text']);
+        $pdf->SetDrawColor(...$f['text']);
+        $pdf->SetLineWidth(0.55);
+        $m = $y + $zeile / 2;
+        $pdf->linienzug([[$links + $rand + 0.6, $m + 0.1], [$links + $rand + 2.0, $m + 1.5], [$links + $rand + 4.7, $m - 1.4]]);
+        $pdf->SetFont('cairo', '', $schrift);
+        $pdf->SetXY($links + $rand + 9.0, $y);
+        $pdf->Cell(31, $zeile, $z['zeit'], 0, 0);
+        // Umbruch innerhalb der Spalte: Ränder vorübergehend auf die Textspalte
+        $pdf->SetLeftMargin($textX);
+        $pdf->SetRightMargin(210 - $textX - $textBreite);
+        $pdf->SetXY($textX, $y);
+        $pdf->SetFont('cairo', 'B', $schrift);
+        $pdf->Write($zeile, $z['fett']);
+        $pdf->SetFont('cairo', '', $schrift);
+        $pdf->Write($zeile, ' ' . $z['text']);
         $pdf->SetLeftMargin($links);
         $pdf->SetRightMargin(17);
-        $y += $hoehen[$i] + 2.6;
+        $y += $hoehen[$i] + 3.0;
     }
     $pdf->drehen_ende();
-    // Klebeband (Grün, 85 % auf Papier gemischt)
-    $pdf->drehen(4, $links + 10.6 + 15.9, $zy);
-    $pdf->SetFillColor(...farbe_rgb('klebeband'));
-    $pdf->Rect($links + 10.6, $zy - 3.7, 31.8, 7.4, 'F');
+    $pdf->drehen(4, $links + 29.0, $zy);
+    $pdf->SetFillColor(...$f['aufkleber']);
+    $pdf->Rect($links + 11.6, $zy - 4.5, 35.0, 9.0, 'F');
     $pdf->drehen_ende();
 
-    // Stempel „Teilnahme bestätigt“
-    $sx = 173.6;
-    $sy = max(210.6, $zy + $zh + 10.0);
-    $pdf->drehen(-9, $sx, $sy);
-    $pdf->SetDrawColor(...$f['akzent']);
-    $pdf->SetLineWidth(0.66);
-    $pdf->kreis($sx, $sy, 17.1);
+    // Stempel „Teilnahme bestätigt“ auf der unteren rechten Ecke des Zettels
+    $sx = $links + $breite - 25.5;
+    $sy = $zy + $zh - 7.0;
+    $pdf->drehen(9, $sx, $sy);
+    $pdf->SetDrawColor(...$f['text']);
+    $pdf->SetLineWidth(0.8);
+    $pdf->kreis($sx, $sy, 16.5);
     $pdf->SetLineWidth(0.4);
-    $pdf->kreis($sx, $sy, 14.9);
-    $pdf->SetTextColor(...$f['akzent']);
-    $pdf->SetFont('mono', '', 7.5);
-    $pdf->SetXY($sx - 15, $sy - 8.3);
-    $pdf->Cell(30, 4, 'TEILNAHME', 0, 2, 'C');
-    $pdf->SetFont('mono', '', 12);
-    $pdf->Cell(30, 6, 'BESTÄTIGT', 0, 2, 'C');
-    $pdf->SetFont('mono', '', 7.5);
-    $pdf->Cell(30, 4, datum_text(va('veranstaltung_datum')), 0, 2, 'C');
+    $pdf->kreis($sx, $sy, 14.6);
+    $pdf->SetTextColor(...$f['text']);
+    $pdf->SetFont('cairo', '', 10.5);
+    $pdf->SetXY($sx - 15, $sy - 8.2);
+    $pdf->Cell(30, 4.8, 'Teilnahme', 0, 2, 'C');
+    $pdf->SetFont('cairo-900', '', 15.5);
+    $pdf->Cell(30, 6.6, 'bestätigt', 0, 2, 'C');
+    $pdf->SetFont('cairo', '', 10.5);
+    $pdf->Cell(30, 4.8, datum_text($tag), 0, 2, 'C');
     $pdf->drehen_ende();
 
-    // Fuß: Punkte links, Unterschrift rechts, Fußnote, Adresse
+    // Fuß: Punkte links, Unterschrift rechts
     $punkte = va('cme_punkte');
     $kammer = va('cme_kammer');
-    $unten = 268.0;
+    $linieY = 252.0;
+    $pdf->SetTextColor(...$f['text']);
     if ($punkte !== '') {
-        $pdf->SetXY($links, $unten - 16.5);
-        $pdf->SetFont('antonio', 'B', 10.5);
-        $pdf->SetTextColor(...$f['text']);
-        $pdf->Cell(80, 5, 'FORTBILDUNGSPUNKTE' . ($kammer !== '' ? '¹' : ''), 0, 2);
-        $pdf->SetFont('mono', '', 9.75);
-        $pdf->Cell(80, 5.5, $punkte . ' ' . ((int)$punkte === 1 ? 'Punkt' : 'Punkte') . (va('cme_kategorie') !== '' ? ' · Kategorie ' . va('cme_kategorie') : ''), 0, 2);
+        $pdf->SetXY($links, $linieY - 4.5);
+        $pdf->SetFont('cairo', 'B', 12.5);
+        $pdf->Cell(90, 6.6, 'Fortbildungspunkte' . ($kammer !== '' ? '¹' : ''), 0, 2);
+        $pdf->SetFont('cairo', '', 12.5);
+        $pdf->Cell(90, 6.6, $punkte . ' ' . ((int)$punkte === 1 ? 'Punkt' : 'Punkte') . (va('cme_kategorie') !== '' ? ', Kategorie ' . va('cme_kategorie') : ''), 0, 2);
         if (va('cme_veranstaltungsnummer') !== '') {
-            $pdf->Cell(80, 5.5, 'VNR ' . va('cme_veranstaltungsnummer'), 0, 2);
+            $pdf->Cell(90, 6.6, 'VNR ' . va('cme_veranstaltungsnummer'), 0, 2);
         }
     }
-    $ux = 124.4;
-    $linieY = 255.0;
+    $ux = 121.5;
     if (unterschrift_da()) {
         $info = @getimagesize(unterschrift_pfad());
         if ($info !== false && $info[0] > 0) {
-            $h = 16.0;
+            $h = 14.0;
             $w = $h * $info[0] / $info[1];
             if ($w > 62.0) {
                 $w = 62.0;
@@ -412,41 +411,32 @@ function zertifikat_pdf(array $d): string
         }
     }
     $pdf->SetDrawColor(...$f['text']);
-    $pdf->SetLineWidth(0.26);
+    $pdf->SetLineWidth(0.5);
     $pdf->Line($ux, $linieY, $links + $breite, $linieY);
-    $pdf->SetXY($ux, $linieY + 1.8);
-    $pdf->SetFont('tajawal', '', 10.5);
-    $pdf->SetTextColor(...$f['text']);
-    if (va('zertifikat_leitung') !== '') {
-        $pdf->Cell(68, 5, va('zertifikat_leitung'), 0, 2);
+    $pdf->SetXY($ux, $linieY + 2.0);
+    foreach (array_filter([va('zertifikat_leitung'), va('zertifikat_leitung_rolle')], fn($x) => $x !== '') as $text) {
+        zertifikat_passend($pdf, 'cairo', $text, $links + $breite - $ux, 12.5, 8);
+        $pdf->Cell($links + $breite - $ux, 6.6, $text, 0, 2);
     }
+
+    // Fußzeile unter einer Linie: Hinweis der Kammer, Nummer; rechts die Marke
+    $pdf->SetDrawColor(...$f['linie']);
+    $pdf->SetLineWidth(0.26);
+    $pdf->Line($links, 271.0, $links + $breite, 271.0);
     $pdf->SetTextColor(...$f['meta']);
-    $pdf->Cell(68, 5, va('zertifikat_leitung_rolle'), 0, 2);
-
-    // Fußzeile in einer Zeile: links Hinweis und Nummer, rechts die Webadresse, beides grün (Admin 2026-10-31).
-    // Passt der Kammer-Hinweis nicht mehr daneben, steht er eine Zeile darüber.
-    $kammerHinweis = $punkte !== '' && $kammer !== '' ? '¹ anerkannt durch die ' . $kammer : '';
-    $domain = (string)parse_url(url('/'), PHP_URL_HOST);
-    $pdf->SetFont('mono', '', 8.25);
-    $pdf->SetTextColor(...farbe_rgb('gruen-600'));
-    $links_text = implode(' · ', array_filter([$kammerHinweis, 'Teilnahme vom Team erfasst', 'Nr. ' . $d['nr']]));
-    if ($kammerHinweis !== '' && $pdf->GetStringWidth($links_text) + $pdf->GetStringWidth($domain) + 6 > $breite) {
-        $pdf->SetXY($links, 276.5);
-        $pdf->Cell($breite, 4, $kammerHinweis, 0, 0, 'L');
-        $links_text = 'Teilnahme vom Team erfasst · Nr. ' . $d['nr'];
+    $pdf->SetFont('cairo', '', 10.5);
+    $pdf->SetXY($links, 274.0);
+    $marke = vorschau_marke();
+    $platz = $breite - $pdf->GetStringWidth($marke) - 6.0; // Platz links neben dem Namen der Marke
+    $pdf->Cell($breite, 5.4, $marke, 0, 0, 'R');
+    $pdf->SetXY($links, 274.0);
+    if ($punkte !== '' && $kammer !== '') {
+        zertifikat_passend($pdf, 'cairo', '¹ anerkannt durch die ' . $kammer, $platz, 10.5, 7);
+        $pdf->Cell($platz, 5.4, '¹ anerkannt durch die ' . $kammer, 0, 2);
+        $pdf->SetFont('cairo', '', 10.5);
     }
-    $pdf->SetXY($links, 281.0);
-    $pdf->Cell($breite, 4.5, $links_text, 0, 0, 'L');
-    $pdf->SetXY($links, 281.0);
-    $pdf->Cell($breite, 4.5, $domain, 0, 0, 'R');
+    $pdf->Cell($platz, 5.4, 'Teilnahme vom Team erfasst, Nr. ' . $d['nr'], 0, 2);
     return $pdf->Output('S');
-}
-
-/** Langer Name: an der ersten Lücke umbrechen, damit er zweizeilig neben dem Logo steht. */
-function zertifikat_umbruch(string $name): string
-{
-    $teile = explode(' ', trim($name), 2);
-    return count($teile) === 2 ? $teile[0] . "\n" . $teile[1] : $name;
 }
 
 /** Module (Balkenbreiten) für einen Text in Code 128 B, mit Prüfzeichen; null bei Zeichen außerhalb von ASCII 32–126. */
@@ -504,26 +494,17 @@ function unterschriftenliste_pdf(bool $nurAerzte, string $sortierung): string
     $pdf->SetAutoPageBreak(false);
     // Spalten: Nr, Nachname, Vorname, Berufsgruppe bzw. EFN, Unterschrift (zusammen 178 mm)
     $sp = $nurAerzte
-        ? [['NR.', 10], ['NACHNAME', 34], ['VORNAME', 28], ['EFN (BARCODE) ODER ETIKETT', 62], ['UNTERSCHRIFT', 44]]
-        : [['NR.', 10], ['NACHNAME', 40], ['VORNAME', 34], ['BERUFSGRUPPE', 40], ['UNTERSCHRIFT', 54]];
+        ? [['Nr.', 10], ['Nachname', 34], ['Vorname', 28], ['EFN (Barcode) oder Etikett', 62], ['Unterschrift', 44]]
+        : [['Nr.', 10], ['Nachname', 40], ['Vorname', 34], ['Berufsgruppe', 40], ['Unterschrift', 54]];
     $zeile = $nurAerzte ? 15.0 : 11.0;
-    $kopf = function () use ($pdf, $sp): void {
-        $pdf->SetFont('antonio', 'B', 8);
-        $pdf->SetFillColor(...farbe_rgb(PDF_FARBEN['text']));
-        $pdf->SetTextColor(...farbe_rgb('weiss'));
-        $pdf->SetX(16);
-        foreach ($sp as [$t, $w]) {
-            $pdf->Cell($w, 7, $t, 0, 0, 'L', true);
-        }
-        $pdf->Ln();
-    };
-    $sub = tn_name() . ' · ' . tag_text(va('veranstaltung_datum')) . ' · sortiert nach ' . TN_SORTIERUNG[$sortierung] . ' · ' . count($liste) . ' ' . (count($liste) === 1 ? 'Person' : 'Personen');
+    $kopf = fn() => export_pdf_kopfzeile($pdf, $sp, 16);
+    $sub = 'Sortiert nach ' . TN_SORTIERUNG[$sortierung] . ' · ' . count($liste) . ' ' . (count($liste) === 1 ? 'Person' : 'Personen');
     $pdf->AddPage();
-    export_pdf_seitenkopf($pdf, va_kurz() . ' · ' . tag_text(va('veranstaltung_datum')), $titel, $sub, $stand);
+    export_pdf_seitenkopf($pdf, tn_name() . ', ' . tag_text(va('veranstaltung_datum')), $titel, $sub);
     $pdf->Ln(3);
     $kopf();
     if ($liste === []) {
-        $pdf->SetFont('tajawal', '', 9.5);
+        $pdf->SetFont('cairo', '', 9.5);
         $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
         $pdf->Cell(0, 8, 'Niemand eingetragen.', 0, 1);
     }
@@ -537,31 +518,31 @@ function unterschriftenliste_pdf(bool $nurAerzte, string $sortierung): string
         $a = $e['anm'];
         $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['text']));
         $pdf->SetX(16);
-        $pdf->SetFont('mono', '', 9);
+        $pdf->SetFont('cairo', 'B', 10);
         $pdf->Cell($sp[0][1], $zeile, (string)($n + 1), 0, 0);
-        $pdf->SetFont('tajawal', 'B', 10);
+        $pdf->SetFont('cairo', 'B', 10);
         $pdf->Cell($sp[1][1], $zeile, zertifikat_kuerzen($pdf, $a['nachname'], $sp[1][1] - 2), 0, 0);
-        $pdf->SetFont('tajawal', '', 10);
+        $pdf->SetFont('cairo', '', 10);
         $pdf->Cell($sp[2][1], $zeile, zertifikat_kuerzen($pdf, $a['vorname'], $sp[2][1] - 2), 0, 0);
         if ($nurAerzte) {
             $x = $pdf->GetX();
             if (($a['efn'] ?? '') !== '') {
                 code128_zeichnen($pdf, '*' . $a['efn'] . '*', $x + 1.5, $y + 1.6, 0.25, 8.4);
-                $pdf->SetFont('mono', '', 7.5);
+                $pdf->SetFont('cairo', '', 8);
                 $pdf->SetXY($x + 1.5, $y + 10.1);
                 $pdf->Cell($sp[3][1] - 3, 3.6, efn_text($a['efn']), 0, 0, 'L');
             } else {
                 $pdf->SetDrawColor(...farbe_rgb(PDF_FARBEN['linie']));
                 $pdf->SetLineWidth(0.3);
                 $pdf->Rect($x + 1.5, $y + 1.5, $sp[3][1] - 4, $zeile - 3, 'D');
-                $pdf->SetFont('tajawal', '', 7.5);
+                $pdf->SetFont('cairo', '', 7.5);
                 $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
                 $pdf->SetXY($x + 3, $y + 2.2);
                 $pdf->Cell($sp[3][1] - 6, 4, 'EFN-Etikett hier aufkleben', 0, 0);
             }
             $pdf->SetXY($x + $sp[3][1], $y);
         } else {
-            $pdf->SetFont('tajawal', '', 9.5);
+            $pdf->SetFont('cairo', '', 9.5);
             $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
             $pdf->Cell($sp[3][1], $zeile, zertifikat_kuerzen($pdf, $a['berufsgruppe'] === 'Sonstige' && $a['beruf_sonstige'] !== '' ? $a['beruf_sonstige'] : $a['berufsgruppe'], $sp[3][1] - 2), 0, 0);
         }

@@ -97,16 +97,6 @@ $formular = function (string $g, string $hilfe) use ($eingabe, $fehler, $konto):
         if ($d['gruppe'] !== $g) {
             continue;
         }
-        if ($d['typ'] === 'zuordnung') {
-            // Vorauswahl bei Allgäu Akut je Berufsgruppe (O-50): ein Auswahlfeld je Berufsgruppe
-            $map = json_decode($eingabe !== null ? (string)$eingabe[$k] : va_formularwert($k), true);
-            $h .= '<fieldset class="feld breit"><legend>' . e($d['titel']) . '</legend><div class="felder">';
-            foreach (va_liste('berufsgruppen') as $i => $bg) {
-                $h .= feld($k . '[' . $bg . ']', $bg, ['typ' => 'auswahl', 'id' => 'bgi-' . $i, 'optionen' => VA_INTERESSEN, 'wert' => is_array($map) && isset($map[$bg]) ? (string)$map[$bg] : va_interesse($bg)]);
-            }
-            $h .= '</div>' . (isset($fehler[$k]) ? '<p class="feldfehler">' . e($fehler[$k]) . '</p>' : '<p class="hilfe">Nach dem Speichern neuer Berufsgruppen erscheinen sie hier; bis dahin gilt die Regel (NotSan, RettSan → Präklinik; Pflege/MFA → Klinik; sonst beides).</p>') . '</fieldset>';
-            continue;
-        }
         // Mit Fehler steht der Fehler an der Stelle des Hilfetexts
         $f = $fehler[$k] ?? null;
         $opt = ['wert' => $eingabe !== null ? (string)$eingabe[$k] : va_formularwert($k), 'fehler' => $f, 'hilfe' => $f === null ? (string)($d['hilfe'] ?? '') : '', 'pflicht' => !empty($d['pflicht'])];
@@ -161,12 +151,12 @@ team_seite_kopf($konto, 'Einstellungen', '/team/einstellungen');
         <p><img class="einst-icon" src="/bild/<?= e($icon) ?>" alt="Icon der Veranstaltung" width="96" height="96"></p>
         <?php if (!$nurLesen): ?><?= aktion_knopf('/team/einstellungen#icon', 'icon_weg', [], 'Icon entfernen', 'klein-link') ?><?php endif; ?>
         <?php else: ?>
-        <p class="meta klein">Kein eigenes Icon: Links oben steht das Logo, im Browser-Tab das <?= str_replace(' ', '-', MARKE_NAME) ?>-Zeichen.</p>
+        <p class="meta klein">Kein eigenes Icon: Im Browser-Tab steht der Gipfel von <?= MARKE_NAME ?>.</p>
         <?php endif; ?>
         <?php if (!$nurLesen): ?>
         <form class="formular" method="post" action="/team/einstellungen#icon" enctype="multipart/form-data"><?= csrf_feld() . versteckt_html(['aktion' => 'icon']) ?>
             <?= feld('icon', $icon !== null ? 'Neues Icon' : 'Icon hochladen', ['typ' => 'file', 'pflicht' => true, 'attr' => ['accept' => 'image/png'],
-                'hilfe' => 'PNG, quadratisch, mindestens ' . VA_ICON_MIN . ' × ' . VA_ICON_MIN . ' px (gern mit durchsichtigem Hintergrund). Ersetzt auf den Seiten dieser Veranstaltung das Logo links oben, ist ihr Symbol im Browser-Tab und auf dem Handy und steht mittig auf der Grundfarbe in der Vorschau geteilter Links.']) ?>
+                'hilfe' => 'PNG, quadratisch, mindestens ' . VA_ICON_MIN . ' × ' . VA_ICON_MIN . ' px (gern mit durchsichtigem Hintergrund). Steht auf den Seiten dieser Veranstaltung links oben vor dem Namen, ist ihr Symbol im Browser-Tab und auf dem Handy und steht mittig auf der Grundfarbe in der Vorschau geteilter Links.']) ?>
             <div class="aktionen"><?= knopf('Hochladen') ?></div>
         </form>
         <?php endif; ?>

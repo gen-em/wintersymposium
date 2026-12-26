@@ -125,12 +125,14 @@ const KONV_WORT_AUSNAHMEN = [
 
 /** Klassen, die nur dynamisch entstehen oder JS/Tests als Haken dienen (V-29); je mit Grund. */
 const KONV_CSS_OHNE_VORKOMMEN = [
-    'akzent-rot' => 'seite_kopf setzt akzent-<farbe>',
     'dlg-bestaetigen' => 'basis.js setzt dlg-<art>',
     'dlg-gefahr' => 'basis.js setzt dlg-<art>',
     'dlg-info' => 'basis.js setzt dlg-<art>',
 ];
 const KONV_KLASSE_OHNE_CSS = [
+    'station' => 'Typ am Kürzel; alle Kürzel haben eine Farbe (E-101)',
+    'haupt' => 'Art des wichtigsten Knopfs; sieht aus wie der gefüllte Knopf (E-101)',
+    'hinweis' => 'Ton einer Meldung; das Grundaussehen von .meldung (E-101)',
     'dlg-nein' => 'Haken in basis.js',
     'personen' => 'Haken im Browser-Durchlauf (table.personen)',
     'rm-form' => 'Haken in mailings.js',
@@ -355,9 +357,9 @@ function konv_gestaltung(string $wurzel, string $css): void
 
 /** Höchstzahlen für das, was noch umzustellen ist: nur senken, nie erhöhen (Rest: AP-29). */
 const KONV_HOECHSTENS = [
-    'feste Schriftgrößen in site.css statt Token' => 137,
-    'Klassen aus site.css ohne Eintrag im Komponentenblatt' => 206,
-    '<button> und <select> in Seiten von Hand statt knopf() und feld()' => 27,
+    'feste Schriftgrößen in site.css statt Token' => 8,
+    'Klassen aus site.css ohne Eintrag im Komponentenblatt' => 196,
+    '<button> und <select> in Seiten von Hand statt knopf() und feld()' => 26,
 ];
 
 /** Zählt, was KONV_HOECHSTENS begrenzt, in derselben Reihenfolge: [Name => Anzahl]. */
@@ -423,10 +425,8 @@ function konv_kontrast(array $schrift, array $flaeche, array $grund): float
 
 /** Schrift auf Fläche, wo der Name „auf-…“ die Fläche nicht schon nennt: [Schrift, Fläche]. */
 const KONV_KONTRAST_PAARE = [
-    ['fg', 'bg'], ['fg', 'flaeche'], ['fg', 'flaeche2'], ['text', 'bg'], ['text', 'flaeche'], ['meta', 'bg'], ['meta', 'flaeche'],
-    ['akz', 'bg'], ['akz', 'flaeche'], ['fehler-text', 'bg'], ['fehler-text', 'flaeche'], ['fehler-text-hell', 'flaeche'], ['eigen-text', 'bg'],
-    ['fg', 'ok-schein'], ['fg', 'fehler-schein'], ['fg', 'hinweis-schein'],
-    ['neu-text', 'neu'], ['zettel-kopf', 'zettel'], ['nav-text', 'flaeche2'], ['nav-team', 'flaeche2'], ['nav-text-unter', 'nav-unter'], ['blatt-link', 'blatt'],
+    ['fg', 'bg'], ['fg', 'flaeche'], ['fg', 'flaeche2'], ['fg', 'ueber'], ['text', 'bg'], ['text', 'flaeche'], ['meta', 'bg'], ['meta', 'flaeche'], ['meta', 'ueber'],
+    ['akz', 'bg'], ['akz', 'flaeche'], ['betont', 'bg'], ['fehler-text', 'bg'], ['fehler-text', 'flaeche'],
 ];
 
 /**

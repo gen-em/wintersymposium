@@ -32,7 +32,7 @@ foreach (anm_workshops() as $w):
         }
         $frei = $team ? anm_frei($tid) : anm_frei_selbst($tid, $st === 'warte' ? $eigen[$tid] : null);
         $wartend = anm_wartend($tid) - ($st === 'warte' ? 1 : 0);
-        $zeit = '<span class="zeit-chip">' . e($t['beginn'] . '–' . $t['ende']) . '</span> <span class="meta">· ' . $dauerMin($t) . ' min</span>';
+        $zeit = '<span class="mono">' . e($t['beginn'] . '–' . $t['ende']) . '</span> <span class="klein">' . $dauerMin($t) . ' min</span>';
         $titel = e(trim($w['kuerzel'] . ' ' . $t['beginn'] . '–' . $t['ende']));
         $festWaehlbar = $frei > 0 || $st === 'fest' || $team;
         if ($festWaehlbar) {
@@ -40,7 +40,7 @@ foreach (anm_workshops() as $w):
             // Team (AP-5): volle Termine wählbar, Überbuchen wird beim Speichern bestätigt
             $rechts = $st === 'fest' ? ($team ? 'fest' : 'dein Platz') : ($frei > 0 ? $frei . ' frei' . ($team && $wartend > 0 ? " · $wartend warten" : '') : 'voll · überbuchen');
             $festeZeilen .= '<label><input type="radio" name="ws[' . $wid . ']" value="' . $tid . '" data-von="' . minuten($t['beginn']) . '" data-bis="' . minuten($t['ende']) . '" data-titel="' . $titel . '"' . ($an ? ' checked' : '') . '>'
-                . '<span>' . $zeit . '<span class="grund" data-grund></span></span><span class="rechts">' . e($rechts) . '</span></label>';
+                . '<span>' . $zeit . '<span class="grund" data-grund></span><span class="rechts">' . e($rechts) . '</span></span></label>';
         }
         // Ein bestehender Warte-Eintrag steht immer da und wird mitgesendet – auch im
         // Team-Modus und wenn der Termin inzwischen frei ist (Review B-2, B-3)
@@ -55,8 +55,8 @@ foreach (anm_workshops() as $w):
             } else {
                 $grund = 'Voll' . ($wartend === 1 ? ' · 1 Person wartet' : ($wartend > 1 ? " · $wartend Personen warten" : ''));
             }
-            $warteZeilen .= '<label class="wl-zeile' . ($an ? ' an' : '') . '"><input class="sr" type="checkbox" name="wl[]" value="' . $tid . '"' . ($an ? ' checked' : '') . '>'
-                . '<span>' . $zeit . '<span class="grund">' . e($grund) . '</span></span><span class="rechts wl-toggle" data-an="✓ Auf der Warteliste" data-aus="+ Warteliste">' . ($an ? '✓ Auf der Warteliste' : '+ Warteliste') . '</span></label>';
+            $warteZeilen .= '<label class="wl-zeile' . ($an ? ' an' : '') . '"><input type="checkbox" name="wl[]" value="' . $tid . '"' . ($an ? ' checked' : '') . '>'
+                . '<span>' . $zeit . '<span class="grund">' . e($grund) . '</span><span class="rechts wl-toggle" data-an="auf der Warteliste" data-aus="auf die Warteliste">' . ($an ? 'auf der Warteliste' : 'auf die Warteliste') . '</span></span></label>';
         }
     }
     $keiner = !isset($wahl['fest'][$wid]);

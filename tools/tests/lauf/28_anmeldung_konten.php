@@ -27,7 +27,7 @@ function test_anmeldung_konten(): void
     $neu = beispieldaten_person('Neuling');
     pruefe($neu['warteliste'] === true && anm_symposium_status((int)$neu['id']) === 'warte', 'neue Anmeldung überholt die wartende Person nicht');
     pruefe((team_termine()[0]['frei'] ?? 0) === 1, 'Team sieht den freien Platz weiter');
-    pruefe(in_array(['Freie Plätze', '0 / ' . va_zahl('veranstaltung_kapazitaet')], va_eckdaten(), true), 'Startseite nennt keinen freien Platz, solange andere warten');
+    pruefe(in_array(['Freie Plätze', '0 von ' . va_zahl('veranstaltung_kapazitaet')], va_eckdaten(), true), 'Startseite nennt keinen freien Platz, solange andere warten');
     test_anmeldung_konten_frei(3);
     $dritte = beispieldaten_person('Dritte');
     pruefe($dritte['warteliste'] === false && anm_symposium_status((int)$dritte['id']) === 'fest', 'mehr Plätze frei als Personen warten: fester Platz');

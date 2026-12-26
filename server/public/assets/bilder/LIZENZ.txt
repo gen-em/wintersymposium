@@ -1,0 +1,9 @@
+Alles in diesem Ordner ist von der AGPL-3.0 ausgenommen.
+
+Die Bilder (gipfel-quer.jpg, notaufnahme.jpg, notaufnahme-klein.jpg,
+vorschau.jpg) dürfen nur für die Veranstaltungen von Allgäu Akut verwendet
+werden. Kopieren, Verändern und Weitergeben sind nicht erlaubt, auch nicht
+zusammen mit dem Code. Wer die Software selbst einsetzt, ersetzt sie durch
+eigene Bilder mit denselben Dateinamen.
+
+Neue Bilder mit denselben Einschränkungen gehören ebenfalls in diesen Ordner.

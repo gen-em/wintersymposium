@@ -394,7 +394,7 @@ async function engines(engineInfo, STAND) {
         await pruefeSeite(p, fehler, engine, breite, 'archiv', basis + '/wintersymposium2026');
         // Prüfschalter für Abbruch und Teilwiederholung (E-73): WS_TEST_ABBRUCH=firefox
         if (process.env.WS_TEST_ABBRUCH === engine) await p.waitForSelector('#gibt-es-nicht', { timeout: 500 });
-        notiere(engine, breite, 'archiv', 'Rückblick ohne Anmeldung', (await p.textContent('body')).includes('Diese Veranstaltung ist vorbei') && !await p.isVisible('.held-knoepfe'));
+        notiere(engine, breite, 'archiv', 'Rückblick ohne Anmeldung', (await p.textContent('body')).includes('Diese Veranstaltung ist vorbei') && !await p.isVisible('.held-anmelden'));
         // Fortbildungsabend (Vortragsabend ohne Workshops und Essen, Beispieldaten 2026-10-31)
         await pruefeSeite(p, fehler, engine, breite, 'archiv-abend', basis + '/fortbildungsabend-notfallmedizin');
         notiere(engine, breite, 'archiv-abend', 'Abend: Rückblick mit Vorträgen', (await p.textContent('body')).includes('Hyperkaliämie') && (await p.textContent('body')).includes('Diese Veranstaltung ist vorbei'));
@@ -405,13 +405,13 @@ async function engines(engineInfo, STAND) {
         const raster = await p.isVisible('.gantt-wrap');
         const liste = await p.isVisible('.ws-mobil');
         notiere(engine, breite, 'start', w >= 760 ? 'Workshop-Block als Zeitraster' : 'Workshop-Block als Liste', w >= 760 ? (raster && !liste) : (liste && !raster));
-        const route = await p.locator('.eckdaten dd a').first().evaluate(a => ({ href: a.href, ziel: a.target, sichtbar: a.getBoundingClientRect().width > 0 })).catch(() => null);
+        const route = await p.locator('main a[href*="google.com/maps"]').first().evaluate(a => ({ href: a.href, ziel: a.target, sichtbar: a.getBoundingClientRect().width > 0 })).catch(() => null);
         notiere(engine, breite, 'start', '„Route planen“ unter dem Ort (E-92)', !!route && route.sichtbar && route.ziel === '_blank' && route.href.startsWith('https://www.google.com/maps/search/'), JSON.stringify(route));
-        notiere(engine, breite, 'start', 'Fallbesprechung im Block sichtbar', w >= 760 ? await p.isVisible('.gb.fb') : await p.isVisible('.ws-mobil li.im-block.fb'));
+        notiere(engine, breite, 'start', 'Fallbesprechung im Block sichtbar', w >= 760 ? await p.locator('.gb.vt').first().isVisible() : await p.locator('.ws-mobil li.im-block').first().isVisible());
         // Vortragsblock (E-94): Vorträge untereinander im Kasten, in jeder Breite, ohne Zeitraster
         const vb = await p.evaluate(() => { const l = document.querySelector('.vb-liste'); if (!l) return null; const r = [...l.children].map(c => c.getBoundingClientRect());
           return { zahl: r.length, unter: r.length > 1 && r[1].top >= r[0].bottom - 1, zeit: l.closest('.pp').querySelector('.zeit').textContent }; });
-        notiere(engine, breite, 'start', 'Vortragsblock: Vorträge untereinander', !!vb && vb.zahl === 2 && vb.unter && vb.zeit === '22:3023:00', JSON.stringify(vb));
+        notiere(engine, breite, 'start', 'Vortragsblock: Vorträge untereinander', !!vb && vb.zahl === 2 && vb.unter && vb.zeit === '22:30bis 23:00', JSON.stringify(vb));
         if (w >= 760) {
           const balken = await p.evaluate(() => [...document.querySelectorAll('.gb')].every(b => b.getBoundingClientRect().width > 8));
           notiere(engine, breite, 'start', 'Balken im Zeitraster gesetzt', balken);
@@ -443,14 +443,11 @@ async function engines(engineInfo, STAND) {
         const efnAus = !await p.isVisible('#efn') && !await p.isVisible('#beruf_sonstige');
         await p.selectOption('#berufsgruppe', 'Sonstige');
         notiere(engine, breite, 'anmelden', 'EFN nur bei ÄrztIn, Freitext nur bei Sonstige', efnAn && efnAus && await p.isVisible('#beruf_sonstige'));
-        // AP-19 (O-50): Interessen bei „Allgäu Akut“ folgen der Berufsgruppe
-        const iw = async () => (await p.locator('.nl-interessen input:checked').evaluateAll(xs => xs.map(x => x.value))).join(',');
+        // E-101: Newsletter der Reihe als Häkchen, Allgäu Akut nur über Klinik/Präklinik, nichts vorausgewählt – auch nicht nach Berufsgruppe
+        const nlAn = async () => (await p.locator('input[name=newsletter]:checked, .nl-interessen input:checked').count());
+        const nlVorher = await nlAn();
         await p.selectOption('#berufsgruppe', 'NotfallsanitäterIn');
-        const iPrae = await iw();
-        await p.selectOption('#berufsgruppe', 'Pflege/MFA');
-        const iKlin = await iw();
-        await p.selectOption('#berufsgruppe', 'ÄrztIn');
-        notiere(engine, breite, 'anmelden', 'Zwei Newsletter-Häkchen, Interessen nach Berufsgruppe vorausgewählt', await p.isVisible('input[name=newsletter]') && await p.isVisible('input[name=nl_dachmarke]') && iPrae === 'praeklinik' && iKlin === 'klinik' && await iw() === 'klinik,praeklinik', iPrae + '/' + iKlin);
+        notiere(engine, breite, 'anmelden', 'Newsletter: Reihe, Klinik und Präklinik einzeln, ohne Vorauswahl', await p.isVisible('input[name=newsletter]') && await p.locator('.nl-interessen input:visible').count() === 2 && await p.locator('input[name=nl_dachmarke]').count() === 0 && nlVorher === 0 && await nlAn() === 0, String(nlVorher));
         await p.selectOption('#berufsgruppe', 'Sonstige');
         await p.locator('.ws-gruppe', { hasText: 'Atemweg' }).locator('label', { hasText: '19:30–20:15' }).click();
         const gesperrt = await p.locator('.ws-gruppe', { hasText: 'Kleine' }).locator('label', { hasText: '19:30–20:00' }).locator('input').isDisabled();
@@ -468,7 +465,7 @@ async function engines(engineInfo, STAND) {
       await p.locator('.ws-gruppe', { hasText: 'Atemweg' }).locator('label', { hasText: '19:30–20:15' }).click();
       const wl = p.locator('.ws-gruppe', { hasText: 'Kleine' }).locator('label.wl-zeile', { hasText: '20:30–21:00' });
       await wl.click();
-      notiere(engine, 'handy', 'anmelden', 'Warteliste umschalten', (await wl.textContent()).includes('✓ Auf der Warteliste'));
+      notiere(engine, 'handy', 'anmelden', 'Warteliste umschalten', (await wl.textContent()).includes('auf der Warteliste'));
       await p.locator('label', { hasText: 'Vegetarisch' }).click();
       await p.locator('label.haken', { hasText: 'Datenschutzerklärung' }).locator('input').check();
       await p.waitForTimeout(Math.max(0, 4500 - (Date.now() - geladen)));
@@ -598,14 +595,14 @@ async function engines(engineInfo, STAND) {
       await p.goto(basis + '/deine-anmeldung');
       await p.fill('#zg-lmail', vor.lea.email); await p.fill('#zg-pw', vor.lea.passwort);
       await Promise.all([p.waitForNavigation(), p.click('form:has(input[value=einloggen]) button[type=submit]')]);
-      notiere(engine, 'handy', 'konto', 'Login im Kasten → Deine Anmeldung', (await p.textContent('body')).includes('Hallo Lea.') && (await p.textContent('body')).includes('Mit Konto eingeloggt'));
+      notiere(engine, 'handy', 'konto', 'Login im Kasten → Deine Anmeldung', (await p.textContent('body')).includes('Hallo Lea') && (await p.textContent('body')).includes('Mit Konto eingeloggt'));
       // Eigene Plätze im Programm (O-41, Variante B): Handy-Liste und Zeitraster am Desktop
       for (const [breite, w, h] of BREITEN) {
         await p.setViewportSize({ width: w, height: h });
         await pruefeSeite(p, fehler, engine, breite, 'start-meine-plaetze', basis + '/');
         const raster = await p.isVisible('.gantt-wrap');
-        notiere(engine, breite, 'start-meine-plaetze', 'eigene Termine markiert (Schild „Dein Platz“, Hinweis)',
-          (raster ? await p.locator('.gb.meins .schild.sicher').count() === 2 && await p.isVisible('.gz.meins .du-zeile') : await p.locator('.ws-zeile.meins .schild.sicher').count() === 2) && await p.isVisible('.du-hinweis'));
+        notiere(engine, breite, 'start-meine-plaetze', 'eigene Termine markiert (Schild „Dein Platz“)',
+          (raster ? await p.locator('.gb.meins .schild').count() === 2 && await p.isVisible('.gz .du-zeile') : await p.locator('.ws-zeile.meins .schild').count() === 2));
         if (raster) {
           await p.locator('.gantt-wrap').scrollIntoViewIfNeeded();
           await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-start-meine-plaetze-raster.png`) });
@@ -705,7 +702,7 @@ async function engines(engineInfo, STAND) {
         // Knopf: bricht die Abfrage im Adressfeld ab, normale Abfrage, Login setzt den Merker
         await Promise.all([p.waitForNavigation({ timeout: 10000 }).catch(() => {}), p.click('[data-passkey-los]')]);
         await p.waitForLoadState('load');
-        notiere(engine, 'desktop-breit', 'passkey', 'Einloggen mit Passkey ohne Passwort (Knopf)', new URL(p.url()).pathname === '/deine-anmeldung' && (await p.textContent('body')).includes('Hallo Lea.'), p.url());
+        notiere(engine, 'desktop-breit', 'passkey', 'Einloggen mit Passkey ohne Passwort (Knopf)', new URL(p.url()).pathname === '/deine-anmeldung' && (await p.textContent('body')).includes('Hallo Lea'), p.url());
         notiere(engine, 'desktop-breit', 'passkey', 'E-75: Knopf bricht die Abfrage im Adressfeld vorher ab', await aufrufe() === 'adressfeld normal', await aufrufe());
         notiere(engine, 'desktop-breit', 'passkey', 'E-75: Passkey-Login setzt den Merker', await merker() === '1', String(await merker()));
         await ausloggen(p);
@@ -774,12 +771,12 @@ async function engines(engineInfo, STAND) {
       await p.click('a.knopf');
       await p.waitForLoadState('load');
       notiere(engine, 'handy', 'team', 'eingeloggt mit Name', (await p.textContent('body')).includes('Bea Betreiberin'));
-      // Rückmeldung 2026-10-31: Startseite zeigt eingeloggt das Personen-Menü – direkt und über das Logo
+      // Rückmeldung 2026-10-31: Startseite zeigt eingeloggt das Personen-Menü – direkt und über den Namen im Kopf
       await p.goto(basis + '/');
       notiere(engine, 'handy', 'start-eingeloggt', 'Startseite direkt: eingeloggt', await p.locator('.person-menue').count() > 0 && await p.locator('a.person-knopf[href="/einloggen"]').count() === 0);
       await p.goto(basis + '/team');
-      await Promise.all([p.waitForNavigation(), p.click('header.kopf a[aria-label="Zur Startseite"]')]);
-      notiere(engine, 'handy', 'start-eingeloggt', 'Startseite über Logo: eingeloggt', await p.locator('.person-menue').count() > 0 && await p.locator('a.person-knopf[href="/einloggen"]').count() === 0);
+      await Promise.all([p.waitForNavigation(), p.click('header.kopf a.kopf-name')]);
+      notiere(engine, 'handy', 'start-eingeloggt', 'Startseite über den Namen: eingeloggt', await p.locator('.person-menue').count() > 0 && await p.locator('a.person-knopf[href="/einloggen"]').count() === 0);
       await p.goBack(); await p.goForward();
       notiere(engine, 'handy', 'start-eingeloggt', 'Startseite nach Zurück/Vor: eingeloggt', await p.locator('.person-menue').count() > 0 && await p.locator('a.person-knopf[href="/einloggen"]').count() === 0);
 
@@ -804,11 +801,11 @@ async function engines(engineInfo, STAND) {
           // Erst nach dem Übergang lesen (0,12 s) und die Deckkraft vergleichen: mitten im Übergang liefert Chromium
           // „oklab(0 0 0 / 0)“ – eine andere Schreibweise von durchsichtig, die als Unterschied durchging (T-365)
           await p.waitForTimeout(300);
-          const farben = await p.evaluate(() => {
+          const linien = await p.evaluate(() => {
             const deckkraft = f => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = f; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[3]; };
-            return [document.querySelector('.team-nav a:hover'), document.querySelector('.team-nav a:not(:hover):not(.an)')].map(e => deckkraft(getComputedStyle(e).backgroundColor));
+            return [document.querySelector('.team-nav a:hover'), document.querySelector('.team-nav a:not(:hover):not(.an)')].map(e => deckkraft(getComputedStyle(e).borderBottomColor));
           });
-          notiere(engine, breite, 'team', 'Reiter: Hover hebt den Bereich hervor', farben[0] > 0 && farben[1] === 0, farben.join(' / '));
+          notiere(engine, breite, 'team', 'Reiter: Hover zeigt die Linie darunter', linien[0] > 0 && linien[1] === 0, linien.join(' / '));
           await p.mouse.move(0, 0);
         }
         // [Bereich, Unterseite oder null, Ziel, Name]: auf dem Handy über das Menü, sonst Reiter und Unterzeile
@@ -847,10 +844,10 @@ async function engines(engineInfo, STAND) {
         await Promise.all([p.waitForNavigation(), p.click('.va-menue .va-eintrag:not([aria-current]) >> nth=0')]);
         notiere(engine, breite, 'team-wechsler', 'Eintrag wechselt die Veranstaltung', new URL(p.url()).searchParams.has('va') && await p.isVisible('.va-hinweis'));
         await p.goto(basis + '/team/personen?va=' + vor.aktuell_id);
-        // Personen-Menü (Entwurf A): mit Icons; Team-Bereich grün oben (Rückmeldung 2026-10-31)
+        // Personen-Menü (Entwurf A): Team-Bereich oben (Rückmeldung 2026-10-31)
         if (w >= 760) {
           await p.click('.nav-gross .person-menue > summary');
-          notiere(engine, breite, 'person-menue', 'Personen-Menü: Kopf, Punkte mit Icons, Team-Bereich grün oben', await p.isVisible('.nav-gross .person-liste .person-kopf') && await p.locator('.nav-gross .person-liste a.person-punkt svg').count() >= 2 && await p.locator('.nav-gross .person-liste a.person-punkt.team[href="/team"]').count() === 1 && await p.evaluate(() => getComputedStyle(document.querySelector('.nav-gross .person-liste a.team .person-titel')).color) === 'rgb(181, 189, 0)');
+          notiere(engine, breite, 'person-menue', 'Personen-Menü: Kopf, Punkte, Team-Bereich oben', await p.isVisible('.nav-gross .person-liste .person-kopf') && await p.locator('.nav-gross .person-liste a.person-punkt').count() >= 3 && await p.locator('.nav-gross .person-liste a.person-punkt').first().getAttribute('href') === '/team');
           await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-person-menue-offen.png`) });
           // Rückmeldung 2026-12-02: Klick daneben und Escape schließen das Menü (auch den Wechsler)
           await p.mouse.click(20, h - 20);
@@ -863,14 +860,14 @@ async function engines(engineInfo, STAND) {
           notiere(engine, breite, 'person-menue', 'Klick daneben und Escape schließen Personen-Menü und Wechsler', zuNachKlick && zuNachEscape && await p.evaluate(() => !document.querySelector('.va-wechsler').open));
           await p.click('.nav-gross .person-menue > summary');
           await p.click('.nav-gross .person-menue > summary');
-          notiere(engine, breite, 'person-menue', 'Team-Bereich grün in der Leiste', await p.evaluate(() => getComputedStyle(document.querySelector('.nav-gross a.nav-team')).color) === 'rgb(181, 189, 0)');
+          notiere(engine, breite, 'person-menue', 'Team-Bereich in der Leiste', await p.locator('.nav-gross > li > a[href="/team"]').count() === 1);
         }
         // Stehende Kopfleiste: Desktop bleibt oben, Handy blendet aus und zeigt „Menü“
         await p.goto(basis + '/');
         await p.evaluate(() => window.scrollTo(0, 900));
         await p.waitForTimeout(450);
         if (w >= 760) {
-          notiere(engine, breite, 'kopf-scroll', 'Kopfleiste bleibt beim Scrollen sichtbar', await p.evaluate(() => Math.round(document.querySelector('header.kopf').getBoundingClientRect().top) === 0) && await p.isVisible('.nav-gross'));
+          notiere(engine, breite, 'kopf-scroll', 'Kopfleiste bleibt beim Scrollen sichtbar', await p.evaluate(() => { const n = document.querySelector('.nav-gross').getBoundingClientRect(), k = document.querySelector('.kopf-name').getBoundingClientRect(); return n.top >= 0 && n.bottom <= 70 && k.top >= 0 && k.height < 60; }) && await p.isVisible('.nav-gross'));
           await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-kopf-scroll.png`) });
         } else {
           notiere(engine, breite, 'kopf-scroll', 'Handy: Leiste weg, „Menü“-Knopf da', await p.evaluate(() => document.querySelector('header.kopf').getBoundingClientRect().bottom <= 1) && await p.isVisible('.kopf-menue-knopf'));
@@ -1078,9 +1075,9 @@ async function engines(engineInfo, STAND) {
       for (const [breite, w, h] of BREITEN) {
         await p.setViewportSize({ width: w, height: h });
         await p.goto(basis + '/team/programm');
-        // AP-25 (E-89): Spalten der Liste je Breite
+        // AP-25 (E-89): Spalten der Liste je Breite (auf dem Handy steht der Status unter dem Titel)
         const pgSpalten = await p.locator('.pg-kopf > span').evaluateAll(t => t.filter(e => e.getBoundingClientRect().width > 0 && e.textContent).map(e => e.textContent));
-        const pgErwartet = w < 760 ? ['Zeit', 'Titel', 'Status'] : w < 1000 ? ['Zeit', 'Titel', 'Plätze', 'Status'] : ['Zeit', 'Titel', 'Ort', 'Dozierende', 'Plätze', 'Status'];
+        const pgErwartet = w < 760 ? ['Zeit', 'Titel'] : w < 1000 ? ['Zeit', 'Titel', 'Plätze', 'Status'] : ['Zeit', 'Titel', 'Ort', 'Dozierende', 'Plätze', 'Status'];
         notiere(engine, breite, 'team-programm', 'Liste: Spalten passend zur Breite', pgSpalten.join() === pgErwartet.join(), pgSpalten.join());
         await p.click('.pg-link:has-text("Atemweg")');
         await p.waitForLoadState('load');
@@ -1120,7 +1117,7 @@ async function engines(engineInfo, STAND) {
       notiere(engine, 'desktop-breit', 'team-programm', 'Nach dem Speichern: Schublade mit dem neuen Punkt', await p.isVisible('.schublade #pg-formular') && (await p.inputValue('#pg-titel')) === 'Pause ' + engine);
       await p.goto(basis + '/team/programm');
       const neuZeile = p.locator('.pg-zeile.pg-neu-punkt', { hasText: 'Pause ' + engine });
-      notiere(engine, 'desktop-breit', 'team-programm', 'neuer Punkt oben hell-lila', await neuZeile.count() === 1);
+      notiere(engine, 'desktop-breit', 'team-programm', 'neuer Punkt oben hervorgehoben', await neuZeile.count() === 1);
       const zielZeile = p.locator('.pg-zeile', { hasText: 'Fall #1' }).first();
       // Ziehen mit der Maus (Zeiger-Ereignisse, in allen drei Engines echt); untere Hälfte: nach Fall #1 einfügen
       await p.setViewportSize({ width: 1440, height: 1800 });
@@ -1360,7 +1357,7 @@ async function engines(engineInfo, STAND) {
       const handyBreite = await p.frameLocator('iframe.vorschau-frame').locator('body').evaluate(b => b.ownerDocument.defaultView.innerWidth);
       notiere(engine, 'desktop-breit', 'team-startseite', 'Gerätewahl Handy: 390 px, keine Warnung', handyBreite === 390 && await p.locator('#st-hinweise .meldung.fehler').count() === 0, String(handyBreite));
       await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-startseite-vorschau-handy.png`) });
-      // Titel tippen: Vorschau folgt; Lila und Trennstelle setzen und entfernen
+      // Titel tippen: Vorschau folgt; Betonung und Trennstelle setzen und entfernen
       const titel = p.locator('#start_titel-feld');
       const leiste = p.locator('.feld:has(#start_titel) .werkzeug');
       await vorschauNeu(async () => {
@@ -1394,10 +1391,10 @@ async function engines(engineInfo, STAND) {
       await titel.press('End');
       for (let i = 0; i < 9; i++) await p.keyboard.press('Shift+ArrowLeft');
       await leiste.locator('[data-befehl=betonen]').click();
-      const lilaAn = await titel.locator('em, i').count() === 1 && await leiste.locator('[data-befehl=betonen]').getAttribute('aria-pressed') === 'true';
+      const betontAn = await titel.locator('em, i').count() === 1 && await leiste.locator('[data-befehl=betonen]').getAttribute('aria-pressed') === 'true';
       await leiste.locator('[data-befehl=betonen]').click();
-      const lilaAus = await titel.locator('em, i').count() === 0;
-      notiere(engine, 'desktop-breit', 'team-startseite', 'Knopf „Betonen“ setzt und entfernt', lilaAn && lilaAus, await titel.innerHTML());
+      const betontAus = await titel.locator('em, i').count() === 0;
+      notiere(engine, 'desktop-breit', 'team-startseite', 'Knopf „Betonen“ setzt und entfernt', betontAn && betontAus, await titel.innerHTML());
       await titel.press('End');
       for (let i = 0; i < 5; i++) await p.keyboard.press('ArrowLeft');
       await leiste.locator('[data-befehl=trennstelle]').click();
@@ -1474,7 +1471,7 @@ async function engines(engineInfo, STAND) {
         notiere(engine, 'handy', 'team-einstellungen', 'Reihe gespeichert: ' + ziel, (await p.textContent('#reihe .einst-zus')).includes(ziel) && (await p.textContent('body')).includes('Gespeichert'), (await p.textContent('.meldung')).trim());
       }
       await p.goto(basis + '/');
-      notiere(engine, 'handy', 'start', 'Startseite zeigt neuen Ort', (await p.textContent('.eckdaten')).includes('Ort ' + engine));
+      notiere(engine, 'handy', 'start', 'Startseite zeigt neuen Ort', (await p.textContent('.datum-kasten')).includes('Ort ' + engine));
 
       // Konto über das Formular anlegen (Auswahlfeld Rolle), Link erscheint
       await p.setViewportSize({ width: 390, height: 844 });
@@ -1659,7 +1656,7 @@ async function engines(engineInfo, STAND) {
         notiere(engine, breite, 'admin-konto', 'Mein Konto: „Admin für“ den Abend', (await p.textContent('.rechte-liste')).includes('Fortbildungsabend'));
         // AP-16 (Review S-3): unbestätigte Anmeldung mit Adas Adresse (Beispieldaten) ist nicht „Meine Anmeldung“
         await pruefeSeite(p, fehler, engine, breite, 'admin-anmeldung', basis + '/deine-anmeldung');
-        notiere(engine, breite, 'admin-anmeldung', 'Fremde unbestätigte Anmeldung mit Team-Adresse nicht als eigene', (await p.textContent('body')).includes('Eingeloggt als Ada') && !(await p.textContent('body')).includes('Hallo Ada.'));
+        notiere(engine, breite, 'admin-anmeldung', 'Fremde unbestätigte Anmeldung mit Team-Adresse nicht als eigene', (await p.textContent('body')).includes('Eingeloggt als Ada') && !(await p.textContent('body')).includes('Hallo Ada'));
       }
 
       // AP-16 (Review B-10): ohne aktuelle Veranstaltung kein Rückfall auf Veranstaltung 1
@@ -1669,7 +1666,7 @@ async function engines(engineInfo, STAND) {
         for (const [breite, w, h] of BREITEN) {
           await p.setViewportSize({ width: w, height: h });
           await pruefeSeite(p, fehler, engine, breite, 'start-ohne-va', basis + '/');
-          notiere(engine, breite, 'start-ohne-va', 'Startseite: „Derzeit keine Veranstaltung“, keine Anmeldung, keine Eckdaten', (await p.textContent('body')).includes('Derzeit keine Veranstaltung') && !await p.isVisible('.held-knoepfe') && !await p.isVisible('dl.eckdaten'));
+          notiere(engine, breite, 'start-ohne-va', 'Startseite: „Derzeit keine Veranstaltung“, keine Anmeldung, keine Eckdaten', (await p.textContent('body')).includes('Derzeit keine Veranstaltung') && !await p.isVisible('.held-anmelden') && !await p.isVisible('dl.eckdaten'));
           await pruefeSeite(p, fehler, engine, breite, 'anmelden-ohne-va', basis + '/anmelden');
           notiere(engine, breite, 'anmelden-ohne-va', '/anmelden mit Hinweis, ohne Formular', (await p.textContent('body')).includes('Derzeit gibt es keine Veranstaltung') && !await p.isVisible('input[name=vorname]'));
         }

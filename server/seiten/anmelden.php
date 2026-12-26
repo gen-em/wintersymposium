@@ -46,8 +46,8 @@ if ($zeitraum === 'offen' && ist_post()) {
         $mensch = spam_ok($_POST) && rate_erlaubt('anmelden', $ip) && !spam_wegwerf($r['werte']['email']);
         rate_misserfolg('anmelden', $ip);
         if ($mensch) {
-            // Häkchen 2 (E-71 (6)): Allgäu Akut mit Interessen; ohne gewähltes Interesse die Vorauswahl der Berufsgruppe (O-50)
-            $r['werte']['nl_interessen'] = post_haken('nl_dachmarke') ? (nl_interessen((array)($_POST['nl_interesse'] ?? [])) ?: nl_interessen_fuer($r['werte']['berufsgruppe'])) : '';
+            // Newsletter der Dachmarke: bestellt, wer Klinik oder Präklinik anhakt (E-101); ohne Vorauswahl
+            $r['werte']['nl_interessen'] = nl_interessen((array)($_POST['nl_interesse'] ?? []));
             $erg = anm_anlegen($r['werte'], $wahl, post_haken('newsletter'), null, post_haken('konto'), $tk);
             if ($erg['art'] !== 'fehler') {
                 unset($_SESSION[SITZUNG_SCHLUESSEL_ANM_VORLAGE]); // Vorlage „Daten übernehmen“ ist verbraucht (Review B-13)
@@ -88,83 +88,81 @@ $profilHtml = function (array $eingabe, array $fehler, ?array $tk): string {
 };
 
 seite_kopf('Anmelden', ['aktiv' => '/anmelden', 'skripte' => ['anmelden.js', 'pow.js'], 'suchmaschinen' => true, 'teilen' => 'veranstaltung']);
-$kicker = va_kurz() . ' · ' . tag_text(va('veranstaltung_datum'));
+// Datumskasten rechts: Tag, Zeit, Ort und die Fristen
+$fristen = $zeitraum !== 'offen' ? [] : array_values(array_filter([
+    ['Anmeldeschluss', datum_text(anm_schluss_utc())],
+    ['Workshops ändern bis', tag_text(anm_stichtag('stichtag_workshop'))],
+    va_an('mit_essen') ? ['Essen ändern bis', tag_text(anm_stichtag('stichtag_essen'))] : null,
+    ['Absagen bis', tag_text(anm_stichtag('stichtag_storno'))],
+]));
+$datum = $zeitraum === 'geschlossen' ? '' : va_datum_kasten_html(va_datum_liste_html($fristen));
 if ($danke) {
-    echo seiten_kopfzeile('Anmelden', $kicker, '', true); ?>
-    <?= kasten_auf('', ['klasse' => 'danke', 'attr' => ['role' => 'status']]) ?>
-        <p class="kicker">Fast geschafft</p>
-        <h2 class="zwischen">Schau in dein Postfach.</h2>
-        <p>Wir haben dir eine Mail mit einem Bestätigungslink geschickt. <strong>Erst mit dem Klick darauf gilt deine Anmeldung.</strong> Der Link gilt <?= va_zahl('anmeldung_bestaetigung_h') ?> Stunden; so lange halten wir deine Plätze frei.</p>
+    echo seiten_kopfzeile('Schau in dein Postfach.', 'Fast geschafft', 'Wir haben dir eine Mail mit einem Bestätigungslink geschickt. Erst mit dem Klick darauf gilt deine Anmeldung.'); ?>
+<div class="innen raster mit-datum">
+    <div class="danke" role="status">
+        <p>Der Link gilt <?= va_zahl('anmeldung_bestaetigung_h') ?> Stunden; so lange halten wir deine Plätze frei.</p>
         <p class="meta">Keine Mail da? Schau auch im Spam-Ordner. Hast du dich mit dieser Adresse schon einmal angemeldet, bekommst du stattdessen einen Link zu deiner bestehenden Anmeldung.</p>
-    <?= kasten_zu() ?>
+    </div>
+    <div><?= $datum ?></div>
 </div>
 <?php
     seite_ende();
 }
 if ($zeitraum !== 'offen') {
-    echo seiten_kopfzeile('Anmelden', $kicker, $zeitraum === 'vorher'
+    echo seiten_kopfzeile('Anmelden', '', $zeitraum === 'vorher'
         ? 'Die Anmeldung öffnet am ' . datum_zeit_text(va('anmeldung_start')) . ' Uhr.'
         : ($zeitraum === 'geschlossen' ? 'Derzeit gibt es keine Veranstaltung, zu der du dich anmelden kannst.' : 'Die Anmeldung ist geschlossen.'), true)
         . '<p><a href="/deine-anmeldung">Schon angemeldet? Zu deiner Anmeldung</a></p></div>';
     seite_ende();
 }
-echo seiten_kopfzeile('Anmelden', $kicker, 'Dauert zwei Minuten. Danach bekommst du eine Mail mit einem Bestätigungslink – erst damit gilt deine Anmeldung.', true);
+echo seiten_kopfzeile('Anmelden', '', 'Dauert zwei Minuten. Danach bekommst du eine Mail mit einem Bestätigungslink. Erst damit gilt deine Anmeldung.');
+$schritt = 0;
+$zahl = function () use (&$schritt): string { // Nummer des Abschnitts; Workshops und Essen können fehlen
+    return '<span>' . ++$schritt . '</span> ';
+};
 ?>
-    <div class="stichtage">
-        <span>Anmeldeschluss <?= e(datum_text(anm_schluss_utc())) ?></span>
-        <span>Workshops ändern bis <?= e(tag_text(anm_stichtag('stichtag_workshop'))) ?></span>
-        <?php if (va_an('mit_essen')): ?><span>Essen ändern bis <?= e(tag_text(anm_stichtag('stichtag_essen'))) ?></span><?php endif; ?>
-        <span>Absagen bis <?= e(tag_text(anm_stichtag('stichtag_storno'))) ?></span>
-    </div>
-</div>
-<div class="innen">
+<div class="innen raster mit-datum">
+<div>
     <?= $tn !== null ? meldung_html('Du bist schon angemeldet.', 'hinweis', ['text_html' => 'Du bist schon angemeldet. <a href="/deine-anmeldung">Zu deiner Anmeldung</a>']) : '' ?>
     <?php if ($voll): ?><div class="merke warteliste-hinweis"><p class="kicker">Gerade voll</p><p>Alle Plätze sind vergeben. Melde dich trotzdem an: Du kommst auf die Warteliste, und wird ein Platz frei, bieten wir ihn dir per Mail an. Workshops wählst du, sobald du einen Platz hast.</p></div><?php endif; ?>
     <?= $fehler !== [] || $wsFehler !== [] ? meldung_html('Noch nicht angemeldet. Bitte prüf die markierten Angaben' . ($wsFehler !== [] ? ' und deine Workshop-Wahl' : '') . '.', 'fehler') : '' ?>
     <form class="form" method="post" action="/anmelden" novalidate<?= spam_form_attr() ?>>
         <?= csrf_feld() ?>
+        <h2 class="schritt"><?= $zahl() ?>Über dich</h2>
         <?= $profilHtml($eingabe, $fehler, $tk) ?>
 
         <?php if (!$voll && anm_workshops() !== []):
             $limit = va_zahl('workshop_limit'); $pflicht = va('workshop_pflicht') === 'pflicht'; ?>
-        <fieldset class="feld" id="workshops"><legend>Workshops <span class="meta"><?= $pflicht ? '(mindestens einer)' : '(freiwillig)' ?></span></legend>
-            <p class="hilfe">Jeder Workshop hat eigene Termine und Längen. Je Workshop ein fester Termin; Termine, die sich mit deiner Wahl überschneiden, sind gesperrt. Volle Termine kannst du zusätzlich auf die Warteliste setzen.<?= $limit > 0 ? " Höchstens $limit " . ($limit === 1 ? 'Workshop' : 'Workshops') . ' (feste Plätze und Wartelisten zusammen).' : '' ?></p>
+        <fieldset class="feld" id="workshops"><legend class="schritt"><?= $zahl() ?>Workshops</legend>
+            <p><?= $pflicht ? 'Mindestens einer.' : 'Freiwillig.' ?> Jeder Workshop hat eigene Termine und Längen. Je Workshop ein fester Termin; Termine, die sich mit deiner Wahl überschneiden, sind gesperrt. Volle Termine kannst du zusätzlich auf die Warteliste setzen.<?= $limit > 0 ? " Höchstens $limit " . ($limit === 1 ? 'Workshop' : 'Workshops') . ' (feste Plätze und Wartelisten zusammen).' : '' ?></p>
             <?= $wsFehler !== [] ? fehler_html($wsFehler) : '' ?>
             <?= anm_workshopwahl_html($wahl, []) ?>
         </fieldset>
         <?php endif; ?>
 
         <?php if (va_an('mit_essen')): ?>
-        <?= feld('essen', 'Essen', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'wert' => wert($eingabe, [], 'essen'), 'fehler' => $fehler['essen'] ?? null]) ?>
+        <h2 class="schritt"><?= $zahl() ?>Essen</h2>
+        <?= feld('essen', 'Was möchtest du essen?', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'wert' => wert($eingabe, [], 'essen'), 'fehler' => $fehler['essen'] ?? null]) ?>
         <?php endif; ?>
 
+        <h2 class="schritt"><?= $zahl() ?>Zum Schluss</h2>
         <div class="feld haken-liste">
             <?php if ($tk === null): ?><?= feld('konto', '', ['typ' => 'haken', 'wert' => !empty($eingabe['konto']),
                 'label_html' => 'Konto anlegen – dann siehst und änderst du deine Anmeldung jederzeit mit Passwort, ohne Link per Mail. Das Passwort legst du nach der Bestätigung fest. Geht auch später.']) ?><?php endif; ?>
-            <?php // Zwei Häkchen (E-71 (6)): Newsletter der Reihe, Allgäu Akut mit Interessen; eine gemeinsame Bestätigungsmail (O-54)
-            $nl = nl_angebot_anmeldung();
-            $nlHinweis = ' Freiwillig, Abmeldung jederzeit.';
-            $nlMail = ' Nach der Bestätigung deiner Anmeldung schicken wir dir eine Mail, mit der du deine Newsletter bestätigst (eine für beide).'; ?>
+            <?php // Newsletter der Reihe als Häkchen, der der Dachmarke über seine Interessen (E-71 (6), E-101); eine gemeinsame Bestätigungsmail (O-54)
+            $nl = nl_angebot_anmeldung(); ?>
             <?php if ($nl['reihe'] !== null): ?><?= feld('newsletter', '', ['typ' => 'haken', 'wert' => !empty($eingabe['newsletter']),
-                'label_html' => 'Newsletter „' . e($nl['reihe']['name']) . '“: Infos zum nächsten ' . e($nl['reihe_kurz']) . '.' . $nlHinweis . ($nl['dachmarke'] === null ? $nlMail : '')]) ?><?php endif; ?>
-            <?php if ($nl['dachmarke'] !== null):
-                $bgWahl = [];
-                foreach (va_liste('berufsgruppen') as $bg) {
-                    $bgWahl[$bg] = va_interesse($bg);
-                }
-                $iWahl = isset($eingabe['nl_interesse']) ? array_map('strval', (array)$eingabe['nl_interesse']) : explode(',', nl_interessen_fuer((string)($eingabe['berufsgruppe'] ?? ''))); ?>
-            <?= feld('nl_dachmarke', '', ['typ' => 'haken', 'wert' => !empty($eingabe['nl_dachmarke']),
-                'label_html' => 'Newsletter „' . e($nl['dachmarke']['name']) . '“' . ($nl['dachmarke']['beschreibung'] !== '' ? ': ' . editor_html($nl['dachmarke']['beschreibung'], 'inline') : '') . $nlHinweis . $nlMail]) ?>
-            <fieldset class="feld nl-interessen" data-vorauswahl="<?= e(json_encode($bgWahl, JSON_UNESCAPED_UNICODE)) ?>"><legend>Interessiert an <span class="meta">(vorausgewählt nach Berufsgruppe)</span></legend>
-                <div class="wahl wahl-reihe"><?php foreach (NL_INTERESSEN as $ik => $it): ?><label><input type="checkbox" name="nl_interesse[]" value="<?= e($ik) ?>"<?= in_array($ik, $iWahl, true) ? ' checked' : '' ?>><span><?= e($it) ?></span></label><?php endforeach; ?></div>
-            </fieldset>
-            <?php endif; ?>
+                'label_html' => 'Newsletter „' . e($nl['reihe']['name']) . '“: Infos zum nächsten ' . e($nl['reihe_kurz']) . '.']) ?><?php endif; ?>
+            <?php if ($nl['dachmarke'] !== null): ?><?= nl_interessen_html($nl['dachmarke'], nl_interessen((array)($eingabe['nl_interesse'] ?? []))) ?><?php endif; ?>
+            <?php if ($nl['reihe'] !== null || $nl['dachmarke'] !== null): ?><p class="hilfe">Newsletter sind freiwillig, Abmeldung jederzeit. Nach der Bestätigung deiner Anmeldung schicken wir dir eine Mail, mit der du sie bestätigst.</p><?php endif; ?>
             <?= feld('einwilligung', '', ['typ' => 'haken', 'wert' => !empty($eingabe['einwilligung']), 'fehler' => $fehler['einwilligung'] ?? null,
                 'label_html' => 'Ich habe die <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben für die Organisation des Symposiums verarbeitet werden.']) ?>
         </div>
         <?= spam_felder() ?>
-        <?= spam_absenden('Anmelden', 'haupt', 'die Anmeldung') ?>
+        <?= spam_absenden('Anmelden', 'haupt', 'die Anmeldung', va_beitrag_text() === 'kostenlos' ? 'kostenlos' : '') ?>
     </form>
+</div>
+<div><?= $datum ?></div>
 </div>
 <?php
 seite_fuss();

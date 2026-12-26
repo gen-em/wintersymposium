@@ -92,7 +92,7 @@ function test_team(): void
     $pd = export_datei($ex, 'pdf');
     pruefe($pd !== null && str_starts_with($pd['inhalt'], '%PDF-') && $pd['datei'] === preg_replace('/\.csv$/', '.pdf', $ex['datei']), 'PDF Teilnehmende: Datei');
     $pt = $pdfText($pd);
-    pruefe(str_contains($pt, 'Theo') && str_contains($pt, 'Seite 1 von') && str_contains($pt, 'TEILNEHMENDE') && !str_contains($pt, '@example.org'), 'PDF Teilnehmende: Namen, Seitenzahl, ohne E-Mail');
+    pruefe(str_contains($pt, 'Theo') && str_contains($pt, 'Seite 1 von') && str_contains($pt, 'Teilnehmende') && !str_contains($pt, '@example.org'), 'PDF Teilnehmende: Namen, Seitenzahl, ohne E-Mail');
     $exT = export_erzeugen('termine');
     $ptT = $pdfText(export_datei($exT, 'pdf'));
     $seiten = substr_count($ptT, "\f");

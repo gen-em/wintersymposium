@@ -5,15 +5,14 @@ declare(strict_types=1);
  * Exporte als xlsx und PDF (O-35, E-56). Die Daten liefert export_erzeugen()
  * (statistik_lib.php): Kopf, Zeilen, Titel. CSV bleibt wie bisher.
  *
- * xlsx: selbst geschrieben (Office Open XML, ZipArchive): Kopfzeile in Lila,
+ * xlsx: selbst geschrieben (Office Open XML, ZipArchive): Kopfzeile in Blau,
  * fixiert, mit Filter; Spaltenbreiten nach Inhalt; Zahlen als Zahl, Datum
  * „TT.MM.JJJJ[, HH:MM]“ als echte Datumszelle. Texte als Inline-Text – nie als
  * Formel (keine Formel-Einschleusung).
  *
- * PDF: tFPDF (LGPL-2.1, server/lib/vendor/tfpdf/HERKUNFT.md), A4 im Branding
- * Allgäu Akut für Papier (heller Modus): Logo, Kicker in Antonio, Titel in
- * Anton, Text in Tajawal, Zahlen in IBM Plex Mono; Nachtblau für Text, Lila
- * 600 als Akzent (Lila 400 nie als Text auf Weiß). Gruppen (Termin, Essen)
+ * PDF: tFPDF (LGPL-2.1, server/lib/vendor/tfpdf/HERKUNFT.md), A4 im
+ * Erscheinungsbild Allgäu Akut (E-101): Farbbalken oben rechts, Schrift Cairo
+ * (fett 700, Titel 900), blaue Linien statt Flächen. Gruppen (Termin, Essen)
  * beginnen je auf einer neuen Seite. Seitenzahlen unten.
  */
 
@@ -134,7 +133,7 @@ function export_xlsx(array $x): string
         . '<numFmts count="2"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/><numFmt numFmtId="165" formatCode="dd.mm.yyyy hh:mm"/></numFmts>'
         . '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF' . substr(farbe('weiss'), 1) . '"/><name val="Calibri"/></font></fonts>'
         . '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
-        . '<fill><patternFill patternType="solid"><fgColor rgb="FF' . substr(farbe('lila-600'), 1) . '"/><bgColor indexed="64"/></patternFill></fill></fills>'
+        . '<fill><patternFill patternType="solid"><fgColor rgb="FF' . substr(farbe('blau'), 1) . '"/><bgColor indexed="64"/></patternFill></fill></fills>'
         . '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
         . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
         . '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
@@ -181,7 +180,7 @@ function export_xlsx(array $x): string
 
 /* ---- PDF ----------------------------------------------------------------- */
 
-/** Schriften und Logo für die PDFs (Branding, nicht öffentlich). */
+/** Schriften für die PDFs (nicht öffentlich). */
 function export_pdf_ordner(): string
 {
     return dirname(__DIR__) . '/pdf';
@@ -208,7 +207,8 @@ function export_pdf_laden(): void
 }
 
 /** Rollen der Farben im PDF (heller Grund) → Name in gestaltung_lib. */
-const PDF_FARBEN = ['text' => 'nachtblau', 'meta' => 'blau-500', 'akzent' => 'lila-600', 'linie' => 'blau-200', 'zebra' => 'papier'];
+const PDF_FARBEN = ['text' => 'blau', 'meta' => 'blau-leise', 'akzent' => 'orange-text', 'linie' => 'blau-linie',
+    'zettel' => 'orange-30', 'aufkleber' => 'orange-60', 'auf-aufkleber' => 'blau-tief', 'kante' => 'orange-tief'];
 
 /** Neues A4-Dokument mit den Schriften des Brandings und Fußzeile (Hinweis links, Seitenzahl rechts). */
 function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
@@ -281,13 +281,25 @@ function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
             }
             $this->_out('q 1 J 1 j ' . implode(' ', $teile) . ' S Q');
         }
+        /** Farbbalken an der rechten oberen Ecke, Anteile 9 : 12 : 24 : 55 (mm). */
+        public function farbbalken(float $breite, float $hoehe): void
+        {
+            $x = $this->w - $breite;
+            foreach (['orange-30' => 9, 'orange-60' => 12, 'orange' => 24, 'orange-tief' => 55] as $farbe => $teil) {
+                $b = $breite * $teil / 100;
+                $this->SetFillColor(...farbe_rgb($farbe));
+                $this->Rect($x, 0, $b, $hoehe, 'F');
+                $x += $b;
+            }
+        }
+
         public function Footer(): void
         {
             if ($this->fuss === '' && !$this->seitenzahl) {
                 return;
             }
             $this->SetY(-12);
-            $this->SetFont('mono', '', 7.5);
+            $this->SetFont('cairo', '', 8);
             $this->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
             $this->Cell(0, 5, $this->fuss, 0, 0, 'L');
             if ($this->seitenzahl) {
@@ -299,11 +311,10 @@ function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
     $pdf->AliasNbPages();
     $pdf->SetAutoPageBreak(true, 18);
     $pdf->SetMargins(16, 14, 16);
-    $pdf->AddFont('anton', '', 'Anton-Regular.ttf', true);
-    $pdf->AddFont('antonio', 'B', 'Antonio-Bold.ttf', true);
-    $pdf->AddFont('tajawal', '', 'TajawalErweitert-Regular.ttf', true);
-    $pdf->AddFont('tajawal', 'B', 'TajawalErweitert-Bold.ttf', true);
-    $pdf->AddFont('mono', '', 'IBMPlexMono-Regular.ttf', true);
+    $pdf->AddFont('cairo', '', 'Cairo-Regular.ttf', true);
+    $pdf->AddFont('cairo', 'B', 'Cairo-Bold.ttf', true);
+    $pdf->AddFont('cairo-900', '', 'Cairo-Black.ttf', true);
+    $pdf->AddFont('lora', '', 'Lora-Medium.ttf', true);
     $pdf->SetTitle('Wintersymposium – ' . $titel, true);
     $pdf->SetAuthor('Wintersymposium', true);
     $pdf->SetCreator('Wintersymposium', true);
@@ -311,24 +322,35 @@ function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
     return $pdf;
 }
 
-/** Kopf einer Listenseite: Logo, Stand rechts, Kicker, Titel, Unterzeile. */
-function export_pdf_seitenkopf(tFPDF $pdf, string $kicker, string $titel, string $sub, string $stand): void
+/** Kopf einer Listenseite: Farbbalken, Titel, Veranstaltung, Unterzeile; der Stand steht unten. */
+function export_pdf_seitenkopf(tFPDF $pdf, string $kicker, string $titel, string $sub): void
 {
-    $pdf->Image(export_pdf_ordner() . '/' . MARKE_LOGO_PDF, 16, 12, 46);
-    $pdf->SetFont('mono', '', 8);
-    $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
-    $pdf->SetXY(16, 14);
-    $pdf->Cell(0, 5, $stand, 0, 0, 'R');
-    $pdf->SetY(30);
-    $pdf->SetFont('antonio', 'B', 10);
-    $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['akzent']));
-    $pdf->Cell(0, 5, mb_strtoupper($kicker), 0, 1);
-    $pdf->SetFont('anton', '', 22);
+    $pdf->farbbalken(84.7, 7.4);
+    $pdf->SetY(18);
     $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['text']));
-    $pdf->MultiCell(0, 10, mb_strtoupper($titel), 0, 'L');
-    $pdf->SetFont('tajawal', '', 9.5);
+    $pdf->SetFont('cairo-900', '', 25);
+    $pdf->MultiCell(0, 11, $titel, 0, 'L');
+    $pdf->SetFont('cairo', '', 12);
+    $pdf->MultiCell(0, 6.5, $kicker, 0, 'L');
+    $pdf->SetFont('cairo', '', 9.5);
     $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
     $pdf->MultiCell(0, 5, $sub, 0, 'L');
+}
+
+/** Kopfzeile einer Liste: [[Text, Breite], …] ab $x, darunter eine blaue Linie. */
+function export_pdf_kopfzeile(tFPDF $pdf, array $spalten, float $x): void
+{
+    $pdf->SetFont('cairo', 'B', 9);
+    $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['text']));
+    $pdf->SetX($x);
+    foreach ($spalten as [$text, $breite]) {
+        $pdf->Cell($breite, 7, $text, 0, 0, 'L');
+    }
+    $pdf->Ln();
+    $pdf->SetDrawColor(...farbe_rgb(PDF_FARBEN['text']));
+    $pdf->SetLineWidth(0.5);
+    $pdf->Line($x, $pdf->GetY(), $x + array_sum(array_column($spalten, 1)), $pdf->GetY());
+    $pdf->SetLineWidth(0.26);
 }
 
 /** PDF (Bytes) aus Kopf und Zeilen. */
@@ -347,17 +369,17 @@ function export_pdf(array $x): string
     if ($gruppen === []) {
         $gruppen[''] = [];
     }
-    $kopfText = va_kurz() . ' · ' . tag_text(va('veranstaltung_datum'));
+    $kopfText = tn_name() . ', ' . tag_text(va('veranstaltung_datum'));
     $stand = 'Stand ' . datum_zeit_text(db_jetzt()) . ($x['bg'] !== '' ? ' · Berufsgruppe: ' . $x['bg'] : '');
 
     $pdf = export_pdf_neu($opt['quer'], $x['titel'], 'Vertraulich – nur für die Organisation · ' . $stand);
     $breite = ($opt['quer'] ? 297 : 210) - 32;
 
     // Spaltenbreiten nach Inhalt (Kopf und Zeilen), auf die Seitenbreite verteilt
-    $pdf->SetFont('tajawal', '', 9);
+    $pdf->SetFont('cairo', '', 9);
     $mass = [];
     foreach ($spalten as $s) {
-        $m = $pdf->GetStringWidth(mb_strtoupper((string)$x['kopf'][$s])) + 4;
+        $m = $pdf->GetStringWidth((string)$x['kopf'][$s]) * 1.1 + 4;
         foreach ($x['zeilen'] as $z) {
             $m = max($m, min(90, $pdf->GetStringWidth((string)($z[$s] ?? '')) + 4));
         }
@@ -366,32 +388,24 @@ function export_pdf(array $x): string
     $summe = array_sum($mass) ?: 1;
     $w = array_map(fn($m) => $m / $summe * $breite, $mass);
 
-    $kopfzeile = function () use ($pdf, $spalten, $x, $w): void {
-        $pdf->SetFont('antonio', 'B', 8);
-        $pdf->SetFillColor(...farbe_rgb(PDF_FARBEN['text']));
-        $pdf->SetTextColor(...farbe_rgb('weiss'));
-        foreach ($spalten as $s) {
-            $pdf->Cell($w[$s], 7, mb_strtoupper((string)$x['kopf'][$s]), 0, 0, 'L', true);
-        }
-        $pdf->Ln();
-    };
+    $kopfzeile = fn() => export_pdf_kopfzeile($pdf, array_map(fn($s) => [(string)$x['kopf'][$s], $w[$s]], $spalten), 16);
     foreach ($gruppen as $gruppe => $zeilen) {
         $pdf->AddPage();
         $sub = $gruppe !== '' ? $x['titel'] . (($opt['info'][$gruppe] ?? '') !== '' ? ' · ' . $opt['info'][$gruppe] : '') : count($zeilen) . ' Einträge';
         if ($gruppe !== '') {
             $sub .= ' · ' . count($zeilen) . ' ' . (count($zeilen) === 1 ? 'Person' : 'Personen');
         }
-        export_pdf_seitenkopf($pdf, $kopfText, $gruppe !== '' ? $gruppe : $x['titel'], $sub, $stand);
+        export_pdf_seitenkopf($pdf, $kopfText, $gruppe !== '' ? $gruppe : $x['titel'], $sub);
         $pdf->Ln(3);
         $kopfzeile();
         if ($zeilen === []) {
-            $pdf->SetFont('tajawal', '', 9.5);
+            $pdf->SetFont('cairo', '', 9.5);
             $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['meta']));
             $pdf->Cell(0, 8, 'Niemand eingetragen.', 0, 1);
             continue;
         }
-        $pdf->SetFont('tajawal', '', 9);
-        foreach ($zeilen as $n => $z) {
+        $pdf->SetFont('cairo', '', 9);
+        foreach ($zeilen as $z) {
             // Zeilenhöhe nach dem längsten umbrochenen Feld
             $linien = 1;
             foreach ($spalten as $s) {
@@ -402,20 +416,15 @@ function export_pdf(array $x): string
                 $pdf->AddPage();
                 $pdf->SetY(16);
                 $kopfzeile();
-                $pdf->SetFont('tajawal', '', 9);
+                $pdf->SetFont('cairo', '', 9);
             }
             $y = $pdf->GetY();
             $x0 = $pdf->GetX();
-            if ($n % 2 === 1) {
-                $pdf->SetFillColor(...farbe_rgb(PDF_FARBEN['zebra']));
-                $pdf->Rect($x0, $y, array_sum(array_intersect_key($w, array_flip($spalten))), $h, 'F');
-            }
             $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['text']));
             $xx = $x0;
             foreach ($spalten as $s) {
                 $wert = (string)($z[$s] ?? '');
-                $pdf->SetFont(preg_match('/^[\d.:,\s–-]+$/', $wert) === 1 && $wert !== '' ? 'mono' : 'tajawal', '', 9);
-                $pdf->SetXY($xx + 1, $y + 0.8);
+                $pdf->SetXY($xx, $y + 0.8);
                 $pdf->MultiCell($w[$s] - 2, 5.2, $wert, 0, 'L');
                 $xx += $w[$s];
             }
