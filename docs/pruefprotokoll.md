@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
-| AP-30 | Review-Behebung 3 (E-97 bis E-100) | in Arbeit; 30a bis 30c auf Staging und Produktion geprüft, 30d auf Staging | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-432 | 30d auf Produktion (Claude nach dem Release); Admin: Reste zu T-416, T-417, T-422 und T-427 |
+| AP-30 | Review-Behebung 3 (E-97 bis E-100) | in Arbeit; 30a bis 30d auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433 | Admin: Reste zu T-416, T-417, T-422 und T-427 |
 
 ## Wie geprüft wird
 
@@ -1474,11 +1474,11 @@ Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung
 | T-430 | 2026-12-26 | claude-dev | bestanden | Neue Grep-Tests für die Gestaltung: ein Muster mit einem Verstoß je Regel wird zwölfmal erkannt, `site.css` ist ohne Fund; `lauf.php` in acht Teilen auf acht Datenbanken: **340**, **365**, **418**, **365**, **283**, **311**, **264** und **312 ok**, Installer **211 ok**, je 0 Fehler; nach den letzten Texten im Komponentenblatt am Stück **1677 ok**, 0 Fehler in 2,5 Minuten (vorher 3,5) | Teil ohne Datenbank läuft in jedem der Teile mit |
 | T-431 | 2026-12-26 | claude-dev | bestanden | Stufe 3 mit eigener Datenbank je Engine: Chromium **3547 ok**, Firefox **3531 ok**, WebKit **3531 ok**, je 0 Fehler, 4 Breiten, zusammen 12 Minuten | Gemeinsame Teile (CSS, `basis.js`, Knöpfe, Dialoge) geändert, daher Stufe 3; WebKit allein nach den beiden anderen |
 | T-432 | 2026-12-26 | claude-dev | bestanden | 1.8.11 auf Staging: 17 Seiten vor und nach der Auslieferung auf Handy und Desktop fotografiert, 34 Bilder verglichen: Unterschiede nur bei Versionsnummer, Uhrzeiten und den neuen Texten (auf dem Handy eine Zeile länger, darunter um einen Bildpunkt anders gerundet). Knopf „Betonen“ schaltet um, vier Hinweistexte da, keine alten Klassennamen, sechs Dialoge (`gefahr` und `bestaetigen`) geöffnet und mit Escape geschlossen, Komponentenblatt lädt, keine Konsolenfehler | Nichts gespeichert oder gesendet. Dialog der Art `info` und der Hinweis am eigenen Termin nur lokal geprüft; Mails nur lokal (T-428), das Postfach sieht nur der Admin |
+| T-433 | 2026-12-26 | claude-dev | bestanden | 1.8.11 auf Produktion: acht öffentliche Seiten in drei Browsern auf Handy-Breite ohne Konsolenfehler, Rechenaufgabe im Newsletter gelöst, Linkvorschau, `robots.txt` und `sitemap.xml` in Ordnung; 16 Fotos (Chromium, Handy und Desktop) direkt vor und nach der Auslieferung **pixelgleich** | Ohne Anmeldung, nichts abgesendet |
 
 ### Noch zu prüfen
 
 1. T-416, Rest: Admin schaut, ob die Bestätigungsmail der Newsletter-Bestellung im umgeleiteten Postfach liegt.
 2. T-417, Rest: Admin bestellt auf Produktion einmal den Newsletter mit eigener Adresse und bestätigt den Link.
 3. T-422, Rest: Admin sieht auf Produktion unter System → Status nach (Datenbank „In Ordnung“, Schema 28).
-4. T-432, Rest: Claude prüft 30d nach dem Release auf Produktion (Seiten ohne Anmeldung).
-5. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
+4. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
