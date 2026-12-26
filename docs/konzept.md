@@ -793,13 +793,13 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {nr: 30b, titel: "Anmeldung und Konten", frist: 2027-01-04, stand: "erledigt 2026-12-25, auf Produktion"}
     - {nr: 30c, titel: "Veranstaltungstag und Bescheinigungen", frist: 2027-01-15, stand: "erledigt 2026-12-26, auf Produktion"}
     - {nr: 30d, titel: "Vorbereitung auf das neue Design ohne sichtbare Änderung: Farben nach Aufgabe, Tokens für Formen, Mail-Stile zentral, fehlende Bausteine, schnellere Tests", frist: "vor AP-29", stand: "auf Produktion 2026-12-26 (T-428 bis T-433)"}
-    - {nr: 30e, titel: "Mailversand bei Störungen, Regeln für Konten und Namen, Bescheinigung mit langen Namen, Fotos, Platzangebote; verworfene Formular-Absendungen zählen und unter Status zeigen (Paket 5a)", frist: "vor AP-29", stand: "umgesetzt 2026-12-26, Staging offen"}
+    - {nr: 30e, titel: "Mailversand bei Störungen, Regeln für Konten und Namen, Bescheinigung mit langen Namen, Fotos, Platzangebote; verworfene Formular-Absendungen zählen und unter Status zeigen (Paket 5a)", frist: "vor AP-29", stand: "auf Produktion 2026-12-26 (T-435 bis T-440)"}
     - {nr: 30g, titel: "Restliche Fehler (Paket 5b)", frist: "nach dem Symposium", stand: offen}
     - {nr: 30f, titel: "Code verschlanken: weniger Datenbankabfragen, alte Reste, doppelte Bausteine (Paket 6)", frist: "nach dem Symposium und nach AP-29", stand: offen}
   abnahmekriterien:
     - "Jeder Fund des Reviews ist einem Teil zugeordnet und dort erledigt oder mit Grund entschieden"
     - "lauf.php und Browser Stufe 3 ohne Fehler; je Teil auf Staging geprüft"
-  status: "in Arbeit: 30a bis 30d auf Produktion, 30e umgesetzt; 30g und 30f nach dem Symposium"
+  status: "in Arbeit: 30a bis 30e auf Produktion; 30g und 30f nach dem Symposium"
   ergebnis:
     - "30a: Bestellungen über /newsletter kommen an. Attribute und Absende-Zeile der Rechenaufgabe kommen für Anmeldung, Konto und Newsletter aus spam_form_attr() und spam_absenden() (spamschutz_lib); Grep-Test verlangt alle vier Teile; Browser-Durchlauf bestellt und bestätigt den Newsletter und legt ein Konto an, jeweils bis zur Mail"
     - "30b, Warteliste (E-98 (1)): anm_frei_selbst() rechnet freie Plätze ohne die, die Wartenden zustehen; daraus leben Anmeldung, Workshop-Wahl, „Person anlegen“, Startseite, Programm und „Meine Anmeldung“. anm_frei() bleibt für das Team und das Nachrücken"

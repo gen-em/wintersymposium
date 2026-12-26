@@ -4,11 +4,11 @@ Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://sem
 
 ## [1.9.1] – 2026-12-26
 
-Nur Doku, keine Änderung an der Anwendung: 1.9.0 auf Staging geprüft.
+Nur Doku, keine Änderung an der Anwendung: 1.9.0 auf Staging und Produktion geprüft.
 
 ### Doku
 
-- **Prüfprotokoll:** 1.9.0 auf Staging bestanden (T-439).
+- **Prüfprotokoll:** 1.9.0 auf Staging (T-439) und Produktion (T-440) bestanden.
 - **Konzept:** Während einer Auslieferung liegen rund 20 Sekunden alte und neue Dateien nebeneinander; Wartungsseite dafür als Vorschlag für 30g notiert.
 
 ## [1.9.0] – 2026-12-26
