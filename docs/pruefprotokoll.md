@@ -365,7 +365,7 @@ Automatisch: `php tools/tests/lauf.php` (lokal und im Workflow „Prüfung“ be
 4. Den Entwurf an „Alle Angemeldeten“ senden (Staging leitet alle Mails an die Umleitungsadresse um) → Mails kommen an, mit persönlichem Link.
 5. Ein Mailing für in 5 Minuten planen → nach dem Cron-Lauf „Wird gesendet“ / „Gesendet“.
 6. Team-Konten: ein Konto mit deiner zweiten Adresse anlegen → Einladung kommt. Beim Einloggen „Passwort vergessen?“ mit einer Team-Adresse → Link kommt (T-169).
-7. T-165: Testmail an eine Adresse bei mail-tester.com → Ergebnis notieren.
+7. T-165: Testmail an eine Adresse bei mail-tester.com (nur über Newsletter → „Einladen“, siehe T-434) → Ergebnis notieren.
 
 ## Rückmeldungen 2026-10-30 (E-51)
 
@@ -1480,8 +1480,9 @@ Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung
 | T-422 | 2026-12-26 | Admin | bestanden | Rest: System → Status auf Produktion mit 1.8.11: Datenbank „In Ordnung“, Schema 28 aktuell; Cron, Jobs, Mailversand, Sicherung, Fehlerprotokoll und Umgebung ebenfalls „In Ordnung“ | – |
 | T-165 | 2026-12-26 | claude-dev | teils bestanden | Der Admin hat den SPF-Eintrag gesetzt: alle drei Nameserver des Hosters und zwei öffentliche Resolver liefern genau einen Eintrag, er erlaubt die Mailserver des Hosters und damit auch den, der die Mail vom 25.12. verschickt hat; DKIM-Schlüssel, DMARC (`p=quarantine`) und MX unverändert | Abfrage über einen Server des Admins, die Umgebung von Claude beantwortet TXT-Abfragen nicht verlässlich. `team` und `files` verschicken laut Admin über Postfächer beim Hoster, also abgedeckt |
 | T-165 | 2026-12-26 | Admin, claude-dev | bestanden | Mail von Produktion (1.8.11, „Dein Newsletter bei Allgäu Akut“) nach dem SPF-Eintrag, Kopfzeilen von Claude gelesen: SPF, DKIM und DMARC „pass“, als erwünscht eingestuft, nach einer Sekunde zugestellt; Textfassung, HTML, Knopf und Logo vollständig | Mail-tester.com und Postfächer bei Gmail, GMX/Web.de, Outlook noch offen |
+| T-434 | 2026-12-26 | claude-dev | bestanden | Admin: An die Adresse von mail-tester.com kommt nichts an. Ursache: Die Domain steht auf der Sperrliste für Wegwerfadressen; Anmeldung, Konto und Newsletter-Formular verschicken dorthin nichts und melden trotzdem Erfolg (gewollt, sie geben keine Auskunft). Weg über Team → Newsletter → „Einladen“ lokal ausprobiert: Bestätigungsmail wird eingereiht, ohne Klick kein Newsletter, nach 7 Tagen von selbst gelöscht → **5 ok, 0 Fehler**; `lauf.php` in acht Teilen: **340**, **365**, **418**, **365**, **283**, **311**, **264** und **312 ok**, Installer **211 ok**, je 0 Fehler | Nur Doku geändert, daher kein Browser-Lauf |
 
 ### Noch zu prüfen
 
-1. T-165, Rest: Admin macht auf Produktion eine Testanmeldung mit der Adresse von mail-tester.com und löscht sie danach.
+1. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
 2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
