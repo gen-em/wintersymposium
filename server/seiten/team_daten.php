@@ -151,8 +151,8 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
     <p>Startseite, Anmeldung, Newsletter, Impressum und Datenschutz <?= $sm ? 'dürfen in Suchmaschinen erscheinen.' : 'tragen „noindex“ und erscheinen nicht in Suchmaschinen.' ?> Team-Bereich, Login, Konto und Links sind immer gesperrt.</p>
     <p class="meta klein">Zum Anmeldestart einschalten (Checkliste). Bis eine Suchmaschine die Seite aufnimmt, vergehen meist einige Tage.</p>
     <?= $sm
-        ? bestaetigung_html('Suchmaschinen sperren …', 'Die öffentlichen Seiten tragen wieder „noindex“. Schon aufgenommene Seiten verschwinden erst nach und nach aus den Ergebnissen.', 'Ja, sperren', ['aktion' => 'suchmaschinen', 'wert' => '0'], ['ziel' => '/team/daten', 'art' => 'lila', 'titel' => 'Suchmaschinen sperren?', 'knopfklasse' => 'zweit'])
-        : bestaetigung_html('Suchmaschinen erlauben …', 'Startseite, Anmeldung, Newsletter, Impressum und Datenschutz dürfen dann in Suchmaschinen erscheinen.', 'Ja, erlauben', ['aktion' => 'suchmaschinen', 'wert' => '1'], ['ziel' => '/team/daten', 'art' => 'gruen', 'titel' => 'Suchmaschinen erlauben?', 'knopfklasse' => 'zweit']) ?>
+        ? bestaetigung_html('Suchmaschinen sperren …', 'Die öffentlichen Seiten tragen wieder „noindex“. Schon aufgenommene Seiten verschwinden erst nach und nach aus den Ergebnissen.', 'Ja, sperren', ['aktion' => 'suchmaschinen', 'wert' => '0'], ['ziel' => '/team/daten', 'art' => 'info', 'titel' => 'Suchmaschinen sperren?', 'knopfklasse' => 'zweit'])
+        : bestaetigung_html('Suchmaschinen erlauben …', 'Startseite, Anmeldung, Newsletter, Impressum und Datenschutz dürfen dann in Suchmaschinen erscheinen.', 'Ja, erlauben', ['aktion' => 'suchmaschinen', 'wert' => '1'], ['ziel' => '/team/daten', 'art' => 'bestaetigen', 'titel' => 'Suchmaschinen erlauben?', 'knopfklasse' => 'zweit']) ?>
     <?php else: ?>
     <p>Auf <?= umgebung() === 'staging' ? 'Staging' : 'der Entwicklung' ?> tragen alle Seiten „noindex“. Den Schalter gibt es nur auf Produktion.</p>
     <?php endif; ?>
@@ -216,7 +216,7 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
             <td data-label="Größe" class="mono"><?= e(bytes_text((int)$s['groesse'])) ?></td>
             <td data-label="Aktionen"><div class="zellen-aktionen">
                 <?= bestaetigung_html('Herunterladen', 'Die Datei enthält personenbezogene Daten. Nur verschlüsselt aufbewahren.', 'Herunterladen', ['aktion' => 'herunterladen', 'name' => $s['name']],
-                    ['ziel' => '/team/daten', 'art' => 'gruen', 'titel' => 'Sicherung herunterladen?', 'inhalt_html' => $codeFeld('totp-dl-' . $i)]) ?>
+                    ['ziel' => '/team/daten', 'art' => 'bestaetigen', 'titel' => 'Sicherung herunterladen?', 'inhalt_html' => $codeFeld('totp-dl-' . $i)]) ?>
                 <?= bestaetigung_html('Wiederherstellen', 'Alle Daten werden durch diesen Stand ersetzt, auch die Team-Konten. Der jetzige Stand wird vorher gesichert.', 'Ja, wiederherstellen', ['aktion' => 'wiederherstellen', 'name' => $s['name']],
                     ['ziel' => '/team/daten', 'titel' => 'Sicherung wiederherstellen?', 'knopfklasse' => 'gefahr klein', 'inhalt_html' => $codeFeld('totp-wh-' . $i)]) ?>
                 <?= bestaetigung_html('Löschen', 'Diese Sicherung wird endgültig gelöscht.', 'Ja, löschen', ['aktion' => 'loeschen', 'name' => $s['name']], ['ziel' => '/team/daten', 'titel' => 'Sicherung löschen?']) ?>

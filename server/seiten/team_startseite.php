@@ -50,7 +50,7 @@ team_seite_kopf($konto, 'Startseite', '/team/startseite', ['skripte' => ['starts
     <?= csrf_feld() ?>
     <div class="st-felder stapel">
         <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'stapel']) ?>
-            <h2 class="zwischen klein-titel">Kopf</h2>
+            <?= kasten_titel('Kopf') ?>
             <fieldset class="st-gruppe stapel"<?= $nurLesen ? ' disabled' : '' ?>>
             <?= $startFeld('start_kicker', ['attr' => ['maxlength' => START_TEXT_MAX, 'placeholder' => reihe_name() . ' · ' . va_kurz()]]) ?>
             <?= $startFeld('start_titel') ?>
@@ -58,7 +58,7 @@ team_seite_kopf($konto, 'Startseite', '/team/startseite', ['skripte' => ['starts
             <?= $startFeld('start_sticker') ?>
         </fieldset><?= kasten_zu('section') ?>
         <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'stapel']) ?>
-            <h2 class="zwischen klein-titel">Worum es geht</h2>
+            <?= kasten_titel('Worum es geht') ?>
             <fieldset class="st-gruppe stapel"<?= $nurLesen ? ' disabled' : '' ?>>
             <div class="paar"><?= $startFeld('start_infos_kicker') . $startFeld('start_infos_titel') ?></div>
             <?php for ($i = 1; $i <= 3; $i++): ?>
@@ -70,13 +70,13 @@ team_seite_kopf($konto, 'Startseite', '/team/startseite', ['skripte' => ['starts
             <p class="hilfe">Leere Kacheln erscheinen nicht; ohne Kachel fehlt der ganze Abschnitt.</p>
         </fieldset><?= kasten_zu('section') ?>
         <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'stapel']) ?>
-            <h2 class="zwischen klein-titel">Programm</h2>
+            <?= kasten_titel('Programm') ?>
             <fieldset class="st-gruppe stapel"<?= $nurLesen ? ' disabled' : '' ?>>
             <div class="paar"><?= $startFeld('start_programm_kicker') . $startFeld('start_programm_titel') ?></div>
             <p class="hilfe">Darunter das veröffentlichte Programm.</p>
         </fieldset><?= kasten_zu('section') ?>
         <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'stapel']) ?>
-            <h2 class="zwischen klein-titel">Merke · Fortbildungspunkte</h2>
+            <?= kasten_titel('Merke · Fortbildungspunkte') ?>
             <fieldset class="st-gruppe stapel"<?= $nurLesen ? ' disabled' : '' ?>>
             <?= $startFeld('start_cme_titel') ?>
             <?= $startFeld('start_cme') ?>

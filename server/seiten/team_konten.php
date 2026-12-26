@@ -159,12 +159,12 @@ if (is_array($link)): ?>
                         <form method="post" action="/team/konten"><?= csrf_feld() ?><input type="hidden" name="id" value="<?= $kid ?>"><input type="hidden" name="aktion" value="link"><button class="menue-punkt" role="menuitem" type="submit"><?= $k['hat_passwort'] ? 'Passwort-Link mailen' : 'Einladung neu mailen' ?></button></form>
                         <?php if (zweitfaktor_da($k)): ?><button type="button" hidden class="menue-punkt" role="menuitem" id="m-zf-<?= $kid ?>">Zweiten Schritt zurücksetzen …</button><?php endif; ?>
                         <hr>
-                        <button type="button" hidden class="menue-punkt<?= (int)$k['aktiv'] === 1 ? ' rot' : '' ?>" role="menuitem" id="m-sperren-<?= $kid ?>"><?= (int)$k['aktiv'] === 1 ? 'Konto sperren …' : 'Konto entsperren …' ?></button>
-                        <button type="button" hidden class="menue-punkt rot" role="menuitem" id="m-loeschen-<?= $kid ?>"><?= $k['hat_passwort'] ? 'Konto löschen …' : 'Einladung löschen …' ?></button>
+                        <button type="button" hidden class="menue-punkt<?= (int)$k['aktiv'] === 1 ? ' gefahr' : '' ?>" role="menuitem" id="m-sperren-<?= $kid ?>"><?= (int)$k['aktiv'] === 1 ? 'Konto sperren …' : 'Konto entsperren …' ?></button>
+                        <button type="button" hidden class="menue-punkt gefahr" role="menuitem" id="m-loeschen-<?= $kid ?>"><?= $k['hat_passwort'] ? 'Konto löschen …' : 'Einladung löschen …' ?></button>
                     </div>
                 </details>
                 <?php if ($k['rolle'] === 'admin'): ?>
-                <details class="bestaetigen" data-art="lila" data-ausloeser="m-va-<?= $kid ?>" data-titel="<?= e($k['name']) ?> · Veranstaltungen"><summary class="klein-link">Veranstaltungen</summary>
+                <details class="bestaetigen" data-art="info" data-ausloeser="m-va-<?= $kid ?>" data-titel="<?= e($k['name']) ?> · Veranstaltungen"><summary class="klein-link">Veranstaltungen</summary>
                     <form method="post" action="/team/konten" class="formular">
                         <?= csrf_feld() ?><input type="hidden" name="id" value="<?= $kid ?>"><input type="hidden" name="aktion" value="veranstaltungen">
                         <?= feld_va_rechte('rechte-' . $kid, $erlaubt === null ? ['alle' => true] : ['alle' => false, 'reihen' => va_erlaubte_reihen($k) ?? [], 'va' => va_rechte_direkt($kid)], null, ['behalten' => va_rechte_abgeschlossen($kid)]) ?>
@@ -173,7 +173,7 @@ if (is_array($link)): ?>
                     </form>
                 </details>
                 <?php endif; ?>
-                <details class="bestaetigen" data-art="lila" data-ausloeser="m-rolle-<?= $kid ?>" data-titel="<?= e($k['name']) ?> · Rolle ändern"><summary class="klein-link">Rolle ändern</summary>
+                <details class="bestaetigen" data-art="info" data-ausloeser="m-rolle-<?= $kid ?>" data-titel="<?= e($k['name']) ?> · Rolle ändern"><summary class="klein-link">Rolle ändern</summary>
                     <form method="post" action="/team/konten" class="formular">
                         <?= csrf_feld() ?><input type="hidden" name="id" value="<?= $kid ?>"><input type="hidden" name="aktion" value="rolle">
                         <label for="rolle-<?= $kid ?>">Neue Rolle</label>
@@ -182,7 +182,7 @@ if (is_array($link)): ?>
                         <?= knopf('Rolle ändern') ?>
                     </form>
                 </details>
-                <details class="bestaetigen" data-art="lila" data-ausloeser="m-adresse-<?= $kid ?>" data-titel="<?= e($k['name']) ?> · Adresse ändern"><summary class="klein-link">Adresse ändern</summary>
+                <details class="bestaetigen" data-art="info" data-ausloeser="m-adresse-<?= $kid ?>" data-titel="<?= e($k['name']) ?> · Adresse ändern"><summary class="klein-link">Adresse ändern</summary>
                     <form method="post" action="/team/konten" class="formular">
                         <?= csrf_feld() ?><input type="hidden" name="id" value="<?= $kid ?>"><input type="hidden" name="aktion" value="adresse">
                         <?= feld('email', 'Neue E-Mail-Adresse', ['typ' => 'email', 'id' => 'adresse-' . $kid, 'pflicht' => true, 'attr' => ['maxlength' => 254, 'autocomplete' => 'off'], 'ohne_rahmen' => true,
@@ -197,7 +197,7 @@ if (is_array($link)): ?>
                 <?php endif; ?>
                 <?php $aktiv = (int)$k['aktiv'] === 1; ?>
                 <?= bestaetigung_html($aktiv ? 'Sperren' : 'Entsperren', $aktiv ? $k['name'] . ' kann sich danach nicht mehr einloggen; eine laufende Sitzung endet.' : $k['name'] . ' kann sich wieder einloggen.', $aktiv ? 'Ja, sperren' : 'Ja, entsperren', ['id' => $kid, 'aktion' => 'sperren'],
-                    ['ziel' => '/team/konten', 'art' => $aktiv ? 'rot' : 'gruen', 'ausloeser' => 'm-sperren-' . $kid, 'titel' => $aktiv ? 'Konto sperren?' : 'Konto entsperren?', 'knopfklasse' => 'klein-link', 'inhalt_html' => zweitfaktor_feld_html($konto, 'totp-sp-' . $kid)]) ?>
+                    ['ziel' => '/team/konten', 'art' => $aktiv ? 'gefahr' : 'bestaetigen', 'ausloeser' => 'm-sperren-' . $kid, 'titel' => $aktiv ? 'Konto sperren?' : 'Konto entsperren?', 'knopfklasse' => 'klein-link', 'inhalt_html' => zweitfaktor_feld_html($konto, 'totp-sp-' . $kid)]) ?>
                 <?php // Löschen (E-82): Wahl nur mit Anmeldung zur aktuellen Veranstaltung; Auswahl von Hand wie unter Personen
                 $mitAnm = tk_anmeldung($kid) !== null;
                 $wahl = $mitAnm ? '<fieldset class="feld"><legend>Und die Anmeldung zur aktuellen Veranstaltung?</legend><div class="wahl">'

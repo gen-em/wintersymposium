@@ -203,7 +203,7 @@
     form.addEventListener("input", spaeter);
     form.addEventListener("change", spaeter);
     form.addEventListener("click", function (ev) {
-        // Knöpfe der Werkzeugleiste (Lila, Trennstelle) ändern den Titel ohne input-Ereignis am Formular
+        // Knöpfe der Werkzeugleiste (Betonen, Trennstelle) ändern den Titel ohne input-Ereignis am Formular
         if (ev.target.closest && ev.target.closest(".werkzeug button")) { spaeter(); }
     });
     box.addEventListener("toggle", skalieren);

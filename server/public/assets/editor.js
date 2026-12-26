@@ -9,11 +9,11 @@
  *   data-editor="block"   Absätze, Überschrift, Listen, Links (Standard)
  *   data-editor="inline"  eine Zeile: fett, kursiv, Link (Untertitel, Überschriften …)
  *   data-editor="titel"   Titel der Startseite (AP-18, E-70 (3), (4)): eine Zeile, nur
- *                         „Lila“ (markiertes Wort, gespeichert als em) und „Trennstelle“
+ *                         „Betonen“ (markiertes Wort, gespeichert als em) und „Trennstelle“
  *                         (weiches Trennzeichen; im Feld ein grüner Strich, im Textfeld
  *                         als <span class="trennstelle">, der Server macht daraus &shy;)
  *   data-werkzeug="…"     Knöpfe, durch Leerzeichen getrennt, aus:
- *                         fett kursiv titel liste nliste link bild knopf html lila trennstelle
+ *                         fett kursiv titel liste nliste link bild knopf html betonen trennstelle
  *   data-bild-url="…"     Hochladen für „Bild“ (Antwort JSON {url, breite, hoehe})
  *   data-platzhalter='{"{vorname}": "Vorname", …}'  Knöpfe für Platzhalter
  *   data-knopf-ziel="{link}"  Vorgabe-Ziel für „Knopf“
@@ -32,10 +32,10 @@
         bild: ["Bild", "Bild hochladen und einfügen"],
         knopf: ["Knopf", "Knopf (Link als Schaltfläche) einfügen"],
         html: ["&lt;/&gt; HTML", "HTML-Quelltext bearbeiten"],
-        lila: ["Lila", "Markiertes Wort lila färben (Strg+I)"],
+        betonen: ["Betonen", "Markiertes Wort in der Akzentfarbe (Strg+I)"],
         trennstelle: ["Trennstelle", "Trennstelle an der Schreibmarke setzen oder entfernen"]
     };
-    var STANDARD = { block: "fett kursiv titel liste nliste link", inline: "fett kursiv link", titel: "lila trennstelle" };
+    var STANDARD = { block: "fett kursiv titel liste nliste link", inline: "fett kursiv link", titel: "betonen trennstelle" };
     var TRENN = "<span class=\"trennstelle\" contenteditable=\"false\" title=\"Trennstelle\"></span>"; // beim Laden
     var nr = 0;
 
@@ -66,7 +66,7 @@
         werkzeug.forEach(function (w) {
             if (w === "|") { html += '<span class="trenn"></span>'; return; }
             if (!KNOPF[w] || (w === "bild" && !bildUrl)) { return; }
-            var toggle = ["fett", "kursiv", "titel", "liste", "nliste", "html", "lila", "trennstelle"].indexOf(w) !== -1;
+            var toggle = ["fett", "kursiv", "titel", "liste", "nliste", "html", "betonen", "trennstelle"].indexOf(w) !== -1;
             html += '<button type="button" data-befehl="' + w + '" title="' + KNOPF[w][1] + '"' + (toggle ? ' aria-pressed="false"' : "") + ">" + KNOPF[w][0] + "</button>";
         });
         var phs = Object.keys(platzhalter);
@@ -174,12 +174,12 @@
             setz("liste", document.queryCommandState("insertUnorderedList"));
             setz("nliste", document.queryCommandState("insertOrderedList"));
             setz("titel", String(document.queryCommandValue("formatBlock")).toLowerCase().replace(/[<>]/g, "") === "h2");
-            setz("lila", lilaBeiMarke().length > 0);
+            setz("betonen", betontBeiMarke().length > 0);
             setz("trennstelle", trennstelleBeiMarke() !== null);
         }
-        // Lila-Markierungen (em/i), die die Auswahl berühren. Lila ist im Editor nicht kursiv,
+        // Betontes (em/i), das die Auswahl berührt. Es ist im Editor nicht kursiv,
         // deshalb hilft queryCommandState("italic") hier nicht.
-        function lilaBeiMarke() {
+        function betontBeiMarke() {
             var s = window.getSelection();
             if (!s || s.rangeCount === 0 || !ed.contains(s.anchorNode)) { return []; }
             var r = s.getRangeAt(0);
@@ -207,8 +207,8 @@
             s.addRange(r);
             gemerkt = r.cloneRange();
         }
-        function lilaUmschalten() {
-            var weg = lilaBeiMarke();
+        function betonenUmschalten() {
+            var weg = betontBeiMarke();
             if (weg.length === 0) {
                 document.execCommand("italic", false, null);
                 return;
@@ -250,7 +250,7 @@
                 if (ev.key === "Enter" || (art === "titel" && (ev.ctrlKey || ev.metaKey) && (taste === "b" || taste === "u"))) { ev.preventDefault(); }
                 if (art === "titel" && (ev.ctrlKey || ev.metaKey) && taste === "i") {
                     ev.preventDefault();
-                    lilaUmschalten();
+                    betonenUmschalten();
                     sync();
                     zustand();
                 }
@@ -350,8 +350,8 @@
                 document.execCommand("bold", false, null);
             } else if (befehl === "kursiv") {
                 document.execCommand("italic", false, null);
-            } else if (befehl === "lila") {
-                lilaUmschalten();
+            } else if (befehl === "betonen") {
+                betonenUmschalten();
             } else if (befehl === "trennstelle") {
                 var t = trennstelleBeiMarke();
                 if (t) {

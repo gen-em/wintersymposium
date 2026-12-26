@@ -106,7 +106,7 @@ team_seite_kopf($konto, 'Veranstaltungen', '/team/veranstaltungen');
 <?= tabelle_zu() ?>
 
 <?= kasten_auf('', ['klasse' => 'abstand-oben', 'attr' => ['id' => 'neu']]) ?>
-    <h2 class="zwischen klein-zwischen">Neue Veranstaltung</h2>
+    <?= kasten_titel('Neue Veranstaltung') ?>
     <form class="formular" method="post" action="/team/veranstaltungen"><?= csrf_feld() ?><input type="hidden" name="aktion" value="anlegen">
         <?php /* Fehlertexte stehen oben in der Liste; die Felder sind nur markiert */ ?>
         <?= feld('name', 'Name', ['id' => 'va-name', 'wert' => wert($eingabe, [], 'name'), 'pflicht' => true,
@@ -135,7 +135,7 @@ team_seite_kopf($konto, 'Veranstaltungen', '/team/veranstaltungen');
             <td data-label="Veranstaltungen" class="mono"><?= $r['veranstaltungen'] ?></td>
             <td data-label="Newsletter"><span class="mono"><?= $r['abonnierende'] ?></span> <span class="meta klein">bestätigt</span></td>
             <td data-label="Aktionen"><span class="zellen-aktionen">
-                <details class="bestaetigen" data-art="lila" data-titel="Reihe bearbeiten"<?= $reiheEingabe !== null && (int)($reiheEingabe['reihe_id'] ?? 0) === $r['id'] ? ' open' : '' ?>><?= knopf('Bearbeiten', 'zweit klein', ['tag' => 'summary']) ?>
+                <details class="bestaetigen" data-art="info" data-titel="Reihe bearbeiten"<?= $reiheEingabe !== null && (int)($reiheEingabe['reihe_id'] ?? 0) === $r['id'] ? ' open' : '' ?>><?= knopf('Bearbeiten', 'zweit klein', ['tag' => 'summary']) ?>
                     <form class="formular" method="post" action="/team/veranstaltungen#reihen"><?= csrf_feld() ?><?= versteckt_html(['aktion' => 'reihe', 'reihe_id' => $r['id']]) ?>
                         <?= feld('name', 'Name', ['id' => 'rn-' . $r['id'], 'wert' => (string)$rw['name'], 'pflicht' => true, 'attr' => ['maxlength' => 80]]) ?>
                         <?= feld('kurz', 'Kurzname', ['id' => 'rk-' . $r['id'], 'wert' => (string)$rw['kurz'], 'pflicht' => true, 'attr' => ['maxlength' => 40], 'hilfe' => 'Vorbelegung für neue Veranstaltungen der Reihe; in der Anmeldung „Infos zum nächsten …“.']) ?>
@@ -153,7 +153,7 @@ team_seite_kopf($konto, 'Veranstaltungen', '/team/veranstaltungen');
 <?= tabelle_zu() ?>
 <?php endif; ?>
 <?= kasten_auf('', ['klasse' => 'abstand-oben', 'attr' => ['id' => 'neue-reihe']]) ?>
-    <h3 class="zwischen klein-zwischen">Neue Reihe</h3>
+    <?= kasten_titel('Neue Reihe', ['stufe' => 3]) ?>
     <form class="formular" method="post" action="/team/veranstaltungen#reihen"><?= csrf_feld() ?><input type="hidden" name="aktion" value="reihe">
         <?php $rn = $reiheEingabe !== null && empty($reiheEingabe['reihe_id']) ? $reiheEingabe : []; ?>
         <?= feld('name', 'Name', ['id' => 'reihe-name', 'wert' => wert($rn, [], 'name'), 'pflicht' => true, 'attr' => ['maxlength' => 80, 'placeholder' => 'z. B. Fortbildungsabend']]) ?>

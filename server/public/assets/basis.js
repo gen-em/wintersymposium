@@ -6,7 +6,7 @@
  *     ws.post(url, felder)      POST (Objekt oder FormData) mit CSRF, Antwort als Objekt {ok, fehler, …}
  *     ws.get(url)               GET, Antwort als Objekt {ok, fehler, …}
  *     ws.melden(el, text)       Meldung in ein Element schreiben (leer = verbergen)
- *     ws.dialog({titel, inhalt, art, knoepfe})  einheitlicher Dialog (rot, gruen, lila)
+ *     ws.dialog({titel, inhalt, art, knoepfe})  einheitlicher Dialog (gefahr, bestaetigen, info)
  *     ws.oeffnen(dialogEl)      ein <dialog> modal öffnen; Klick daneben schließt
  *     ws.minuten("19:30"), ws.hm(1170)          Uhrzeiten (mit führender Null)
  *     ws.b64u(buffer), ws.bytes(text)           Base64url für WebAuthn
@@ -106,14 +106,14 @@
      * Einheitlicher Dialog (Rückmeldung 2026-10-30, Entwurf C). Liefert das <dialog>.
      *   titel    Überschrift
      *   inhalt   Element(e) oder Text für den Inhalt
-     *   art      "rot" (Standard), "gruen" oder "lila"
+     *   art      "gefahr" (Standard), "bestaetigen" oder "info"
      *   knoepfe  Liste von Elementen (z. B. Absende-Knöpfe) für die Knopfzeile; „Abbrechen“
-     *            (lila: „Schließen“, ohne weitere Knöpfe „Verstanden“) kommt selbst dazu
+     *            (info: „Schließen“, ohne weitere Knöpfe „Verstanden“) kommt selbst dazu
      *   nach     Element, hinter dem der Dialog im Dokument steht (Standard: Ende von body)
      */
     ws.dialog = function (opt) {
         nr += 1;
-        var art = opt.art || "rot";
+        var art = opt.art || "gefahr";
         var dlg = document.createElement("dialog");
         dlg.className = "dlg dlg-" + art;
         dlg.setAttribute("aria-labelledby", "dlg-t-" + nr);
@@ -134,15 +134,15 @@
         var nein = document.createElement("button");
         nein.type = "button";
         nein.className = "knopf zweit dlg-nein";
-        nein.textContent = art === "lila" ? "Schließen" : "Abbrechen";
+        nein.textContent = art === "info" ? "Schließen" : "Abbrechen";
         nein.addEventListener("click", function () { dlg.close(); });
         knoepfe.insertBefore(nein, knoepfe.firstChild);
-        if (knoepfe.querySelectorAll(".dlg-ja").length === 0 && art === "lila") {
+        if (knoepfe.querySelectorAll(".dlg-ja").length === 0 && art === "info") {
             nein.textContent = "Verstanden";
             nein.className = "knopf dlg-ja";
         }
         // Bei Löschen ist „Abbrechen“ vorausgewählt
-        if (art === "rot") { nein.setAttribute("autofocus", ""); }
+        if (art === "gefahr") { nein.setAttribute("autofocus", ""); }
         dlg.appendChild(karte);
         if (opt.nach && opt.nach.parentNode) {
             opt.nach.parentNode.insertBefore(dlg, opt.nach.nextSibling);
@@ -158,13 +158,13 @@
     /* ---- Bestätigungen (bisher dialog.js) --------------------------------------
      * Ohne JavaScript bleibt jede Nachfrage ein aufklappbares <details class="bestaetigen">
      * mit Formular darin (bestaetigung_html). Mit JavaScript wird daraus ws.dialog:
-     *   data-art="gruen|rot|lila", data-titel="…", data-ausloeser="id" (anderer Knopf öffnet).
+     *   data-art="bestaetigen|gefahr|info", data-titel="…", data-ausloeser="id" (anderer Knopf öffnet).
      * Die Knöpfe bleiben in ihrem Formular (Attribut form), Absenden funktioniert wie vorher.
      * Steht details schon offen (z. B. nach einem Fehler), öffnet sich der Dialog sofort. */
     function umbauen(det) {
         var summary = det.querySelector(":scope > summary");
         if (!summary) { return; }
-        var art = det.getAttribute("data-art") || "rot";
+        var art = det.getAttribute("data-art") || "gefahr";
         var titel = det.getAttribute("data-titel") || summary.textContent.trim().replace(/\s*…$/, "") + "?";
         var teile = [];
         det.childNodes.forEach(function (n) { if (n !== summary) { teile.push(n); } });

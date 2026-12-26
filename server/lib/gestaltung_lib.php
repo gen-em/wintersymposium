@@ -60,10 +60,36 @@ const FARBEN_PAPIER = [
     'mail-fuss' => '#B9C6D3',       // Text im dunklen Fuß
 ];
 
+/**
+ * Farben der Mails nach Aufgabe (E-97, D-6): Mail-Code nennt nur diese Namen,
+ * über farbe_mail(). Ein neues Design ändert die Zuordnung hier, nicht die
+ * Vorlagen. „auf-…“ ist die Schrift auf der Fläche davor.
+ */
+const MAIL_FARBEN = [
+    'grund' => 'mail-grund', 'flaeche' => 'weiss', 'text' => 'nachtblau', 'text-ruhig' => 'mail-text', 'meta' => 'mail-meta',
+    'link' => 'mail-lila', 'knopf' => 'lila', 'auf-knopf' => 'nachtblau',
+    'kopf' => 'nachtblau', 'auf-kopf' => 'weiss', 'kicker' => 'lila', 'kopf-streifen' => 'gruen',
+    'fuss' => 'nachtblau', 'auf-fuss' => 'mail-fuss', 'fuss-marke' => 'lila',
+    'rahmen' => 'mail-rahmen', 'linie' => 'mail-linie',
+    'abend' => 'mail-lila', 'abend-streifen' => 'lila', 'workshop' => 'mail-rot', 'workshop-streifen' => 'rot',
+    'ok' => 'gruen', 'auf-ok' => 'nachtblau', 'angebot' => 'lila', 'auf-angebot' => 'nachtblau', 'warteliste' => 'mail-lila',
+    'vorschau-text' => 'blau-500',
+];
+/** Schrift und Rundungen der Mails; Mailprogramme laden keine eigenen Schriften. */
+const MAIL_SCHRIFT = 'Arial,Helvetica,sans-serif';
+const MAIL_SCHRIFT_CODE = "'Courier New',monospace";
+const MAIL_RADIUS = ['knopf' => '999px', 'rahmen' => '8px', 'kasten' => '6px', 'schild' => '3px'];
+
 /** Farbe als „#RRGGBB“. Unbekannter Name: Fehler, damit ein Tippfehler auffällt. */
 function farbe(string $name): string
 {
     return FARBEN[$name] ?? FARBEN_PAPIER[$name] ?? throw new InvalidArgumentException('Farbe unbekannt: ' . $name);
+}
+
+/** Farbe einer Mail nach Aufgabe (MAIL_FARBEN) als „#RRGGBB“. */
+function farbe_mail(string $aufgabe): string
+{
+    return farbe(MAIL_FARBEN[$aufgabe] ?? throw new InvalidArgumentException('Mail-Farbe unbekannt: ' . $aufgabe));
 }
 
 /** Farbe als [rot, grün, blau] für PDF. */

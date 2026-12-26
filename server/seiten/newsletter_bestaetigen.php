@@ -30,6 +30,6 @@ $offen = array_keys(array_filter(nl_abos((int)$f['person']['id']), fn($s) => $s 
 $namen = array_column(array_filter(nl_listen(), fn($l) => in_array((int)$l['id'], $offen, true)), 'name');
 echo seiten_kopfzeile('Newsletter bestätigen', 'Newsletter', 'Für ' . $f['person']['email'] . ': ' . ($namen !== [] ? implode(', ', $namen) : 'die gewählten Newsletter') . '.', true)
     . '<p class="meta">' . e(NL_EINWILLIGUNG) . '</p>'
-    . aktion_knopf('/newsletter/bestaetigen', 'bestaetigen', ['t' => $token], 'Bestätigen', 'gruen')
+    . aktion_knopf('/newsletter/bestaetigen', 'bestaetigen', ['t' => $token], 'Bestätigen', 'haupt')
     . '</div>';
 seite_fuss();

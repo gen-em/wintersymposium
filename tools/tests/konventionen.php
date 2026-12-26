@@ -126,8 +126,9 @@ const KONV_WORT_AUSNAHMEN = [
 /** Klassen, die nur dynamisch entstehen oder JS/Tests als Haken dienen (V-29); je mit Grund. */
 const KONV_CSS_OHNE_VORKOMMEN = [
     'akzent-rot' => 'seite_kopf setzt akzent-<farbe>',
-    'dlg-gruen' => 'basis.js setzt dlg-<art>',
-    'dlg-lila' => 'basis.js setzt dlg-<art>',
+    'dlg-bestaetigen' => 'basis.js setzt dlg-<art>',
+    'dlg-gefahr' => 'basis.js setzt dlg-<art>',
+    'dlg-info' => 'basis.js setzt dlg-<art>',
 ];
 const KONV_KLASSE_OHNE_CSS = [
     'dlg-nein' => 'Haken in basis.js',
@@ -190,6 +191,9 @@ function konv_klassen_im_code(string $wurzel): array
     $dateien = array_merge(glob("$wurzel/server/seiten/*.php") ?: [], glob("$wurzel/server/lib/*.php") ?: [], glob("$wurzel/server/public/assets/*.js") ?: []);
     $k = [];
     foreach ($dateien as $p) {
+        if (basename($p) === 'gestaltung_lib.php') {
+            continue; // Farbnamen, keine Klassen
+        }
         $q = (string)file_get_contents($p);
         preg_match_all('/class(?:Name)?\s*=\s*\\\\?"([^"]*)\\\\?"|class=\'([^\']*)\'|classList\.(?:add|remove|toggle)\(([^)]*)\)|\'(?:knopf|klasse|knopfklasse|form_klasse|ja_klasse)\'\s*=>\s*\'([^\']*)\'/', $q, $m, PREG_SET_ORDER);
         foreach ($m as $x) {
@@ -226,7 +230,7 @@ const KONV_PRAEFIXE = [
     'db_lib' => ['db', 'einstellung'],
     'export_lib' => ['csv', 'export', 'xlsx'],
     'format_lib' => ['bytes', 'datum', 'dauer', 'efn', 'hm', 'iso', 'jetzt', 'lokal', 'minuten', 'name', 'person', 'tag', 'zahl', 'zeit'],
-    'formular_lib' => ['aktion', 'attr', 'bestaetigung', 'chip', 'feld', 'fertig', 'filter', 'ist', 'kachel', 'kasten', 'knopf', 'leer', 'post', 'profil', 'seiten', 'tabelle', 'versteckt', 'wert'],
+    'formular_lib' => ['aktion', 'attr', 'balken', 'bestaetigung', 'chip', 'feld', 'fertig', 'filter', 'ist', 'kachel', 'kasten', 'knopf', 'leer', 'post', 'profil', 'seiten', 'tabelle', 'versteckt', 'wert'],
     'host_lib' => ['basis', 'host', 'url'],
     'html_lib' => ['e', 'fehler', 'icon', 'json', 'meldung', 'nicht', 'seite', 'seiten', 'team', 'umleiten'],
     'inhalt_lib' => ['editor', 'html', 'inhalt', 'start'],
@@ -347,6 +351,142 @@ function konv_gestaltung(string $wurzel, string $css): void
     konv_melden($fest, 'AP-27: Farben und Marke nur in gestaltung_lib (' . count(KONV_GESTALTUNG_ERLAUBT) . ' Ausnahmen)');
 }
 
+/* ---- site.css: Werte nur über Tokens (E-97, D-10) ------------------------ */
+
+/** Höchstzahlen für das, was noch umzustellen ist: nur senken, nie erhöhen (Rest: AP-29). */
+const KONV_HOECHSTENS = [
+    'feste Schriftgrößen in site.css statt Token' => 137,
+    'Klassen aus site.css ohne Eintrag im Komponentenblatt' => 206,
+    '<button> und <select> in Seiten von Hand statt knopf() und feld()' => 27,
+];
+
+/** Zählt, was KONV_HOECHSTENS begrenzt, in derselben Reihenfolge: [Name => Anzahl]. */
+function konv_zaehlen(string $wurzel, string $css, array $cssKlassen): array
+{
+    $blatt = (string)file_get_contents("$wurzel/server/seiten/team_komponenten.php");
+    // Klassen, die Helfer ausgeben (formular_lib), zeigt das Blatt über den Aufruf
+    $helfer = (string)file_get_contents("$wurzel/server/lib/formular_lib.php");
+    $vonHand = 0;
+    foreach (glob("$wurzel/server/seiten/*.php") ?: [] as $p) {
+        if (!in_array(basename($p), ['team_komponenten.php', 'install.php'], true)) {
+            $vonHand += preg_match_all('/<(?:button|select)\b/', (string)file_get_contents($p));
+        }
+    }
+    $wort = fn(string $k, string $text) => preg_match('/(?<![\w-])' . preg_quote($k, '/') . '(?![\w-])/', $text) === 1;
+    return array_combine(array_keys(KONV_HOECHSTENS), [
+        preg_match_all('/font(?:-size)?:[^;}]*?(?<![\w-])[\d.]+(?:rem|px|em)\b/', $css),
+        count(array_filter($cssKlassen, fn($k) => !$wort($k, $blatt) && !$wort($k, $helfer))),
+        $vonHand,
+    ]);
+}
+
+/** Farben von :root als [Token => [r, g, b, a]] (0–255, a 0–1); var(), color-mix(in srgb) und rgba() aufgelöst. */
+function konv_css_farben(array $tokens): array
+{
+    $loese = function (string $w) use (&$loese, $tokens): ?array {
+        $w = trim($w);
+        if (preg_match('/^#([0-9a-f]{6})$/i', $w, $m) === 1) {
+            return [...array_map(hexdec(...), str_split($m[1], 2)), 1.0];
+        }
+        if ($w === 'transparent') {
+            return [0, 0, 0, 0.0];
+        }
+        if (preg_match('/^var\(--([a-z0-9-]+)\)$/', $w, $m) === 1) {
+            return isset($tokens[$m[1]]) ? $loese($tokens[$m[1]]) : null;
+        }
+        if (preg_match('/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/', $w, $m) === 1) {
+            return [(float)$m[1], (float)$m[2], (float)$m[3], (float)($m[4] ?? 1)];
+        }
+        if (preg_match('/^color-mix\(in srgb, (.+?) (\d+)%, (.+)\)$/', $w, $m) === 1 && ($a = $loese($m[1])) !== null && ($b = $loese($m[3])) !== null) {
+            $p = (int)$m[2] / 100;
+            $deckung = $a[3] * $p + $b[3] * (1 - $p);
+            $mische = fn(int $i) => $deckung > 0 ? ($a[$i] * $a[3] * $p + $b[$i] * $b[3] * (1 - $p)) / $deckung : 0;
+            return [$mische(0), $mische(1), $mische(2), $deckung];
+        }
+        return null;
+    };
+    return array_filter(array_map($loese, $tokens));
+}
+
+/** Kontrast nach WCAG; eine durchscheinende Fläche wird auf den Grund gerechnet. */
+function konv_kontrast(array $schrift, array $flaeche, array $grund): float
+{
+    $auf = fn(array $o, array $u) => array_map(fn(int $i) => $o[$i] * $o[3] + $u[$i] * (1 - $o[3]), [0, 1, 2]);
+    $hell = function (array $f): float {
+        $l = array_map(fn($x) => ($x /= 255) <= 0.04045 ? $x / 12.92 : (($x + 0.055) / 1.055) ** 2.4, $f);
+        return 0.2126 * $l[0] + 0.7152 * $l[1] + 0.0722 * $l[2];
+    };
+    $f = $auf($flaeche, $grund);
+    [$a, $b] = [$hell($auf($schrift, [...$f, 1.0])), $hell($f)];
+    return (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
+}
+
+/** Schrift auf Fläche, wo der Name „auf-…“ die Fläche nicht schon nennt: [Schrift, Fläche]. */
+const KONV_KONTRAST_PAARE = [
+    ['fg', 'bg'], ['fg', 'flaeche'], ['fg', 'flaeche2'], ['text', 'bg'], ['text', 'flaeche'], ['meta', 'bg'], ['meta', 'flaeche'],
+    ['akz', 'bg'], ['akz', 'flaeche'], ['fehler-text', 'bg'], ['fehler-text', 'flaeche'], ['fehler-text-hell', 'flaeche'], ['eigen-text', 'bg'],
+    ['fg', 'ok-schein'], ['fg', 'fehler-schein'], ['fg', 'hinweis-schein'],
+    ['neu-text', 'neu'], ['zettel-kopf', 'zettel'], ['nav-text', 'flaeche2'], ['nav-team', 'flaeche2'], ['nav-text-unter', 'nav-unter'], ['blatt-link', 'blatt'],
+];
+
+/**
+ * Prüft site.css ($css ohne Kommentare): Palette, Farben, Radien, Schatten,
+ * Ebenen, Strichstärken und Dauern nur über Tokens, Umbruchpunkte nur 760 und
+ * 1000, keine ungenutzten Tokens, Kontraste. Gibt [Regel => Funde] zurück.
+ */
+function konv_css(string $css, string $js = '', string $php = ''): array
+{
+    if (preg_match('/:root\s*\{(.*?)\n\}/s', $css, $m, PREG_OFFSET_CAPTURE) !== 1) {
+        return [':root in site.css' => ['fehlt']];
+    }
+    $wurzel = $m[1][0];
+    $rest = substr($css, 0, (int)$m[0][1]) . str_repeat("\n", substr_count($m[0][0], "\n")) . substr($css, (int)$m[0][1] + strlen($m[0][0]));
+    preg_match_all('/--([a-z0-9-]+):\s*([^;]+);/', $wurzel, $t);
+    $tokens = array_combine($t[1], array_map(trim(...), $t[2]));
+    // Palette: Tokens mit festem Farbwert (außer der halbdurchsichtigen Abdeckung), dazu ihre Namen in den Regeln
+    $palette = array_keys(array_filter($tokens, fn($w) => preg_match('/^#[0-9a-f]{6}$/i', $w) === 1));
+    $suche = function (string $muster) use ($rest): array {
+        preg_match_all($muster, $rest, $m, PREG_OFFSET_CAPTURE);
+        return array_map(fn($x) => (substr_count($rest, "\n", 0, $x[1]) + 1) . ': ' . trim(preg_replace('/\s+/', ' ', $x[0]) ?? ''), $m[0]);
+    };
+    $farbwort = 'white|black|red|green|blue|yellow|orange|purple|gray|grey|silver|gold';
+    $funde = [
+        'Farben der Palette nur in :root, Regeln nennen Aufgaben' => $suche('/var\(--(?:' . implode('|', array_map(preg_quote(...), $palette)) . ')\)/'),
+        'keine festen Farben in Regeln' => $suche('/#[0-9a-f]{3,8}\b(?=[^{}]*[;}])|\b(?:rgba?|hsla?|oklch|lab)\([^)]*\)|(?<=[:\s,(])(?:' . $farbwort . ')(?=[\s;,)])(?=[^{}]*[;}])/i'),
+        'Rundungen über --radius-…' => $suche('/border(?:-[a-z]+)*-radius:(?![^;}]*%)[^;}]*(?<![\w-])[1-9][\d.]*(?:px|rem|em)[^;}]*/'),
+        'Schatten mit Unschärfe über --schatten-…' => $suche('/(?:box-shadow:|drop-shadow\()(?:[^;}]*,)?\s*(?:inset\s+)?-?\d+(?:px)?\s+-?\d+(?:px)?\s+[1-9]\d*px[^;}]*/'),
+        'Ebenen über --ebene-…' => $suche('/z-index:\s*-?\d+/'),
+        'Strichstärken über --rand…' => $suche('/(?:border|outline)[a-z-]*:\s*\d+px\s+(?:solid|dashed|dotted)/'),
+        'Dauern über --dauer…' => $suche('/(?:transition|animation)[a-z-]*:[^;}]*(?<![\w-])[\d.]+m?s\b[^;}]*/'),
+        'Umbruchpunkte nur 760 und 1000 px' => array_values(array_filter($suche('/\((?:min|max)-width:\s*[^)]*\)/'), fn($f) => preg_match('/min-width:\s*(?:760|1000)px|max-width:\s*(?:759|999)px/', $f) !== 1)),
+        'keine ungenutzten Tokens' => array_values(array_filter(array_keys($tokens), fn($n) => !str_contains($css, "var(--$n)") && !str_contains($css, "var(--$n,"))),
+        'nur vorhandene Tokens' => [],
+        'keine festen Farben in JavaScript' => [],
+        'Kontrast Schrift auf Fläche mindestens 4,5' => [],
+    ];
+    preg_match_all('/--([a-z0-9-]+):/', $rest, $lokal);
+    preg_match_all('/var\(--([a-z0-9-]+)/', $css, $genutzt);
+    $funde['nur vorhandene Tokens'] = array_values(array_diff(array_unique($genutzt[1]), array_keys($tokens), $lokal[1]));
+    preg_match_all('/["\']#[0-9a-f]{3,8}["\']|\brgba?\(\s*\d/i', $js, $m);
+    $funde['keine festen Farben in JavaScript'] = $m[0];
+
+    $farben = konv_css_farben($tokens);
+    $paare = KONV_KONTRAST_PAARE;
+    foreach (array_keys($tokens) as $n) {
+        if (str_starts_with($n, 'auf-')) {
+            $paare[] = [$n, substr($n, 4)];
+        }
+    }
+    foreach ($paare as [$schrift, $flaeche]) {
+        if (!isset($farben[$schrift], $farben[$flaeche])) {
+            $funde['Kontrast Schrift auf Fläche mindestens 4,5'][] = "--$schrift auf --$flaeche: Token fehlt";
+        } elseif (($k = konv_kontrast($farben[$schrift], $farben[$flaeche], $farben['bg'])) < 4.5) {
+            $funde['Kontrast Schrift auf Fläche mindestens 4,5'][] = "--$schrift auf --$flaeche: " . number_format($k, 2, ',', '');
+        }
+    }
+    return $funde;
+}
+
 function konventionen_pruefen(string $wurzel): void
 {
     $alle = konv_alle_texte($wurzel);
@@ -415,6 +555,17 @@ function konventionen_pruefen(string $wurzel): void
     // Unterpunkt 5 (V-29): jede Klasse in site.css kommt in PHP/JS vor und umgekehrt
     $css = (string)preg_replace('~/\*.*?\*/~s', '', (string)file_get_contents("$wurzel/server/public/assets/site.css"));
     konv_gestaltung($wurzel, $css);
+    $js = '';
+    foreach (glob("$wurzel/server/public/assets/*.js") ?: [] as $p) {
+        $js .= (string)file_get_contents($p) . "\n";
+    }
+    foreach (konv_css($css, $js) as $regel => $f) {
+        konv_melden($f, "D-10: site.css – $regel");
+    }
+    // Jede Regel erkennt einen Verstoß (sonst wäre sie immer grün)
+    $wurzelBlock = ":root {\n    --bg: #001E3A;\n    --x: #002040;\n    --auf-x: #001E3A;\n    --frei: 3px;\n}\n";
+    $verstoss = konv_css($wurzelBlock . 'a { color: var(--x); background: #fff; border-radius: 4px; box-shadow: 0 2px 8px var(--auf-x); z-index: 3; border: 1px solid var(--weg); transition: color .3s; } @media (min-width: 800px) { a { color: red; } }', 'x = "#fff";');
+    pruefe(array_filter($verstoss, fn($f) => $f === []) === [], 'D-10: jede Regel für site.css erkennt einen Verstoß');
     konv_melden(konv_bausteine($alle), 'AP-27: Knopf, Kasten, Tabelle, Chip, Kachel nur über formular_lib (' . array_sum(array_map('count', KONV_BAUSTEINE_ERLAUBT)) . ' Ausnahmen)');
     $veraltet = [];
     foreach (KONV_BAUSTEINE_ERLAUBT as $datei => $stellen) {
@@ -439,6 +590,10 @@ function konventionen_pruefen(string $wurzel): void
     }
     $ohne = array_values(array_filter($cssKlassen, fn($k) => !isset(KONV_CSS_OHNE_VORKOMMEN[$k]) && preg_match('/(?<![\w-])' . preg_quote($k, '/') . '(?![\w-])/', $code) !== 1));
     konv_melden($ohne, 'V-29: jede Klasse in site.css wird in PHP/JS verwendet (' . count($cssKlassen) . ' Klassen)');
+    foreach (konv_zaehlen($wurzel, $css, $cssKlassen) as $was => $anzahl) {
+        $grenze = KONV_HOECHSTENS[$was];
+        pruefe($anzahl <= $grenze, "D-10: höchstens $grenze $was ($anzahl" . ($anzahl < $grenze ? ', Höchstzahl senken' : '') . ')');
+    }
     $fehlt = array_values(array_filter(konv_klassen_im_code($wurzel), fn($k) => !in_array($k, $cssKlassen, true) && !isset(KONV_KLASSE_OHNE_CSS[$k])));
     konv_melden($fehlt, 'V-29: jede Klasse im Markup hat eine Regel in site.css');
     // Ausnahmelisten ohne veraltete Einträge

@@ -171,7 +171,7 @@ team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.j
     <?php foreach ($kacheln as $f => $meta): if ($zahlen[$f] === 0) continue; ?>
     <?= kachel(TEAM_FILTER[$f], $zahlen[$f], $meta, $filter === $f ? [$listeUrl(['f' => null]), 'Alle zeigen'] : [$listeUrl(['f' => $f]), 'Zeigen'],
         $f === 'unbestaetigt' && $unbestaetigtAnm > 0 ? bestaetigung_html('Erinnerung senden …', ($unbestaetigtAnm === 1 ? 'Eine Person mit unbestätigter Anmeldung bekommt' : $unbestaetigtAnm . ' Personen mit unbestätigter Anmeldung bekommen') . ' die Bestätigungs-Mail noch einmal, mit neuem Link. Die Frist zum Bestätigen (' . va_zahl('anmeldung_bestaetigung_h') . ' Stunden) läuft ab jetzt neu; der bisherige Link gilt nicht mehr.',
-            'Ja, senden', ['aktion' => 'erinnern'], ['ziel' => $listeUrl(), 'art' => 'gruen', 'titel' => 'Erinnerung senden?', 'knopfklasse' => 'zweit klein']) : '') ?>
+            'Ja, senden', ['aktion' => 'erinnern'], ['ziel' => $listeUrl(), 'art' => 'bestaetigen', 'titel' => 'Erinnerung senden?', 'knopfklasse' => 'zweit klein']) : '') ?>
     <?php endforeach; ?>
 </div>
 <?php endif; ?>
@@ -179,7 +179,7 @@ team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.j
     'felder' => feld('q', 'Suchen', ['typ' => 'search', 'id' => 'suche', 'sr' => true, 'ohne_rahmen' => true, 'wert' => $q, 'attr' => ['placeholder' => 'Name, Adresse, Institution']])
         . feld('g', 'Gruppieren nach', ['typ' => 'auswahl', 'id' => 'gruppe', 'sr' => true, 'ohne_rahmen' => true, 'optionen' => array_map(fn($t) => 'Gruppieren: ' . $t, TEAM_GRUPPIEREN), 'wert' => $gruppe, 'attr' => ['data-auto-senden' => '1']]),
     'nach_html' => knopf_link('/team/personen?neu=1', '+ Person anlegen', 'klein')]) ?>
-<p class="legende meta klein"><?php if ($filter !== 'alle'): ?><strong>Nur: <?= e(TEAM_FILTER[$filter]) ?></strong> (<?= count($zeigen) ?>) · <a href="<?= e($listeUrl(['f' => null])) ?>">alle zeigen</a> · <?php endif; ?><strong>Angemeldet</strong> = Mail bestätigt, Platz beim Symposium · <strong>Mail nicht bestätigt</strong> = Link noch nicht geklickt, Platz nur vorgemerkt · <strong>Warteliste</strong> = bestätigt, wartet auf einen Platz beim Symposium · Workshops: grün fest, rot <strong>(W)</strong> Warteliste, <strong>(A)</strong> Angebot offen</p>
+<p class="legende meta klein"><?php if ($filter !== 'alle'): ?><strong>Nur: <?= e(TEAM_FILTER[$filter]) ?></strong> (<?= count($zeigen) ?>) · <a href="<?= e($listeUrl(['f' => null])) ?>">alle zeigen</a> · <?php endif; ?><strong>Angemeldet</strong> = Mail bestätigt, Platz beim Symposium · <strong>Mail nicht bestätigt</strong> = Link noch nicht geklickt, Platz nur vorgemerkt · <strong>Warteliste</strong> = bestätigt, wartet auf einen Platz beim Symposium · Workshops: ohne Zusatz fester Platz, <strong>(W)</strong> Warteliste, <strong>(A)</strong> Angebot offen</p>
 
 <?php if ($zeigen === []): ?>
     <?= leer_hinweis('Personen', $q !== '' || $filter !== 'alle') ?>
@@ -197,7 +197,7 @@ foreach ($gruppen as $g):
     <details class="pz-gruppe" id="gruppe-<?= e($k) ?>"<?= $allesOffen || $mitAuswahl || $offen === $k || $ganz === $k ? ' open' : '' ?>>
         <summary>
             <span class="pz-titel"><?= e($g['titel']) ?></span>
-            <svg class="balken-svg pz-balken" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="1" width="100" height="8" rx="1" class="balken-grund"/><rect x="0" y="1" width="<?= min(100, round(100 * $anteil, 2)) ?>" height="8" rx="1" class="balken-wert"/></svg>
+            <?= balken_html($anteil, 1, ['klasse' => 'pz-balken']) ?>
             <span class="pz-zahl"><?php if ($t !== null): ?><?= $t['belegt'] ?> / <?= $t['kap'] ?? '–' ?> fest<?= $t['warte'] > 0 ? ' · ' . $t['warte'] . ' Warteliste' : '' ?><?= $t['angebote'] > 0 ? ' · ' . $t['angebote'] . ' Angebot' . ($t['angebote'] === 1 ? '' : 'e') : '' ?><?php if ($allesOffen): ?> · <?= $n ?> in dieser Auswahl<?php endif; ?><?php else: ?><?= $n ?> <?= $n === 1 ? 'Person' : 'Personen' ?><?php endif; ?></span>
         </summary>
         <?php if ($n === 0): ?>
@@ -240,7 +240,7 @@ foreach ($gruppen as $g):
 <?php if ($modus === 'neu'): ?>
             <div class="schublade-kopf"><p class="kicker">Neu</p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
             <?= meldung_html(flash_holen()) ?>
-            <h2 class="zwischen klein-zwischen" id="schublade-titel">Person anlegen</h2>
+            <?= kasten_titel('Person anlegen', ['id' => 'schublade-titel']) ?>
             <p class="meta klein">Gilt sofort als bestätigt (keine Bestätigungsmail). Workshops wählst du danach.</p>
             <form class="form" method="post" action="/team/personen" novalidate>
                 <?= csrf_feld() . versteckt_html(['aktion' => 'anlegen']) ?>
@@ -285,7 +285,7 @@ foreach ($gruppen as $g):
             <div class="zellen-aktionen">
                 <?= aktion_knopf($ziel(), 'bestaetigung', ['a' => (int)$a['id']], 'Bestätigungsmail erneut') ?>
                 <?= bestaetigung_html('Von Hand bestätigen', 'Die Anmeldung von ' . $auswahl['name'] . ' gilt dann ohne Klick in der Mail. Prüf vorher, ob die Adresse stimmt: ' . $a['email'] . '. Häkchen für Konto und Newsletter werden dabei nicht übernommen.', 'Ja, bestätigen',
-                    ['aktion' => 'bestaetigen', 'a' => (int)$a['id']], ['ziel' => $ziel(), 'art' => 'gruen', 'titel' => 'Von Hand bestätigen?', 'knopfklasse' => 'zweit klein', 'inhalt_html' => feld('ohne_mail', 'ohne Mail an die Person', ['typ' => 'haken'])]) ?>
+                    ['aktion' => 'bestaetigen', 'a' => (int)$a['id']], ['ziel' => $ziel(), 'art' => 'bestaetigen', 'titel' => 'Von Hand bestätigen?', 'knopfklasse' => 'zweit klein', 'inhalt_html' => feld('ohne_mail', 'ohne Mail an die Person', ['typ' => 'haken'])]) ?>
             </div>
 <?php endif; ?>
             <p class="unterkopf">Anmeldung bearbeiten – auch nach den Stichtagen</p>
@@ -341,7 +341,7 @@ foreach ($gruppen as $g):
                 </div>
                 <?= $darfKonto ? '' : '<p class="meta klein">' . e(TEAM_KONTO_FREMD_TEXT) . '</p>' ?>
                 <?php if ($betreiber): ?>
-                <?= bestaetigung_html('Rolle ändern', '', 'Rolle vergeben', ['aktion' => 'rolle', 'k' => (int)$k['id']], ['ziel' => $ziel(), 'art' => 'gruen',
+                <?= bestaetigung_html('Rolle ändern', '', 'Rolle vergeben', ['aktion' => 'rolle', 'k' => (int)$k['id']], ['ziel' => $ziel(), 'art' => 'bestaetigen',
                     'inhalt_html' => feld('rolle', 'Neue Rolle', ['typ' => 'auswahl', 'optionen' => ['admin' => 'Admin (Team)', 'betreiber' => 'BetreiberIn']])
                         . '<p>' . e($auswahl['name']) . ' sieht dann alle Anmeldungen mit E-Mail, Institution und EFN. Beim nächsten Login wird ein zweiter Faktor eingerichtet; die Person bekommt eine Mail. Die Änderung steht im Protokoll.</p>'
                         . zweitfaktor_feld_html($konto, 'totp-rolle')]) ?>

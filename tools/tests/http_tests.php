@@ -1799,8 +1799,8 @@ function http_bereich_ap18(array $u): void
     $r = http_anfrage($basis, 'GET', '/team/startseite', $h, [], null, $k);
     $c = http_csrf($r['text']);
     pruefe($r['status'] === 200 && str_contains($r['text'], 'aria-label="Unterseiten von Verwaltung"') && str_contains($r['text'], 'href="/team/startseite" aria-current="page"'), 'Admin: Verwaltung → Startseite mit Unterreiter');
-    pruefe(str_contains($r['text'], 'name="start_titel"') && str_contains($r['text'], 'data-editor="titel" data-werkzeug="lila trennstelle"') && str_contains($r['text'], 'name="start_programm_titel"')
-        && str_contains($r['text'], 'Fest, nicht hier zu ändern') && str_contains($r['text'], 'data-vorschau="/team/startseite/vorschau"'), 'Abschnitte Kopf, Worum es geht, Programm, Merke; Titel mit Editor „Lila · Trennstelle“; feste Teile genannt');
+    pruefe(str_contains($r['text'], 'name="start_titel"') && str_contains($r['text'], 'data-editor="titel" data-werkzeug="betonen trennstelle"') && str_contains($r['text'], 'name="start_programm_titel"')
+        && str_contains($r['text'], 'Fest, nicht hier zu ändern') && str_contains($r['text'], 'data-vorschau="/team/startseite/vorschau"'), 'Abschnitte Kopf, Worum es geht, Programm, Merke; Titel mit Editor „Betonen · Trennstelle“; feste Teile genannt');
     $alleFelder = array_map(fn($k) => start_text_wert($k), array_combine(array_keys(START_TEXTE), array_keys(START_TEXTE)));
     $r = http_anfrage($basis, 'POST', '/team/startseite', $h, [], ['csrf' => $c, 'start_titel' => 'Neuer <i>Abend</i>', 'start_programm_titel' => 'Unser Abend', 'start_kachel_2_text' => ''] + $alleFelder, $k);
     $start = http_anfrage($basis, 'GET', '/', $h)['text'];
