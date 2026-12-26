@@ -2,6 +2,27 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.8.11] – 2026-12-26
+
+Vorbereitung auf das neue Design (AP-30, Teil 4): Aussehen und Namen richten sich nach der Aufgabe, nicht nach der Farbe. Sichtbar ändern sich nur sechs Hinweistexte. Keine Datenbank-Migration.
+
+### Neu
+
+- **Bausteine:** `kasten_titel()` für Überschriften in Kästen, `balken_html()` für waagrechte Balken, `programm_kuerzel_html()` für die Kürzel im Programm. Alle stehen im Komponentenblatt.
+- **Tests für die Gestaltung:** `konventionen.php` meldet feste Farben, Rundungen, Schatten, Ebenen, Strichstärken und Dauern außerhalb der zentralen Werte, andere Umbruchpunkte als 760 und 1000 px, ungenutzte Werte und zu wenig Kontrast (unter 4,5). Was noch nicht zentral ist, hat eine Höchstzahl.
+- **Schnellere Prüfungen:** `lauf.php` baut die Testdatenbank nur einmal auf und spielt sie dann zurück. Der Browser-Durchlauf kann je Browser einen eigenen Prozess mit eigener Datenbank nutzen (`WS_TEST_DB_NAMES`); `einrichten.sh` legt die Datenbanken an.
+
+### Geändert
+
+- **Texte ohne Farbwort:** Hinweise zum Programm, zu den Personen, zum Ziehen im Tagesplan, zum Titel der Startseite und zum Icon nennen keine Farben mehr. Der Knopf „Lila“ im Editor des Titels heißt „Betonen“.
+- **`site.css`:** Regeln nennen Aufgaben (`--haupt`, `--fehler`, `--workshop` …), die Farben der Marke stehen nur noch in `:root`. Rundungen, Linien, Schatten, Ebenen und Dauern sind ebenfalls zentral.
+- **Namen nach Aufgabe:** Knopf `haupt` (vorher `gruen`), Dialog `gefahr`, `bestaetigen`, `info` (vorher `rot`, `gruen`, `lila`), Programm-Kürzel nach dem Typ (`workshop`, `fall`, `vortrag`, `station`).
+- **Mails:** Farben nach Aufgabe über `farbe_mail()`, Schrift und Rundungen als Konstanten, der Stil von Knopf und Links in `mail_stil()`, auch für Mailings und Newsletter.
+
+### Entfernt
+
+- Die Klassen `klein-titel` und `klein-zwischen` (jetzt `kasten-titel`), ungenutzte Werte in `site.css` und das Feld `farbe` in `PROGRAMM_TYPEN`.
+
 ## [1.8.10] – 2026-12-25
 
 Veranstaltungstag und Bescheinigungen (AP-30, Teil 3): Mails kommen in der richtigen Reihenfolge und nur einmal an, Bescheinigungen bleiben ohne Konto erreichbar, verlegte Workshops werden gemeldet. Keine Datenbank-Migration.

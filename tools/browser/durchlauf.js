@@ -41,7 +41,7 @@
  *   Abläufe innerhalb einer Engine bauen aufeinander auf.
  *   Zum Prüfen: WS_TEST_ABBRUCH=firefox bricht Firefox nach der ersten Seite ab.
  *
- * Schneller mit einer Datenbank je Engine (E-97):
+ * Schneller mit einer Datenbank je Engine (E-100):
  *   WS_TEST_DB_NAMES=ws_test1,ws_test2,ws_test3 node tools/browser/durchlauf.js
  *   startet je Engine einen eigenen Prozess: Chromium und Firefox gleichzeitig,
  *   WebKit danach allein – neben anderen Browsern bricht es mit internen

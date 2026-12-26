@@ -19,7 +19,7 @@ if ! command -v mysqld >/dev/null 2>&1; then
     DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mysql-server >/dev/null 2>&1 || { apt-get update -qq >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mysql-server >/dev/null 2>&1 || echo "  ACHTUNG: MySQL ließ sich nicht installieren"; }
 fi
 service mysql start >/dev/null 2>&1 || echo "  ACHTUNG: MySQL startet nicht"
-# Testdatenbanken nur für diese Sandbox; ws_test1 bis ws_test3 für den Durchlauf mit einer Datenbank je Engine (E-97)
+# Testdatenbanken nur für diese Sandbox; ws_test1 bis ws_test3 für den Durchlauf mit einer Datenbank je Engine (E-100)
 {
     echo "CREATE USER IF NOT EXISTS ws_sandbox@127.0.0.1 IDENTIFIED BY 'nur-fuer-den-test';"
     for n in ws_test ws_test1 ws_test2 ws_test3; do echo "CREATE DATABASE IF NOT EXISTS $n; GRANT ALL ON $n.* TO ws_sandbox@127.0.0.1;"; done
