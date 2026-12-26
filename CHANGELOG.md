@@ -2,9 +2,9 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
-## [1.9.0] – 2026-12-26
+## [1.10.0] – 2026-12-26
 
-Neues Erscheinungsbild für Website, Team-Bereich, Mails und PDFs (AP-29, E-101). Funktionen und Daten bleiben gleich, mit den unten genannten Ausnahmen. Keine Datenbank-Migration.
+Neues Erscheinungsbild für Website, Team-Bereich, Mails und PDFs (AP-29, E-102). Funktionen und Daten bleiben gleich, mit den unten genannten Ausnahmen. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -31,6 +31,39 @@ Neues Erscheinungsbild für Website, Team-Bereich, Mails und PDFs (AP-29, E-101)
 ### Behoben
 
 - Die Linkvorschau nennt das Bildformat, das sie wirklich ausliefert.
+
+## [1.9.0] – 2026-12-26
+
+Mailversand, Kontoregeln und Bescheinigungen (AP-30, Teil 5a). Mails überstehen eine Störung des Mailservers, sehr lange Namen passen auf die Bescheinigung, Fotos vom Handy liegen richtig herum. Datenbank-Migration 29 (läuft von selbst).
+
+### Neu
+
+- **Fehlgeschlagene Mails erneut senden:** Unter System → Status schickt „Erneut senden“ (mit Nachfrage) alle Mails noch einmal, die sich nicht zustellen ließen. Mails, die vielleicht schon angekommen sind, und Reste abgebrochener Mailings bleiben liegen.
+- **Verworfene Formulare zählen:** Status zeigt in der Zeile „Formulare“, wie viele Absendungen der Spamschutz in den letzten sieben Tagen still verworfen hat, je Formular und Grund. Gespeichert werden nur Zahlen je Tag, 90 Tage lang.
+- **Mail bei neuer BetreiberIn:** Kommt ein BetreiberIn-Konto dazu, erfahren es alle anderen BetreiberInnen per Mail.
+
+### Geändert
+
+- **Mailserver gestört:** Solange der Server nicht erreichbar ist oder die Anmeldung am Postfach ablehnt, warten die Mails, ohne Versuche zu verbrauchen. Das andere Postfach sendet weiter. Status zeigt die Störung sofort gelb und nach einer Stunde rot, mit Beginn und Zahl der wartenden Mails. Gibt es eine Adresse nicht, entfallen die weiteren Versuche.
+- **Neue Adresse im Konto:** nur noch unter „Mein Konto“ und mit dem Passwort; die bisherige Adresse bekommt einen Hinweis. Ohne Konto geht es wie bisher über „Meine Anmeldung“.
+- **Team-Konto anlegen** verlangt den eigenen Code (zweiter Faktor), wie schon Rolle ändern und Sperren.
+- **Namen** mit Links oder „@“ werden abgelehnt, mit Meldung am Feld.
+- **Mails je Anmeldung:** Höchstens 20 in der Stunde, wenn die Person sie selbst auslöst. Änderungen werden weiter gespeichert; das Team ist nicht begrenzt.
+- **Bescheinigung:** Lange Namen laufen über zwei oder drei Zeilen, ein volles Programm wird kleiner gesetzt. Der Stempel liegt nicht mehr auf Text oder Unterschrift, Umlaute stoßen nicht mehr an die Zeile darüber.
+- **Platzangebote** enden spätestens zum Beginn des Termins; danach vergibt das Team mit „Platz geben“.
+- **Mail zu einem Platz vom Team** sagt, dass das Team ihn gegeben hat, statt „du hast den Platz angenommen“.
+- **Bilder in Mailings:** Beim Speichern bleiben nur Bilder, die man selbst sehen darf. Wer mehrere Veranstaltungen betreut, sieht die Bilder aus allen, egal welche gerade gewählt ist.
+- **Reihenfolge der Jobs:** Der Mailversand läuft vor Aufräumen, Datenschutz und Sicherung.
+
+### Behoben
+
+- **Doppelt abgeschickte Anmeldung mit Konto:** Der Klick führt zur Anmeldung statt zu „Schau in dein Postfach“. Greift eine Bremse des Spamschutzes, steht das jetzt da.
+- **„Mail nicht zugestellt“** verschwindet, sobald eine spätere Mail an die Adresse ankommt.
+- **Abgebrochener Job:** Beendet der Server einen Job mitten im Lauf, hält das den Mailversand nicht mehr auf; Status nennt den Job.
+- **Bescheinigungen freischalten:** Geben zwei Personen gleichzeitig frei, kommt trotzdem nur eine Mail.
+- **Hochkant-Fotos** vom Handy liegen nicht mehr auf der Seite. Schon hochgeladene bitte neu hochladen.
+- **Absendername** mit Komma, Doppelpunkt oder Klammern stört den Versand nicht mehr.
+- **Gleichzeitige Anfragen** führen beim Zählen von Fehlversuchen nicht mehr zu einer Fehlerseite.
 
 ## [1.8.12] – 2026-12-26
 

@@ -53,7 +53,7 @@ if ($ich !== null && (int)($ich['veranstaltung_id'] ?? va_id()) === va_id()) {
         }
     }
 }
-// Notiz vom Team klein in der Liste (E-101); lange Notizen kürzt das CSS auf eine Zeile, ganz stehen sie im Popup
+// Notiz vom Team klein in der Liste (E-102); lange Notizen kürzt das CSS auf eine Zeile, ganz stehen sie im Popup
 $notiz = fn(array $p): string => $p['notiz'] !== '' ? '<span class="notiz">' . e($p['notiz']) . '</span>' : '';
 // Schild am eigenen Termin: Dein Platz, Platzangebot, Warteliste
 $schild = function (array $t) use ($meine): string {

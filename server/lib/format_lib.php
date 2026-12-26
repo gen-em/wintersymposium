@@ -122,6 +122,19 @@ function person_name(array $p): string
     return trim(trim((string)($p['vorname'] ?? '')) . ' ' . trim((string)($p['nachname'] ?? '')));
 }
 
+/** Meldung, wenn ein Name nach einem Link oder einer Adresse aussieht (E-101 (3)). */
+const NAME_LINK_TEXT = 'Bitte nur den Namen angeben, ohne Links und ohne „@“.';
+
+/**
+ * Sieht der Name nach einem Link oder einer Mail-Adresse aus? Namen stehen in
+ * Mails, und Mailprogramme machen daraus klickbare Links. Titel wie „Dr.med.“
+ * oder „Prof.de Vries“ bleiben erlaubt.
+ */
+function name_mit_link(string $name): bool
+{
+    return preg_match('~[@<>]|:/|www\.|\b(t\.me|t\.co|is\.gd)/|(?<![\p{L}\d-])(?!(?:prof|priv|med|dipl|mag|doz)\.)[\p{L}\d-]{3,}\.(de|at|ch|li|eu|com|net|org|info|biz|io|co|me|ly|tk|ru|cn|xyz|top|app|dev|link|click|live|shop|store|online|site|website|page|club|vip|pro)(?![\p{L}\d])~iu', $name) === 1;
+}
+
 /* ---- Buchstaben mit Akzent und Sortieren (AP-30) -------------------------- */
 
 /** Grundbuchstabe → lateinische Buchstaben mit Akzent, die ihm entsprechen. */

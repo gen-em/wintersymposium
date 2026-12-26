@@ -402,7 +402,7 @@ function rm_zusammensetzen(array $rm, array $werte, string $bildArt, string $dom
     // Newsletter (AP-7): Grund, Abmelden und Listen ändern; Mailings an Angemeldete ohne Abmeldelink (E-50)
     $fuss = $nl === null ? 'Du bekommst diese Mail, weil du zum ' . va_kurz() . ' angemeldet bist.' : 'Du bekommst diese Mail, weil du den Newsletter „' . $nl['listen'] . '“ abonniert hast.';
     $text .= "\n\n-- \n" . $fuss . ($nl !== null ? "\nAbmelden oder Listen ändern: " . $nl['url'] : '') . "\nImpressum: " . url('/impressum') . "\nDatenschutz: " . url('/datenschutz') . "\n";
-    // Rahmen wie alle Mails (E-101); Fuß mit Grund, Abmelden, Impressum und Datenschutz
+    // Rahmen wie alle Mails (E-102); Fuß mit Grund, Abmelden, Impressum und Datenschutz
     $fussHtml = mail_fuss_html(e($fuss) . ($nl !== null ? '<br><a href="' . e($nl['url']) . '" style="' . mail_stil('fuss-link') . '">Abmelden oder Listen ändern</a>' : ''));
     $html = mail_rahmen($betreff, $nl === null ? mail_kicker() : mail_kicker('newsletter'), $betreff, $inhalt, $fussHtml);
     return ['betreff' => $betreff, 'html' => $html, 'text' => $text, 'bilder' => $bilder];
@@ -551,6 +551,9 @@ function rm_pruefen(array $e): array
 function rm_speichern(?int $id, array $w, ?int $kontoId): ?int
 {
     $jetzt = db_jetzt();
+    if ($kontoId !== null) {
+        $w['html'] = rm_bilder_erlaubt($w['html'], $kontoId);
+    }
     if ($id === null) {
         db_ausfuehren(
             "INSERT INTO rundmail (veranstaltung_id, betreff, html, auswahl, berufsgruppe, postfach, status, erstellt_von, erstellt_am, geaendert_am) VALUES (?, ?, ?, ?, ?, ?, 'entwurf', ?, ?, ?)",
@@ -771,8 +774,9 @@ function rm_bild(int $id): ?array
 
 /**
  * Darf dieses Team-Konto das Bild sehen (Review S-5)? Selbst hochgeladen oder
- * in einem Mailing, das es sehen darf (rm_sichtbar: eigene Veranstaltung,
- * Newsletter nur BetreiberInnen).
+ * in einem Mailing, das es sehen darf: in jeder Veranstaltung, für die es
+ * freigeschaltet ist (auch einer anderen als der gerade gewählten), Newsletter
+ * nur BetreiberInnen (rm_sichtbar).
  */
 function rm_bild_sichtbar(array $b, int $kontoId): bool
 {
@@ -780,12 +784,28 @@ function rm_bild_sichtbar(array $b, int $kontoId): bool
         return true;
     }
     $id = (int)$b['id'];
+    $konto = konto_laden($kontoId) ?? [];
+    $darf = fn(array $rm): bool => $rm['veranstaltung_id'] === null ? rm_sichtbar($rm) : va_darf($konto, (int)$rm['veranstaltung_id']);
     foreach (db_zeilen('SELECT * FROM rundmail WHERE html LIKE ?', ['%/team/mailings/bild?id=' . $id . '%']) as $rm) {
-        if (preg_match('#/team/mailings/bild\?id=' . $id . '(?!\d)#', (string)$rm['html']) === 1 && rm_sichtbar($rm)) {
+        if (preg_match('#/team/mailings/bild\?id=' . $id . '(?!\d)#', (string)$rm['html']) === 1 && $darf($rm)) {
             return true;
         }
     }
     return false;
+}
+
+/**
+ * Bilder, die dieses Team-Konto nicht sehen darf, aus dem bereinigten HTML
+ * nehmen: Sonst käme ein fremdes Bild durch das Speichern in ein eigenes
+ * Mailing und wäre damit sichtbar.
+ */
+function rm_bilder_erlaubt(string $html, int $kontoId): string
+{
+    return preg_replace_callback('#<img\b[^>]*\bsrc="([^"]*)"[^>]*>#i', function (array $m) use ($kontoId): string {
+        $id = rm_bild_id(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $b = $id !== null ? rm_bild($id) : null;
+        return $b !== null && !rm_bild_sichtbar($b, $kontoId) ? '' : $m[0];
+    }, $html) ?? $html;
 }
 
 /**

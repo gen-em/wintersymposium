@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * HTML-Fassung der Mails im Erscheinungsbild Allgäu Akut (E-101). Ein Rahmen
+ * HTML-Fassung der Mails im Erscheinungsbild Allgäu Akut (E-102). Ein Rahmen
  * für alle Mails: weiße Fläche mit Farbbalken oben rechts, Veranstaltung und
  * Überschrift, Inhalt, ein Knopf über die ganze Breite, blauer Fuß; ohne Logo
  * und Bilder. Tabellen und Inline-Stile, weil Mailprogramme (Outlook, Gmail)
@@ -32,12 +32,14 @@ const MAIL_VORLAGE_KOPF = [
     'platz_erhalten' => ['Platz bestätigt', null],
     'email_bestaetigen' => ['Neue Adresse bestätigen', 'Neue Adresse bestätigen'],
     'adresse_vom_team' => ['Adresse geändert', null],
+    'konto_adresse' => ['Adresse geändert', null],
     'konto_bestaetigen' => ['Konto bestätigen', 'Konto bestätigen'],
     'konto_vorhanden' => ['Du hast schon ein Konto', null],
     'konto_passwort' => ['Neues Passwort', 'Neues Passwort festlegen'],
     'team_rolle' => ['Willkommen im Team', 'Passwort festlegen'],
     'team_einladung' => ['Einladung ins Team', 'Passwort festlegen'],
     'team_adresse' => ['Adresse geändert', null],
+    'team_betreiber_neu' => ['Neues BetreiberIn-Konto', null],
     'newsletter_bestaetigen' => ['Newsletter bestätigen', 'Newsletter bestätigen'],
     'newsletter_schon' => ['Dein Newsletter', 'Newsletter verwalten'],
     'zweitfaktor_code' => ['Dein Code', null],

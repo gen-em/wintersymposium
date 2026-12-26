@@ -44,6 +44,10 @@ if (ist_post()) {
                         $fehler[] = $neuRechteFehler;
                     }
                 }
+                // E-101 (2): ein Team-Konto anlegen nur mit eigenem Code, wie Rolle und Sperren
+                if ($fehler === [] && ($f = zweitfaktor_aus_formular($ich)) !== null) {
+                    $fehler[] = $f . ' Kein Konto angelegt.';
+                }
                 if ($fehler === []) {
                     $id = konto_anlegen($werte['name'], $werte['email'], $werte['rolle'], null, $ich);
                     if ($rechte !== null) {
@@ -227,9 +231,10 @@ if (is_array($link)): ?>
         <?= feld_va_rechte('rechte-neu', $neuRechte, $neuRechteFehler, ['rolle_feld' => 'rolle', 'versteckt' => $werte['rolle'] === 'betreiber']) ?>
         <p class="meta klein" id="rechte-neu-betreiber"<?= $werte['rolle'] === 'betreiber' ? '' : ' hidden' ?>>BetreiberInnen sehen und bearbeiten immer alle Veranstaltungen.</p>
         <?= feld('nur_anzeigen', 'Keine Mail – Link nur hier anzeigen (ich gebe ihn selbst weiter)', ['typ' => 'haken']) ?>
+        <?= zweitfaktor_feld_html($konto, 'totp-neu') ?>
         <?= knopf('Konto anlegen und einladen') ?>
     </form>
-    <p class="meta klein">Die Einladung kommt per Mail mit einem Link zum Festlegen des Passworts (<?= e(dauer_text(KONTO_LINK_GUELTIG_S)) ?>, einmal). Beim ersten Einloggen richtet die Person den zweiten Faktor ein.</p>
+    <p class="meta klein">Die Einladung kommt per Mail mit einem Link zum Festlegen des Passworts (<?= e(dauer_text(KONTO_LINK_GUELTIG_S)) ?>, einmal). Beim ersten Einloggen richtet die Person den zweiten Faktor ein. Bei einer neuen BetreiberIn bekommen alle anderen BetreiberInnen eine Mail.</p>
 </section>
 <?php
 team_seite_fuss();

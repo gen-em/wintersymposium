@@ -84,7 +84,7 @@ function test_teilnahme(): void
     imagepng($b);
     unterschrift_schreiben((string)ob_get_clean());
     pruefe(unterschrift_da() && str_starts_with(zertifikat_pdf(zertifikat_beispiel()), '%PDF-'), 'Unterschrift gespeichert, Zertifikat mit Bild');
-    // Langes Programm und langer Name (E-101): alles bleibt auf einer Seite, nichts geht verloren
+    // Langes Programm und langer Name (E-102): alles bleibt auf einer Seite, nichts geht verloren
     $lang = zertifikat_beispiel();
     $lang['name'] = 'Prof. Dr. med. Maximiliane-Charlotte von Beispielhausen-Musterfeld';
     $lang['workshops'] = array_map(fn($i) => ['zeit' => "1$i:00–1$i:45", 'kuerzel' => "WS 1$i", 'titel' => "Workshop Nummer $i mit einem ziemlich langen Titel zum Umbrechen", 'beginn' => "1$i:00"], range(0, 7));

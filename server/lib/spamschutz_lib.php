@@ -11,7 +11,8 @@ declare(strict_types=1);
  *     (assets/pow.js, assets/pow-worker.js); jede Aufgabe gilt einmal
  *   - Wegwerfadressen: Liste daten/wegwerfdomains.txt (Quelle: disposable-email-domains)
  * Greift eine Bremse, bekommt die Person dieselbe Antwort wie bei Erfolg, nur
- * ohne Mail (keine Auskunft für Automaten).
+ * ohne Mail (keine Auskunft für Automaten). Gezählt wird je Tag, Formular und
+ * Grund, ohne Angaben zur Person; die Zahlen stehen unter System → Status.
  */
 
 const SPAM_MINDESTDAUER_S = 4;
@@ -19,6 +20,11 @@ const SPAM_FORMULAR_GILT_S = 3 * 3600;
 /** 16 Bit: im Median unter einer Sekunde, auf alten Handys wenige Sekunden (Messung NAdoku). */
 const SPAM_POW_BITS = 16;
 const SPAM_POW_OFFEN = 5;
+/** Formulare und Gründe der Zählung (spam_zaehlen), Beschriftung für System → Status. */
+const SPAM_FORMULARE = ['anmeldung' => 'Anmeldung', 'konto' => 'Konto anlegen', 'newsletter' => 'Newsletter', 'link' => 'Link per Mail', 'passwort' => 'Passwort vergessen'];
+const SPAM_GRUENDE = ['aufgabe' => 'Sicherheitsprüfung', 'honigtopf' => 'unsichtbares Feld ausgefüllt', 'zeit' => 'zu schnell oder zu alt', 'rate' => 'zu viele Absendungen', 'wegwerf' => 'Wegwerfadresse'];
+/** So lange bleiben die Zahlen. */
+const SPAM_ZAEHLUNG_TAGE = 90;
 const SPAM_WEGWERF_DATEI = __DIR__ . '/../daten/wegwerfdomains.txt';
 
 function spam_schluessel(): string
@@ -150,10 +156,40 @@ function spam_absenden(string $text, string $art, string $was, string $zusatz = 
         . '<p class="meta klein zustand" data-pow-zustand>Ohne JavaScript lässt sich ' . e($was) . ' nicht absenden (Sicherheitsprüfung gegen Spam).</p></div>';
 }
 
-/** Alle Bremsen. true = sieht nach Mensch aus. */
-function spam_ok(array $post): bool
+/** Alle Bremsen im Formular: Schlüssel aus SPAM_GRUENDE oder null (sieht nach Mensch aus). */
+function spam_grund(array $post): ?string
 {
     $s = fn(string $k) => is_string($post[$k] ?? null) ? $post[$k] : '';
-    $pow = spam_pow_ok($s('pow_aufgabe'), $s('pow_loesung'));
-    return $pow && trim($s('website')) === '' && spam_stempel_ok($s('zeit'));
+    $pow = spam_pow_ok($s('pow_aufgabe'), $s('pow_loesung')); // immer prüfen, die Aufgabe ist danach verbraucht
+    return trim($s('website')) !== '' ? 'honigtopf' : (!$pow ? 'aufgabe' : (!spam_stempel_ok($s('zeit')) ? 'zeit' : null));
+}
+
+/**
+ * Darf diese Absendung weiter? $grund aus spam_grund() bzw. null, dazu der
+ * Ratenschutz und (mit $email) die Wegwerfliste. false wird gezählt.
+ */
+function spam_durch(string $formular, ?string $grund, bool $rateOk, string $email = ''): bool
+{
+    $grund ??= !$rateOk ? 'rate' : ($email !== '' && spam_wegwerf($email) ? 'wegwerf' : null);
+    if ($grund === null) {
+        return true;
+    }
+    db_ausfuehren('INSERT INTO formular_verworfen (tag, formular, grund, anzahl) VALUES (?, ?, ?, 1) ON DUPLICATE KEY UPDATE anzahl = anzahl + 1', [db_tag(time()), $formular, $grund]);
+    return false;
+}
+
+/** Verworfene Absendungen der letzten $tage Tage: [formular => [grund => anzahl]], häufigste zuerst. */
+function spam_verworfen(int $tage, ?int $jetzt = null): array
+{
+    $aus = [];
+    foreach (db_zeilen('SELECT formular, grund, SUM(anzahl) AS n FROM formular_verworfen WHERE tag > ? GROUP BY formular, grund ORDER BY n DESC, grund', [db_tag(($jetzt ?? time()) - $tage * 86400)]) as $z) {
+        $aus[$z['formular']][$z['grund']] = (int)$z['n'];
+    }
+    return $aus;
+}
+
+/** Alte Zahlen entfernen (Job 'aufraeumen'). */
+function spam_aufraeumen(?int $jetzt = null): int
+{
+    return db_ausfuehren('DELETE FROM formular_verworfen WHERE tag < ?', [db_tag(($jetzt ?? time()) - SPAM_ZAEHLUNG_TAGE * 86400)])->rowCount();
 }

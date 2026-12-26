@@ -47,6 +47,21 @@ const MAIL_SYSTEM_RESERVE = 0.2;
 const MAIL_POSTFAECHER = ['system' => 'System (anmeldung@)', 'newsletter' => 'Newsletter (newsletter@)'];
 /** Wiederholungen nach einem Fehlschlag (Minuten bis zum nächsten Versuch). */
 const MAIL_WIEDERHOLUNG_MIN = [5, 30, 120, 360];
+/**
+ * Art eines Fehlschlags (mail_fehler_art(), E-101). Ohne Art zählt er als
+ * Versuch dieser Mail; nach allen Versuchen ist sie „fehlgeschlagen“.
+ *   server   Mailserver nicht erreichbar, Login oder Absender abgelehnt: betrifft alle Mails des Postfachs
+ *   spaeter  gerade überlastet oder Grenze des Hosters erreicht
+ *   adresse  Empfängeradresse gibt es nicht: kein neuer Versuch
+ * „server“ und „spaeter“ zählen nicht als Versuch – die Mail wartet, bis es wieder geht.
+ */
+const MAIL_ART_SERVER = 'server';
+const MAIL_ART_SPAETER = 'spaeter';
+const MAIL_ART_ADRESSE = 'adresse';
+/** Pause bis zum nächsten Versuch nach „server“ und „spaeter“ (Minuten). */
+const MAIL_PAUSE_MIN = [MAIL_ART_SERVER => 5, MAIL_ART_SPAETER => 30];
+/** So lange wartet eine Mail ohne verbrauchten Versuch; danach zählt jeder Fehlschlag, damit nichts ewig liegt. */
+const MAIL_WARTEN_TAGE = 7;
 /** Versendete und fehlgeschlagene Einträge werden nach so vielen Tagen gelöscht. */
 const MAIL_AUFBEWAHREN_TAGE = 30;
 
@@ -205,8 +220,8 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
         $erg['wartet'] = db_zahl("SELECT COUNT(*) FROM mail_ausgang WHERE status = 'offen'");
         return $erg;
     }
-    $grenze = ['system' => mail_limit('system')['rundmail'], 'newsletter' => mail_limit('newsletter')['rundmail']];
     $jetztDb = db_zeit($jetzt);
+    $gestoert = []; // Postfächer, deren Server in diesem Lauf nichts annimmt
     // Hängengebliebene Versuche (Abbruch mitten im Versand) nach 10 min freigeben: höchstens so oft wie
     // nach einem Fehler und nie, wenn die Mail schon übertragen war
     db_ausfuehren(
@@ -214,13 +229,15 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
         [count(MAIL_WIEDERHOLUNG_MIN), MAIL_ANNAHME_OFFEN, db_zeit($jetzt - 600)]
     );
     for ($i = 0; $i < $max && microtime(true) < $ende; $i++) {
-        $z = db_zeile(
-            "SELECT id, an, betreff, text, html, absender_name, prio, postfach, rundmail_id, anmeldung_id, nl_person_id, versuche FROM mail_ausgang
-             WHERE status = 'offen' AND naechster_versuch <= ?
-               AND (prio = ? OR (postfach = 'system' AND ? = 1) OR (postfach = 'newsletter' AND ? = 1))
-             ORDER BY prio, id LIMIT 1",
-            // Limit in PHP vergleichen: als Parameter kämen die Zahlen als Text an, und MySQL verglich „4“ < „360“ als Text (falsch)
-            [$jetztDb, MAIL_PRIO_SYSTEM, mail_heute_gesendet($jetzt, 'system') < $grenze['system'] ? 1 : 0, mail_heute_gesendet($jetzt, 'newsletter') < $grenze['newsletter'] ? 1 : 0]
+        // Je Postfach: alles, ab dem Tageslimit nur System-Mails, bei einer Störung nichts
+        $wo = [];
+        foreach (array_diff(array_keys(MAIL_POSTFAECHER), $gestoert) as $p) {
+            $wo[] = "(postfach = '$p'" . (mail_heute_gesendet($jetzt, $p) < mail_limit($p)['rundmail'] ? '' : ' AND prio = ' . MAIL_PRIO_SYSTEM) . ')';
+        }
+        $z = $wo === [] ? null : db_zeile(
+            "SELECT id, an, betreff, text, html, absender_name, prio, postfach, rundmail_id, anmeldung_id, nl_person_id, versuche, erstellt_am FROM mail_ausgang
+             WHERE status = 'offen' AND naechster_versuch <= ? AND (" . implode(' OR ', $wo) . ') ORDER BY prio, id LIMIT 1',
+            [$jetztDb]
         );
         if ($z === null) {
             break;
@@ -253,25 +270,81 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
         }
         // Übertragen, Antwort steht aus: vermerken, falls der Server diesen Lauf beim Warten abbricht
         $opt['uebertragen'] = fn() => db_ausfuehren('UPDATE mail_ausgang SET fehler = ? WHERE id = ?', [MAIL_ANNAHME_OFFEN, $z['id']]);
-        $fehler ??= mail_zustellen($z['an'], $betreff, $text, $opt);
+        $art = null;
+        $fehler ??= mail_zustellen($z['an'], $betreff, $text, $opt, $art);
         if ($fehler === null) {
             // R-02: Inhalt und Empfänger nach dem Versand leeren
             db_ausfuehren("UPDATE mail_ausgang SET status = 'gesendet', gesendet_am = ?, an = '', betreff = '', text = '', html = NULL, absender_name = NULL, fehler = NULL WHERE id = ?", [db_zeit(max($jetzt, time())), $z['id']]);
+            // Die Adresse geht wieder: ältere Fehlschläge markieren sie nicht mehr (mail_fehler_adressen)
+            db_ausfuehren("UPDATE mail_ausgang SET spaeter_ok = 1 WHERE status = 'fehler' AND an = ?", [$z['an']]);
+            mail_stoerung_merken($z['postfach'], null);
             $erg['gesendet']++;
+            continue;
+        }
+        $erg['fehler']++;
+        if (isset(MAIL_PAUSE_MIN[$art]) && db_ts($z['erstellt_am']) > $jetzt - MAIL_WARTEN_TAGE * 86400) {
+            // Liegt nicht an dieser Mail: zählt nicht als Versuch, sie bleibt in der Warteschlange (E-101)
+            db_ausfuehren("UPDATE mail_ausgang SET status = 'offen', versuche = ?, naechster_versuch = ?, fehler = ? WHERE id = ?", [$z['versuche'], db_zeit($jetzt + 60 * MAIL_PAUSE_MIN[$art]), $fehler, $z['id']]);
+            if ($art === MAIL_ART_SERVER) {
+                $gestoert[] = $z['postfach'];
+                if (!mail_stoerung_merken($z['postfach'], $jetztDb)) {
+                    continue; // steht seit dem Beginn der Störung im Fehlerprotokoll
+                }
+            }
         } else {
             $versuche = (int)$z['versuche'] + 1;
-            if ($versuche > count(MAIL_WIEDERHOLUNG_MIN) || $fehler === MAIL_ANNAHME_OFFEN) {
+            if ($versuche > count(MAIL_WIEDERHOLUNG_MIN) || $fehler === MAIL_ANNAHME_OFFEN || $art === MAIL_ART_ADRESSE) {
                 db_ausfuehren("UPDATE mail_ausgang SET status = 'fehler', versuche = ?, fehler = ? WHERE id = ?", [$versuche, $fehler, $z['id']]);
             } else {
                 $naechster = db_zeit($jetzt + 60 * MAIL_WIEDERHOLUNG_MIN[$versuche - 1]);
                 db_ausfuehren("UPDATE mail_ausgang SET status = 'offen', versuche = ?, naechster_versuch = ?, fehler = ? WHERE id = ?", [$versuche, $naechster, $fehler, $z['id']]);
             }
-            error_log('Mail ' . $z['id'] . ': ' . $fehler);
-            $erg['fehler']++;
         }
+        error_log('Mail ' . $z['id'] . ': ' . $fehler);
     }
     $erg['wartet'] = db_zahl("SELECT COUNT(*) FROM mail_ausgang WHERE status = 'offen'");
     return $erg;
+}
+
+/** Beginn einer Störung je Postfach merken ($seit) oder mit null aufheben. true, wenn sich etwas geändert hat. */
+function mail_stoerung_merken(string $postfach, ?string $seit): bool
+{
+    if ((mail_stoerung($postfach) === null) === ($seit === null)) {
+        return false;
+    }
+    einstellung_setzen('mail_stoerung_' . $postfach, $seit);
+    return true;
+}
+
+/** Seit wann nimmt der Mailserver für dieses Postfach nichts an (UTC)? null = keine Störung. */
+function mail_stoerung(string $postfach): ?string
+{
+    $s = (string)(einstellung('mail_stoerung_' . $postfach) ?? '');
+    return $s === '' ? null : $s;
+}
+
+/** Bedingung: fehlgeschlagene Mails, die sich ohne Gefahr einer doppelten Mail noch einmal senden lassen. */
+const MAIL_ERNEUT_SQL = "status = 'fehler' AND fehler <> ? AND (rundmail_id IS NULL OR rundmail_id IN (SELECT id FROM rundmail WHERE status <> 'abgebrochen'))";
+
+/** So viele fehlgeschlagene Mails nimmt mail_erneut_senden() wieder auf. */
+function mail_erneut_zahl(): int
+{
+    return db_zahl('SELECT COUNT(*) FROM mail_ausgang WHERE ' . MAIL_ERNEUT_SQL, [MAIL_ANNAHME_OFFEN]);
+}
+
+/**
+ * Fehlgeschlagene Mails wieder in die Warteschlange stellen (System → Status,
+ * E-101), protokolliert. Nicht dabei: Mails, die vielleicht schon angekommen
+ * sind, und solche abgebrochener Mailings. Gibt die Zahl zurück.
+ */
+function mail_erneut_senden(?int $durch): int
+{
+    $n = db_ausfuehren('UPDATE mail_ausgang SET versuche = 0, naechster_versuch = ?, fehler = NULL, spaeter_ok = 0, status = \'offen\' WHERE ' . MAIL_ERNEUT_SQL, [db_jetzt(), MAIL_ANNAHME_OFFEN])->rowCount();
+    if ($n > 0) {
+        audit_schreiben('mail', $n . ($n === 1 ? ' fehlgeschlagene Mail' : ' fehlgeschlagene Mails') . ' erneut in den Versand gestellt', $durch);
+        mail_nach_antwort_vormerken();
+    }
+    return $n;
 }
 
 /**
@@ -333,12 +406,13 @@ function antwort_abschliessen(): void
  * Eine Mail zustellen. Gibt null bei Erfolg zurück, sonst einen Grund (ohne Empfänger).
  * $opt: postfach ('system'|'newsletter'), html (Text), bilder ([cid => [typ, pfad]]), rundmail (bool),
  * annahme_s (Sekunden, höchstens so lange auf die Annahme warten), uebertragen (callable, wenn der Server
- * die ganze Mail hat und nur noch seine Antwort fehlt).
+ * die ganze Mail hat und nur noch seine Antwort fehlt). $art bekommt die Art des Fehlschlags (MAIL_ART_…).
  */
-function mail_zustellen(string $an, string $betreff, string $text, array $opt = []): ?string
+function mail_zustellen(string $an, string $betreff, string $text, array $opt = [], ?string &$art = null): ?string
 {
     $postfach = (string)($opt['postfach'] ?? 'system');
     if (!mail_postfach_da($postfach)) {
+        $art = MAIL_ART_SERVER;
         return 'Postfach ' . $postfach . ' ist nicht eingerichtet';
     }
     $c = mail_konfig($postfach);
@@ -354,7 +428,23 @@ function mail_zustellen(string $an, string $betreff, string $text, array $opt = 
         $datei = laufzeit_pfad('mails') . '/' . sprintf('%.6f', microtime(true)) . '-' . bin2hex(random_bytes(3)) . '.eml';
         return @file_put_contents($datei, $nachricht) === false ? 'Datei nicht schreibbar' : null;
     }
-    return smtp_senden($c, $an, $nachricht, (int)($opt['annahme_s'] ?? MAIL_SMTP_ANNAHME_S), $opt['uebertragen'] ?? null);
+    return smtp_senden($c, $an, $nachricht, (int)($opt['annahme_s'] ?? MAIL_SMTP_ANNAHME_S), $opt['uebertragen'] ?? null, $art);
+}
+
+/**
+ * Anzeigename für die Kopfzeile From. Sonderzeichen wie Komma, Doppelpunkt
+ * oder @ stehen in Anführungszeichen, sonst liest der Server mehrere Adressen.
+ * Mit Umlauten kodiert; bliebe dabei vorn ein Sonderzeichen offen stehen, alles.
+ */
+function mail_anzeigename(string $name): string
+{
+    $name = trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', $name) ?? '');
+    $einfach = fn(string $t): bool => preg_match("~^[A-Za-z0-9 !#$%&'*+/=?^_`{|}\~-]*$~", $t) === 1;
+    if (preg_match('/[^\x20-\x7E]/', $name) === 1) {
+        $q = mb_encode_mimeheader($name, 'UTF-8', 'Q');
+        return $einfach((string)strstr($q, '=?', true)) ? $q : implode("\r\n ", array_map(fn(string $t): string => '=?UTF-8?B?' . base64_encode($t) . '?=', mb_str_split($name, 10)));
+    }
+    return $einfach($name) ? $name : '"' . addcslashes($name, '"\\') . '"';
 }
 
 /** Text mit CRLF, quoted-printable. */
@@ -374,7 +464,7 @@ function mail_nachricht(array $c, string $an, string $betreff, string $text, arr
     $absender = mail_absender($c);
     $domain = substr(strrchr($absender, '@') ?: '@localhost', 1);
     $kopf = [
-        'From: ' . mb_encode_mimeheader((string)($opt['absender_name'] ?? null ?: mail_absender_name($c)), 'UTF-8', 'Q') . ' <' . $absender . '>',
+        'From: ' . mail_anzeigename((string)($opt['absender_name'] ?? null ?: mail_absender_name($c))) . ' <' . $absender . '>',
         'To: <' . $an . '>',
         'Subject: ' . mb_encode_mimeheader(trim(preg_replace('/[\r\n]+/', ' ', $betreff) ?? ''), 'UTF-8', 'Q'),
         'Date: ' . date(DATE_RFC2822),
@@ -417,10 +507,34 @@ function mail_nachricht(array $c, string $an, string $betreff, string $text, arr
     return implode("\r\n", $kopf) . "\r\n\r\n" . $teile . '--' . $gr . "--\r\n";
 }
 
-/** SMTP-Gespräch. Gibt null bei Erfolg zurück, sonst den Grund (MAIL_ANNAHME_OFFEN: übertragen, Antwort fehlt). */
-function smtp_senden(array $c, string $an, string $nachricht, int $annahmeS = MAIL_SMTP_ANNAHME_S, ?callable $uebertragen = null): ?string
+/**
+ * Art eines Fehlschlags (MAIL_ART_…) nach dem Schritt des SMTP-Gesprächs und
+ * der Antwort des Servers ('' = keine); null = zählt als Versuch dieser Mail.
+ * Schritte: anfang (bis zum Absender), empfaenger, inhalt, annahme (Mail ist
+ * übertragen). Am Anfang und ohne Antwort liegt es am Server. Danach entscheidet
+ * der Code: 5.1.x heißt, die Adresse gibt es nicht; 421, 452 und 4.3/4.5/4.7
+ * heißen überlastet oder Grenze erreicht. Alles Unklare zählt als Versuch,
+ * damit keine Mail ewig wartet.
+ */
+function mail_fehler_art(string $schritt, string $antwort): ?string
+{
+    if ($schritt === 'anfang' || ($antwort === '' && $schritt !== 'annahme')) {
+        return MAIL_ART_SERVER;
+    }
+    $code = substr($antwort, 0, 3);
+    $genauer = preg_match('/^\d{3}[ -]([245]\.\d{1,3})\.\d{1,3}\b/', $antwort, $m) === 1 ? $m[1] : '';
+    if ($schritt === 'empfaenger' && $genauer === '5.1') {
+        return MAIL_ART_ADRESSE;
+    }
+    $ueberlastet = $genauer !== '' ? in_array($genauer, ['4.3', '4.5', '4.7'], true) : in_array($code, ['421', '452'], true);
+    return $ueberlastet && $code[0] === '4' ? MAIL_ART_SPAETER : null;
+}
+
+/** SMTP-Gespräch. Gibt null bei Erfolg zurück, sonst den Grund (MAIL_ANNAHME_OFFEN: übertragen, Antwort fehlt); $art siehe mail_fehler_art(). */
+function smtp_senden(array $c, string $an, string $nachricht, int $annahmeS = MAIL_SMTP_ANNAHME_S, ?callable $uebertragen = null, ?string &$art = null): ?string
 {
     if (strcspn($an, "\r\n") !== strlen($an) || filter_var($an, FILTER_VALIDATE_EMAIL) === false) {
+        $art = MAIL_ART_ADRESSE;
         return 'Empfängeradresse unbrauchbar';
     }
     $host = trim((string)$c['host']);
@@ -434,10 +548,14 @@ function smtp_senden(array $c, string $an, string $nachricht, int $annahmeS = MA
     $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $host]]);
     $fp = @stream_socket_client($ziel, $errno, $errstr, max(0.5, $rest()), STREAM_CLIENT_CONNECT, $ctx);
     if (!$fp) {
+        $art = MAIL_ART_SERVER;
         return 'Verbindung nicht möglich: ' . $errstr;
     }
     $grund = null;
-    $erwarte = function (string $code) use ($fp, $rest, &$grund): bool {
+    $schritt = 'anfang';
+    $antwort = '';
+    $erwarte = function (string $code) use ($fp, $rest, &$grund, &$antwort): bool {
+        $antwort = '';
         do {
             $r = $rest();
             if ($r <= 0) {
@@ -454,7 +572,8 @@ function smtp_senden(array $c, string $an, string $nachricht, int $annahmeS = MA
         if (strncmp($zeile, $code, 3) === 0) {
             return true;
         }
-        $grund = 'Server antwortete ' . substr(trim($zeile), 0, 3) . ', erwartet ' . $code;
+        $antwort = trim($zeile);
+        $grund = 'Server antwortete ' . substr($antwort, 0, 3) . ', erwartet ' . $code;
         return false;
     };
     $sende = fn(string $befehl) => fwrite($fp, $befehl . "\r\n");
@@ -488,11 +607,13 @@ function smtp_senden(array $c, string $an, string $nachricht, int $annahmeS = MA
     }
     foreach (['MAIL FROM:<' . mail_absender($c) . '>' => '250', 'RCPT TO:<' . $an . '>' => '250', 'DATA' => '354'] as $befehl => $code) {
         if ($ok) {
+            $schritt = str_starts_with($befehl, 'MAIL') ? 'anfang' : (str_starts_with($befehl, 'RCPT') ? 'empfaenger' : 'inhalt');
             $sende($befehl);
             $ok = $erwarte($code);
         }
     }
     if ($ok) {
+        $schritt = 'annahme';
         // Punkt am Zeilenanfang verdoppeln (Dot-Stuffing)
         $daten = preg_replace('/^\./m', '..', $nachricht) . "\r\n.\r\n";
         if (fwrite($fp, $daten) !== strlen($daten)) {
@@ -512,6 +633,7 @@ function smtp_senden(array $c, string $an, string $nachricht, int $annahmeS = MA
     }
     @fwrite($fp, "QUIT\r\n");
     fclose($fp);
+    $art = $ok ? null : mail_fehler_art($schritt, $antwort);
     return $ok ? null : ($grund ?? 'unbekannter Fehler');
 }
 
@@ -526,12 +648,12 @@ function mail_aufraeumen(?int $jetzt = null): int
 /**
  * Adressen, deren letzte Mail sich nicht zustellen ließ (Personen, AP-24,
  * E-86 (6)): [adresse in Kleinbuchstaben => true]. Kommt danach eine Mail an
- * dieselbe Adresse an, fällt die Adresse heraus; nach der Aufbewahrungsfrist
- * des Mail-Ausgangs ebenso.
+ * dieselbe Adresse an, fällt die Adresse heraus (spaeter_ok, gesetzt beim
+ * Versand); nach der Aufbewahrungsfrist des Mail-Ausgangs ebenso.
  */
 function mail_fehler_adressen(): array
 {
-    $z = db_zeilen("SELECT m.an FROM mail_ausgang m JOIN (SELECT an, MAX(id) AS id FROM mail_ausgang WHERE status IN ('gesendet','fehler') GROUP BY an) x ON x.id = m.id WHERE m.status = 'fehler'");
+    $z = db_zeilen("SELECT DISTINCT an FROM mail_ausgang WHERE status = 'fehler' AND spaeter_ok = 0");
     return array_fill_keys(array_map(fn($r) => mb_strtolower((string)$r['an']), $z), true);
 }
 
@@ -541,7 +663,7 @@ function mail_stand(): array
     $pf = [];
     foreach (MAIL_POSTFAECHER as $p => $titel) {
         $pf[$p] = ['titel' => $titel, 'da' => mail_postfach_da($p), 'heute' => mail_heute_gesendet(null, $p), 'absender' => mail_absender(mail_konfig($p))] + mail_limit($p)
-            + ['offen' => db_zahl("SELECT COUNT(*) FROM mail_ausgang WHERE status IN ('offen','sendet') AND postfach = ?", [$p])];
+            + ['offen' => db_zahl("SELECT COUNT(*) FROM mail_ausgang WHERE status IN ('offen','sendet') AND postfach = ?", [$p]), 'stoerung' => mail_stoerung($p)];
     }
     return [
         'postfaecher' => $pf,
@@ -558,7 +680,6 @@ function mail_stand(): array
     ];
 }
 
-/** Testmail sofort zustellen (ohne Warteschlange). Gibt null bei Erfolg zurück, sonst den Grund. */
 /** Testmail sofort zustellen; null = angenommen, sonst der Grund. Mit $durch protokolliert. */
 function mail_testen(string $an, ?int $durch = null): ?string
 {
@@ -593,7 +714,7 @@ function reihe_name(): string
 }
 
 /** Vorlagen, die für alle Veranstaltungen gelten (E-67): Absender, Betreff, Kicker und Gruß mit dem Namen der Reihe. */
-const MAIL_VORLAGEN_ALLGEMEIN = ['konto_loeschen_bald', 'konto_bestaetigen', 'konto_vorhanden', 'konto_passwort', 'team_rolle', 'team_einladung', 'team_adresse',
+const MAIL_VORLAGEN_ALLGEMEIN = ['konto_loeschen_bald', 'konto_bestaetigen', 'konto_vorhanden', 'konto_passwort', 'konto_adresse', 'team_rolle', 'team_einladung', 'team_adresse', 'team_betreiber_neu',
     'newsletter_bestaetigen', 'newsletter_schon', 'zweitfaktor_code', 'team_passwort', 'test'];
 
 /** Betreff und Text einer Vorlage; allgemeine Vorlagen grüßen im Namen der Reihe. */
@@ -672,7 +793,7 @@ function mail_vorlage_roh(string $name, array $d): array
                 $hallo . 'das Angebot für ' . $d['was'] . ' ist abgelaufen. Der Platz geht an die nächste Person; du stehst jetzt am Ende der Warteliste.' . $u . mail_gruss()];
         case 'platz_erhalten':
             return ['Du hast den Platz: ' . $d['was'],
-                $hallo . 'du hast den Platz angenommen: ' . $d['was'] . '.' . $u . mail_gruss()];
+                $hallo . (empty($d['team']) ? 'du hast den Platz angenommen: ' : 'das Team hat dir einen Platz gegeben: ') . $d['was'] . '.' . $u . mail_gruss()];
         case 'email_bestaetigen':
             // Anrede ohne Vornamen: Wer die Mail bekommt, kennt die Person vielleicht nicht (Review S-2)
             return ['Bitte bestätige deine neue Adresse',
@@ -683,6 +804,11 @@ function mail_vorlage_roh(string $name, array $d): array
             return ['Deine Adresse beim ' . va_kurz() . ' wurde geändert',
                 $hallo . 'das Team hat die Adresse deiner Anmeldung und deines Kontos geändert. Mails zum '
                 . va_kurz() . " und der Login laufen ab jetzt über die neue Adresse, diese hier gilt nicht mehr.\n\nDas war nicht mit dir abgesprochen? Dann melde dich bitte beim Team." . mail_gruss()];
+        case 'konto_adresse':
+            // an die alte Adresse, wenn die Person die Adresse ihres Kontos selbst geändert hat (E-101 (1))
+            return ['Deine Adresse bei ' . reihe_name() . ' wurde geändert',
+                $hallo . 'die Adresse deines Kontos wurde gerade geändert. Einloggen und Mails laufen ab jetzt über die neue Adresse, diese hier gilt nicht mehr.'
+                . "\n\nDas warst du nicht? Dann melde dich bitte gleich beim Team." . mail_gruss()];
         case 'konto_bestaetigen':
             return ['Bitte bestätige dein Konto bei ' . reihe_name(),
                 $hallo . "danke für dein Konto. Bestätige deine Adresse über diesen Link, danach legst du dein Passwort fest:\n\n" . $d['link']
@@ -705,6 +831,11 @@ function mail_vorlage_roh(string $name, array $d): array
             return ['Deine Adresse im Team von ' . reihe_name() . ' wurde geändert',
                 $hallo . 'eine BetreiberIn hat die Adresse deines Team-Kontos geändert. Der Login und alle Mails laufen ab jetzt über die neue Adresse, diese hier gilt nicht mehr. '
                 . "Passwort, zweiter Faktor und Passkeys bleiben, wie sie waren.\n\nDas war nicht mit dir abgesprochen? Dann melde dich bitte sofort beim Team." . mail_gruss()];
+        case 'team_betreiber_neu':
+            // an alle BetreiberInnen (E-101 (2)); der Name ist frei eingegeben und steht deshalb nicht in der Anrede
+            return ['Neues BetreiberIn-Konto bei ' . reihe_name(),
+                $hallo . $d['name'] . ' hat jetzt ein Konto mit der Rolle „' . ROLLEN['betreiber'] . '“' . ($d['durch'] !== '' ? ' (vergeben von ' . $d['durch'] . ')' : '')
+                . ' und damit vollen Zugriff auf den Team-Bereich.' . "\n\nDas war nicht abgesprochen? Dann sperre das Konto unter " . url('/team/konten') . ' und schau ins Protokoll.' . mail_gruss()];
         case 'team_einladung':
             return ['Einladung in den Team-Bereich von ' . reihe_name(),
                 $hallo . 'du bist jetzt im Team von ' . reihe_name() . ' (Rolle „' . $d['rolle'] . "“). Lege über diesen Link dein Passwort fest:\n\n" . $d['link']

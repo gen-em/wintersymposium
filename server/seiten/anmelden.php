@@ -8,7 +8,9 @@ declare(strict_types=1);
  * Sichtbar gemeldet werden nur Eingabefehler (Vertipper). Greift eine Bremse
  * des Spamschutzes oder ist die Adresse schon angemeldet, kommt dieselbe
  * Antwort wie bei Erfolg (R-03); im zweiten Fall bekommt die Adresse statt
- * einer zweiten Anmeldung den Link zur bestehenden (E-46).
+ * einer zweiten Anmeldung den Link zur bestehenden (E-46). Wer mit Konto
+ * eingeloggt ist, bekommt keine Mail zum Bestätigen und deshalb eine offene
+ * Antwort: schon angemeldet oder nicht geklappt (E-101).
  */
 
 anm_sitzung();
@@ -27,9 +29,15 @@ if ($tk !== null && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 }
 $wahl = ['fest' => [], 'warte' => []];
 $danke = false;
+$bremse = false;
 $voll = anm_frei_selbst(0) <= 0; // auch, wenn ein freier Platz schon Wartenden zusteht (E-98 (1))
 
 if ($zeitraum === 'offen' && ist_post()) {
+    if ($tk !== null && tk_anmeldung((int)$tk['id']) !== null) {
+        // Doppelt abgeschickt: Die Meldung der ersten Absendung bleibt stehen
+        $erste = flash_holen();
+        fertig($erste['ton'] ?? 'hinweis', $erste['text'] ?? 'Du bist schon angemeldet.', '/deine-anmeldung');
+    }
     $eingabe = $_POST;
     $r = anm_daten_pruefen($tk !== null ? ['email' => $tk['email']] + $_POST : $_POST);
     $fehler = $r['fehler'];
@@ -43,10 +51,10 @@ if ($zeitraum === 'offen' && ist_post()) {
     if ($fehler === [] && $wsFehler === []) {
         // Ab hier keine Auskunft mehr: jede Absendung zählt, Bremsen antworten wie Erfolg.
         $ip = rate_merkmal_ip();
-        $mensch = spam_ok($_POST) && rate_erlaubt('anmelden', $ip) && !spam_wegwerf($r['werte']['email']);
+        $mensch = spam_durch('anmeldung', spam_grund($_POST), rate_erlaubt('anmelden', $ip), $r['werte']['email']);
         rate_misserfolg('anmelden', $ip);
         if ($mensch) {
-            // Newsletter der Dachmarke: bestellt, wer Klinik oder Präklinik anhakt (E-101); ohne Vorauswahl
+            // Newsletter der Dachmarke: bestellt, wer Klinik oder Präklinik anhakt (E-102); ohne Vorauswahl
             $r['werte']['nl_interessen'] = nl_interessen((array)($_POST['nl_interesse'] ?? []));
             $erg = anm_anlegen($r['werte'], $wahl, post_haken('newsletter'), null, post_haken('konto'), $tk);
             if ($erg['art'] !== 'fehler') {
@@ -55,7 +63,7 @@ if ($zeitraum === 'offen' && ist_post()) {
             if ($erg['art'] === 'fehler') {
                 $wsFehler = $erg['fehler'];
             } elseif ($erg['art'] === 'neu' && !empty($erg['bestaetigt'])) {
-                anm_einloggen($erg['id']);
+                anm_merken(anm_laden($erg['id']), false); // eingeloggt bleibt eingeloggt, die Sitzung braucht keine neue Kennung
                 fertig(empty($erg['warteliste']) ? 'ok' : 'hinweis', empty($erg['warteliste']) ? 'Du bist angemeldet. Die Übersicht kommt auch per Mail.' : ANM_WARTELISTE_TEXT, '/deine-anmeldung');
             } else {
                 if ($erg['art'] === 'vorhanden') {
@@ -68,6 +76,8 @@ if ($zeitraum === 'offen' && ist_post()) {
                 }
                 $danke = true;
             }
+        } elseif ($tk !== null) {
+            $bremse = true;
         } else {
             $danke = true;
         }
@@ -125,6 +135,7 @@ $zahl = function () use (&$schritt): string { // Nummer des Abschnitts; Workshop
 <div>
     <?= $tn !== null ? meldung_html('Du bist schon angemeldet.', 'hinweis', ['text_html' => 'Du bist schon angemeldet. <a href="/deine-anmeldung">Zu deiner Anmeldung</a>']) : '' ?>
     <?php if ($voll): ?><div class="merke warteliste-hinweis"><p class="kicker">Gerade voll</p><p>Alle Plätze sind vergeben. Melde dich trotzdem an: Du kommst auf die Warteliste, und wird ein Platz frei, bieten wir ihn dir per Mail an. Workshops wählst du, sobald du einen Platz hast.</p></div><?php endif; ?>
+    <?= $bremse ? meldung_html('Das hat nicht geklappt, du bist noch nicht angemeldet. Bitte schick das Formular noch einmal ab. Klappt es wieder nicht, schreib uns.', 'fehler') : '' ?>
     <?= $fehler !== [] || $wsFehler !== [] ? meldung_html('Noch nicht angemeldet. Bitte prüf die markierten Angaben' . ($wsFehler !== [] ? ' und deine Workshop-Wahl' : '') . '.', 'fehler') : '' ?>
     <form class="form" method="post" action="/anmelden" novalidate<?= spam_form_attr() ?>>
         <?= csrf_feld() ?>
@@ -149,7 +160,7 @@ $zahl = function () use (&$schritt): string { // Nummer des Abschnitts; Workshop
         <div class="feld haken-liste">
             <?php if ($tk === null): ?><?= feld('konto', '', ['typ' => 'haken', 'wert' => !empty($eingabe['konto']),
                 'label_html' => 'Konto anlegen – dann siehst und änderst du deine Anmeldung jederzeit mit Passwort, ohne Link per Mail. Das Passwort legst du nach der Bestätigung fest. Geht auch später.']) ?><?php endif; ?>
-            <?php // Newsletter der Reihe als Häkchen, der der Dachmarke über seine Interessen (E-71 (6), E-101); eine gemeinsame Bestätigungsmail (O-54)
+            <?php // Newsletter der Reihe als Häkchen, der der Dachmarke über seine Interessen (E-71 (6), E-102); eine gemeinsame Bestätigungsmail (O-54)
             $nl = nl_angebot_anmeldung(); ?>
             <?php if ($nl['reihe'] !== null): ?><?= feld('newsletter', '', ['typ' => 'haken', 'wert' => !empty($eingabe['newsletter']),
                 'label_html' => 'Newsletter „' . e($nl['reihe']['name']) . '“: Infos zum nächsten ' . e($nl['reihe_kurz']) . '.']) ?><?php endif; ?>

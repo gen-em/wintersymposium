@@ -1,5 +1,5 @@
 /*
- * Wintersymposium – Erscheinungsbild Allgäu Akut (E-101, AP-29).
+ * Wintersymposium – Erscheinungsbild Allgäu Akut (E-102, AP-29).
  * Alleinige Vorlage für die Gestaltung (E-64); jede Komponente mit allen
  * Varianten zeigt das Komponentenblatt /team/komponenten (nur BetreiberInnen).
  * Heller Grund, blaue Schrift, Orange als Fläche; keine Rundungen, keine
@@ -359,7 +359,7 @@ fieldset.feld > legend { font-weight: 600; font-size: var(--g-text); padding: 0;
 .formular .schritt, .form .schritt { margin: 24px 0 0; padding: 0; font-size: var(--g-schritt); font-weight: 900; line-height: 1.12; }
 .schritt > span { margin-right: 6px; color: var(--betont); }
 .form > .schritt:first-of-type { margin-top: 0; }
-/* Interessen beim Newsletter der Dachmarke: Wer eins anhakt, bestellt ihn (E-101) */
+/* Interessen beim Newsletter der Dachmarke: Wer eins anhakt, bestellt ihn (E-102) */
 input[type=file]::file-selector-button { margin-right: 12px; padding: 4px 12px; border: var(--rand-stark) solid var(--akz); background: transparent; color: var(--fg); font: inherit; font-weight: 700; cursor: pointer; }
 .nl-interessen legend { font-weight: 700; }
 .nl-interessen p { margin: 0 0 8px; }
@@ -441,7 +441,7 @@ select { contain: paint; max-width: 100%; }
 .kasten > :last-child { margin-bottom: 0; }
 .merke { background: var(--hinweis); color: var(--auf-hinweis); padding: 16px 20px; }
 .merke .kicker { color: var(--fg); font-weight: 700; }
-/* Aufkleber und Notizen (E-101): nur Startseite und Programm; schräg, mit Schatten. .zettel groß im Popup, .notiz klein in der Liste */
+/* Aufkleber und Notizen (E-102): nur Startseite und Programm; schräg, mit Schatten. .zettel groß im Popup, .notiz klein in der Liste */
 .zettel { box-sizing: border-box; background: var(--sticker); color: var(--auf-sticker); padding: 20px 22px 18px; width: 280px; max-width: calc(100% - 8px); transform: rotate(1.5deg); box-shadow: var(--schatten-zettel); }
 .zettel p { margin: 0; overflow-wrap: anywhere; }
 .zettel .zettel-kopf { font-weight: 700; }
@@ -792,7 +792,7 @@ dialog.dlg::backdrop { background: var(--backdrop); }
 /* Vorschau der Startseite im iframe (E-70 (6)): Links und Knöpfe ohne Wirkung */
 .vorschau-seite a, .vorschau-seite button, .vorschau-seite summary, .vorschau-seite input, .vorschau-seite select { pointer-events: none; }
 .vorschau-seite .sprung { display: none; }
-/* Kopf der Startseite (E-101): links die Titelfläche, rechts Gipfelbild mit Aufkleber, Datum und Knopf „Jetzt anmelden“;
+/* Kopf der Startseite (E-102): links die Titelfläche, rechts Gipfelbild mit Aufkleber, Datum und Knopf „Jetzt anmelden“;
    auf dem Handy untereinander, das Bild zuerst. Die Flächen gehen bis an den Rand, der Text steht auf der Linie des
    Kopfes (cqw: Breite ohne Rollbalken). */
 .held { container-type: inline-size; }

@@ -130,9 +130,9 @@ const KONV_CSS_OHNE_VORKOMMEN = [
     'dlg-info' => 'basis.js setzt dlg-<art>',
 ];
 const KONV_KLASSE_OHNE_CSS = [
-    'station' => 'Typ am Kürzel; alle Kürzel haben eine Farbe (E-101)',
-    'haupt' => 'Art des wichtigsten Knopfs; sieht aus wie der gefüllte Knopf (E-101)',
-    'hinweis' => 'Ton einer Meldung; das Grundaussehen von .meldung (E-101)',
+    'station' => 'Typ am Kürzel; alle Kürzel haben eine Farbe (E-102)',
+    'haupt' => 'Art des wichtigsten Knopfs; sieht aus wie der gefüllte Knopf (E-102)',
+    'hinweis' => 'Ton einer Meldung; das Grundaussehen von .meldung (E-102)',
     'dlg-nein' => 'Haken in basis.js',
     'personen' => 'Haken im Browser-Durchlauf (table.personen)',
     'rm-form' => 'Haken in mailings.js',
@@ -162,6 +162,8 @@ const KONV_TEST_ANLEGEN_ERLAUBT = [
     'lauf/16_review1.php' => ['INSERT mail_ausgang' => 'Mail ohne Mailing', 'rm_speichern' => 'Versand und Sichtbarkeit von Mailings'],
     'lauf/17_review2.php' => ['anm_anlegen' => 'anm_anlegen ohne aktuelle Veranstaltung', 'team_anlegen' => 'Anmeldung mitten im Ablauf', 'rm_speichern' => 'Abbruch eines laufenden Versands'],
     'lauf/22_vorschau.php' => ['va_anlegen' => 'Kopie einer Veranstaltung übernimmt das Icon (AP-21, E-79)'],
+    'lauf/30_mailausgang.php' => ['rm_speichern' => 'fehlgeschlagene Mails eines abgebrochenen und eines gesendeten Mailings'],
+    'lauf/31_kontoregeln.php' => ['konto_anlegen' => 'Mail an die BetreiberInnen beim Anlegen (E-101)', 'rm_speichern' => 'fremde Bilder beim Speichern'],
     'lauf/23_team_konten.php' => ['INSERT passkey' => 'Passkey, der mit dem Team-Konto gelöscht wird (E-82); echte Passkeys entstehen nur im Browser'],
     'lauf/27_vortragsblock.php' => ['programm_punkt_speichern' => 'leerer Vortragsblock und Umstellen eines Workshop-Blocks (E-94)'],
     'lauf/28_anmeldung_konten.php' => ['team_anlegen' => '„Person anlegen“: Warteliste und Verknüpfung mit vorhandenen Konten (AP-30)', 'tk_anlegen_aus_anmeldung' => '„Konto anlegen“ bei vorhandenem Konto (AP-30)'],

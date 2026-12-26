@@ -76,6 +76,10 @@ if (ist_post()) {
             if ($team) {
                 umleiten('/konto');
             }
+            if (($f = passwort_bestaetigen($k, post_text('passwort'), 'Das Passwort stimmt nicht. Die Adresse wurde nicht geändert.')) !== null) {
+                $fehler['email_passwort'] = $f; // E-101 (1)
+                break;
+            }
             $f = tk_email_aendern($id, post_text('email'));
             if ($f === null) {
                 fertig('ok', 'An die neue Adresse ist ein Link unterwegs. Erst damit gilt sie; bis dahin bleibt die bisherige.', '/konto');
@@ -158,7 +162,7 @@ seite_kopf('Mein Konto', ['aktiv' => '/konto', 'skripte' => ['anmelden.js', 'pas
 $vaAktuell = va_zeile();
 $frueher = array_values(array_filter(tk_veranstaltungen((int)$k['id']), fn($f) => $a === null || $f['id'] !== (int)$a['id']));
 $pwOffen = isset($fehler['alt']) || isset($fehler['neu']);
-$emailOffen = isset($fehler['email']);
+$emailOffen = isset($fehler['email']) || isset($fehler['email_passwort']);
 ?>
 <div class="innen raster abschnitt konto-raster">
     <div class="spalte">
@@ -182,8 +186,9 @@ $emailOffen = isset($fehler['email']);
             <details class="aufklapp"<?= $emailOffen ? ' open' : '' ?>><?= knopf('E-Mail-Adresse ändern', 'zweit klein', ['tag' => 'summary']) ?>
                 <form class="form" method="post" action="/konto" novalidate>
                     <?= csrf_feld() ?><input type="hidden" name="aktion" value="email">
-                    <?= feld('email', 'Neue Adresse', ['typ' => 'email', 'id' => 'neue-email', 'fehler' => $fehler['email'] ?? null, 'attr' => ['autocomplete' => 'email', 'maxlength' => 190],
-                        'hilfe' => 'Gilt erst, wenn du den Link bestätigst, den wir dorthin schicken' . ($a !== null ? '; deine Anmeldung zieht mit' : '') . '.']) ?>
+                    <?= feld('email', 'Neue Adresse', ['typ' => 'email', 'id' => 'neue-email', 'wert' => $emailOffen ? post_text('email') : '', 'fehler' => $fehler['email'] ?? null, 'attr' => ['autocomplete' => 'email', 'maxlength' => 190],
+                        'hilfe' => 'Gilt erst, wenn du den Link bestätigst, den wir dorthin schicken' . ($a !== null ? '; deine Anmeldung zieht mit' : '') . '. Die bisherige Adresse bekommt einen Hinweis.']) ?>
+                    <?= feld('passwort', 'Dein Passwort', ['typ' => 'passwort', 'id' => 'email-passwort', 'fehler' => $fehler['email_passwort'] ?? null, 'attr' => ['autocomplete' => 'current-password']]) ?>
                     <div><?= knopf('Link schicken') ?></div>
                 </form>
             </details>

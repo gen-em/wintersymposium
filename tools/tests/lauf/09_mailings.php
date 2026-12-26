@@ -79,12 +79,12 @@ function test_mailings(): void
     [$bt, $tx] = mail_vorlage('bestaetigt', ['vorname' => 'Lea', 'uebersicht' => $ueb]);
     $hb = mail_html_aus_text('bestaetigt', $bt, $tx);
     pruefe(str_contains($hb, 'Anmeldung bestätigt') && str_contains($hb, '>Bestätigt</span>') && str_contains($hb, 'Warteliste, Platz 3</span>') && str_contains($hb, '>Workshop, 19:30–20:00</span>WS 02') && str_contains($hb, 'background:' . farbe_mail('knopf') . ';') && str_contains($hb, '>Essen</span>egal')
-        && str_contains($hb, '>Anmeldung ansehen oder ändern</a>') && !str_contains($hb, 'Ändern oder absagen') && str_contains($tx, 'Ändern oder absagen') && !str_contains($hb, '<img') && str_contains($hb, 'Impressum</a>') && !str_contains($tx, '<'), 'Mail-HTML: Übersicht als Tabelle mit Schildern, Knopf, Fuß, ohne Logo (E-101); Text bleibt Text');
+        && str_contains($hb, '>Anmeldung ansehen oder ändern</a>') && !str_contains($hb, 'Ändern oder absagen') && str_contains($tx, 'Ändern oder absagen') && !str_contains($hb, '<img') && str_contains($hb, 'Impressum</a>') && !str_contains($tx, '<'), 'Mail-HTML: Übersicht als Tabelle mit Schildern, Knopf, Fuß, ohne Logo (E-102); Text bleibt Text');
     [$ab, $at] = mail_vorlage('angebot', ['vorname' => 'Lea', 'was' => 'WS 01 · 20:30–21:15', 'frist' => 'Do 18:00', 'link' => 'https://example.org/link?t=abc']);
     $ha = mail_html_aus_text('angebot', $ab, $at);
     pruefe(str_starts_with($ab, 'Platzangebot:') && str_contains($ha, 'href="https://example.org/link?t=abc"') && str_contains($ha, '>Platz annehmen oder ablehnen</a>') && str_contains($ha, 'Knopf geht nicht? https://example.org/link?t=abc'), 'Mail-HTML: Link allein im Absatz wird Knopf mit Ersatzadresse');
     $rohM = mail_nachricht(mail_konfig(), 'lea@example.org', $ab, $at, ['html' => $ha]);
-    pruefe(!str_contains($rohM, 'Content-ID') && !str_contains($rohM, 'multipart/related') && str_contains($rohM, 'multipart/alternative'), 'Mail ohne eigenes Bild: Text und HTML, kein Logo als Anhang (E-101)');
+    pruefe(!str_contains($rohM, 'Content-ID') && !str_contains($rohM, 'multipart/related') && str_contains($rohM, 'multipart/alternative'), 'Mail ohne eigenes Bild: Text und HTML, kein Logo als Anhang (E-102)');
     // Namen (E-67): allgemeine Mails im Namen der Reihe, Mails zu einer Anmeldung im Namen der Veranstaltung
     [$pb, $pt] = mail_vorlage('team_passwort', ['vorname' => 'Bea', 'link' => 'https://example.org/x']);
     pruefe(reihe_name() === 'Allgäu Akut' && $pb === 'Neues Passwort für den Team-Bereich von Allgäu Akut' && str_contains($pt, 'Dein Team von Allgäu Akut') && !str_contains($pb . $pt, 'Wintersymposium')

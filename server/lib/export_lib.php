@@ -11,7 +11,7 @@ declare(strict_types=1);
  * Formel (keine Formel-Einschleusung).
  *
  * PDF: tFPDF (LGPL-2.1, server/lib/vendor/tfpdf/HERKUNFT.md), A4 im
- * Erscheinungsbild Allgäu Akut (E-101): Farbbalken oben rechts, Schrift Cairo
+ * Erscheinungsbild Allgäu Akut (E-102): Farbbalken oben rechts, Schrift Cairo
  * (fett 700, Titel 900), blaue Linien statt Flächen. Gruppen (Termin, Essen)
  * beginnen je auf einer neuen Seite. Seitenzahlen unten.
  */

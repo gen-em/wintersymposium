@@ -78,17 +78,24 @@ function zertifikat_freischalten(?int $anmId, ?int $kontoId, bool $mail = true, 
             $ids[] = (int)$e['anm']['id'];
         }
     }
-    foreach ($ids as $id) {
-        db_ausfuehren('UPDATE anmeldung SET zertifikat_am = ? WHERE id = ? AND zertifikat_am IS NULL', [db_zeit($jetzt), $id]);
-        if ($mail) {
-            zertifikat_mail($id, $jetzt);
-        }
-    }
-    if ($ids !== []) {
-        audit_schreiben('teilnahme', $anmId === null ? 'Zertifikate freigeschaltet: ' . count($ids) . ' Personen' . ($mail ? '' : ' (ohne Mail)')
+    $n = count(array_filter($ids, fn(int $id): bool => zertifikat_freischalten_eine($id, $mail, $jetzt)));
+    if ($n > 0) {
+        audit_schreiben('teilnahme', $anmId === null ? 'Zertifikate freigeschaltet: ' . $n . ' Personen' . ($mail ? '' : ' (ohne Mail)')
             : audit_text('anmeldung', $anmId, 'Zertifikat freigeschaltet' . ($mail ? '' : ' (ohne Mail)')), $kontoId, $anmId === null ? [] : ['anmeldung' => $anmId]);
     }
-    return count($ids);
+    return $n;
+}
+
+/** Eine Anmeldung freischalten. false, wenn sie es inzwischen schon ist (zwei Personen drücken gleichzeitig): keine zweite Mail. */
+function zertifikat_freischalten_eine(int $anmId, bool $mail, int $jetzt): bool
+{
+    if (db_ausfuehren('UPDATE anmeldung SET zertifikat_am = ? WHERE id = ? AND zertifikat_am IS NULL', [db_zeit($jetzt), $anmId])->rowCount() !== 1) {
+        return false;
+    }
+    if ($mail) {
+        zertifikat_mail($anmId, $jetzt);
+    }
+    return true;
 }
 
 /** Freischaltung zurücknehmen (z. B. versehentlich); nur in der Veranstaltung des Kontexts. */
@@ -231,6 +238,38 @@ function zertifikat_passend(tFPDF $pdf, string $schrift, string $text, float $br
     return $groesse;
 }
 
+/** Bis hier darf der Zettel reichen (mm): Der Stempel auf seiner Ecke bleibt dann über der Unterschrift. */
+const ZERTIFIKAT_ZETTEL_ENDE = 226.0;
+/** Volles Programm: Der Stempel sitzt in der Mitte zwischen Punkten und Unterschrift, der Zettel darf tiefer reichen. */
+const ZERTIFIKAT_ZETTEL_ENDE_VOLL = 234.0;
+
+/**
+ * Name für den Zettel: eine Zeile, solange er groß genug bleibt, sonst zwei
+ * oder drei. Gibt [Schriftgröße, Zeilen] zurück; die Schrift ist danach gesetzt.
+ */
+function zertifikat_name_zeilen(tFPDF $pdf, string $name, float $breite): array
+{
+    $teile = preg_split('/(?<=[\s-])/u', $name) ?: [$name];
+    foreach ([1 => [34, 24], 2 => [26, 18], 3 => [20, 9]] as $max => [$von, $bis]) {
+        for ($groesse = $von; $groesse >= $bis; $groesse--) {
+            $pdf->SetFont('cairo-900', '', $groesse);
+            $zeilen = [''];
+            foreach ($teile as $t) {
+                $z = array_key_last($zeilen);
+                if ($zeilen[$z] !== '' && $pdf->GetStringWidth(rtrim($zeilen[$z] . $t)) > $breite) {
+                    $zeilen[++$z] = '';
+                }
+                $zeilen[$z] .= $t;
+            }
+            $zeilen = array_map(rtrim(...), $zeilen);
+            if (count($zeilen) <= $max && max(array_map($pdf->GetStringWidth(...), $zeilen)) <= $breite) {
+                break 2;
+            }
+        }
+    }
+    return [$groesse, $zeilen];
+}
+
 /**
  * Teilnahmebescheinigung als PDF (Bytes). $d aus zertifikat_daten() oder
  * zertifikat_beispiel(). Langes Programm: Zeilen und Schrift des Zettels werden
@@ -303,19 +342,26 @@ function zertifikat_pdf(array $d): string
     $innen = $breite - 2 * $rand;
     $textX = $links + $rand + 41.0;
     $textBreite = $innen - 41.0;
-    $kopf = 9.5 + 5.5 + 14.0 + ($d['efn'] !== '' ? 6.0 : 0) + 5.5;
-    $schrift = 12.5;
-    do {
-        // Fett ist breiter als normal: kleiner Zuschlag, damit die Höhe sicher reicht
-        $zeile = $schrift * 0.52;
-        $pdf->SetFont('cairo', '', $schrift);
-        $hoehen = array_map(fn($z) => $zeile * export_pdf_linien($pdf, $textBreite - 3, $z['fett'] . ' ' . $z['text']), $zeilen);
-        // Reichen die letzten Zeilen bis unter den Stempel, rückt der untere Rand nach
-        $lang = array_filter(array_slice($zeilen, -2), fn($z) => $pdf->GetStringWidth($z['fett'] . ' ' . $z['text']) > $textBreite - 42.0) !== [];
-        $zh = $kopf + array_sum($hoehen) + 3.0 * max(0, count($zeilen) - 1) + ($lang ? 24.0 : 12.0);
-        $schrift -= 0.5;
-    } while ($zy + $zh > 232.0 && $schrift >= 6.5);
-    $schrift += 0.5;
+    [$nameGroesse, $nameZeilen] = zertifikat_name_zeilen($pdf, $d['name'], $innen);
+    $nameZeile = count($nameZeilen) === 1 ? 14.0 : $nameGroesse * 0.3528 * 1.2;
+    $kopf = 9.5 + 5.5 + $nameZeile * count($nameZeilen) + ($d['efn'] !== '' ? 6.0 : 0) + 5.5;
+    // Schrift der Liste kleiner, bis der Zettel passt; unter 9 pt rückt der Stempel in die Mitte und macht Platz
+    foreach ([[false, 9.0, ZERTIFIKAT_ZETTEL_ENDE], [true, 6.5, ZERTIFIKAT_ZETTEL_ENDE_VOLL]] as [$voll, $bis, $ende]) {
+        for ($schrift = 12.5; $schrift >= $bis; $schrift -= 0.5) {
+            $zeile = $schrift * 0.52;
+            $luft = $schrift * 0.24;
+            $pdf->SetFont('cairo', '', $schrift);
+            // Fett ist breiter als normal: kleiner Zuschlag, damit die Höhe sicher reicht
+            $hoehen = array_map(fn($z) => $zeile * export_pdf_linien($pdf, $textBreite - 3, $z['fett'] . ' ' . $z['text']), $zeilen);
+            // Reichen die letzten Zeilen bis unter den Stempel, rückt der untere Rand nach
+            $lang = !$voll && array_filter(array_slice($zeilen, -2), fn($z) => $pdf->GetStringWidth($z['fett'] . ' ' . $z['text']) > $textBreite - 42.0) !== [];
+            $zh = $kopf + array_sum($hoehen) + $luft * max(0, count($zeilen) - 1) + ($lang ? 24.0 : 12.0);
+            if ($zy + $zh <= $ende) {
+                break 2;
+            }
+        }
+    }
+    $schrift = max($schrift, 6.5);
 
     $pdf->drehen(-0.8, $links + $breite / 2, $zy + $zh / 2);
     $pdf->SetFillColor(...$f['zettel']);
@@ -326,10 +372,12 @@ function zertifikat_pdf(array $d): string
     $pdf->SetFont('cairo', '', 12.5);
     $pdf->Cell(0, 5.5, 'Teilgenommen hat', 0, 1);
     $y += 5.5;
-    zertifikat_passend($pdf, 'cairo-900', $d['name'], $innen, 34, 14);
-    $pdf->SetXY($links + $rand, $y);
-    $pdf->Cell(0, 14.0, $d['name'], 0, 1);
-    $y += 14.0;
+    $pdf->SetFont('cairo-900', '', $nameGroesse);
+    foreach ($nameZeilen as $z) {
+        $pdf->SetXY($links + $rand, $y);
+        $pdf->Cell(0, $nameZeile, $z, 0, 1);
+        $y += $nameZeile;
+    }
     if ($d['efn'] !== '') {
         $pdf->SetXY($links + $rand, $y);
         $pdf->SetFont('cairo', '', 12.5);
@@ -355,7 +403,7 @@ function zertifikat_pdf(array $d): string
         $pdf->Write($zeile, ' ' . $z['text']);
         $pdf->SetLeftMargin($links);
         $pdf->SetRightMargin(17);
-        $y += $hoehen[$i] + 3.0;
+        $y += $hoehen[$i] + $luft;
     }
     $pdf->drehen_ende();
     $pdf->drehen(4, $links + 29.0, $zy);
@@ -363,9 +411,8 @@ function zertifikat_pdf(array $d): string
     $pdf->Rect($links + 11.6, $zy - 4.5, 35.0, 9.0, 'F');
     $pdf->drehen_ende();
 
-    // Stempel „Teilnahme bestätigt“ auf der unteren rechten Ecke des Zettels
-    $sx = $links + $breite - 25.5;
-    $sy = $zy + $zh - 7.0;
+    // Stempel „Teilnahme bestätigt“ auf der unteren rechten Ecke des Zettels, bei vollem Programm auf dem unteren Rand in der Mitte
+    [$sx, $sy] = $voll ? [100.0, $zy + $zh + 9.0] : [$links + $breite - 25.5, $zy + $zh - 7.0];
     $pdf->drehen(9, $sx, $sy);
     $pdf->SetDrawColor(...$f['text']);
     $pdf->SetLineWidth(0.8);

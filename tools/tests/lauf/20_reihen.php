@@ -82,7 +82,7 @@ function test_reihen(): void
 
     abschnitt('Allgäu Akut mit Interessen (AP-19 Unterpunkt 5, T-321)');
     pruefe(nl_wahl_lesen(['nl_interesse' => ['praeklinik', 'x']]) === [[$dm], 'praeklinik'] && nl_wahl_lesen(['listen' => [(string)$dm, (string)$wl['id']]]) === [[(int)$wl['id']], ''] && nl_wahl_lesen(['listen' => [$wl['id']], 'nl_interesse' => ['klinik', 'praeklinik']]) === [[(int)$wl['id'], $dm], 'klinik,praeklinik'] && nl_wahl_lesen([]) === [[], ''],
-        'Allgäu Akut ist gewählt, sobald ein Interesse angehakt ist, sonst nie (E-101)');
+        'Allgäu Akut ist gewählt, sobald ein Interesse angehakt ist, sonst nie (E-102)');
     pruefe(nl_interessen(['praeklinik', 'klinik', 'x']) === 'klinik,praeklinik' && nl_interessen_text('klinik,praeklinik') === 'Klinik, Präklinik', 'Interessen: Speicherform und Text');
     $nina = (int)nl_person_per_email('nina@example.org')['id'];
     pruefe(nl_interessen_von($nina) === 'klinik', 'Beispieldaten: Nina Klinik');
@@ -107,7 +107,7 @@ function test_reihen(): void
 
     abschnitt('Rückmeldung nach AP-19: Allgäu Akut zuerst, Überschrift Merke (T-326, T-330)');
     pruefe(nl_listen()[0]['art'] === 'dachmarke' && nl_listen(true)[0]['art'] === 'dachmarke' && array_key_first(nl_zahlen()) === $dm, 'Allgäu Akut steht in allen Listen zuerst');
-    pruefe(str_contains(nl_listen_html([], 'klinik'), '<fieldset class="feld nl-interessen"><legend>Newsletter Allgäu Akut') && !str_contains(nl_listen_html([], 'klinik'), 'name="listen[]" value="' . $dm . '"') && strpos(nl_listen_html([], 'klinik'), 'Allgäu Akut') < strpos(nl_listen_html([], 'klinik'), 'Wintersymposium'), 'Formular: Allgäu Akut zuerst, ohne eigenes Häkchen (E-101)');
+    pruefe(str_contains(nl_listen_html([], 'klinik'), '<fieldset class="feld nl-interessen"><legend>Newsletter Allgäu Akut') && !str_contains(nl_listen_html([], 'klinik'), 'name="listen[]" value="' . $dm . '"') && strpos(nl_listen_html([], 'klinik'), 'Allgäu Akut') < strpos(nl_listen_html([], 'klinik'), 'Wintersymposium'), 'Formular: Allgäu Akut zuerst, ohne eigenes Häkchen (E-102)');
     $w = start_werte();
     pruefe($w['start_cme_titel'] === 'Merke · Fortbildungspunkte' && str_contains(start_html($w), '<h2 class="zwischen kasten-titel">Merke · Fortbildungspunkte</h2><p>'), 'Überschrift Merke: Startwert (Migration 24)');
     $h = start_html(array_merge($w, ['start_cme_titel' => 'Gut zu wissen']));

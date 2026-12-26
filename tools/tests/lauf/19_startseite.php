@@ -81,7 +81,7 @@ function test_startseite(): void
     abschnitt('Beispieldatensatz Startseite (AP-18 Unterpunkt 8, T-316)');
     pruefe(str_contains(inhalt('start_titel'), "\u{AD}") && inhalt('start_kachel_3_titel') === '' && inhalt('start_kachel_3_text') === '' && start_hinweise(start_werte())['leer'] === [3], 'Beispieldatensatz: Trennstelle im Titel, dritte Kachel leer (Hinweis „leer“)');
 
-    abschnitt('Datumskasten auf Startseite, Anmelden und Meine Anmeldung (E-101)');
+    abschnitt('Datumskasten auf Startseite, Anmelden und Meine Anmeldung (E-102)');
     $f = test_frisch();
     $k = va_datum_kasten_html('<p>unten</p>');
     $tag = va('veranstaltung_datum');

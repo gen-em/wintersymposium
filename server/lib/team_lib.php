@@ -499,7 +499,7 @@ function team_platz_geben(int $anmId, int $terminId, bool $bestaetigt, bool $mai
         }
         audit_schreiben('nachruecken', audit_text('anmeldung', $anmId, 'Platz für Termin ' . $terminId . ' vom Team vergeben' . ($frage !== [] ? ' (bestätigt: ' . implode(' ', $frage) . ')' : '')), anm_team_konto(), ['anmeldung' => $anmId]);
         if ($mail && $a['status'] === 'bestaetigt') {
-            mail_vorlage_einreihen($a['email'], 'platz_erhalten', ['vorname' => $a['vorname'], 'was' => anm_termin_text($terminId), 'uebersicht' => anm_uebersicht_text($anmId)]);
+            mail_vorlage_einreihen($a['email'], 'platz_erhalten', ['vorname' => $a['vorname'], 'was' => anm_termin_text($terminId), 'team' => true, 'uebersicht' => anm_uebersicht_text($anmId)]);
         }
         return $ok;
     });
@@ -517,11 +517,12 @@ function team_platz_text(array $r, bool $mail): array
 /**
  * Angebot von Hand schicken (wie beim Nachrücken, mit Annahmefrist), auch
  * nach der Grenze. Nur für einen Wartelisten-Eintrag und nur bei freiem Platz.
- * Gibt eine Fehlermeldung oder null zurück.
+ * Die Frist endet spätestens mit dem Beginn, sonst bliebe der Platz bis nach
+ * der Veranstaltung blockiert. Gibt eine Fehlermeldung oder null zurück.
  */
-function team_angebot(int $platzId): ?string
+function team_angebot(int $platzId, ?int $jetzt = null): ?string
 {
-    return anm_sperre(function () use ($platzId): ?string {
+    return anm_sperre(function () use ($platzId, $jetzt): ?string {
         $p = db_zeile("SELECT * FROM platz WHERE id = ? AND veranstaltung_id = ? AND status = 'warte' FOR UPDATE", [$platzId, va_id()]);
         if ($p === null) {
             return 'Dieser Eintrag steht nicht mehr auf der Warteliste.';
@@ -534,8 +535,12 @@ function team_angebot(int $platzId): ?string
         if ($a === null || $a['status'] !== 'bestaetigt') {
             return 'Die Anmeldung ist noch nicht bestätigt.';
         }
-        $jetzt = time();
-        $fristTs = $jetzt + va_zahl('nachrueck_frist_h') * 3600;
+        $jetzt ??= time();
+        $beginn = anm_termin_beginn_ts($tid);
+        if ($beginn !== null && $beginn <= $jetzt) {
+            return 'Für ein Angebot ist es zu spät, es hat schon begonnen. Mit „Platz geben“ geht es noch.';
+        }
+        $fristTs = min($jetzt + va_zahl('nachrueck_frist_h') * 3600, $beginn ?? PHP_INT_MAX);
         db_ausfuehren("UPDATE platz SET status = 'angebot', angebot_bis = ? WHERE id = ?", [db_zeit($fristTs), $platzId]);
         $tausch = anm_tausch((int)$a['id'], $p);
         $token = anm_link_erzeugen((int)$a['id'], 'zugang', max($fristTs, $jetzt + ANM_LINK_GUELTIG_S));

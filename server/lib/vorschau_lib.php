@@ -119,7 +119,7 @@ function vorschau_kanonisch(): string
 }
 
 /**
- * Vorschaubild zeichnen (E-101): links die Titelfläche mit Zeile, Titel und
+ * Vorschaubild zeichnen (E-102): links die Titelfläche mit Zeile, Titel und
  * Unterzeile, rechts das Gipfelbild, darunter Datum und Zeit (ohne Datum nur das
  * Bild). $t: 'zeile', 'titel' (weiche Trennzeichen erlaubt), 'unten', 'datum', 'wann'.
  */
@@ -213,7 +213,7 @@ function vorschau_karte_datei(): ?string
     }
 }
 
-/** Absolute Adresse des Vorschaubilds: Icon der Veranstaltung (E-79), sonst ihr gezeichnetes Bild (E-101), sonst das Standardbild. */
+/** Absolute Adresse des Vorschaubilds: Icon der Veranstaltung (E-79), sonst ihr gezeichnetes Bild (E-102), sonst das Standardbild. */
 function vorschau_bild_url(bool $veranstaltung): string
 {
     $eigen = $veranstaltung && vorschau_va_da() ? (va_icon_datei('vorschau') ?? vorschau_karte_datei()) : null;

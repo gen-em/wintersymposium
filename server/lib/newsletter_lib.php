@@ -116,7 +116,7 @@ function nl_interessen_von(int $personId): string
 
 /**
  * Listenwahl aus einem Formular (Bestellen, Verwalten, Mein Konto): [Listen-Ids,
- * Interessen]. Der Newsletter der Dachmarke hat kein eigenes Häkchen (E-101): Er
+ * Interessen]. Der Newsletter der Dachmarke hat kein eigenes Häkchen (E-102): Er
  * ist gewählt, sobald Klinik oder Präklinik angehakt ist.
  */
 function nl_wahl_lesen(array $post): array
@@ -130,7 +130,7 @@ function nl_wahl_lesen(array $post): array
     return [$ids, $interessen];
 }
 
-/** Die Interessen als Kästchen, darüber Name und Beschreibung des Newsletters der Dachmarke (E-101); $status: fertiges HTML hinter dem Namen. */
+/** Die Interessen als Kästchen, darüber Name und Beschreibung des Newsletters der Dachmarke (E-102); $status: fertiges HTML hinter dem Namen. */
 function nl_interessen_html(array $liste, string $interessen, string $status = ''): string
 {
     $iw = explode(',', $interessen);
@@ -145,7 +145,7 @@ function nl_interessen_html(array $liste, string $interessen, string $status = '
 /**
  * Auswahl der öffentlichen Listen für die Formulare (Bestellen, Verwalten,
  * Mein Konto): je Liste ein Häkchen, beim Newsletter der Dachmarke nur die
- * Interessen (E-71 (4), (7), E-101). $abos: [liste_id => status] für „wartet
+ * Interessen (E-71 (4), (7), E-102). $abos: [liste_id => status] für „wartet
  * auf Bestätigung“.
  */
 function nl_listen_html(array $gewaehlt, string $interessen, array $abos = []): string

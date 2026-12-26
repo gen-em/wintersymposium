@@ -23,13 +23,16 @@ if (ist_post()) {
     if ($gewaehlt === []) {
         $fehler['listen'] = 'Bitte mindestens einen Newsletter wählen.';
     }
+    if (name_mit_link(post_text('vorname'))) {
+        $fehler['vorname'] = NAME_LINK_TEXT;
+    }
     if (!post_haken('einwilligung')) {
         $fehler['einwilligung'] = 'Ohne deine Einwilligung können wir dir keinen Newsletter schicken.';
     }
     if ($fehler === []) {
         $ip = rate_merkmal_ip();
         $ziel = rate_merkmal_kennung('newsletter:' . $email);
-        $ok = spam_ok($_POST) && !spam_wegwerf($email) && rate_erlaubt('link_ip', $ip) && rate_erlaubt('link_ziel', $ziel);
+        $ok = spam_durch('newsletter', spam_grund($_POST), rate_erlaubt('link_ip', $ip) && rate_erlaubt('link_ziel', $ziel), $email);
         rate_misserfolg('link_ip', $ip);
         rate_misserfolg('link_ziel', $ziel);
         if ($ok) {
@@ -55,7 +58,7 @@ echo seiten_kopfzeile('Newsletter', '', 'Termine und Neuigkeiten per Mail. Koste
         </fieldset>
         <div class="paar">
             <?= feld('email', 'E-Mail', ['typ' => 'email', 'id' => 'nl-email', 'wert' => wert($eingabe, [], 'email'), 'fehler' => $fehler['email'] ?? null, 'pflicht' => true, 'attr' => ['autocomplete' => 'email', 'maxlength' => 190]]) ?>
-            <?= feld('vorname', 'Vorname', ['id' => 'nl-vorname', 'zusatz' => '(freiwillig, für die Anrede)', 'wert' => wert($eingabe, [], 'vorname'), 'attr' => ['autocomplete' => 'given-name', 'maxlength' => 80]]) ?>
+            <?= feld('vorname', 'Vorname', ['id' => 'nl-vorname', 'zusatz' => '(freiwillig, für die Anrede)', 'wert' => wert($eingabe, [], 'vorname'), 'fehler' => $fehler['vorname'] ?? null, 'attr' => ['autocomplete' => 'given-name', 'maxlength' => 80]]) ?>
         </div>
         <?= feld('einwilligung', '', ['typ' => 'haken', 'wert' => post_haken('einwilligung'), 'fehler' => $fehler['einwilligung'] ?? null,
             'label_html' => e(NL_EINWILLIGUNG) . ' Mehr in der <a href="/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.']) ?>

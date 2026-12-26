@@ -52,7 +52,7 @@ if (ist_post()) {
         } else {
             $ip = rate_merkmal_ip();
             $ziel = rate_merkmal_kennung('link:' . $email);
-            $ok = trim(post_text('website')) === '' && rate_erlaubt('link_ip', $ip) && rate_erlaubt('link_ziel', $ziel);
+            $ok = spam_durch('link', trim(post_text('website')) !== '' ? 'honigtopf' : null, rate_erlaubt('link_ip', $ip) && rate_erlaubt('link_ziel', $ziel));
             rate_misserfolg('link_ip', $ip);
             rate_misserfolg('link_ziel', $ziel);
             if ($ok) {
@@ -67,9 +67,13 @@ if (ist_post()) {
         fertig('fehler', 'Diese Veranstaltung ist vorbei – hier lässt sich nichts mehr ändern.', '/deine-anmeldung');
     } else {
         $id = (int)$a['id'];
+        $mitMail = anm_mail_offen($id); // Grenze für selbst ausgelöste Mails (E-101 (4))
         switch ($aktion) {
             case 'bestaetigung_neu':
                 if ($a['status'] === 'unbestaetigt') {
+                    if (!anm_mail_zaehlen($id)) {
+                        fertig('fehler', rate_text('anm_mail', 'Mails'), '/deine-anmeldung');
+                    }
                     $bis = strtotime($a['bestaetigen_bis'] . ' UTC');
                     $token = anm_link_erzeugen($id, 'bestaetigen', $bis);
                     mail_vorlage_einreihen($a['email'], 'bestaetigen', ['vorname' => $a['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text($a['bestaetigen_bis']), 'uebersicht' => anm_uebersicht_text($id)]);
@@ -82,7 +86,7 @@ if (ist_post()) {
                 }
                 $fehler = anm_workshops_setzen($id, anm_wahl_lesen($_POST));
                 if ($fehler === []) {
-                    fertig('ok', 'Deine Workshops sind gespeichert. Du bekommst eine Mail mit der Übersicht.', '/deine-anmeldung');
+                    fertig('ok', 'Deine Workshops sind gespeichert.' . ($mitMail ? ' Du bekommst eine Mail mit der Übersicht.' : ''), '/deine-anmeldung');
                 }
                 $modus = 'workshops';
                 $eingabe = $_POST;
@@ -289,6 +293,8 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'], 'Deine Anmeldung, Nr. ' . anm_nu
     if (anm_hat_team_konto($a)) {
         // Adresse des Team-Kontos fest (E-63 (2))
         $profil = profil_felder_html(['email' => $a['email']] + $werte, $fehler, ['email' => 'fest', 'email_hilfe' => 'Das ist die Adresse deines Team-Kontos. ' . ANM_TEAM_ADRESSE_TEXT]);
+    } elseif (anm_hat_konto_passwort($a)) {
+        $profil = profil_felder_html(['email' => $a['email']] + $werte, $fehler, ['email' => 'fest', 'email_hilfe' => ANM_KONTO_ADRESSE_TEXT]);
     } else {
         $profil = profil_felder_html($werte, $fehler, ['email_hilfe' => 'Eine neue Adresse gilt erst, wenn du den Link bestätigst, den wir dorthin schicken.']);
     } ?>

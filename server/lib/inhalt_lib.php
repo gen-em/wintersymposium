@@ -492,7 +492,7 @@ function start_hinweise(array $w): array
 /**
  * Inhalt der Startseite (ohne Rahmen) aus den Werten von start_werte():
  * Titelfläche, Gipfelbild, Datumskasten, Programm, Fortbildungspunkte und
- * Newsletter, Bild und „Worum es geht“ als drei Kacheln (E-101).
+ * Newsletter, Bild und „Worum es geht“ als drei Kacheln (E-102).
  * Leere Felder und leere Abschnitte erscheinen nicht (E-70 (2)).
  */
 function start_html(array $w): string

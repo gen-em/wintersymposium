@@ -696,7 +696,7 @@ function va_eckdaten(): array
 }
 
 /**
- * Datumskasten (E-101): Tag groß, Wochentag und Zeit, Ort mit Route; darunter
+ * Datumskasten (E-102): Tag groß, Wochentag und Zeit, Ort mit Route; darunter
  * $unten (fertiges HTML, z. B. Eckdaten oder Fristen). '' ohne Datum und Ort.
  */
 function va_datum_kasten_html(string $unten = '', bool $route = true): string

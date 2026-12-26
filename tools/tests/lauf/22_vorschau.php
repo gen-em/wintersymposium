@@ -14,7 +14,7 @@ function test_vorschau(): void
     pruefe(str_starts_with($v['titel'], va('veranstaltung_name')) && str_contains($v['titel'], $jahr) && str_ends_with($v['titel'], ' – Allgäu Akut'), 'Startseite: Titel „<Name> <Jahr> – Allgäu Akut“');
     pruefe(str_contains($v['beschreibung'], tag_text(va('veranstaltung_datum'))) && str_contains($v['beschreibung'], 'Fortbildung Notfallmedizin'), 'Beschreibung mit Datum und Unterzeile');
     pruefe($v['url'] === url('/') && $v['kanonisch'], 'Startseite: kanonische Adresse /');
-    // Ohne Icon ein gezeichnetes Bild je Veranstaltung (E-101): neuer Titel, neuer Name, altes Bild weg
+    // Ohne Icon ein gezeichnetes Bild je Veranstaltung (E-102): neuer Titel, neuer Name, altes Bild weg
     $karte = basename($v['bild']);
     $mass = getimagesize(foto_ordner() . '/' . $karte);
     pruefe(preg_match('/^karte-' . va_id() . '-[0-9a-f]{16}\.jpg$/', $karte) === 1 && $v['bild'] === url('/bild/' . $karte) && $mass[0] === VORSCHAU_BREITE && $mass[1] === VORSCHAU_HOEHE && filesize(foto_ordner() . '/' . $karte) < 300_000, 'ohne Icon: gezeichnetes Vorschaubild 1200 × 630, unter 300 KB');
