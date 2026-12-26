@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
-| AP-30 | Review-Behebung 3 (E-97 bis E-100) | in Arbeit; 30a bis 30d auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433 | Admin: Reste zu T-416, T-417, T-422 und T-427 |
+| AP-30 | Review-Behebung 3 (E-97 bis E-100) | in Arbeit; 30a bis 30d auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433 | Admin: Rest zu T-427 |
 
 ## Wie geprüft wird
 
@@ -341,7 +341,7 @@ Automatisch: `php tools/tests/lauf.php` (lokal und im Workflow „Prüfung“ be
 - {id: T-162, ap: AP-6, was: "Tageslimit", wie: "Limit testweise auf 5 setzen, 8 Mails einreihen → 5 heute, 3 morgen", status: "lokal bestanden (Limit 5: Mailing über anmeldung@ 4 heute, Rest morgen; newsletter@ Limit 3 eigenes Kontingent)"}
 - {id: T-163, ap: AP-6, was: "Wiederholung bei Fehler", wie: "SMTP-Passwort kurz falsch → Mail bleibt in der Warteschlange, Versand nach Korrektur", status: "lokal bestanden seit AP-4 (Wiederholungen 5/30/120/360 min); auf Staging nicht nötig"}
 - {id: T-164, ap: AP-6, was: "Inhalt nach Versand geleert", wie: "DB-Zeile nach Versand ohne Empfänger und Text", status: "lokal bestanden (Zeilen ohne Empfänger und Text; Mailings stehen nur als Verweis in der Warteschlange)"}
-- {id: T-165, ap: AP-6, was: "Zustellbarkeit", wie: "Testmails an Gmail, GMX, Web.de, Outlook; SPF/DKIM/DMARC pass in den Kopfzeilen; Spamscore (mail-tester.com)", status: "offen: der Admin auf Staging (Gmail, GMX/Web.de, Outlook; mail-tester.com); SPF/DKIM beim Hoster"}
+- {id: T-165, ap: AP-6, was: "Zustellbarkeit", wie: "Testmails an Gmail, GMX, Web.de, Outlook; SPF/DKIM/DMARC pass in den Kopfzeilen; Spamscore (mail-tester.com)", status: "teils: DKIM und DMARC „pass“ in einer Mail von Staging (2026-12-26), SPF-Eintrag fehlt; offen beim Admin: SPF beim Hoster, mail-tester.com, Gmail, GMX/Web.de, Outlook"}
 - {id: T-166, ap: AP-6, was: "Rundmail-Filter und Testversand", wie: "Filter je Workshop-Termin und Berufsgruppe zählt richtig; Testversand nur an sich selbst", status: "lokal bestanden (Auswahl Termin, Berufsgruppe, ohne Essen zählt richtig; Testmail nur an die eigene Adresse)"}
 - {id: T-167, ap: AP-6, was: "Editor, Bilder, Vorschau", wie: "Bild hochladen (verkleinert, eingebettet per Content-ID), Knopf und Platzhalter einfügen, HTML bereinigt (keine Skripte, fremden Bilder, javascript:), Vorschau ohne Skripte", status: "lokal bestanden (Bibliothek, HTTP, Browser in drei Engines)"}
 - {id: T-168, ap: AP-6, was: "Planen, Abbrechen, Archiv", wie: "geplant → Job startet zum Zeitpunkt; Planung aufheben; Rest abbrechen; Empfängerliste im Archiv, nach 14 Monaten gelöscht; kopieren", status: "lokal bestanden"}
@@ -1475,10 +1475,11 @@ Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung
 | T-431 | 2026-12-26 | claude-dev | bestanden | Stufe 3 mit eigener Datenbank je Engine: Chromium **3547 ok**, Firefox **3531 ok**, WebKit **3531 ok**, je 0 Fehler, 4 Breiten, zusammen 12 Minuten | Gemeinsame Teile (CSS, `basis.js`, Knöpfe, Dialoge) geändert, daher Stufe 3; WebKit allein nach den beiden anderen |
 | T-432 | 2026-12-26 | claude-dev | bestanden | 1.8.11 auf Staging: 17 Seiten vor und nach der Auslieferung auf Handy und Desktop fotografiert, 34 Bilder verglichen: Unterschiede nur bei Versionsnummer, Uhrzeiten und den neuen Texten (auf dem Handy eine Zeile länger, darunter um einen Bildpunkt anders gerundet). Knopf „Betonen“ schaltet um, vier Hinweistexte da, keine alten Klassennamen, sechs Dialoge (`gefahr` und `bestaetigen`) geöffnet und mit Escape geschlossen, Komponentenblatt lädt, keine Konsolenfehler | Nichts gespeichert oder gesendet. Dialog der Art `info` und der Hinweis am eigenen Termin nur lokal geprüft; Mails nur lokal (T-428), das Postfach sieht nur der Admin |
 | T-433 | 2026-12-26 | claude-dev | bestanden | 1.8.11 auf Produktion: acht öffentliche Seiten in drei Browsern auf Handy-Breite ohne Konsolenfehler, Rechenaufgabe im Newsletter gelöst, Linkvorschau, `robots.txt` und `sitemap.xml` in Ordnung; 16 Fotos (Chromium, Handy und Desktop) direkt vor und nach der Auslieferung **pixelgleich** | Ohne Anmeldung, nichts abgesendet |
+| T-416 | 2026-12-26 | Admin | bestanden | Rest: Bestätigungsmail der Newsletter-Bestellung auf Staging liegt im umgeleiteten Postfach, vier Sekunden nach dem Absenden; Claude hat die Datei gelesen: Textfassung, HTML, Logo und Link vollständig, DKIM und DMARC „pass“ | Für SPF fand der Empfänger keinen Eintrag, siehe T-165 |
+| T-417 | 2026-12-26 | Admin | bestanden | Rest: Anmeldung zum Newsletter auf Produktion geht | – |
+| T-422 | 2026-12-26 | Admin | bestanden | Rest: System → Status auf Produktion mit 1.8.11: Datenbank „In Ordnung“, Schema 28 aktuell; Cron, Jobs, Mailversand, Sicherung, Fehlerprotokoll und Umgebung ebenfalls „In Ordnung“ | – |
 
 ### Noch zu prüfen
 
-1. T-416, Rest: Admin schaut, ob die Bestätigungsmail der Newsletter-Bestellung im umgeleiteten Postfach liegt.
-2. T-417, Rest: Admin bestellt auf Produktion einmal den Newsletter mit eigener Adresse und bestätigt den Link.
-3. T-422, Rest: Admin sieht auf Produktion unter System → Status nach (Datenbank „In Ordnung“, Schema 28).
-4. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
+1. T-165, Rest: Admin trägt den SPF-Eintrag für die Domain ein (Wert vom Hoster) und schickt danach eine Testmail an mail-tester.com; DKIM und DMARC sind in Ordnung.
+2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
