@@ -725,6 +725,8 @@ async function engines(engineInfo, STAND) {
         fehler.length = 0;
         // Ohne Merker: nur die stille Abfrage im Adressfeld
         await p.goto(lokal + '/einloggen');
+        // Abfrage dieses Aufrufs abwarten: sie kommt nach dem Laden und zählte sonst nach dem Zurücksetzen mit
+        await p.waitForTimeout(1000);
         await pkTest('still');
         await p.reload();
         await p.waitForTimeout(1000);
