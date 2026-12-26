@@ -33,6 +33,24 @@ Neues Erscheinungsbild für Website, Team-Bereich, Mails und PDFs (AP-29, E-102)
 - Die Linkvorschau nennt das Bildformat, das sie wirklich ausliefert.
 - Einloggen: Browser ohne Passkeys zeigen den Knopf „Mit Passkey einloggen“ nicht mehr; bisher stand er da und tat nichts.
 
+## [1.9.2] – 2026-12-26
+
+Nur Doku, keine Änderung an der Anwendung: Bericht zum Code-Review vom 25.12.2026.
+
+### Doku
+
+- **Review-Bericht:** `docs/review-2026-12-25.md` mit dem Stand je Fund und einer Liste der offenen Punkte und Entscheidungen, Einzelheiten in `docs/review-2026-12-25-details.md`. Alle Sicherheitslücken daraus sind behoben.
+- **Prüfprotokoll:** Status auf Produktion mit 1.9.0 vom Admin bestätigt (T-440).
+
+## [1.9.1] – 2026-12-26
+
+Nur Doku, keine Änderung an der Anwendung: 1.9.0 auf Staging und Produktion geprüft.
+
+### Doku
+
+- **Prüfprotokoll:** 1.9.0 auf Staging (T-439) und Produktion (T-440) bestanden.
+- **Konzept:** Während einer Auslieferung liegen rund 20 Sekunden alte und neue Dateien nebeneinander; Wartungsseite dafür als Vorschlag für 30g notiert.
+
 ## [1.9.0] – 2026-12-26
 
 Mailversand, Kontoregeln und Bescheinigungen (AP-30, Teil 5a). Mails überstehen eine Störung des Mailservers, sehr lange Namen passen auf die Bescheinigung, Fotos vom Handy liegen richtig herum. Datenbank-Migration 29 (läuft von selbst).
