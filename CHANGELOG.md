@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.10.1] – 2026-12-26
+
+Zwei Korrekturen am neuen Erscheinungsbild. Keine Datenbank-Migration.
+
+### Geändert
+
+- **Große Bildschirme:** Farbbalken, Titelfläche, Bild und Kacheln der Startseite sind höchstens 1440 px breit und stehen mittig; der Text der ersten Kachel steht in einer Linie mit den Texten darüber.
+
+### Behoben
+
+- **Linkvorschau:** Auf manchen Servern fehlten im gezeichneten Bild die Umlaute („Allg▯uer“).
+
 ## [1.10.0] – 2026-12-26
 
 Neues Erscheinungsbild für Website, Team-Bereich, Mails und PDFs (AP-29, E-102). Funktionen und Daten bleiben gleich, mit den unten genannten Ausnahmen. Keine Datenbank-Migration.

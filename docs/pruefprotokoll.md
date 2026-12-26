@@ -61,7 +61,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | – (voller WebKit-Lauf mit T-399 nachgeholt) |
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
-| AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | umgesetzt | T-441 bis T-443 | T-444 (Staging), T-445 (Produktion) |
+| AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | umgesetzt | T-441 bis T-444, T-446 | T-444 Rest (Staging), T-445 (Produktion) |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101) | in Arbeit; 30a bis 30e auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440 | Admin: Rest zu T-427 |
 
 ## Wie geprüft wird
@@ -1403,6 +1403,7 @@ Nichts.
 - {id: T-443, ap: AP-29, was: "Browser", wie: "Stufe 3, weil gemeinsame Teile, CSS und Skripte neu sind; Fotos ansehen"}
 - {id: T-444, ap: AP-29, was: "Neues Erscheinungsbild auf Staging", wie: "Claude nach dem Merge mit den Testkonten; Admin: Mail im eigenen Postfach, Bescheinigung ausgedruckt, Handy, Passkey in Safari"}
 - {id: T-445, ap: AP-29, was: "Neues Erscheinungsbild auf Produktion", wie: "Claude nach dem Release ohne Anmeldung; Admin: Vorschaubild in WhatsApp oder Signal"}
+- {id: T-446, ap: AP-29, was: "Höchstbreite auf großen Bildschirmen, Umlaute im Vorschaubild", wie: "lauf.php (vorschau: Zeichennummern, gleiche Buchstaben); Browser Stufe 3 mit Messung der Startseite auf 2000 px"}
 ```
 
 ### Ergebnisse
@@ -1431,12 +1432,14 @@ Nichts.
 | T-441 | 2026-12-26 | claude-dev | bestanden | AP-29: `lauf.php` in fünf Teilen auf fünf Datenbanken. Acht Prüfungen des Job-Laufs waren nebeneinander rot (serverweite Sperre, siehe 30e), einzeln gefahren grün (`grundlagen` **166 ok**, `installer` **210 ok**); alles andere 0 Fehler. Neue Tests: Datumskasten, Wochentag, Auswahl der Newsletter, gezeichnetes Vorschaubild, Bescheinigung mit acht Workshops und langem Namen | Erwartungen an das alte Aussehen (Logo, Schriften, Schilder, Vorauswahl) auf das neue umgestellt, keine Prüfung entfernt außer der für die entfallene Vorauswahl je Berufsgruppe |
 | T-442 | 2026-12-26 | claude-dev | bestanden | Bescheinigung nach dem Zusammenführen mit 30e: dieselben fünf Fälle vermessen und angesehen (üblicher Name, langer Name mit vier Workshops, zehn Vorträge, drei Zeilen, ein Wort mit 80 Buchstaben) | – |
 | T-443 | 2026-12-26 | claude-dev | bestanden | Stufe 3: Chromium **3521 ok**, Firefox **3505 ok**, WebKit **3505 ok**, je 0 Fehler, 4 Breiten (Teilwiederholung nach E-73: Firefox und WebKit nachgefahren, danach nur am Prüfskript geändert, nicht an der App); Fotos auf Handy, Tablet und schmalem Desktop angesehen, auf dem breiten Desktop 15 Ansichten (Startseite, Popup, Anmelden, Anmeldung, Konto mit Fehlermeldung, Einloggen, neun im Team-Bereich mit Schubladen und Dialog) | Gemeinsame Teile und CSS neu, daher Stufe 3. Beim Ansehen gefunden und behoben: Kopfzeile des Teams brach auf dem Tablet um, dunkle leere Kachel, fehlende Abstände in „Mein Konto“, schmale Titelspalte im Tagesplan |
+| T-444 | 2026-12-26 | claude-dev | 2 Funde | 1.10.0 auf Staging: öffentliche Seiten, Konto und alle Team-Seiten auf Handy und breitem Desktop, dazu vier Seiten in Firefox und WebKit → **90 ok**, 1 rot; Mail-Vorschau und Bescheinigung angesehen | Rot waren Konsolenmeldungen: 403 beim gewollten Versuch, Status als Admin zu öffnen; Stilmeldungen in WebKit kommen vom Bildschirmfoto, nicht von der Seite. Funde: Linkvorschau ohne „ä“ (Claude); Startseite auf großem Bildschirm unruhig (Admin). Beide in 1.10.1 behoben, siehe T-446 |
+| T-446 | 2026-12-26 | claude-dev | läuft | 1.10.1: `lauf.php` in fünf Teilen: **329**, **329**, **263**, **647** und HTTP mit Installer, bisher 0 Fehler; Stufe 3 (Farbbalken steht auf jeder Seite) mit neuer Messung der Startseite auf 2000 px: läuft noch; Fotos auf 2000 px angesehen | – |
 
 ### Noch zu prüfen
 
 Zu AP-29:
 
-1. T-444: Claude prüft das neue Aussehen nach dem Merge auf Staging. Admin sieht sich dort an: eine Mail im eigenen Postfach (Bestätigung einer Testanmeldung), die Bescheinigung (Team → Teilnahme → Vorschau, auch ausgedruckt) und die Startseite auf dem eigenen Handy. Auf iPhone oder Mac mit Safari außerdem einmal mit Passkey einloggen (das Test-WebKit kennt keine Passkeys).
+1. T-444, Rest: Claude sieht nach dem Merge von 1.10.1 auf Staging nach, ob das Vorschaubild das „ä“ zeigt. Admin sieht sich dort an: eine Mail im eigenen Postfach (Bestätigung einer Testanmeldung), die Bescheinigung (Team → Teilnahme → Vorschau, auch ausgedruckt) und die Startseite auf dem eigenen Handy. Auf iPhone oder Mac mit Safari außerdem einmal mit Passkey einloggen (das Test-WebKit kennt keine Passkeys).
 2. T-445: Nach dem Release auf Produktion: Claude prüft die öffentlichen Seiten; Admin schickt sich den Link in WhatsApp oder Signal und sieht nach, ob das neue Vorschaubild erscheint (alte Vorschauen bleiben dort oft eine Weile gespeichert).
 
 ## AP-30 Review-Behebung 3 (E-97)
