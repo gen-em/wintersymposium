@@ -400,6 +400,19 @@ async function engines(engineInfo, STAND) {
         await pruefeSeite(p, fehler, engine, breite, 'archiv-abend', basis + '/fortbildungsabend-notfallmedizin');
         notiere(engine, breite, 'archiv-abend', 'Abend: Rückblick mit Vorträgen', (await p.textContent('body')).includes('Hyperkaliämie') && (await p.textContent('body')).includes('Diese Veranstaltung ist vorbei'));
         await pruefeSeite(p, fehler, engine, breite, 'start', basis + '/');
+        if (breite === 'desktop-breit') {
+          // Großer Bildschirm (Admin 2026-12-26): Balken, Titelfläche, Bild und Kacheln enden bei 1440 px, der Text steht in einer Linie
+          await p.setViewportSize({ width: 2000, height: 1100 });
+          const m = await p.evaluate(() => {
+            const r = q => { const k = document.querySelector(q).getBoundingClientRect(); return [Math.round(k.left), Math.round(k.right)]; };
+            const text = q => { const e = document.querySelector(q); return Math.round(e.getBoundingClientRect().left + parseFloat(getComputedStyle(e).paddingLeft)); };
+            return { balken: r('.farbbalken')[1], flaechen: ['.held', '.start-bild', '.start-kacheln'].map(q => r(q).join('-')), text: [r('.kopf-name')[0], text('.held-titel'), text('.start-kachel')], quer: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+          });
+          const [l, re] = m.flaechen[0].split('-').map(Number);
+          notiere(engine, 'desktop-2000', 'start', 'Flächen 1440 px breit und bündig mit dem Farbbalken, Text in einer Linie', re - l === 1440 && new Set(m.flaechen).size === 1 && Math.abs(m.balken - re) <= 1 && Math.max(...m.text) - Math.min(...m.text) <= 1 && !m.quer, JSON.stringify(m));
+          await p.screenshot({ path: path.join(AUS, `${engine}-desktop-2000-start.png`), fullPage: true });
+          await p.setViewportSize({ width: w, height: h });
+        }
         notiere(engine, breite, 'start', w < 760 ? 'Menü-Knopf sichtbar, Liste versteckt' : 'Navigation sichtbar',
           w < 760 ? (await p.isVisible('.menue summary') && !await p.isVisible('.nav-gross a')) : await p.isVisible('.nav-gross a'));
         // Programm: Raster ab 760 px, Liste darunter

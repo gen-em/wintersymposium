@@ -24,6 +24,17 @@ function test_vorschau(): void
     $neu = vorschau_karte_datei();
     pruefe($neu !== null && $neu !== $karte && !is_file(foto_ordner() . '/' . $karte) && is_file(foto_ordner() . '/' . $neu), 'neuer Titel: neues Bild, das alte fällt weg');
     inhalt_setzen('start_titel', $titelAlt);
+    // Umlaute gehen als reines ASCII an GD (manche Server wandeln UTF-8 sonst falsch um) und sehen gleich aus
+    pruefe(vorschau_zeichen('Allgäuer – Größe & &#65;') === 'Allg&#228;uer &#8211; Gr&#246;&#223;e &#38; &#38;#65;', 'Vorschaubild: Umlaute und & als Zeichennummer');
+    $bilder = array_map(function (bool $direkt): string {
+        $b = imagecreatetruecolor(400, 90);
+        $s = dirname(__DIR__, 3) . '/server/pdf/Cairo-Black.ttf';
+        $direkt ? imagettftext($b, 40, 0, 10, 60, 0xFFFFFF, $s, 'Allgäuer ß') : vorschau_text($b, 40, 10, 60, 0xFFFFFF, $s, 'Allgäuer ß');
+        ob_start();
+        imagepng($b);
+        return (string)ob_get_clean();
+    }, [true, false]);
+    pruefe($bilder[0] === $bilder[1], 'Vorschaubild: gleiche Buchstaben wie ohne Umschreibung');
     va_speichern(['veranstaltung_ort' => 'Kempten, Hörsaal 1', 'veranstaltung_auflage' => '4. Auflage'], $f['betreiber']);
     va_zwischenspeicher_leeren();
     $v = vorschau_angaben('veranstaltung', ['titel' => 'Start', 'start' => true]);

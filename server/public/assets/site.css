@@ -148,6 +148,7 @@
     /* Maße: Bedienelemente mind. 44 px (R-06) */
     --seitenrand: 20px;
     --breite: 1152px;
+    --breite-seite: 1440px; /* Farbbalken, Titelfläche, Bild und Kacheln: auf breiteren Bildschirmen mittig mit weißem Rand */
     --h-knopf: 44px;
     --h-knopf-klein: 36px;
     --h-feld: 54px;
@@ -579,8 +580,8 @@ table.t tr.ausgeblendet td { color: var(--meta); }
 .kopf-name > span { min-width: 0; overflow-wrap: anywhere; }
 .logo-icon { flex: none; width: 44px; height: 44px; object-fit: contain; }
 @media (min-width: 1000px) { .kopf-name { font-size: var(--g-abschnitt); } }
-/* Farbbalken rechts über dem Kopf, Anteile 9 : 12 : 24 : 55; er scrollt weg, die Zeile darunter bleibt stehen */
-.farbbalken { display: flex; width: 270px; max-width: 100%; height: 22px; margin-left: auto; }
+/* Farbbalken rechts über dem Kopf, ab --breite-seite bündig mit der Titelfläche; Anteile 9 : 12 : 24 : 55; er scrollt weg, die Zeile darunter bleibt stehen */
+.farbbalken { display: flex; width: 270px; max-width: 100%; height: 22px; margin-left: auto; margin-right: max(0px, calc(50% - var(--breite-seite) / 2)); }
 @media (min-width: 760px) { .farbbalken { width: 400px; height: 36px; } }
 .farbbalken span { flex: 9 1 0; background: var(--balken-1); }
 .farbbalken span:nth-child(2) { flex-grow: 12; background: var(--balken-2); }
@@ -793,9 +794,9 @@ dialog.dlg::backdrop { background: var(--backdrop); }
 .vorschau-seite a, .vorschau-seite button, .vorschau-seite summary, .vorschau-seite input, .vorschau-seite select { pointer-events: none; }
 .vorschau-seite .sprung { display: none; }
 /* Kopf der Startseite (E-102): links die Titelfläche, rechts Gipfelbild mit Aufkleber, Datum und Knopf „Jetzt anmelden“;
-   auf dem Handy untereinander, das Bild zuerst. Die Flächen gehen bis an den Rand, der Text steht auf der Linie des
+   auf dem Handy untereinander, das Bild zuerst. Die Flächen gehen bis an den Rand (höchstens --breite-seite), der Text steht auf der Linie des
    Kopfes (cqw: Breite ohne Rollbalken). */
-.held { container-type: inline-size; }
+.held { container-type: inline-size; max-width: var(--breite-seite); margin-left: auto; margin-right: auto; }
 .held-raster { display: grid; grid-template-columns: minmax(0, 1fr); }
 .held-titel { order: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 28px var(--seitenrand) 32px; background: var(--titelflaeche); color: var(--auf-titelflaeche); }
 .held-titel .kicker { color: inherit; font-size: var(--g-programm); font-weight: 700; }
@@ -837,21 +838,21 @@ a.held-anmelden:hover { background: var(--haupt-ueber); }
 .held .titel { font-weight: 400; }
 .held .titel em { font-weight: 900; color: inherit; }
 .held .titel.titel-notfall { hyphens: auto; -webkit-hyphens: auto; }
-/* Unten auf der Startseite: Fortbildungspunkte und Newsletter nebeneinander, Bild und drei Kacheln über die ganze Breite */
+/* Unten auf der Startseite: Fortbildungspunkte und Newsletter nebeneinander, Bild und Kacheln so breit wie die Titelfläche */
 .start-zwei { display: grid; gap: 40px 72px; }
 @media (min-width: 760px) { .start-zwei { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } }
 .start-programm { padding-top: 32px; }
 @media (min-width: 760px) { .start-programm { padding-top: 72px; } }
-.start-bild { display: block; width: 100%; height: 246px; margin-top: 56px; object-fit: cover; object-position: 50% 78%; }
+.start-bild { display: block; width: 100%; max-width: var(--breite-seite); height: 246px; margin: 56px auto 0; object-fit: cover; object-position: 50% 78%; }
 @media (min-width: 760px) { .start-bild { height: clamp(360px, 43vw, 620px); margin-top: 72px; } }
-.start-kacheln { display: grid; }
+.start-kacheln { container-type: inline-size; display: grid; max-width: var(--breite-seite); margin-left: auto; margin-right: auto; }
 .start-kachel { padding: 24px var(--seitenrand); background: var(--kachel-1); color: var(--auf-kachel-1); }
 .start-kachel:nth-child(2) { background: var(--kachel-2); color: var(--auf-kachel-2); }
 .start-kachel:nth-child(3) { background: var(--kachel-3); color: var(--auf-kachel-3); }
 .start-kachel h3 { margin: 0; font-size: var(--g-abschnitt); font-weight: 700; line-height: 1.3; }
 .start-kachel p, .start-kachel ul { margin: 8px 0 0; }
 .start-kachel a, .start-kachel a:hover { color: inherit; }
-@media (min-width: 760px) { .start-kacheln { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .start-kachel { padding: 36px clamp(20px, 3vw, 40px); } .start-kachel:first-child:not(:only-child) { padding-left: var(--seitenrand); } }
+@media (min-width: 760px) { .start-kacheln { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .start-kachel { padding: 36px clamp(20px, 3vw, 36px); } .start-kachel:first-child { padding-left: max(var(--seitenrand), calc(50cqw - var(--breite) / 2)); } }
 .programm { list-style: none; margin: 0; padding: 0; }
 .pp { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 0 14px; padding: 16px 0; border-top: var(--rand) solid var(--linie-stark); }
 @media (min-width: 760px) { .pp { grid-template-columns: 64px 150px minmax(0, 3fr) minmax(0, 2fr); gap: 0 24px; } }

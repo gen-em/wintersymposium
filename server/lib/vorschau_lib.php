@@ -119,6 +119,21 @@ function vorschau_kanonisch(): string
 }
 
 /**
+ * Text für die Bildbibliothek GD: alles außer ASCII als „&#228;“. GD löst das selbst auf; manche Server
+ * wandeln UTF-8 vorher um (GD mit japanischer Zeichentabelle), dann stand statt „ä“ ein leeres Kästchen.
+ */
+function vorschau_zeichen(string $text): string
+{
+    return mb_encode_numericentity($text, [0x26, 0x26, 0, 0xFF, 0x80, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8');
+}
+
+/** Eine Zeile ins Vorschaubild schreiben. */
+function vorschau_text(GdImage $bild, float $pt, int $x, int $y, int $farbe, string $schrift, string $text): void
+{
+    imagettftext($bild, $pt, 0, $x, $y, $farbe, $schrift, vorschau_zeichen($text));
+}
+
+/**
  * Vorschaubild zeichnen (E-102): links die Titelfläche mit Zeile, Titel und
  * Unterzeile, rechts das Gipfelbild, darunter Datum und Zeit (ohne Datum nur das
  * Bild). $t: 'zeile', 'titel' (weiche Trennzeichen erlaubt), 'unten', 'datum', 'wann'.
@@ -128,7 +143,7 @@ function vorschau_karte_zeichnen(array $t): GdImage
     $schrift = fn(string $schnitt): string => dirname(__DIR__) . '/pdf/Cairo-' . $schnitt . '.ttf';
     $bild = imagecreatetruecolor(VORSCHAU_BREITE, VORSCHAU_HOEHE);
     $farbe = fn(string $name): int => (int)imagecolorallocate($bild, ...farbe_rgb($name));
-    $breit = fn(string $text, string $schnitt, float $pt): int => ($k = imagettfbbox($pt, 0, $schrift($schnitt), $text)) === false ? 0 : $k[2] - $k[0];
+    $breit = fn(string $text, string $schnitt, float $pt): int => ($k = imagettfbbox($pt, 0, $schrift($schnitt), vorschau_zeichen($text))) === false ? 0 : $k[2] - $k[0];
     imagefilledrectangle($bild, 0, 0, 719, VORSCHAU_HOEHE, $farbe('orange'));
     // Gipfelbild auf die Fläche rechts zuschneiden
     $hoehe = $t['datum'] !== '' ? 380 : VORSCHAU_HOEHE;
@@ -161,18 +176,18 @@ function vorschau_karte_zeichnen(array $t): GdImage
         }
     }
     $tief = $farbe('blau-tief');
-    imagettftext($bild, 24, 0, 60, 88, $tief, $schrift('Bold'), $t['zeile']);
+    vorschau_text($bild, 24, 60, 88, $tief, $schrift('Bold'), $t['zeile']);
     $y = 315 - count($zeilen) * $abstand / 2 + $abstand * 0.76;
     foreach ($zeilen as $z) {
-        imagettftext($bild, $pt, 0, 60, (int)$y, $tief, $schrift('Black'), $z);
+        vorschau_text($bild, $pt, 60, (int)$y, $tief, $schrift('Black'), $z);
         $y += $abstand;
     }
-    imagettftext($bild, 21, 0, 60, 566, $tief, $schrift('Bold'), $t['unten']);
+    vorschau_text($bild, 21, 60, 566, $tief, $schrift('Bold'), $t['unten']);
     if ($t['datum'] !== '') {
         $blau = $farbe('blau');
         imagefilledrectangle($bild, 720, $hoehe, VORSCHAU_BREITE, VORSCHAU_HOEHE, $farbe('orange-30'));
-        imagettftext($bild, 72, 0, 756, 522, $blau, $schrift('Black'), $t['datum']);
-        imagettftext($bild, 21, 0, 756, 564, $blau, $schrift('Bold'), $t['wann']);
+        vorschau_text($bild, 72, 756, 522, $blau, $schrift('Black'), $t['datum']);
+        vorschau_text($bild, 21, 756, 564, $blau, $schrift('Bold'), $t['wann']);
     }
     return $bild;
 }
@@ -195,7 +210,7 @@ function vorschau_karte_datei(): ?string
             'wann' => $tag !== '' ? tag_lang($tag) . (va('veranstaltung_beginn') !== '' ? ', ' . va('veranstaltung_beginn') . ' Uhr' : '') : '',
         ];
         $vor = foto_ordner() . '/karte-' . va_id() . '-';
-        $pfad = $vor . substr(hash('sha256', (string)json_encode([1, $t])), 0, 16) . '.jpg'; // 1: Stand der Gestaltung
+        $pfad = $vor . substr(hash('sha256', (string)json_encode([2, $t])), 0, 16) . '.jpg'; // 2: Stand der Gestaltung
         if (!is_file($pfad)) {
             $neu = $pfad . '.' . bin2hex(random_bytes(4));
             bild_schreiben(vorschau_karte_zeichnen($t), $neu, false);
