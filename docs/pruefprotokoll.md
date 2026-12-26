@@ -1437,7 +1437,7 @@ Nichts.
 | T-446 | 2026-12-26 | claude-dev | bestanden | 1.10.1: `lauf.php` in fünf Teilen: **329**, **329**, **263**, **647** und HTTP mit Installer **801 ok**, je 0 Fehler; Stufe 3 (Farbbalken steht auf jeder Seite) mit neuer Messung der Startseite auf 2000 px: Chromium **3522 ok**, Firefox **3506 ok**, WebKit **3506 ok**, je 0 Fehler; Fotos auf 2000 px angesehen | – |
 | T-444 | 2026-12-26 | claude-dev | bestanden | 1.10.1 auf Staging: **92 ok**, 0 Fehler; Vorschaubild zeigt das „ä“, Startseite auf 2000 px bündig | Reste beim Admin, siehe unten |
 | T-445 | 2026-12-26 | claude-dev | 1 Fehler, 3 Mängel | 1.10.1 auf Produktion, ohne Anmeldung: öffentliche Seiten in drei Browsern, Startseite auf 2000 px, Linkvorschau wie ein Messenger, `robots.txt`, `sitemap.xml` → **43 ok**, 0 Fehler, Startseite in 0,8 s | Beim Ansehen der Fotos mit den echten Texten: „&amp;amp;“ in einer Beschreibung, Notizen abgeschnitten, offene Stationen auf dem Handy gedrängt, Pfeil allein in einer Zeile → 1.10.2 (T-447) |
-| T-447 | 2026-12-26 | claude-dev | offen | Browser Stufe 3 läuft | – |
+| T-447 | 2026-12-26 | claude-dev | bestanden | 1.10.2: `lauf.php` in fünf Teilen: **329**, **329**, **263**, **650** und HTTP mit Installer **801 ok**, je 0 Fehler; Stufe 3 (JavaScript und site.css geändert) mit langen Texten in allen Breiten: Firefox **3510 ok**, WebKit **3510 ok**, Chromium nach Teilwiederholung (E-73) **3526 ok**, je 0 Fehler; Fotos angesehen | Zwei Prüfungen angepasst: der Vergleich der Titel überspringt das Element um das letzte Wort; die Passkey-Prüfung in Chromium zählte eine Abfrage der vorigen Seite mit und wartet sie jetzt ab (die Seite fragt genau einmal, auf Staging gemessen) |
 
 ### Noch zu prüfen
 
