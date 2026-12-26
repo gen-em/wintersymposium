@@ -105,6 +105,42 @@ function bild_upload_lesen(array $upload, int $maxBytes = RM_BILD_MAX_BYTES, str
 }
 
 /**
+ * Lage eines JPEG aus den Kameradaten (EXIF, 1–8): Handys speichern
+ * Hochkant-Fotos quer und vermerken die Drehung nur dort. 1 = nichts zu tun.
+ */
+function bild_lage(string $daten): int
+{
+    if (!function_exists('exif_read_data') || ($s = fopen('php://memory', 'r+b')) === false) {
+        return 1;
+    }
+    fwrite($s, $daten);
+    rewind($s);
+    $lage = (int)((@exif_read_data($s) ?: [])['Orientation'] ?? 1);
+    fclose($s);
+    return $lage >= 1 && $lage <= 8 ? $lage : 1;
+}
+
+/** Bild nach der Lage aus bild_lage() aufrichten (5–8 tauschen Breite und Höhe). */
+function bild_aufrichten(GdImage $bild, int $lage): GdImage
+{
+    $winkel = [3 => 180, 5 => 270, 6 => 270, 7 => 90, 8 => 90][$lage] ?? 0;
+    if ($winkel !== 0) {
+        $gedreht = imagerotate($bild, $winkel, 0);
+        if ($gedreht === false) {
+            return $bild;
+        }
+        $bild = $gedreht;
+        imagesavealpha($bild, true);
+    }
+    if (in_array($lage, [2, 5, 7], true)) {
+        imageflip($bild, IMG_FLIP_HORIZONTAL);
+    } elseif ($lage === 4) {
+        imageflip($bild, IMG_FLIP_VERTICAL);
+    }
+    return $bild;
+}
+
+/**
  * Bild prüfen und verkleinern (V-12). Gibt ['bild' => GdImage, 'png' => bool,
  * 'breite' => int, 'hoehe' => int] zurück; speichern muss der Aufrufer.
  *   $kante   längste Kante (bzw. Breite mit 'nur_breite', Seite mit $quadrat)
@@ -127,15 +163,18 @@ function bild_verkleinern(string $daten, int $kante, bool $quadrat = false, arra
     $w = imagesx($bild);
     $h = imagesy($bild);
     $png = $info[2] === IMAGETYPE_PNG;
+    // Erst verkleinern, dann drehen (Speicher): Bei hochkant ist die spätere Breite noch die Höhe
+    $lage = $info[2] === IMAGETYPE_JPEG ? bild_lage($daten) : 1;
+    $breite = $lage >= 5 ? $h : $w;
     if ($quadrat) {
         $seite = min($w, $h);
         $ziel = imagecreatetruecolor($kante, $kante);
         imagecopyresampled($ziel, $bild, 0, 0, intdiv($w - $seite, 2), intdiv($h - $seite, 2), $kante, $kante, $seite, $seite);
         [$nw, $nh] = [$kante, $kante];
     } else {
-        $f = !empty($opt['nur_breite']) ? min(1, $kante / $w) : min(1, $kante / max($w, $h));
-        $nw = !empty($opt['nur_breite']) ? min($w, $kante) : max(1, (int)round($w * $f));
-        $nh = !empty($opt['nur_breite']) ? max(1, (int)round($h * $nw / $w)) : max(1, (int)round($h * $f));
+        $f = min(1, $kante / (!empty($opt['nur_breite']) ? $breite : max($w, $h)));
+        $nw = max(1, (int)round($w * $f));
+        $nh = max(1, (int)round($h * $f));
         $ziel = imagecreatetruecolor($nw, $nh);
         if ($png || !empty($opt['transparent'])) {
             imagealphablending($ziel, false);
@@ -147,7 +186,8 @@ function bild_verkleinern(string $daten, int $kante, bool $quadrat = false, arra
         imagecopyresampled($ziel, $bild, 0, 0, 0, 0, $nw, $nh, $w, $h);
     }
     imagedestroy($bild);
-    return ['bild' => $ziel, 'png' => $png, 'breite' => $nw, 'hoehe' => $nh];
+    $ziel = bild_aufrichten($ziel, $lage);
+    return ['bild' => $ziel, 'png' => $png, 'breite' => imagesx($ziel), 'hoehe' => imagesy($ziel)];
 }
 
 /** Bild als Datei schreiben (PNG oder JPEG 85); wirft RuntimeException, wenn es nicht geht. */

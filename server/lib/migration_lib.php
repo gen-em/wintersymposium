@@ -742,6 +742,20 @@ function migration_katalog(): array
                 "ALTER TABLE newsletter_person MODIFY email VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL",
             ],
         ],
+        29 => [
+            'beschreibung' => 'Mail-Ausgang: spätere Zustellung an dieselbe Adresse; still verworfene Formulare zählen (AP-30, E-101)',
+            'sql' => [
+                "ALTER TABLE mail_ausgang ADD COLUMN spaeter_ok TINYINT(1) NOT NULL DEFAULT 0 AFTER status",
+                // Nur Tag, Formular und Grund – keine Angaben zur Person (R-02)
+                "CREATE TABLE formular_verworfen (
+                    tag      DATE             NOT NULL,
+                    formular VARCHAR(20)      NOT NULL,
+                    grund    VARCHAR(20)      NOT NULL,
+                    anzahl   INT UNSIGNED     NOT NULL,
+                    PRIMARY KEY (tag, formular, grund)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+            ],
+        ],
     ];
 }
 

@@ -617,6 +617,20 @@ async function engines(engineInfo, STAND) {
         await pruefeSeite(p, fehler, engine, breite, 'konto-profil', basis + '/konto?aendern=profil');
         await pruefeSeite(p, fehler, engine, breite, 'deine-anmeldung-konto', basis + '/deine-anmeldung');
       }
+      // E-101: neue Adresse nur mit Passwort (falsches Passwort, Lea bleibt unverändert)
+      for (const [breite, w, h] of [['handy', 390, 844], ['desktop-breit', 1440, 900]]) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.goto(basis + '/konto');
+        await p.click('summary:has-text("E-Mail-Adresse ändern")');
+        await p.fill('#neue-email', 'lea.neu@example.org');
+        await p.fill('#email-passwort', 'falsch-falsch');
+        await Promise.all([p.waitForNavigation(), p.click('form:has(input[value=email]) button[type=submit]')]);
+        notiere(engine, breite, 'konto', 'Adresse ändern mit falschem Passwort: Meldung am Feld, offen, Adresse bleibt stehen', await p.isVisible('#email-passwort') && await p.locator('form:has(input[value=email]) .feldfehler').count() === 1 && (await p.inputValue('#neue-email')) === 'lea.neu@example.org' && (await p.inputValue('#email-passwort')) === '');
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-konto-adresse.png`), fullPage: true });
+      }
+      await p.goto(basis + '/deine-anmeldung?aendern=daten');
+      notiere(engine, 'desktop-breit', 'deine-anmeldung-konto', 'Adresse steht fest, Hinweis auf „Mein Konto“', await p.locator('input[name=email][readonly]').count() === 1 && (await p.textContent('body')).includes('änderst du unter „Mein Konto“'));
+      await p.screenshot({ path: path.join(AUS, `${engine}-desktop-breit-anmeldung-adresse.png`), fullPage: true });
       // E-58: Rückblick unter „Mein Konto“ – Vorjahr mit Zertifikat
       await p.setViewportSize({ width: 390, height: 844 });
       await p.goto(basis + '/konto');
@@ -1295,7 +1309,24 @@ async function engines(engineInfo, STAND) {
         notiere(engine, breite, 'team-status', 'URL ohne Token', (await p.inputValue('#cron-url')).endsWith('token=<jobs_token>'));
         await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-team-status-cron.png`), fullPage: true });
       }
+      // AP-30: fehlgeschlagene Mails erneut senden (mit Rückfrage), Zeile „Formulare“
+      php(['-r', `require '${path.join(WURZEL, 'server/bootstrap.php')}'; mail_einreihen('wieder-${engine}@example.org', 'Test', 'Noch einmal'); db_ausfuehren("UPDATE mail_ausgang SET status = 'fehler', fehler = 'Server antwortete 550' WHERE an = ?", ['wieder-${engine}@example.org']);`], vor.config);
+      for (const [breite, w, h] of [['handy', 390, 844], ['desktop-breit', 1440, 900]]) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.goto(basis + '/team/status');
+        notiere(engine, breite, 'team-status', 'Zeile „Formulare“', await p.isVisible('#zeile-formulare'));
+        if (!await p.isVisible('#zeile-mail details[open]')) await p.click('#zeile-mail details > summary');
+        await p.click('#zeile-mail button:has-text("Erneut senden")');
+        await p.waitForTimeout(300);
+        notiere(engine, breite, 'team-status', 'Erneut senden fragt im Dialog nach', await p.isVisible('dialog[open] button:has-text("Ja, senden")') && !(await p.isVisible('dialog.dlg-gefahr[open]')));
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-team-status-erneut.png`) });
+        if (breite === 'handy') await p.keyboard.press('Escape');
+      }
+      await Promise.all([p.waitForNavigation(), p.click('dialog[open] button:has-text("Ja, senden")')]);
+      notiere(engine, 'desktop-breit', 'team-status', 'Mail wird erneut gesendet', (await p.textContent('.meldung')).includes('Eine Mail wird erneut gesendet.') && await mailPfad(`wieder-${engine}@example.org`, /Noch einmal/) !== '');
       await p.setViewportSize({ width: 1440, height: 900 });
+      await p.goto(basis + '/team/status');
+      await p.click('#zeile-cron details > summary');
       await Promise.all([p.waitForNavigation(), p.click('#zeile-cron button:has-text("URL mit Token anzeigen")')]);
       notiere(engine, 'desktop-breit', 'team-status', 'Token nach Klick sichtbar, Zeile offen', !(await p.inputValue('#cron-url')).includes('<jobs_token>') && await p.isVisible('#cron-url'));
       await p.click('#zeile-fehlerlog details > summary');
@@ -1482,12 +1513,21 @@ async function engines(engineInfo, STAND) {
       await p.fill('#name', 'Neu ' + engine); await p.fill('#email', `neu-${engine}@example.org`);
       await p.selectOption('#rolle', 'betreiber');
       await p.check('input[name=nur_anzeigen]');
+      // E-101: anlegen nur mit eigenem Code; „Code per E-Mail schicken“ steht im Formular bereit
+      notiere(engine, 'handy', 'team-konten', 'Anlegen: Feld für den eigenen Code, Weg per E-Mail', await p.isVisible('#totp-neu') && await p.isVisible('form:has(input[value=anlegen]) [data-zf-mailcode]'));
+      await p.fill('#totp-neu', '000000');
+      await Promise.all([p.waitForNavigation(), p.click('form:has(input[value=anlegen]) button[type=submit]')]);
+      notiere(engine, 'handy', 'team-konten', 'Anlegen mit falschem Code: abgelehnt, Eingaben bleiben', (await p.textContent('body')).includes('Kein Konto angelegt') && (await p.inputValue('#name')) === 'Neu ' + engine && (await p.inputValue('#totp-neu')) === '');
+      await p.screenshot({ path: path.join(AUS, `${engine}-handy-team-konten-anlegen-code.png`), fullPage: true });
+      await p.check('input[name=nur_anzeigen]');
+      await p.fill('#totp-neu', codes[8]);
       await p.click('form:has(input[value=anlegen]) button[type=submit]');
       await p.waitForLoadState('load');
       notiere(engine, 'handy', 'team-konten', 'Konto über Formular angelegt, Link angezeigt („keine Mail“)', (await p.textContent('body')).includes('/einrichten?t='));
       // Veranstaltungen beim Anlegen (Variante C, Admin 2026-12-02): nichts vorgewählt, Absenden ohne Wahl gesperrt,
       // Haken an der Reihe hakt ihre Veranstaltungen gesperrt mit an, BetreiberIn blendet das Feld aus
       await p.fill('#name', 'Mail ' + engine); await p.fill('#email', `mail-${engine}@example.org`);
+      await p.fill('#totp-neu', codes[9]);
       const rechte = p.locator('#rechte-neu');
       notiere(engine, 'handy', 'team-konten', 'Anlegen: Feld Veranstaltungen sichtbar, nichts vorgewählt, Reihen zugeklappt', await rechte.isVisible() && await rechte.locator('input:checked').count() === 0 && await rechte.locator('.va-rechte-innen:visible').count() === 0);
       await p.click('form:has(input[value=anlegen]) button[type=submit]');

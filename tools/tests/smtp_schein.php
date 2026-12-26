@@ -8,7 +8,9 @@ declare(strict_types=1);
  * Schreibt den gewählten Port auf die Standardausgabe und je angenommener Mail
  * eine Zeile (Empfänger) ins Protokoll. $art nach der Übertragung: „sofort“,
  * „langsam“ (Antwort nach 6 s, also nach dem Zeitbudget der Verbindung), „stumm“
- * (keine Antwort), „weg“ (Verbindung zu, ohne Antwort). Beendet sich nach 60 s.
+ * (keine Antwort), „weg“ (Verbindung zu, ohne Antwort). Dazu Absagen vorher:
+ * „login“ (Anmeldung am Postfach abgelehnt) und „empfaenger“ (Antwort je nach
+ * Adresse: unbekannt@, grenze@, spaeter@, sonst angenommen). Beendet sich nach 60 s.
  */
 [, $pem, $protokoll, $art] = $argv;
 $ctx = stream_context_create(['ssl' => ['local_cert' => $pem, 'verify_peer' => false]]);
@@ -32,6 +34,10 @@ while (time() < $ende) {
         $befehl = strtoupper(substr($z, 0, 4));
         if ($befehl === 'EHLO') {
             $sag("250-Test\r\n250 AUTH LOGIN");
+        } elseif ($befehl === 'AUTH' && $art === 'login') {
+            $sag('535 5.7.8 Anmeldung abgelehnt');
+        } elseif ($befehl === 'RCPT' && $art === 'empfaenger' && preg_match('/<(unbekannt|grenze|spaeter)@/', $z, $m) === 1) {
+            $sag(['unbekannt' => '550 5.1.1 Adresse unbekannt', 'grenze' => '452 4.5.3 Grenze erreicht', 'spaeter' => '450 4.2.0 Bitte später noch einmal'][$m[1]]);
         } elseif ($befehl === 'RCPT') {
             $an = trim($z);
             $sag('250 ok');

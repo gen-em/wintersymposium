@@ -5,7 +5,8 @@ declare(strict_types=1);
  * System → Status (AP-15, E-65; nur BetreiberInnen): Ampel-Zeilen aus
  * betrieb_status(), dieselbe Quelle wie /health. Dazu die Cron-Anleitung
  * (Shell-Cronjob als Standard, E-64 (2); URL mit Token erst nach Klick und
- * protokolliert) und das Fehlerprotokoll (ansehen auf Abruf, leeren).
+ * protokolliert), „Erneut senden“ für fehlgeschlagene Mails (E-101) und das
+ * Fehlerprotokoll (ansehen auf Abruf, leeren).
  * Der Serverpfad im Kommando erscheint nur hier (R-10).
  */
 
@@ -23,6 +24,9 @@ if (ist_post()) {
         case 'log_zeigen':
             $logZeilen = betrieb_fehlerlog_ende();
             break;
+        case 'mail_erneut':
+            $n = mail_erneut_senden($ich);
+            fertig($n > 0 ? 'ok' : 'hinweis', $n === 0 ? 'Keine Mail zum erneuten Senden da.' : ($n === 1 ? 'Eine Mail wird' : $n . ' Mails werden') . ' erneut gesendet.', '/team/status#zeile-mail');
         case 'log_leeren':
             $ok = betrieb_fehlerlog_leeren($ich);
             fertig($ok ? 'ok' : 'fehler', $ok ? 'Fehlerprotokoll geleert.' : 'Das Fehlerprotokoll ließ sich nicht leeren (Schreibrechte).', '/team/status');
@@ -53,6 +57,11 @@ $zusatz = function (array $z) use ($anl, $mitToken, $logZeilen): string {
             $h .= aktion_knopf('/team/status#zeile-cron', 'token_zeigen', [], 'URL mit Token anzeigen', 'zweit klein', ['form_klasse' => 'aktionen']);
         }
     }
+    if ($z['id'] === 'mail' && ($n = mail_erneut_zahl()) > 0) {
+        $h .= '<div class="aktionen abstand-oben-klein">' . bestaetigung_html('Erneut senden', ($n === 1 ? 'Eine fehlgeschlagene Mail geht' : $n . ' fehlgeschlagene Mails gehen')
+            . ' noch einmal raus. Links und Codes darin können inzwischen abgelaufen sein. Mails, die vielleicht schon angekommen sind, bleiben liegen.', 'Ja, senden', ['aktion' => 'mail_erneut'],
+            ['ziel' => '/team/status', 'art' => 'bestaetigen', 'titel' => 'Mails erneut senden?', 'knopfklasse' => 'klein']) . '</div>';
+    }
     if ($z['id'] === 'fehlerlog') {
         if ($logZeilen !== null) {
             $h .= '<p class="unterkopf abstand-oben-klein">Letzte ' . BETRIEB_LOG_ZEILEN . ' Zeilen</p>'
@@ -68,17 +77,18 @@ $zusatz = function (array $z) use ($anl, $mitToken, $logZeilen): string {
     return $h;
 };
 
-/** Eine Ampel-Zeile; Details aufklappbar, offen nach einer Aktion in dieser Zeile. */
+/** Eine Ampel-Zeile; Details aufklappbar (nur, wenn es welche gibt), offen nach einer Aktion in dieser Zeile. */
 $zeile = function (array $z) use ($zusatz, $mitToken, $logZeilen): string {
     $offen = ($z['id'] === 'cron' && $mitToken) || ($z['id'] === 'fehlerlog' && $logZeilen !== null);
     $det = '';
     foreach ($z['details'] as $d) {
         $det .= '<div><dt>' . e((string)$d[0]) . '</dt><dd>' . e((string)$d[1]) . '</dd></div>';
     }
+    $innen = ($det !== '' ? '<dl class="liste-def">' . $det . '</dl>' : '') . $zusatz($z);
     return '<div id="zeile-' . e($z['id']) . '"><dt>' . e($z['titel']) . '</dt><dd>' . chip(BETRIEB_AMPEL_CHIP[$z['ampel']], BETRIEB_AMPEL[$z['ampel']]) . ' ' . e($z['text'])
         . ($z['link'] !== null ? ' <a href="' . e($z['link']) . '">Technik</a>' : '')
-        . '<details class="tabelle-details"' . ($offen ? ' open' : '') . '><summary>' . ($z['id'] === 'cron' ? 'Details und Einrichtung' : 'Details') . '</summary>'
-        . ($det !== '' ? '<dl class="liste-def">' . $det . '</dl>' : '') . $zusatz($z) . '</details></dd></div>';
+        . ($innen !== '' ? '<details class="tabelle-details"' . ($offen ? ' open' : '') . '><summary>' . ($z['id'] === 'cron' ? 'Details und Einrichtung' : 'Details') . '</summary>' . $innen . '</details>' : '')
+        . '</dd></div>';
 };
 
 team_seite_kopf($konto, 'Status', '/team/status', ['skripte' => ['status.js']]);

@@ -2,7 +2,7 @@
 dokument: pruefprotokoll
 projekt: wintersymposium
 repo: gen-em/wintersymposium
-stand: 2026-12-25
+stand: 2026-12-26
 ---
 
 # Prüfprotokoll: Webseite Wintersymposium
@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
-| AP-30 | Review-Behebung 3 (E-97 bis E-100) | in Arbeit; 30a bis 30d auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433 | Admin: Rest zu T-427 |
+| AP-30 | Review-Behebung 3 (E-97 bis E-101) | in Arbeit; 30a bis 30d auf Staging und Produktion geprüft, 30e lokal | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-438 | 30e: Staging T-439, Produktion T-440; Admin: Rest zu T-427 |
 
 ## Wie geprüft wird
 
@@ -1448,6 +1448,12 @@ Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung
 - {id: T-425, ap: AP-30, was: "30c: Browser", wie: "Stufe 3, weil basis.js geändert ist und ein Release folgt; gebuchten Workshop verlegen bis zur Mail, Platz entfernen, eine Person in zwei Fenstern speichern, Doppelklick auf „Senden“; Fotos ansehen"}
 - {id: T-426, ap: AP-30, was: "30c auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Dialog bei neuer Uhrzeit (ohne zu veröffentlichen), Personen, PDF-Listen, Sicherung anlegen, Status; Seiten ohne Anmeldung"}
 - {id: T-427, ap: AP-30, was: "30c auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, Formulare, Linkvorschau; Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht, dass Codes weiter sofort kommen"}
+- {id: T-435, ap: AP-30, was: "30e: Neue Tests finden die Fehler", wie: "Neue Bereiche mailausgang, kontoregeln und http ap30regeln gegen den alten Stand (rot) und den neuen (grün); fehlende Funktionen im alten Stand durch leere ersetzt, je Abschnitt abgefangen"}
+- {id: T-436, ap: AP-30, was: "30e: Mailserver-Störungen, erneut senden, Jobs, Kontoregeln, Namen, Zählung, Fotos, Platzangebote; sonst nichts verändert", wie: "lauf.php mit Testdatenbank und Installer; Schein-Mailserver mit abgelehntem Login, unbekannter Adresse und Grenze; zehn Prozesse gleichzeitig; Bildvergleich gegen den alten Stand"}
+- {id: T-437, ap: AP-30, was: "30e: Bescheinigung mit langem Namen und vollem Programm", wie: "Test liest die Lage jedes Worts aus dem PDF (Rand, Stempel, Unterschrift); acht Fälle ansehen"}
+- {id: T-438, ap: AP-30, was: "30e: Browser", wie: "Stufe 3, weil Formulare und Kontoseiten geändert sind und ein Release folgt: Adresse mit falschem Passwort, Team-Konto mit falschem und richtigem Code, „Erneut senden“ mit Nachfrage bis zur Mail; Fotos ansehen"}
+- {id: T-439, ap: AP-30, was: "30e auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Schema 29, Status mit Zeile „Formulare“, Adresse mit falschem Passwort, Name mit Link, Team-Konto ohne Code, Hochkant-Foto als Bild einer Dozierenden, Bescheinigung; Seiten ohne Anmeldung"}
+- {id: T-440, ap: AP-30, was: "30e auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, Formulare, Linkvorschau; Admin sieht unter System → Status Schema 29 und die Zeile „Formulare“"}
 ```
 
 ### Ergebnisse
@@ -1481,8 +1487,14 @@ Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung
 | T-165 | 2026-12-26 | claude-dev | teils bestanden | Der Admin hat den SPF-Eintrag gesetzt: alle drei Nameserver des Hosters und zwei öffentliche Resolver liefern genau einen Eintrag, er erlaubt die Mailserver des Hosters und damit auch den, der die Mail vom 25.12. verschickt hat; DKIM-Schlüssel, DMARC (`p=quarantine`) und MX unverändert | Abfrage über einen Server des Admins, die Umgebung von Claude beantwortet TXT-Abfragen nicht verlässlich. `team` und `files` verschicken laut Admin über Postfächer beim Hoster, also abgedeckt |
 | T-165 | 2026-12-26 | Admin, claude-dev | bestanden | Mail von Produktion (1.8.11, „Dein Newsletter bei Allgäu Akut“) nach dem SPF-Eintrag, Kopfzeilen von Claude gelesen: SPF, DKIM und DMARC „pass“, als erwünscht eingestuft, nach einer Sekunde zugestellt; Textfassung, HTML, Knopf und Logo vollständig | Mail-tester.com und Postfächer bei Gmail, GMX/Web.de, Outlook noch offen |
 | T-434 | 2026-12-26 | claude-dev | bestanden | Admin: An die Adresse von mail-tester.com kommt nichts an. Ursache: Die Domain steht auf der Sperrliste für Wegwerfadressen; Anmeldung, Konto und Newsletter-Formular verschicken dorthin nichts und melden trotzdem Erfolg (gewollt, sie geben keine Auskunft). Weg über Team → Newsletter → „Einladen“ lokal ausprobiert: Bestätigungsmail wird eingereiht, ohne Klick kein Newsletter, nach 7 Tagen von selbst gelöscht → **5 ok, 0 Fehler**; `lauf.php` in acht Teilen: **340**, **365**, **418**, **365**, **283**, **311**, **264** und **312 ok**, Installer **211 ok**, je 0 Fehler | Nur Doku geändert, daher kein Browser-Lauf |
+| T-435 | 2026-12-26 | claude-dev | bestanden | Alter Stand (Branch `main`): Bereich `mailausgang` **22 Prüfungen rot**, `kontoregeln` **28 rot**, HTTP-Bereich `ap30regeln` **14 rot**; mit der Behebung alle grün | Der Code war vor den Tests fertig, deshalb dieser Gegenlauf. Er zeigte, dass die Prüfung zu gleichzeitigen Anfragen den Fehler nicht fand; verschärft, danach im alten Stand rot. Fehlende Funktionen zählen im alten Stand mit |
+| T-436 | 2026-12-26 | claude-dev | bestanden | `lauf.php` in acht Teilen auf acht Datenbanken: **383**, **365**, **418**, **394**, **297**, **313**, **264** und **313 ok**, Installer **211 ok**, je 0 Fehler; Schein-Mailserver: zwei Tage nicht erreichbar → alle Mails warten und gehen danach raus, Login abgelehnt, unbekannte Adresse, Grenze des Hosters; zehn Prozesse zählen gleichzeitig 250 Fehlversuche ohne Abbruch. Bildvergleich gegen `3e2ba56`: 285 verglichen, 27 Abweichungen, alle gewollt bis auf 3 Pixel Bildrauschen bei den Dozierenden: „Mein Konto“, „Meine Anmeldung“ (Daten), Team-Konten, Status, zwei neue Mails; die Bescheinigung mit üblichem Namen ist pixelgleich | Bestehende Tests angepasst: Team-Konto mit Code, acht statt sieben Zeilen im Status, Mailing-Bilder nach Rechten statt nach gewählter Veranstaltung |
+| T-437 | 2026-12-26 | claude-dev | bestanden | Fünf Fälle vermessen (jedes Wort gegen Rand, Stempel und Unterschrift), im alten Stand vier davon falsch; acht Fälle angesehen: üblicher Name, zwei und drei Zeilen, Sonderzeichen, Kyrillisch, vier Workshops, zehn Vorträge, ohne Programm; je eine Seite | Dabei gefunden und behoben: Stempel berührte die letzte Zeile, Umlaute die Zeile „Teilgenommen hat“ |
+| T-438 | 2026-12-26 | claude-dev | bestanden | Stufe 3: Chromium **3557 ok**, Firefox **3541 ok**, WebKit **3541 ok**, je 0 Fehler, 4 Breiten; Fotos angesehen: Adresse mit falschem Passwort, feste Adresse in der Anmeldung, Team-Konto mit Code, Dialog „Mails erneut senden?“, Status | Ein Lauf davor fand den leeren Aufklapper in der Zeile „Formulare“; behoben, dann von vorn |
 
 ### Noch zu prüfen
 
 1. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
 2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
+3. T-439: Claude prüft 30e nach dem Merge auf Staging.
+4. T-440: Claude prüft 30e nach dem Release auf Produktion ohne Anmeldung; Admin sieht unter System → Status nach Schema 29 und der Zeile „Formulare“ und lädt Hochkant-Fotos von Dozierenden neu hoch, falls welche auf der Seite liegen.

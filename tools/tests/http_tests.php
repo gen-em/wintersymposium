@@ -171,7 +171,7 @@ function test_va_form(string $csrf): array
 
 /** HTTP-Bereiche in der Reihenfolge des Laufs (Funktion http_bereich_<name>). */
 const HTTP_BEREICHE = ['login', 'einstellungen', 'programm', 'anmeldung', 'konto', 'daten', 'betrieb', 'team', 'mailings',
-    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30', 'ap30tag'];
+    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30', 'ap30tag', 'ap30regeln'];
 
 function http_tests(string $wurzel, string $tmp): void
 {
@@ -288,7 +288,7 @@ function http_installer(array $u): void
     pruefe($r['status'] === 404, 'falsches Token 404');
     $r = http_anfrage($basis, 'GET', '/health', $h, ['X-Health-Token: ' . str_repeat('h', 40)]);
     $j = json_decode($r['text'], true);
-    pruefe($r['status'] === 200 && in_array($j['status'] ?? '', ['ok', 'fehler'], true) && count($j['zeilen'] ?? []) === 7, 'mit Token 200 und JSON mit sieben Zeilen (AP-15)');
+    pruefe($r['status'] === 200 && in_array($j['status'] ?? '', ['ok', 'fehler'], true) && count($j['zeilen'] ?? []) === 8, 'mit Token 200 und JSON mit acht Zeilen (AP-15, E-101)');
     pruefe(($j['zeilen']['cron']['ampel'] ?? '') === 'fehler' && ($j['status'] ?? '') === 'fehler', 'Cron noch nie gelaufen → Zeile rot, status fehler (HTTP 200)');
     $gleich = true;
     foreach (betrieb_status() as $bz) {
@@ -411,7 +411,9 @@ function http_bereich_login(array $u): void
     $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $csrf, 'aktion' => 'anlegen', 'name' => 'Ina Einladung', 'email' => 'ina@example.org', 'rolle' => 'admin'], $b);
     pruefe($r['status'] === 200 && konto_per_email('ina@example.org') === null && str_contains($r['text'], 'Bitte „Alle“ oder mindestens eine Reihe oder Veranstaltung wählen.') && str_contains($r['text'], 'value="Ina Einladung"'), 'Admin ohne Wahl der Veranstaltungen: nicht angelegt, Eingaben bleiben');
     $reihe = (int)va_reihe_von((int)va_aktuell_id())['id'];
-    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $csrf, 'aktion' => 'anlegen', 'name' => 'Ina Einladung', 'email' => 'ina@example.org', 'rolle' => 'admin', 'umfang' => 'auswahl', 'reihe' => [$reihe]], $b);
+    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $csrf, 'aktion' => 'anlegen', 'name' => 'Ina Einladung', 'email' => 'ina@example.org', 'rolle' => 'admin', 'umfang' => 'auswahl', 'reihe' => [$reihe], 'totp' => '000000'], $b);
+    pruefe($r['status'] === 200 && konto_per_email('ina@example.org') === null && str_contains($r['text'], 'Kein Konto angelegt') && str_contains($r['text'], 'value="Ina Einladung"'), 'ohne gültigen eigenen Code: nicht angelegt, Eingaben bleiben (E-101)');
+    $r = http_anfrage($basis, 'POST', '/team/konten', $h, [], ['csrf' => $csrf, 'aktion' => 'anlegen', 'name' => 'Ina Einladung', 'email' => 'ina@example.org', 'rolle' => 'admin', 'umfang' => 'auswahl', 'reihe' => [$reihe], 'totp' => strtolower($codes[9])], $b);
     $ina = konto_per_email('ina@example.org');
     pruefe($r['status'] === 303 && $ina['rolle'] === 'admin' && va_erlaubte_reihen($ina) === [$reihe] && va_rechte_direkt((int)$ina['id']) === [], 'Konto angelegt, gleich mit der gewählten Reihe');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
@@ -480,7 +482,7 @@ function http_bereich_login(array $u): void
     $r = http_anfrage($basis, 'POST', '/einloggen', $h, [], ['csrf' => $csrf, 'aktion' => 'code', 'totp' => strtolower($codes[0])], $b);
     pruefe($r['status'] === 303, 'Wiederherstellungscode öffnet');
     $r = http_anfrage($basis, 'GET', '/team', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'Wiederherstellungscode benutzt') && str_contains($r['text'], 'Übrig: 9'), 'Hinweis auf benutzten Code');
+    pruefe(str_contains($r['text'], 'Wiederherstellungscode benutzt') && str_contains($r['text'], 'Übrig: 8'), 'Hinweis auf benutzten Code');
 
     abschnitt('HTTP: Ratenschutz Login');
     $x = "$tmp/kekse-rate.txt";
@@ -986,7 +988,8 @@ function status_http_tests(string $basis, string $h, string $b): void
     $token = (string)konfig('jobs_token');
     $r = http_anfrage($basis, 'GET', '/team/status', $h, [], null, $b);
     $zeilen = preg_match_all('/<div id="zeile-[a-z]+"><dt>/', $r['text']);
-    pruefe($r['status'] === 200 && $zeilen === 7 && str_contains($r['text'], 'href="/team/status" aria-current') && str_contains($r['text'], 'Jetzt prüfen'), 'Betreiber: Status mit allen sieben Zeilen, Reiter aktiv');
+    pruefe(preg_match('~<div id="zeile-formulare">.*?</div>~s', $r['text'], $mz) === 1 && !str_contains($mz[0], '<details'), 'Zeile ohne Details: kein leerer Aufklapper');
+    pruefe($r['status'] === 200 && $zeilen === 8 && str_contains($r['text'], 'href="/team/status" aria-current') && str_contains($r['text'], 'Jetzt prüfen'), 'Betreiber: Status mit allen acht Zeilen, Reiter aktiv');
     $unter = substr($r['text'], (int)strpos($r['text'], 'aria-label="Unterseiten von System"'));
     pruefe(str_contains($r['text'], 'href="/team/status" class="an alle"') && strpos($unter, 'href="/team/status"') < strpos($unter, 'href="/team/veranstaltungen"'), 'Status ist die erste Seite unter System');
     pruefe(str_contains($r['text'], '/cli/jobs.php') && str_contains($r['text'], 'token=&lt;jobs_token&gt;') && !str_contains($r['text'], $token) && str_contains($r['text'], 'data-kopieren="cron-kommando"') && str_contains($r['text'], '/assets/status.js'), 'GET: Befehl mit Kopieren, URL mit Platzhalter, kein Token im HTML');
@@ -1717,7 +1720,9 @@ function http_bereich_ap16(array $u): void
         pruefe(http_anfrage($basis, 'GET', '/team/mailings/bild?id=' . $vaBild, $h, [], null, $k)['status'] === 200, 'S-5: Bild im Mailing der eigenen Veranstaltung sichtbar');
         pruefe(http_anfrage($basis, 'GET', '/team/mailings/bild?id=' . $nl['bild'], $h, [], null, $b)['status'] === 200, 'S-5: BetreiberIn sieht das Newsletter-Bild');
         http_anfrage($basis, 'GET', '/team?va=' . $vAbend, $h, [], null, $k);
-        pruefe(http_anfrage($basis, 'GET', '/team/mailings/bild?id=' . $vaBild, $h, [], null, $k)['status'] === 404, 'S-5: Bild aus dem Mailing einer anderen Veranstaltung → 404');
+        pruefe(http_anfrage($basis, 'GET', '/team/mailings/bild?id=' . $vaBild, $h, [], null, $k)['status'] === 200, 'S-5/E-101: Admin für alle Veranstaltungen sieht es auch, wenn eine andere gewählt ist');
+        va_rechte_setzen($f['admin'], false, [$vAbend], null);
+        pruefe(http_anfrage($basis, 'GET', '/team/mailings/bild?id=' . $vaBild, $h, [], null, $k)['status'] === 404, 'S-5: ohne Recht auf die Veranstaltung des Mailings → 404');
     }
 
     // Unterpunkt 3 (B-7, T-290): Sicherung herunterladen mit Code aus der Mail (Knopf „Code per E-Mail schicken“)
@@ -2425,4 +2430,83 @@ function http_bereich_ap30tag(array $u): void
     pruefe(str_contains($s, 'Einmal-Link senden') && str_contains($danach($r, $b), 'Einmal-Link ist unterwegs') && $token(http_mail_an($tmp, 'paula@example.org', 20)) !== '', 'Team schickt den Einmal-Link auch bei abgeschlossener Veranstaltung');
     $r = $sende('/team/personen?a=' . $paula, ['institution' => 'Zu spät'] + http_formular($s, 'speichern'), $b);
     pruefe(anm_laden($paula)['institution'] !== 'Zu spät', 'alles andere bleibt gesperrt');
+}
+
+/** Regeln für Konten, Namen und Mails, „Erneut senden“ und doppelt abgeschickte Anmeldung (AP-30 Unterpunkt 30e, E-101). */
+function http_bereich_ap30regeln(array $u): void
+{
+    ['basis' => $basis, 'h' => $h, 'tmp' => $tmp] = $u;
+    $f = http_frisch($u);
+
+    abschnitt('HTTP: Adresse des Kontos nur mit Passwort (E-101 (1))');
+    $k = "$tmp/kekse-regeln.txt";
+    $r = http_anfrage($basis, 'GET', '/einloggen', $h, [], null, $k);
+    http_anfrage($basis, 'POST', '/einloggen', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'passwort', 'email' => 'lea@example.org', 'passwort' => BEISPIEL_PASSWORT], $k);
+    $r = http_anfrage($basis, 'GET', '/konto', $h, [], null, $k);
+    $c = http_csrf($r['text']);
+    pruefe(str_contains($r['text'], 'id="email-passwort"'), 'Formular fragt nach dem Passwort');
+    $r = http_anfrage($basis, 'POST', '/konto', $h, [], ['csrf' => $c, 'aktion' => 'email', 'email' => 'lea.neu@example.org', 'passwort' => 'falsch-falsch'], $k);
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Die Adresse wurde nicht geändert') && str_contains($r['text'], 'value="lea.neu@example.org"') && !db_gibt_es("SELECT COUNT(*) FROM link WHERE art = 'konto' AND zweck = 'email'"), 'falsches Passwort: kein Link, Eingabe bleibt stehen');
+    $r = http_anfrage($basis, 'POST', '/konto', $h, [], ['csrf' => $c, 'aktion' => 'email', 'email' => 'lea.neu@example.org', 'passwort' => BEISPIEL_PASSWORT], $k);
+    preg_match('~/konto/link\?t=([A-Za-z0-9_-]{43,64})~', http_mail_an($tmp, 'lea.neu@example.org', 20, '/konto/link'), $m);
+    pruefe($r['status'] === 303 && isset($m[1]), 'mit Passwort: Link an die neue Adresse');
+    $r = http_anfrage($basis, 'GET', '/konto/link?t=' . ($m[1] ?? ''), $h, [], null, $k);
+    http_anfrage($basis, 'POST', '/konto/link', $h, [], ['csrf' => http_csrf($r['text']), 't' => $m[1] ?? ''], $k);
+    pruefe(konto_per_email('lea.neu@example.org') !== null && http_mail_an($tmp, 'lea@example.org', 20, 'Das warst du nicht?') !== '', 'nach dem Link gilt sie, die alte Adresse bekommt den Hinweis');
+    $r = http_anfrage($basis, 'GET', '/deine-anmeldung?aendern=daten', $h, [], null, $k);
+    pruefe(str_contains($r['text'], 'Die Adresse deines Kontos änderst du unter „Mein Konto“') && preg_match('/<input[^>]*name="email"[^>]*>/', $r['text'], $mf) !== false && ($mf === [] || str_contains($mf[0], 'readonly') || str_contains($mf[0], 'disabled')), '„Meine Anmeldung“: Adresse steht fest, mit Hinweis');
+
+    abschnitt('HTTP: Mails einer Anmeldung begrenzt (E-101 (4))');
+    $kt = "$tmp/kekse-regeln-tom.txt";
+    $tom = $f['bd']['anmeldungen']['tom'];
+    $tok = anm_link_erzeugen($tom, 'zugang', time() + 3600);
+    $r = http_anfrage($basis, 'GET', '/link?t=' . $tok, $h, [], null, $kt);
+    http_anfrage($basis, 'POST', '/link', $h, [], ['csrf' => http_csrf($r['text']), 't' => $tok], $kt);
+    $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $kt);
+    $c = http_csrf($r['text']);
+    for ($i = 1; $i <= 19; $i++) {
+        rate_misserfolg('anm_mail', rate_merkmal('anmeldung:' . $tom));
+    }
+    http_anfrage($basis, 'POST', '/deine-anmeldung', $h, [], ['csrf' => $c, 'aktion' => 'bestaetigung_neu'], $kt);
+    $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $kt);
+    $erste = str_contains($r['text'], 'noch einmal unterwegs');
+    http_anfrage($basis, 'POST', '/deine-anmeldung', $h, [], ['csrf' => $c, 'aktion' => 'bestaetigung_neu'], $kt);
+    $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $kt);
+    pruefe($erste && str_contains($r['text'], 'Zu viele Mails. Bitte warte eine Stunde'), 'Bestätigungsmail erneut: die 20. geht, die 21. nicht');
+
+    abschnitt('HTTP: mit Konto doppelt anmelden (AP-30)');
+    $f = http_frisch($u);
+    $konto = konto_laden(beispieldaten_nur_konto());
+    konto_passwort_setzen((int)$konto['id'], TEST_PASSWORT);
+    db_ausfuehren('UPDATE konto SET email_bestaetigt_am = ? WHERE id = ?', [db_jetzt(), $konto['id']]);
+    $k = "$tmp/kekse-doppelt.txt";
+    $r = http_anfrage($basis, 'GET', '/einloggen', $h, [], null, $k);
+    http_anfrage($basis, 'POST', '/einloggen', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'passwort', 'email' => $konto['email'], 'passwort' => TEST_PASSWORT], $k);
+    $felder = ['vorname' => 'Karl', 'nachname' => 'Konto', 'berufsgruppe' => 'Pflege/MFA', 'institution' => 'Klinik', 'essen' => 'egal'];
+    $r = http_anmelden($basis, $h, $k, ['website' => 'x'] + $felder);
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'du bist noch nicht angemeldet') && !str_contains($r['text'], 'Schau in dein Postfach'), 'Bremse mit Konto: ehrliche Meldung statt einer Mail, die nicht kommt');
+    pruefe(spam_verworfen(1) === ['anmeldung' => ['honigtopf' => 1]], 'die Absendung ist gezählt');
+    $r = http_anfrage($basis, 'GET', '/anmelden', $h, [], null, $k);
+    preg_match('/name="pow_aufgabe" value="([0-9a-f]{64})"/', $r['text'], $m);
+    $form = $felder + ['csrf' => http_csrf($r['text']), 'zeit' => spam_stempel(time() - 10), 'pow_aufgabe' => $m[1] ?? '', 'pow_loesung' => http_pow($m[1] ?? ''), 'website' => '', 'einwilligung' => '1'];
+    $r1 = http_anfrage($basis, 'POST', '/anmelden', $h, [], $form, $k);
+    $r2 = http_anfrage($basis, 'POST', '/anmelden', $h, [], $form, $k);
+    $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k);
+    pruefe($r1['status'] === 303 && !isset($r1['kopf']['set-cookie']) && $r2['status'] === 303 && ($r2['kopf']['location'] ?? '') === '/deine-anmeldung' && str_contains($r['text'], 'Du bist angemeldet.'), 'zweimal abgeschickt: beide führen zur Anmeldung, die Meldung der ersten bleibt, die Sitzung auch');
+    http_anfrage($basis, 'POST', '/anmelden', $h, [], $form, $k);
+    pruefe(str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $k)['text'], 'Du bist schon angemeldet.'), 'später noch einmal: „Du bist schon angemeldet.“');
+    $r = http_anmelden($basis, $h, "$tmp/kekse-link.txt", ['vorname' => 'www.example.org', 'email' => 'link@example.org'] + $felder);
+    pruefe($r['status'] === 200 && str_contains($r['text'], e(NAME_LINK_TEXT)) && anm_per_email('link@example.org') === null, 'Name mit Link: Meldung am Feld, keine Anmeldung');
+
+    abschnitt('HTTP: fehlgeschlagene Mails erneut senden (AP-30)');
+    $b = http_team_einloggen($u, TEST_BETREIBER, TEST_PASSWORT)['keks'];
+    db_ausfuehren('DELETE FROM mail_ausgang');
+    mail_einreihen('wieder@example.org', 'Test', 'Noch einmal bitte');
+    db_ausfuehren("UPDATE mail_ausgang SET status = 'fehler', fehler = 'Server antwortete 550'");
+    $r = http_anfrage($basis, 'GET', '/team/status', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'Eine fehlgeschlagene Mail geht noch einmal raus') && str_contains($r['text'], 'still verworfen'), 'Status: Knopf „Erneut senden“ und Zeile „Formulare“');
+    $r = http_anfrage($basis, 'POST', '/team/status', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'mail_erneut'], $b);
+    pruefe($r['status'] === 303 && http_mail_an($tmp, 'wieder@example.org', 20, 'Noch einmal bitte') !== '', 'Mail geht gleich raus');
+    $r = http_anfrage($basis, 'GET', '/team/status', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'Eine Mail wird erneut gesendet.') && !str_contains($r['text'], 'mail_erneut'), 'Meldung, danach kein Knopf mehr');
 }

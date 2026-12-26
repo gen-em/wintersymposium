@@ -14,7 +14,7 @@ if (ist_post()) {
     } else {
         $ip = rate_merkmal_ip();
         $ziel = rate_merkmal_kennung('link:' . $email);
-        $ok = trim(post_text('website')) === '' && rate_erlaubt('link_ip', $ip) && rate_erlaubt('link_ziel', $ziel);
+        $ok = spam_durch('passwort', trim(post_text('website')) !== '' ? 'honigtopf' : null, rate_erlaubt('link_ip', $ip) && rate_erlaubt('link_ziel', $ziel));
         rate_misserfolg('link_ip', $ip);
         rate_misserfolg('link_ziel', $ziel);
         if ($ok) {

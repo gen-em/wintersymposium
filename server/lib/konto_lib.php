@@ -58,6 +58,8 @@ function konto_eingabe_fehler(string $name, string $email, string $rolle): array
     $name = trim($name);
     if ($name === '' || mb_strlen($name) > 120) {
         $f[] = 'Bitte einen Namen angeben (höchstens 120 Zeichen).';
+    } elseif (name_mit_link($name)) {
+        $f[] = NAME_LINK_TEXT;
     }
     $email = konto_email_normieren($email);
     if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || strlen($email) > 254) {
@@ -82,7 +84,19 @@ function konto_anlegen(string $name, string $email, string $rolle, ?string $pass
     );
     $id = (int)db()->lastInsertId();
     audit_schreiben('konto', audit_text('konto', $id, 'angelegt (Rolle ' . $rolle . ')'), $durch, ['konto' => $id]);
+    if ($rolle === 'betreiber') {
+        konto_betreiber_melden($id, $durch);
+    }
     return $id;
+}
+
+/** Mail an alle anderen aktiven BetreiberInnen: Dieses Konto hat jetzt die Rolle „BetreiberIn“ (E-101 (2)). */
+function konto_betreiber_melden(int $id, ?int $durch): void
+{
+    $neu = konto_laden($id);
+    foreach (db_zeilen("SELECT name, email FROM konto WHERE rolle = 'betreiber' AND aktiv = 1 AND id <> ? ORDER BY id", [$id]) as $k) {
+        mail_vorlage_einreihen($k['email'], 'team_betreiber_neu', ['vorname' => tk_namen($k)['vorname'], 'name' => $neu['name'], 'durch' => $durch !== null ? (string)(konto_laden($durch)['name'] ?? '') : '']);
+    }
 }
 
 /** Passwort setzen; beendet andere Sitzungen des Kontos. */
@@ -114,6 +128,9 @@ function konto_rolle_setzen(int $id, string $rolle, ?int $durch): void
         [$rolle, db_jetzt(), $id]
     );
     audit_schreiben('konto', audit_text('konto', $id, 'Rolle auf ' . $rolle . ' gesetzt'), $durch, ['konto' => $id]);
+    if ($rolle === 'betreiber') {
+        konto_betreiber_melden($id, $durch);
+    }
 }
 
 /**
