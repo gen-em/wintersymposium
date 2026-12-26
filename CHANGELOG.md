@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.9.2] – 2026-12-26
+
+Nur Doku, keine Änderung an der Anwendung: Bericht zum Code-Review vom 25.12.2026.
+
+### Doku
+
+- **Review-Bericht:** `docs/review-2026-12-25.md` mit dem Stand je Fund und einer Liste der offenen Punkte und Entscheidungen, Einzelheiten in `docs/review-2026-12-25-details.md`. Alle Sicherheitslücken daraus sind behoben.
+- **Prüfprotokoll:** Status auf Produktion mit 1.9.0 vom Admin bestätigt (T-440).
+
 ## [1.9.1] – 2026-12-26
 
 Nur Doku, keine Änderung an der Anwendung: 1.9.0 auf Staging und Produktion geprüft.
