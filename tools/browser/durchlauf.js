@@ -664,7 +664,9 @@ async function engines(engineInfo, STAND) {
       fehler.length = 0;
       await p.goto(lokal + '/einloggen');
       await p.waitForTimeout(1000);
-      notiere(engine, 'desktop-breit', 'passkey', 'Knopf „Mit Passkey einloggen“ sichtbar', await p.isVisible('[data-passkey-los]'));
+      // Dem WebKit von Playwright fehlt navigator.credentials (Safari hat es): Dort darf kein Knopf ohne Wirkung stehen
+      const kannPasskey = await p.evaluate(() => !!window.PublicKeyCredential && !!navigator.credentials);
+      notiere(engine, 'desktop-breit', 'passkey', 'Knopf „Mit Passkey einloggen“ genau dann sichtbar, wenn der Browser Passkeys kann', await p.isVisible('[data-passkey-los]') === kannPasskey && (kannPasskey || engine === 'webkit'), `Browser kann Passkeys: ${kannPasskey}`);
       notiere(engine, 'desktop-breit', 'passkey', 'E-75: Adressfeld mit autocomplete="username webauthn"', await p.getAttribute('#email', 'autocomplete') === 'username webauthn');
       notiere(engine, 'desktop-breit', 'passkey', 'E-75: ohne Merker öffnet sich nichts von selbst, keine Konsolenfehler', new URL(p.url()).pathname === '/einloggen' && fehler.length === 0, fehler.join(' | '));
       if (engine === 'chromium') {

@@ -31,6 +31,7 @@ Neues Erscheinungsbild für Website, Team-Bereich, Mails und PDFs (AP-29, E-102)
 ### Behoben
 
 - Die Linkvorschau nennt das Bildformat, das sie wirklich ausliefert.
+- Einloggen: Browser ohne Passkeys zeigen den Knopf „Mit Passkey einloggen“ nicht mehr; bisher stand er da und tat nichts.
 
 ## [1.9.0] – 2026-12-26
 
