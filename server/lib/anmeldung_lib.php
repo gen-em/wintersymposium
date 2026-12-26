@@ -82,9 +82,11 @@ function anm_workshopwahl_html(array $wahl, array $bisher, bool $team = false): 
 
 /** Einmal-Links gelten 48 Stunden und einmal (Admin 2026-10-29). */
 const ANM_LINK_GUELTIG_S = 48 * 3600;
-/** Hinweis, wenn die Adresse eines Team-Kontos über eine Anmeldung geändert werden soll (E-63 (2)). */
 /** Sperre nach zu vielen Adressänderungen (Review S-2). */
 const ANM_ADRESSE_RATE_TEXT = 'Zu viele Adressänderungen. Bitte warte eine Stunde.';
+/** Adresse eines Kontos: nur unter „Mein Konto“ mit Passwort (E-101 (1)). */
+const ANM_KONTO_ADRESSE_TEXT = 'Die Adresse deines Kontos änderst du unter „Mein Konto“ mit deinem Passwort.';
+/** Hinweis, wenn die Adresse eines Team-Kontos über eine Anmeldung geändert werden soll (E-63 (2)). */
 const ANM_TEAM_ADRESSE_TEXT = 'Die Adresse eines Team-Kontos lässt sich hier nicht ändern. Bitte wende dich an eine BetreiberIn.';
 
 const ANM_ESSEN = [
@@ -219,6 +221,16 @@ function anm_beginn_utc(): string
     return (string)lokal_nach_utc(va('veranstaltung_datum') . ' ' . (va('veranstaltung_beginn') ?: '00:00'));
 }
 
+/** Beginn eines Workshop-Termins als Unix-Zeit; 0 = Beginn der Veranstaltung. null, wenn es den Termin nicht gibt. */
+function anm_termin_beginn_ts(int $terminId): ?int
+{
+    if ($terminId === 0) {
+        return db_ts(anm_beginn_utc());
+    }
+    $t = anm_termin($terminId);
+    return $t === null ? null : db_ts((string)lokal_nach_utc(va('veranstaltung_datum') . ' ' . $t['beginn']));
+}
+
 /** Anmeldeschluss in UTC (leer in den Einstellungen: Beginn der Veranstaltung). */
 function anm_schluss_utc(): string
 {
@@ -286,6 +298,8 @@ function anm_daten_pruefen(array $e): array
             $f[$k] = "Bitte gib deinen $t an.";
         } elseif (mb_strlen($w[$k]) > 80) {
             $f[$k] = "$t: höchstens 80 Zeichen.";
+        } elseif (name_mit_link($w[$k])) {
+            $f[$k] = NAME_LINK_TEXT;
         }
     }
     if (mail_adresse($w['email']) === null) {
@@ -728,6 +742,7 @@ function anm_link_einloesen(string $token, ?int $jetzt = null): ?array
             } else {
                 anm_adresse_setzen($anmId, (string)$l['neue_email']);
                 if ($a['konto_id'] !== null) {
+                    tk_adresse_hinweis(konto_laden((int)$a['konto_id']));
                     konto_adresse_setzen((int)$a['konto_id'], (string)$l['neue_email']);
                 }
                 audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'neue E-Mail-Adresse bestätigt'), null, ['anmeldung' => $anmId]);
@@ -898,11 +913,31 @@ function anm_geaendert_melden(int $anmId, string $was, bool $mail = true, bool $
     $a = anm_laden($anmId);
     db_ausfuehren('UPDATE anmeldung SET geaendert_am = ? WHERE id = ?', [db_jetzt(), $anmId]);
     audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'geändert' . ($team ? ' (Team' . ($mail ? '' : ', ohne Mail') . ')' : '')), $team ? anm_team_konto() : null, ['anmeldung' => $anmId]);
-    if ($mail && $a !== null && $a['status'] === 'bestaetigt') {
+    if ($mail && $a !== null && $a['status'] === 'bestaetigt' && ($team || anm_mail_zaehlen($anmId))) {
         // „vom Team geändert“ (Admin 2026-10-29)
         $was = $team ? 'das Team hat deine Anmeldung geändert: ' . $was : $was;
         mail_vorlage_einreihen($a['email'], 'geaendert', ['vorname' => $a['vorname'], 'was' => $was, 'uebersicht' => anm_uebersicht_text($anmId)]);
     }
+}
+
+/**
+ * Darf diese Anmeldung gerade noch selbst Mails auslösen (Bestätigung noch
+ * einmal, Workshops, Essen; E-101 (4))? Danach wird weiter gespeichert, nur
+ * ohne Mail.
+ */
+function anm_mail_offen(int $anmId): bool
+{
+    return rate_erlaubt('anm_mail', rate_merkmal('anmeldung:' . $anmId));
+}
+
+/** Eine selbst ausgelöste Mail zählen. false = Grenze erreicht, keine Mail schicken. */
+function anm_mail_zaehlen(int $anmId): bool
+{
+    if (!anm_mail_offen($anmId)) {
+        return false;
+    }
+    rate_misserfolg('anm_mail', rate_merkmal('anmeldung:' . $anmId));
+    return true;
 }
 
 function anm_essen_setzen(int $anmId, string $essen, bool $team = false, bool $mail = true): bool
@@ -934,6 +969,9 @@ function anm_daten_setzen(int $anmId, array $e, ?int $jetzt = null): array
     // Login-Adresse eines Team-Kontos nicht über die Anmeldung (E-63 (2), Review S-1)
     if ($w['email'] !== $a['email'] && anm_hat_team_konto($a)) {
         return ['fehler' => ['email' => ANM_TEAM_ADRESSE_TEXT], 'email_link' => false, 'email_gesperrt' => false];
+    }
+    if ($w['email'] !== $a['email'] && anm_hat_konto_passwort($a)) {
+        return ['fehler' => ['email' => ANM_KONTO_ADRESSE_TEXT], 'email_link' => false, 'email_gesperrt' => false];
     }
     anm_profil_setzen($anmId, $w);
     audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'Daten geändert'), null, ['anmeldung' => $anmId]);
@@ -975,6 +1013,12 @@ function anm_adresse_aendern_erlaubt(string $ziel): bool
 function anm_hat_team_konto(array $a): bool
 {
     return $a['konto_id'] !== null && konto_ist_team(konto_laden((int)$a['konto_id']));
+}
+
+/** Gehört zur Anmeldung ein Konto mit Passwort? Dann ändert sich die Adresse nur dort (E-101 (1)). */
+function anm_hat_konto_passwort(array $a): bool
+{
+    return $a['konto_id'] !== null && (konto_laden((int)$a['konto_id'])['passwort_hash'] ?? null) !== null;
 }
 
 /** Anmeldung stornieren: Zeile löschen (R-02), Plätze gehen ans Nachrücken. */

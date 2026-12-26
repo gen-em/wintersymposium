@@ -270,7 +270,8 @@ function tk_link_einloesen(string $token): ?array
                 $ton = 'fehler';
                 $meldung = 'Diese Adresse gehört schon zu einem anderen Konto oder einer anderen Anmeldung. Deine Adresse bleibt, wie sie war.';
             } else {
-                db_transaktion(function () use ($id, $neu, $a): void {
+                db_transaktion(function () use ($id, $neu, $a, $k): void {
+                    tk_adresse_hinweis($k);
                     konto_adresse_setzen($id, $neu);
                     if ($a !== null) {
                         anm_adresse_setzen((int)$a['id'], $neu);
@@ -318,7 +319,14 @@ function tk_login_pruefen(string $email, string $passwort): array
     return ['konto' => $k];
 }
 
-/** Profil ohne verknüpfte Anmeldung (Name, Berufsgruppe, Institution, EFN). Fehlerliste. */
+/** Hinweis an die bisherige Adresse, bevor die neue gilt (E-101 (1)). */
+function tk_adresse_hinweis(?array $k): void
+{
+    if ($k !== null && $k['email_bestaetigt_am'] !== null) {
+        mail_vorlage_einreihen($k['email'], 'konto_adresse', ['vorname' => tk_namen($k)['vorname']]);
+    }
+}
+
 /**
  * Fehler ohne Feldbezug (Zahlen-Schlüssel, z. B. „Die Anmeldung gibt es nicht
  * mehr.“) unter '_'; „Mein Konto“ zeigt sie als Meldung (Review B-14).

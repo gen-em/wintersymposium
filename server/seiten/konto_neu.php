@@ -23,9 +23,13 @@ if (ist_post()) {
     $email = mail_adresse(post_text('email'));
     if ($vorname === '' || mb_strlen($vorname) > 80) {
         $fehler['vorname'] = 'Bitte gib deinen Vornamen an.';
+    } elseif (name_mit_link($vorname)) {
+        $fehler['vorname'] = NAME_LINK_TEXT;
     }
     if ($nachname === '' || mb_strlen($nachname) > 80) {
         $fehler['nachname'] = 'Bitte gib deinen Nachnamen an.';
+    } elseif (name_mit_link($nachname)) {
+        $fehler['nachname'] = NAME_LINK_TEXT;
     }
     if ($email === null) {
         $fehler['email'] = 'Diese E-Mail-Adresse sieht nicht wie eine Adresse aus.';
@@ -36,7 +40,7 @@ if (ist_post()) {
     if ($fehler === []) {
         $ip = rate_merkmal_ip();
         $ziel = rate_merkmal_kennung('link:' . $email);
-        $mensch = spam_ok($_POST) && rate_erlaubt('anmelden', $ip) && rate_erlaubt('link_ziel', $ziel) && !spam_wegwerf($email);
+        $mensch = spam_durch('konto', spam_grund($_POST), rate_erlaubt('anmelden', $ip) && rate_erlaubt('link_ziel', $ziel), $email);
         rate_misserfolg('anmelden', $ip);
         rate_misserfolg('link_ziel', $ziel);
         if ($mensch) {

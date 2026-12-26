@@ -11,6 +11,10 @@ declare(strict_types=1);
  * ist er noch nicht erreicht, wird der Job übersprungen. Ein Cron jede
  * Minute bis alle 15 Minuten ist daher unbedenklich.
  *
+ * Der Mailversand kommt vor den großen Jobs. Bricht der Server einen Job hart ab
+ * (Zeit oder Speicher zu Ende), steht das in letzter_fehler, und der Job kommt
+ * im nächsten Lauf als letzter: Er hält die anderen nicht auf (AP-30).
+ *
  * Spätere Arbeitspakete hängen ihre Jobs in jobs_katalog() an (Mail-
  * Warteschlange, Nachrück-Fristen, Ablauf von Links, Löschfristen).
  */
@@ -18,10 +22,6 @@ declare(strict_types=1);
 function jobs_katalog(): array
 {
     return [
-        'aufraeumen' => [
-            'abstand_s' => 3600,
-            'fn' => 'job_aufraeumen',
-        ],
         // Bestätigungsfristen, abgelaufene Angebote, Nachrücken (AP-4)
         'anmeldung' => [
             'abstand_s' => 60,
@@ -31,6 +31,15 @@ function jobs_katalog(): array
         'rundmail' => [
             'abstand_s' => 60,
             'fn' => 'job_rundmail',
+        ],
+        // Warteschlange senden (nach anmeldung und rundmail, damit deren Mails gleich mitgehen)
+        'mail' => [
+            'abstand_s' => 60,
+            'fn' => 'job_mail',
+        ],
+        'aufraeumen' => [
+            'abstand_s' => 3600,
+            'fn' => 'job_aufraeumen',
         ],
         // Fristen (AP-9, E-59): Anmeldungen leeren, CME-Nachweise, Protokoll
         'datenschutz' => [
@@ -42,12 +51,24 @@ function jobs_katalog(): array
             'abstand_s' => DS_SICHERUNG_ABSTAND_S,
             'fn' => 'ds_sicherung_job',
         ],
-        // Warteschlange senden (nach anmeldung, damit dessen Mails gleich mitgehen)
-        'mail' => [
-            'abstand_s' => 60,
-            'fn' => 'job_mail',
-        ],
     ];
+}
+
+/** Steht in letzter_fehler, solange ein Job läuft; bleibt stehen, wenn der Server ihn hart abbricht. */
+const JOB_ABGEBROCHEN = 'Vom Server abgebrochen (Zeit oder Speicher zu Ende). Der nächste Versuch kommt nach dem üblichen Abstand.';
+
+/** Jobs in der Reihenfolge dieses Laufs: zuletzt abgebrochene ans Ende. */
+function jobs_reihenfolge(): array
+{
+    $abgebrochen = array_column(db_zeilen('SELECT name FROM job WHERE letzter_fehler = ?', [JOB_ABGEBROCHEN]), 'name', 'name');
+    $k = jobs_katalog();
+    return array_diff_key($k, $abgebrochen) + $k;
+}
+
+/** Läuft gerade ein Job-Lauf (dann ist JOB_ABGEBROCHEN noch kein Fehler)? */
+function jobs_laeuft(): bool
+{
+    return db_wert("SELECT IS_USED_LOCK('ws_jobs')") !== null;
 }
 
 /**
@@ -68,7 +89,7 @@ function jobs_lauf(string $ausloeser, ?int $jetzt = null): array
         einstellung_setzen('jobs_letzter_lauf', db_zeit($jetzt));
         einstellung_setzen('jobs_letzter_ausloeser', $ausloeser);
         $ergebnisse = [];
-        foreach (jobs_katalog() as $name => $job) {
+        foreach (jobs_reihenfolge() as $name => $job) {
             $ergebnisse[$name] = jobs_einen_lauf($name, $job, $jetzt);
         }
         return ['status' => 'ok', 'jobs' => $ergebnisse];
@@ -87,6 +108,12 @@ function jobs_einen_lauf(string $name, array $job, int $jetzt): array
     }
     $beginn = microtime(true);
     $jetztDb = db_zeit($jetzt);
+    // Beginn vormerken: Bricht der Server den Job hart ab, läuft er nicht sofort wieder und hält die anderen nicht auf
+    db_ausfuehren(
+        'INSERT INTO job (name, letzter_lauf, letzte_dauer_ms, letzter_fehler, laeufe) VALUES (?, ?, 0, ?, 0)
+         ON DUPLICATE KEY UPDATE letzter_lauf = VALUES(letzter_lauf), letzte_dauer_ms = 0, letzter_fehler = VALUES(letzter_fehler)',
+        [$name, $jetztDb, JOB_ABGEBROCHEN]
+    );
     try {
         $ergebnis = ($job['fn'])($jetzt);
         $fehler = null;
@@ -122,6 +149,7 @@ function job_aufraeumen(int $jetzt): array
         'fotos' => foto_aufraeumen(),
         'mails' => mail_aufraeumen($jetzt),
         'newsletter' => nl_aufraeumen($jetzt),
+        'formulare' => spam_aufraeumen($jetzt),
     ];
 }
 

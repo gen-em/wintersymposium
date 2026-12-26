@@ -19,6 +19,10 @@ const BETRIEB_SICHERUNG_ROT_S = 24 * 3600;
 /** Mail: gelb, wenn die älteste offene Mail so lange wartet oder ein Postfach diesen Anteil des Tageslimits erreicht. */
 const BETRIEB_MAIL_WARTET_S = 15 * 60;
 const BETRIEB_MAIL_LIMIT_ANTEIL = 0.9;
+/** Nimmt der Mailserver nichts an: sofort gelb, nach dieser Zeit rot (E-101). */
+const BETRIEB_MAIL_STOERUNG_ROT_S = 60 * 60;
+/** Still verworfene Formulare: Zahl der letzten Tage. */
+const BETRIEB_FORMULARE_TAGE = 7;
 /** Fehlerprotokoll: so viele letzte Zeilen auf Abruf, jede höchstens so lang. */
 const BETRIEB_LOG_ZEILEN = 30;
 const BETRIEB_LOG_ZEICHEN = 500;
@@ -27,8 +31,8 @@ const BETRIEB_ORDNER = ['sitzungen' => 'Sitzungen', 'sicherungen' => 'Sicherunge
 const BETRIEB_AMPEL = ['ok' => 'in Ordnung', 'warnung' => 'Achtung', 'fehler' => 'Fehler'];
 
 /**
- * Alle Zeilen in fester Reihenfolge: cron, jobs, mail, datenbank, sicherung,
- * fehlerlog, umgebung. Jede Zeile:
+ * Alle Zeilen in fester Reihenfolge: cron, jobs, mail, formulare, datenbank,
+ * sicherung, fehlerlog, umgebung. Jede Zeile:
  * ['id', 'titel', 'ampel', 'text', 'details' => [[Beschriftung, Wert, 'intern' => bool]], 'link' => ?string].
  * Details mit intern = true erscheinen nur auf der Seite, nicht in /health.
  */
@@ -36,7 +40,7 @@ function betrieb_status(?int $jetzt = null): array
 {
     $jetzt ??= time();
     $zeilen = [];
-    foreach (['cron' => 'Cron', 'jobs' => 'Jobs', 'mail' => 'Mailversand', 'datenbank' => 'Datenbank', 'sicherung' => 'Sicherung', 'fehlerlog' => 'Fehlerprotokoll', 'umgebung' => 'Umgebung'] as $id => $titel) {
+    foreach (['cron' => 'Cron', 'jobs' => 'Jobs', 'mail' => 'Mailversand', 'formulare' => 'Formulare', 'datenbank' => 'Datenbank', 'sicherung' => 'Sicherung', 'fehlerlog' => 'Fehlerprotokoll', 'umgebung' => 'Umgebung'] as $id => $titel) {
         try {
             $z = ('betrieb_zeile_' . $id)($jetzt);
         } catch (Throwable $ex) {
@@ -117,8 +121,13 @@ function betrieb_zeile_jobs(int $jetzt): array
     $fehler = [];
     $nie = [];
     $details = [];
+    $laeuft = jobs_laeuft();
     foreach (array_keys(jobs_katalog()) as $name) {
         $j = $tab[$name] ?? null;
+        if ($laeuft && ($j['letzter_fehler'] ?? null) === JOB_ABGEBROCHEN) {
+            $details[] = [$name, 'läuft gerade'];
+            continue;
+        }
         if ($j === null || $j['letzter_lauf'] === null) {
             $nie[] = $name;
             $details[] = [$name, 'noch nie gelaufen'];
@@ -161,12 +170,28 @@ function betrieb_zeile_mail(int $jetzt): array
     if (!$ms['eingerichtet']) {
         return ['ampel' => 'fehler', 'text' => 'Der Mailversand ist nicht eingerichtet: In der config.php fehlt im Abschnitt mail der Eintrag host.', 'details' => $details, 'link' => '/team/daten'];
     }
-    if ($ms['fehler'] > 0) {
-        return ['ampel' => 'fehler', 'text' => $ms['fehler'] . ($ms['fehler'] === 1 ? ' Mail ließ' : ' Mails ließen') . ' sich nicht zustellen.', 'details' => $details];
-    }
+    $rot = [];
     $warn = [];
+    foreach ($ms['postfaecher'] as $pf) {
+        if ($pf['stoerung'] !== null && $pf['offen'] > 0) {
+            $seit = betrieb_zeit_ts($pf['stoerung']);
+            $text = 'Der Mailserver nimmt seit ' . datum_zeit_text($pf['stoerung']) . ' nichts an, Postfach ' . $pf['titel'] . '. '
+                . ($pf['offen'] === 1 ? 'Eine Mail wartet und geht' : $pf['offen'] . ' Mails warten und gehen') . ' raus, sobald er wieder antwortet.';
+            if ($jetzt - $seit >= BETRIEB_MAIL_STOERUNG_ROT_S) {
+                $rot[] = $text;
+            } else {
+                $warn[] = $text;
+            }
+        }
+    }
+    if ($ms['fehler'] > 0) {
+        $rot[] = $ms['fehler'] . ($ms['fehler'] === 1 ? ' Mail ließ' : ' Mails ließen') . ' sich nicht zustellen.';
+    }
+    if ($rot !== []) {
+        return ['ampel' => 'fehler', 'text' => implode(' ', $rot), 'details' => $details];
+    }
     $aelteste = betrieb_zeit_ts($ms['aelteste_offen']);
-    if ($aelteste !== null && $jetzt - $aelteste >= BETRIEB_MAIL_WARTET_S) {
+    if ($warn === [] && $aelteste !== null && $jetzt - $aelteste >= BETRIEB_MAIL_WARTET_S) {
         $warn[] = 'Die älteste offene Mail wartet seit ' . datum_zeit_text($ms['aelteste_offen']) . '.';
     }
     foreach ($knapp as $t) {
@@ -176,6 +201,18 @@ function betrieb_zeile_mail(int $jetzt): array
         return ['ampel' => 'warnung', 'text' => implode(' ', $warn), 'details' => $details];
     }
     return ['ampel' => 'ok', 'text' => 'Heute ' . $ms['heute'] . ' gesendet, ' . $ms['offen'] . ' offen.', 'details' => $details];
+}
+
+/** Formulare, die der Spamschutz still verworfen hat (E-101): nur Zahlen je Formular und Grund. */
+function betrieb_zeile_formulare(int $jetzt): array
+{
+    $details = [];
+    $summe = 0;
+    foreach (spam_verworfen(BETRIEB_FORMULARE_TAGE, $jetzt) as $formular => $gruende) {
+        $summe += array_sum($gruende);
+        $details[] = [SPAM_FORMULARE[$formular] ?? $formular, array_sum($gruende) . ' (' . implode(', ', array_map(fn($g, $n) => (SPAM_GRUENDE[$g] ?? $g) . ' ' . $n, array_keys($gruende), $gruende)) . ')'];
+    }
+    return ['ampel' => 'ok', 'text' => 'In den letzten ' . BETRIEB_FORMULARE_TAGE . ' Tagen ' . ($summe === 0 ? 'nichts' : ($summe === 1 ? 'eine Absendung' : $summe . ' Absendungen')) . ' still verworfen.', 'details' => $details];
 }
 
 function betrieb_zeile_datenbank(int $jetzt): array

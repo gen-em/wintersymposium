@@ -41,7 +41,7 @@ function test_personen(): void
     $lea = array_values(array_filter(team_personen(), fn($p) => $p['name'] === 'Lea Beispiel'))[0];
     pruefe($lea['mailfehler'] && team_filter_passt($lea, 'mailfehler'), 'letzte Mail nicht zugestellt: markiert');
     mail_einreihen('Lea@Example.org', 'Test 2', 'Test 2');
-    db_ausfuehren("UPDATE mail_ausgang SET status = 'gesendet', gesendet_am = ? WHERE betreff = 'Test 2'", [db_jetzt()]);
+    mail_senden_faellige(10, 10.0); // wie im Betrieb: Nach dem Versand ist die Adresse im Ausgang gelöscht
     $lea = array_values(array_filter(team_personen(), fn($p) => $p['name'] === 'Lea Beispiel'))[0];
     pruefe(!$lea['mailfehler'], 'danach zugestellt: nicht mehr markiert');
     db_ausfuehren('DELETE FROM mail_ausgang');

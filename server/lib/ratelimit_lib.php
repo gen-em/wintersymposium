@@ -37,6 +37,8 @@ const RATE_TOEPFE = [
     'anmelden'     => [60, 3600, 3600],
     'link_ip'      => [10, 3600, 3600],
     'link_ziel'    => [3, 3600, 3600],
+    // Mails, die eine Anmeldung selbst auslöst (Bestätigung noch einmal, Workshops, Essen; E-101 (4)): jeder Versand zählt
+    'anm_mail'     => [20, 3600, 3600],
 ];
 
 function rate_grenze(string $topf): array
@@ -107,40 +109,27 @@ function rate_erlaubt(string $topf, string $merkmal, ?int $jetzt = null): bool
     return $bis === null || db_ts($bis) <= $jetzt;
 }
 
-/** Fehlversuch zählen; sperrt bei Erreichen der Grenze. Gibt true zurück, wenn jetzt gesperrt. */
+/**
+ * Fehlversuch zählen; sperrt bei Erreichen der Grenze. Gibt true zurück, wenn
+ * jetzt gesperrt. Eine einzige Anweisung: Lesen und danach Schreiben ließe
+ * gleichzeitige Anfragen aufeinander warten, bis MySQL eine davon abbricht.
+ */
 function rate_misserfolg(string $topf, string $merkmal, ?int $jetzt = null): bool
 {
     $g = rate_grenze($topf);
     $jetzt ??= time();
-    $jetztDb = db_zeit($jetzt);
-    $fensterAb = db_zeit($jetzt - $g['fenster']);
-    return db_transaktion(function () use ($topf, $merkmal, $g, $jetzt, $jetztDb, $fensterAb): bool {
-        $z = db_zeile(
-            'SELECT fenster_start, fehlversuche FROM rate_limit WHERE topf = ? AND merkmal = ? FOR UPDATE',
-            [$topf, $merkmal]
-        );
-        if ($z === null || $z['fenster_start'] < $fensterAb) {
-            $n = 1;
-            db_ausfuehren(
-                'REPLACE INTO rate_limit (topf, merkmal, fenster_start, fehlversuche, gesperrt_bis) VALUES (?, ?, ?, 1, NULL)',
-                [$topf, $merkmal, $jetztDb]
-            );
-        } else {
-            $n = (int)$z['fehlversuche'] + 1;
-            db_ausfuehren(
-                'UPDATE rate_limit SET fehlversuche = ? WHERE topf = ? AND merkmal = ?',
-                [$n, $topf, $merkmal]
-            );
-        }
-        if ($n >= $g['max']) {
-            db_ausfuehren(
-                'UPDATE rate_limit SET gesperrt_bis = ? WHERE topf = ? AND merkmal = ?',
-                [db_zeit($jetzt + $g['sperre']), $topf, $merkmal]
-            );
-            return true;
-        }
-        return false;
-    });
+    $ab = db_zeit($jetzt - $g['fenster']);
+    $bis = db_zeit($jetzt + $g['sperre']);
+    // MySQL setzt die Spalten der Reihe nach: gesperrt_bis sieht den neuen Zähler, das Fenster kommt zuletzt
+    db_ausfuehren(
+        'INSERT INTO rate_limit (topf, merkmal, fenster_start, fehlversuche, gesperrt_bis) VALUES (?, ?, ?, 1, ?)
+         ON DUPLICATE KEY UPDATE
+            fehlversuche = IF(fenster_start < ?, 1, fehlversuche + 1),
+            gesperrt_bis = IF(fehlversuche >= ' . (int)$g['max'] . ', ?, IF(fenster_start < ?, NULL, gesperrt_bis)),
+            fenster_start = IF(fenster_start < ?, VALUES(fenster_start), fenster_start)',
+        [$topf, $merkmal, db_zeit($jetzt), $g['max'] <= 1 ? $bis : null, $ab, $bis, $ab, $ab]
+    );
+    return !rate_erlaubt($topf, $merkmal, $jetzt);
 }
 
 /** Erfolg: Zähler für dieses Merkmal zurücksetzen. */

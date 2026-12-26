@@ -16,7 +16,7 @@ function test_status(): void
         return '?';
     };
     $st = betrieb_status();
-    pruefe(array_column($st, 'id') === ['cron', 'jobs', 'mail', 'datenbank', 'sicherung', 'fehlerlog', 'umgebung'], 'sieben Zeilen in fester Reihenfolge');
+    pruefe(array_column($st, 'id') === ['cron', 'jobs', 'mail', 'formulare', 'datenbank', 'sicherung', 'fehlerlog', 'umgebung'], 'acht Zeilen in fester Reihenfolge');
     $t0 = time();
     $lauf = fn(int $vor) => einstellung_setzen('jobs_letzter_lauf', gmdate('Y-m-d H:i:s', $t0 - $vor));
     $lauf(5 * 60);
