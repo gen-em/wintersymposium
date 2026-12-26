@@ -875,6 +875,9 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {problem: "Tagesplan auf dem Handy zu schmal für den Status neben dem Titel", loesung: "Status steht dort unter dem Titel"}
     - {problem: "og:image:type nannte immer PNG, das Vorschaubild ist jetzt ein JPG", loesung: "Typ folgt der Datei, Test dazu"}
     - {problem: "Test des Hintergrund-Jobs rot, wenn mehrere Testprozesse gleichzeitig laufen", loesung: "die Sperre ws_jobs gilt für den ganzen Datenbankserver; der betroffene Bereich läuft danach einzeln (grün)"}
+    - {problem: "Während der Umsetzung kam 30e auf main dazu: gleiche Nummer E-101, gleiche Version, andere Regeln für die Bescheinigung", loesung: "Entscheidung heißt E-102; die Regeln aus 30e (langer Name in zwei oder drei Zeilen, Stempel nie auf Text oder Unterschrift) gelten im neuen Aussehen, bei vollem Programm sitzt der Stempel in der Mitte; Test aus 30e auf die neue Schrift angepasst"}
+    - {problem: "Browser-Durchlauf blieb in Firefox endlos stehen, als er eine Vorschau (iframe) genau beim Austausch abfragte; die Abfrage hat in Playwright kein Zeitlimit", loesung: "Jede Abfrage in imRahmen() endet nach 3 Sekunden und wird bis zur Grenze von 30 Sekunden wiederholt; erscheint der Text nicht, ist die Prüfung weiter rot"}
+    - {problem: "Kopfzeile auf dem Tablet brach für das Team mitten im Namen um; leere dunkle Kachel in der Übersicht (gefunden beim Ansehen der Fotos)", loesung: "Navigation ohne Umbruch mit kleineren Abständen, Kachelfläche in Sand; der Durchlauf misst jetzt die Höhe der Kopfzeile"}
     - {problem: "Cairo kennt einige Buchstaben nicht (z. B. ḫ, ị)", loesung: "wie bisher steht der Grundbuchstabe da (name_grund())"}
 
 - id: AP-28

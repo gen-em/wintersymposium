@@ -258,7 +258,8 @@ async function ausloggen(p) {
  */
 async function imRahmen(p, rahmen, auswahl, text, ms = 30000) {
   for (const bis = Date.now() + ms; Date.now() < bis;) {
-    const n = await p.frameLocator(rahmen).locator(auswahl).filter({ hasText: text }).count().catch(() => 0);
+    // count() kennt kein Zeitlimit: Trifft die Abfrage genau auf den Austausch, käme in Firefox nie eine Antwort
+    const n = await Promise.race([p.frameLocator(rahmen).locator(auswahl).filter({ hasText: text }).count().catch(() => 0), p.waitForTimeout(3000).then(() => 0)]);
     if (n > 0) return true;
     await p.waitForTimeout(300);
   }

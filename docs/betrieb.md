@@ -263,7 +263,7 @@ Team-Bereich → „Einstellungen“ (Admin und BetreiberIn), je Veranstaltung (
 
 Team-Bereich → „Programm“ (Admin und BetreiberIn).
 
-- **Aufbau (AP-25, E-89):** Der Tagesplan steht über die volle Breite, eine Zeile je Punkt mit Zeit, Titel (Kürzel, Untertitel), Ort, Dozierenden, Plätzen (je Termin belegt/Plätze mit Balken) und Status („nicht veröffentlicht“ oder ✓). Workshop-Blöcke sind eine grün umrandete Zeile, ihre Termine, Stationen, Vorträge und Fälle stehen eingerückt darunter. Unter 1000 px fallen Ort und Dozierende weg, unter 760 px auch die Plätze. Klick auf eine Zeile oder „+ Programmpunkt“ öffnet die **Schublade** rechts (ab 760 px breiter für Termine und Vorschau); „Schließen“ oder Escape führt zur Zeile zurück. Nach dem Speichern bleibt sie offen; nach dem Ziehen oder Zuordnen zeigt die Seite die Liste mit dem markierten Punkt.
+- **Aufbau (AP-25, E-89):** Der Tagesplan steht über die volle Breite, eine Zeile je Punkt mit Zeit, Titel (Kürzel, Untertitel), Ort, Dozierenden, Plätzen (je Termin belegt/Plätze mit Balken) und Status („veröffentlicht“ oder „nicht veröffentlicht“). Workshop-Blöcke sind eine Zeile auf Sand, ihre Termine, Stationen, Vorträge und Fälle stehen eingerückt darunter. Unter 1000 px fallen Ort und Dozierende weg, unter 760 px auch die Plätze. Klick auf eine Zeile oder „+ Programmpunkt“ öffnet die **Schublade** rechts (ab 760 px breiter für Termine und Vorschau); „Schließen“ oder Escape führt zur Zeile zurück. Nach dem Speichern bleibt sie offen; nach dem Ziehen oder Zuordnen zeigt die Seite die Liste mit dem markierten Punkt.
 - **Vorschau beim Bearbeiten (AP-25, E-89):** Unter dem Formular steht, wie der Punkt auf der Startseite erscheint – die Zeile bzw. der Workshop-Block mit ihm (Zeitraster) und darunter sein Popup. Sie entsteht mit dem Code der Startseite (`/team/programm/punkt-vorschau`, nur per POST, nichts wird gespeichert) und folgt dem Tippen nach rund einer halben Sekunde. Ohne JavaScript fehlt sie; alles andere geht weiter.
 
 - **Typen:** Vortrag (VT), Fallbesprechung (FB), Workshop (WS, mit Terminen und Plätzen je Termin), offene Station (ohne Anmeldung), Workshop-Block (nur Zeitfenster), Vortragsblock (Überschrift über Vorträge), Pause/Info. Das Kürzel wird beim Anlegen vorgeschlagen (z. B. „VT 02“) und ist änderbar.
@@ -411,7 +411,7 @@ Die Fristen sind feste Regeln aus dem Löschkonzept (E-24, E-59), keine Einstell
 
 Team-Bereich → System → **Status** (nur BetreiberInnen). Oben stehen die Zeilen, die Aufmerksamkeit brauchen (rot vor gelb), darunter „In Ordnung“; alles grün: „Alles in Ordnung, Stand …“. Jede Zeile hat aufklappbare Details. „Jetzt prüfen“ lädt neu (die Seite wird nie zwischengespeichert).
 
-| Zeile | Grün | Gelb (Achtung) | Rot (Fehler) |
+| Zeile | In Ordnung (blau) | Achtung (Sand, bisher gelb) | Fehler (rot) |
 |---|---|---|---|
 | Cron | letzter Lauf vor weniger als 15 Minuten | ab 15 Minuten | ab 60 Minuten oder noch nie gelaufen |
 | Jobs | alle Jobs ohne Fehler | ein Job ist noch nie gelaufen | ein Job hatte beim letzten Lauf einen Fehler oder wurde vom Server abgebrochen |
