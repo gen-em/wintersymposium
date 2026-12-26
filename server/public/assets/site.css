@@ -446,7 +446,7 @@ select { contain: paint; max-width: 100%; }
 .zettel { box-sizing: border-box; background: var(--sticker); color: var(--auf-sticker); padding: 20px 22px 18px; width: 280px; max-width: calc(100% - 8px); transform: rotate(1.5deg); box-shadow: var(--schatten-zettel); }
 .zettel p { margin: 0; overflow-wrap: anywhere; }
 .zettel .zettel-kopf { font-weight: 700; }
-.notiz { display: block; width: fit-content; max-width: calc(100% - 8px); margin: 8px 0 5px 2px; padding: 3px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sticker); color: var(--auf-sticker); box-shadow: var(--schatten-notiz); transform: rotate(-2deg); font-size: var(--g-klein); font-weight: 700; line-height: 1.4; }
+.notiz { display: block; width: fit-content; max-width: calc(100% - 8px); margin: 8px 0 5px 2px; padding: 3px 10px; overflow-wrap: anywhere; background: var(--sticker); color: var(--auf-sticker); box-shadow: var(--schatten-notiz); transform: rotate(-2deg); font-size: var(--g-klein); font-weight: 700; line-height: 1.4; }
 .gefahrzone { margin-top: 18px; }
 .kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--rand); margin-top: 16px; border: var(--rand) solid var(--linie-stark); background: var(--flaeche2); }
 .kachel { background: var(--flaeche2); padding: 18px 20px; outline: var(--rand) solid var(--linie-stark); }
@@ -854,6 +854,7 @@ a.held-anmelden:hover { background: var(--haupt-ueber); }
 .start-kachel a, .start-kachel a:hover { color: inherit; }
 @media (min-width: 760px) { .start-kacheln { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .start-kachel { padding: 36px clamp(20px, 3vw, 36px); } .start-kachel:first-child { padding-left: max(var(--seitenrand), calc(50cqw - var(--breite) / 2)); } }
 .programm { list-style: none; margin: 0; padding: 0; }
+.mit-pfeil { white-space: nowrap; }
 .pp { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 0 14px; padding: 16px 0; border-top: var(--rand) solid var(--linie-stark); }
 @media (min-width: 760px) { .pp { grid-template-columns: 64px 150px minmax(0, 3fr) minmax(0, 2fr); gap: 0 24px; } }
 .pp .zeit { font-size: var(--g-eingabe); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -878,9 +879,11 @@ a.held-anmelden:hover { background: var(--haupt-ueber); }
 .pp-link:focus-visible, .ws-link:focus-visible, .ws-zeile:focus-visible, .gl:focus-visible, .gb:focus-visible { outline: var(--fokus-breite) solid var(--akz); outline-offset: 2px; }
 .pp.wsblock > .ws-inhalt { grid-column: 1 / -1; margin-top: 12px; }
 .ws-mobil { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.ws-zeile, .ws-mobil li.offen { box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 14px; min-height: 56px; background: var(--bg); border: var(--rand-stark) solid var(--linie-stark); border-radius: 0; color: var(--fg); font: 600 var(--g-klein)/1.3 var(--f-text); text-align: left; cursor: pointer; }
-.ws-mobil li.im-block { box-sizing: border-box; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 14px; min-height: 56px; background: var(--station); border: var(--rand-stark) solid var(--station); color: var(--auf-station); font: 600 var(--g-klein)/1.3 var(--f-text); }
-.ws-mobil li.offen { background: var(--station); border-color: var(--station); color: var(--auf-station); cursor: default; }
+.ws-zeile, .ws-mobil li.offen { box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 14px; min-height: 56px; background: var(--bg); border: var(--rand-stark) solid var(--linie-stark); border-radius: 0; color: var(--fg); font: 600 var(--g-klein)/1.3 var(--f-text); text-align: left; cursor: pointer; }
+.ws-mobil li.im-block { box-sizing: border-box; display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 14px; min-height: 56px; background: var(--station); border: var(--rand-stark) solid var(--station); color: var(--auf-station); font: 600 var(--g-klein)/1.3 var(--f-text); }
+/* Offene Station: Hinweis unter dem Titel, sonst bleibt für lange Titel zu wenig Platz */
+.ws-mobil li.offen .ws-stand { grid-column: 2; text-align: left; }
+.ws-mobil li.offen { gap: 0 12px; background: var(--station); border-color: var(--station); color: var(--auf-station); cursor: default; }
 .ws-zeile.voll { background: var(--voll); color: var(--auf-voll); }
 .ws-mobil .mono { font-size: var(--g-text); white-space: nowrap; }
 .ws-mobil small { font-size: var(--g-klein); font-weight: 400; color: var(--meta); }

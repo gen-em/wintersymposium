@@ -85,13 +85,20 @@ $duZeile = function (array $termine) use ($meine): string {
 // Abweichende Dozierende eines Termins (Rückmeldung 2026-10-30), sonst die des Workshops
 $terminNamen = fn(array $p, array $t) => isset($t['dozenten']) ? implode(', ', array_column($t['dozenten'], 'name')) : $namen($p);
 
+// Titel mit Pfeil; das letzte Wort hält ihn fest, damit er nicht allein in einer Zeile steht
+$mitPfeil = function (string $titel): string {
+    $pfeil = ' <span class="sr">Infos</span>' . icon('keyboard_arrow_right', 24);
+    preg_match('/^(.*\s)?(\S+)$/us', trim($titel), $m);
+    return $m === [] || mb_strlen($m[2]) > 20 ? e($titel) . $pfeil : e($m[1]) . '<span class="mit-pfeil">' . e($m[2]) . $pfeil . '</span>';
+};
+
 // Eine Zeile (Vortrag, Fall, Pause, Station); im Vortragsblock (E-94) mit h4 unter dessen Titel
-$punktZeile = function (array $p, string $h = 'h3') use ($format, $hatPopup, $ausloeser, $namen): string {
+$punktZeile = function (array $p, string $h = 'h3') use ($mitPfeil, $format, $hatPopup, $ausloeser, $namen): string {
     return '    <li class="pp' . ($p['typ'] === 'pause' ? ' pause' : '') . '">
         <div class="zeit">' . e($p['beginn']) . '<small>bis ' . e($p['ende']) . '</small></div>
         <div class="pp-art">' . ($p['typ'] === 'pause' ? '' : e(PROGRAMM_TYPEN[$p['typ']]['name'])) . '</div>
         <div>
-            <div class="titelzeile"><' . $h . '>' . ($hatPopup($p) ? $ausloeser($p, $format($p) . ' ' . e($p['titel']) . ' <span class="sr">Infos</span>' . icon('keyboard_arrow_right', 24)) : $format($p) . ' ' . e($p['titel'])) . '</' . $h . '></div>'
+            <div class="titelzeile"><' . $h . '>' . ($hatPopup($p) ? $ausloeser($p, $format($p) . ' ' . $mitPfeil($p['titel'])) : $format($p) . ' ' . e($p['titel'])) . '</' . $h . '></div>'
         . ($p['untertitel'] !== '' ? '<p>' . e($p['untertitel']) . '</p>' : '') . '
         </div>
         <div class="pp-wer">' . e(implode(' · ', array_filter([$namen($p), $p['typ'] === 'station' ? 'ohne Anmeldung' : '', $p['ort']]))) . '</div>
@@ -178,7 +185,7 @@ if ($gliederung === []): ?>
         <div class="zeit"><?= e($t['beginn']) ?><small>bis <?= e($t['ende']) ?></small></div>
         <div class="pp-art">Workshop</div>
         <div>
-            <div class="titelzeile"><h3><?= $ausloeser($p, $format($p) . ' ' . e($p['titel']) . ' <span class="sr">Infos</span>' . icon('keyboard_arrow_right', 24)) ?></h3></div>
+            <div class="titelzeile"><h3><?= $ausloeser($p, $format($p) . ' ' . $mitPfeil($p['titel'])) ?></h3></div>
             <?php if ($p['untertitel'] !== ''): ?><p><?= e($p['untertitel']) ?></p><?php endif; ?>
             <?= $notiz($p) ?>
             <p><?= $chipFrei($t) ?> <?= $schild($t) ?></p>

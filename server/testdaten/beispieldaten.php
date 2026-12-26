@@ -147,6 +147,27 @@ function beispieldaten_vortragsblock(): array
 }
 
 /**
+ * Lange Titel und eine lange Notiz im veröffentlichten Programm (Handy: Pfeil am
+ * letzten Wort, Notiz und offene Station mit Umbruch). Nicht in beispieldaten_laden().
+ */
+function beispieldaten_lange_texte(): void
+{
+    foreach ([
+        'vortrag' => ['titel' => 'Kälte, Nässe, Höhe: Warum wir am Berg anders denken wollen'],
+        'workshop' => ['notiz' => 'Gleicher Ablauf in allen Runden, bitte nur einmal wählen'],
+        'station' => ['titel' => 'Rettungsdecken-Werkstatt gegen Auskühlung', 'ort' => 'Balkon neben Seminarraum 3'],
+    ] as $typ => $werte) {
+        foreach ($werte as $feld => $wert) {
+            db_ausfuehren("UPDATE programmpunkt SET $feld = ? WHERE typ = ? AND veranstaltung_id = ?", [$wert, $typ, va_id()]);
+        }
+    }
+    $fehler = programm_veroeffentlichen(null);
+    if ($fehler !== []) {
+        throw new RuntimeException('Beispieldaten lange Texte nicht veröffentlicht: ' . implode('; ', $fehler));
+    }
+}
+
+/**
  * Anmeldungen (AP-4): drei bestätigte mit Workshops, eine unbestätigte. Der
  * Termin WS 02 20:30 (2 Plätze) wird voll, Paula steht auf seiner Warteliste;
  * nach Max' Storno hat sie ein offenes Angebot, das sich mit ihrem festen

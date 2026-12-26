@@ -1520,6 +1520,25 @@ async function engines(engineInfo, STAND) {
       await p.goto(basis + '/');
       notiere(engine, 'handy', 'start', 'Startseite zeigt neuen Ort', (await p.textContent('.datum-kasten')).includes('Ort ' + engine));
 
+      // Lange Texte im Programm (auf Produktion aufgefallen, 1.10.2): Pfeil nie allein, Notiz ganz lesbar, Station mit Hinweis unter dem Titel
+      php(['-r', `require '${path.join(WURZEL, 'server/bootstrap.php')}'; require_once '${path.join(WURZEL, 'server/testdaten/beispieldaten.php')}'; beispieldaten_lange_texte();`], vor.config);
+      for (const [breite, w, h] of BREITEN) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.goto(basis + '/');
+        const m = await p.evaluate(() => {
+          const da = q => [...document.querySelectorAll(q)].filter(e => e.offsetParent);
+          const r = e => e.getBoundingClientRect();
+          return {
+            pfeile: da('.mit-pfeil').length, allein: da('.mit-pfeil').filter(e => e.getClientRects().length > 1).length,
+            notizen: da('.notiz').length, gekuerzt: da('.notiz').filter(e => e.scrollWidth > e.clientWidth + 1).length,
+            station: da('.ws-mobil li.offen').every(l => r(l.children[2]).top >= r(l.children[1]).bottom - 1 && r(l.children[0]).right <= r(l.children[1]).left),
+            quer: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          };
+        });
+        notiere(engine, breite, 'start', 'Lange Texte: Pfeil am letzten Wort, Notiz ungekürzt, Station ohne Gedränge', m.pfeile > 0 && m.allein === 0 && m.notizen > 0 && m.gekuerzt === 0 && m.station && !m.quer, JSON.stringify(m));
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-start-lang.png`), fullPage: true });
+      }
+
       // Konto über das Formular anlegen (Auswahlfeld Rolle), Link erscheint
       await p.setViewportSize({ width: 390, height: 844 });
       await p.goto(basis + '/team/konten');

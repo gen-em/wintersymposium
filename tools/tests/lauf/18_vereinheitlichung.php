@@ -113,5 +113,8 @@ function test_vereinheitlichung(): void
     ctx_leeren();
     pruefe(ctx('host') === null, 'ctx_leeren vergisst alles');
     ctx_setzen('host', $hostVor);
+    // Der Editor schickt eine einzelne Zeile ohne Absatz mit „&amp;“ (auf Produktion stand „&amp;“ im Popup)
+    pruefe(html_bereinigen('Ohne große &amp; lange Reden') === '<p>Ohne große &amp; lange Reden</p>' && html_bereinigen('a & b') === '<p>a &amp; b</p>', '& ohne Absatz: nicht doppelt umgewandelt');
+    pruefe(editor_html(html_bereinigen('A & B', 'inline'), 'inline') === 'A &amp; B' && html_bereinigen('&lt;b&gt; " &', 'inline') === '&lt;b&gt; &quot; &amp;', '& in einer Zeile: beim Anzeigen nicht doppelt, Klammern bleiben maskiert');
     pruefe(html_bereinigen('<p><b>a</b></p>') === '<p><strong>a</strong></p>' && html_bereinigen('<p>x</p>', 'inline') === 'x' && html_bereinigen('<h1>T</h1>', 'mail') === '<h2>T</h2>', 'html_bereinigen: Profile block, inline, mail');
 }

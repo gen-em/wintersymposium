@@ -16,7 +16,9 @@ function test_vortragsblock(): void
     pruefe(array_map(fn($k) => $k['punkt']['id'], $glied($vb)[0]['kinder']) === [$v2, $v3] && $glied($v2) === [], 'Vorträge stehen im Block, nicht zusätzlich im Hauptprogramm');
     pruefe(!programm_status()['offen'], 'nach dem Veröffentlichen nichts offen');
     $html = programm_html(programm_veroeffentlicht()['punkte'], ['nur' => $vb]);
-    pruefe(preg_match('#Narkose im Einsatz.*Drei Fragen.*<ol class="vb-liste">.*22:30.*<h4>.*Checkliste statt Kopfkino.*Die Basics.*22:50.*Wer macht was#s', $html) === 1 && !str_contains($html, 'gantt'), 'Startseite: Titel, Untertitel, Vorträge untereinander, kein Zeitraster');
+    $ohneSpan = preg_replace('#</?span[^>]*>#', '', $html);
+    pruefe(str_contains($html, '<span class="mit-pfeil">Kopfkino <span class="sr">'), 'Pfeil hängt am letzten Wort des Titels');
+    pruefe(preg_match('#Narkose im Einsatz.*Drei Fragen.*<ol class="vb-liste">.*22:30.*<h4>.*Checkliste statt Kopfkino.*Die Basics.*22:50.*Wer macht was#s', $ohneSpan) === 1 && !str_contains($html, 'gantt'), 'Startseite: Titel, Untertitel, Vorträge untereinander, kein Zeitraster');
     pruefe(str_contains($html, 'id="pp-' . $v2 . '"') && !str_contains($html, 'id="pp-' . $vb . '"'), 'Popup je Vortrag, keines für den Block');
 
     abschnitt('Vortragsblock: Prüfen und Zuordnen');
