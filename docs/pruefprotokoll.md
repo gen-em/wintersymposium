@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Designsystem (E-95, E-96) | geplant | – | Prüfungen je AP kommen mit der Umsetzung dazu |
-| AP-30 | Review-Behebung 3 (E-97 bis E-101) | in Arbeit; 30a bis 30e auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440 | Admin: Rest zu T-427 und T-440 |
+| AP-30 | Review-Behebung 3 (E-97 bis E-101) | in Arbeit; 30a bis 30e auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440 | Admin: Rest zu T-427 |
 
 ## Wie geprüft wird
 
@@ -1493,9 +1493,9 @@ Nichts mehr zu AP-27. Die Prüfungen zu AP-28 und AP-29 kommen mit der Umsetzung
 | T-438 | 2026-12-26 | claude-dev | bestanden | Stufe 3: Chromium **3557 ok**, Firefox **3541 ok**, WebKit **3541 ok**, je 0 Fehler, 4 Breiten; Fotos angesehen: Adresse mit falschem Passwort, feste Adresse in der Anmeldung, Team-Konto mit Code, Dialog „Mails erneut senden?“, Status | Ein Lauf davor fand den leeren Aufklapper in der Zeile „Formulare“; behoben, dann von vorn |
 | T-439 | 2026-12-26 | claude-dev | bestanden | 1.9.0 auf Staging: Schema 29 aktuell; Name mit Link bei Anmeldung und Newsletter abgelehnt; neue Adresse mit falschem Passwort abgelehnt; Team-Konto ohne Code nicht angelegt; Newsletter-Formular mit ausgefülltem unsichtbaren Feld verworfen und unter „Formulare“ gezählt; Hochkant-Foto mit Kameradaten liegt richtig, Prüfperson wieder gelöscht; Bescheinigung (Beispiel) eine Seite; acht Seiten ohne Anmeldung, keine Konsolenfehler → **25 ok, 0 Fehler** | Nur lokal geprüft (T-438): feste Adresse unter „Meine Anmeldung“, weil das Testkonto nicht angemeldet ist, und „Erneut senden“, weil keine Mail fehlgeschlagen ist. Ampel „Fehlerprotokoll“ gelb: ein neuer Eintrag von 10:57:49 UTC, mitten in der Übertragung von 1.8.11 (10:57:39 bis 10:58:00); eine Anfrage traf auf halb übertragene Dateien |
 | T-440 | 2026-12-26 | claude-dev | bestanden | 1.9.0 auf Produktion, ohne Anmeldung: acht öffentliche Seiten in drei Browsern auf Handy-Breite ohne Konsolenfehler, Rechenaufgabe im Newsletter gelöst → **27 ok, 0 Fehler**; Linkvorschau mit Text und Bild, `robots.txt` und `sitemap.xml` in Ordnung; 16 Fotos (Chromium, Handy und Desktop) direkt vor und nach der Auslieferung **pixelgleich**; Startseite antwortet in 0,6 bis 0,9 s | Nichts abgesendet. Auf der Startseite steht kein Foto von Dozierenden, es muss also keines neu hochgeladen werden. Status hinter dem Login sieht der Admin an |
+| T-440 | 2026-12-26 | Admin | bestanden | Rest: System → Status auf Produktion mit 1.9.0: „Schema 29 aktuell“, alle Zeilen „In Ordnung“ | – |
 
 ### Noch zu prüfen
 
 1. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
 2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
-3. T-440, Rest: Admin sieht auf Produktion unter System → Status nach, ob „Datenbank“ Schema 29 nennt und alle Zeilen „In Ordnung“ sind.
