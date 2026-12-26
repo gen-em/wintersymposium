@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.9.1] – 2026-12-26
+
+Nur Doku, keine Änderung an der Anwendung: 1.9.0 auf Staging geprüft.
+
+### Doku
+
+- **Prüfprotokoll:** 1.9.0 auf Staging bestanden (T-439).
+- **Konzept:** Während einer Auslieferung liegen rund 20 Sekunden alte und neue Dateien nebeneinander; Wartungsseite dafür als Vorschlag für 30g notiert.
+
 ## [1.9.0] – 2026-12-26
 
 Mailversand, Kontoregeln und Bescheinigungen (AP-30, Teil 5a). Mails überstehen eine Störung des Mailservers, sehr lange Namen passen auf die Bescheinigung, Fotos vom Handy liegen richtig herum. Datenbank-Migration 29 (läuft von selbst).

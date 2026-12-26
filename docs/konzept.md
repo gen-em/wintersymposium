@@ -840,6 +840,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {problem: "30e: Beim Vermessen der Bescheinigung berührte der Stempel bei vollem Programm die letzte Zeile, und die Punkte von Ä, Ö, Ü stießen an „Teilgenommen hat“", loesung: "Stempel in der Mitte 3 mm tiefer, mehr Luft über Namen mit Umlauten; der Test prüft jetzt jedes Wort gegen die Fläche des Stempels"}
     - {problem: "30e: Der Absendername wurde bei Umlauten anders kodiert als bisher (gefunden vom bestehenden HTTP-Test)", loesung: "Kodierung wie bisher; nur wenn dabei ein Sonderzeichen offen stehen bliebe, wird der ganze Name kodiert"}
     - {problem: "30e: In der neuen Status-Zeile „Formulare“ klappte „Details“ ins Leere auf, solange nichts gezählt ist (gefunden vom Browser-Durchlauf)", loesung: "Der Aufklapper erscheint nur, wenn etwas darin steht"}
+    - {problem: "Während einer Auslieferung (rund 20 Sekunden) liegen alte und neue Dateien nebeneinander; auf Staging brach dabei eine Anfrage mit einer Fehlerseite ab (gefunden im Fehlerprotokoll bei T-439)", loesung: "offen; Vorschlag für 30g: Wartungsseite für die Dauer der Übertragung"}
     - {problem: "30e: Sperren in MySQL gelten für den ganzen Datenbankserver, nicht je Datenbank; acht Testläufe nebeneinander warteten bei der Installation aufeinander, einer brach ab", loesung: "den Teil allein wiederholt, ohne Befund. Namen der Sperren je Datenbank kommen mit 30g"}
 
 - id: AP-29
