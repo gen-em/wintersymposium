@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.10.3] – 2026-12-27
+
+Nur Dokumentation: Ergebnisse der Prüfung von 1.10.2 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.
+
 ## [1.10.2] – 2026-12-26
 
 Korrekturen am Programm, die erst mit den echten Texten auf Produktion aufgefallen sind. Keine Datenbank-Migration.
