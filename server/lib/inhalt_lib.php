@@ -130,11 +130,13 @@ function editor_bereinigen(string $html, string $art = 'block', bool $bilder = f
         $html = str_ireplace('&shy;', "\u{AD}", $html);
     }
     if (!str_contains($html, '<')) {
-        // Klartext (ohne Skript abgeschickt oder älterer Wert): Absätze und Zeilen übernehmen
+        // Klartext (ohne Skript abgeschickt oder älterer Wert): Absätze und Zeilen übernehmen. Der Editor schickt
+        // eine einzelne Zeile ohne Absatz, aber mit „&amp;“: schon umgewandelte Zeichen bleiben, wie sie sind
+        $e = fn(string $t): string => htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
         if ($art === 'block') {
-            return implode('', array_map(fn($a) => '<p>' . str_replace("\n", '<br>', e(trim($a))) . '</p>', preg_split('/\n[ \t]*\n/', $html) ?: []));
+            return implode('', array_map(fn($a) => '<p>' . str_replace("\n", '<br>', $e(trim($a))) . '</p>', preg_split('/\n[ \t]*\n/', $html) ?: []));
         }
-        $h = e($html);
+        $h = $e($html);
     } else {
         $wurzel = rm_dom($html);
         if ($wurzel === null) {

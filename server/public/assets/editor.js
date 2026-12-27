@@ -92,8 +92,9 @@
         if (art === "block" && ta.rows && ta.rows < 10) { ed.style.minHeight = (ta.rows * 1.7 + 1.8) + "em"; }
         var start = ta.value.trim();
         if (start !== "" && start.indexOf("<") === -1) {
-            // Klartext: Absätze übernehmen
-            start = zeile ? esc(start) : start.split(/\n\s*\n/).map(function (a) { return "<p>" + esc(a).replace(/\n/g, "<br>") + "</p>"; }).join("");
+            // Klartext: Absätze übernehmen; schon umgewandelte Zeichen („&amp;“) nicht noch einmal
+            var klar = function (t) { return esc(t).replace(/&amp;(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/gi, "&$1;"); };
+            start = zeile ? klar(start) : start.split(/\n\s*\n/).map(function (a) { return "<p>" + klar(a).replace(/\n/g, "<br>") + "</p>"; }).join("");
         }
         if (art === "titel") {
             // Trennstellen sichtbar machen (gespeichert als weiches Trennzeichen)

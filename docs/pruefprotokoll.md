@@ -61,7 +61,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | – (voller WebKit-Lauf mit T-399 nachgeholt) |
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
-| AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | umgesetzt | T-441 bis T-444, T-446 | T-444 Rest (Staging), T-445 (Produktion) |
+| AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | umgesetzt | T-441 bis T-447 | T-444 und T-445 Reste (Admin), T-447 Rest (Staging, Produktion) |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101) | in Arbeit; 30a bis 30e auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440 | Admin: Rest zu T-427 |
 
 ## Wie geprüft wird
@@ -1404,6 +1404,7 @@ Nichts.
 - {id: T-444, ap: AP-29, was: "Neues Erscheinungsbild auf Staging", wie: "Claude nach dem Merge mit den Testkonten; Admin: Mail im eigenen Postfach, Bescheinigung ausgedruckt, Handy, Passkey in Safari"}
 - {id: T-445, ap: AP-29, was: "Neues Erscheinungsbild auf Produktion", wie: "Claude nach dem Release ohne Anmeldung; Admin: Vorschaubild in WhatsApp oder Signal"}
 - {id: T-446, ap: AP-29, was: "Höchstbreite auf großen Bildschirmen, Umlaute im Vorschaubild", wie: "lauf.php (vorschau: Zeichennummern, gleiche Buchstaben); Browser Stufe 3 mit Messung der Startseite auf 2000 px"}
+- {id: T-447, ap: AP-29, was: "Programm mit langen Texten, & in Beschreibungen", wie: "lauf.php (vereinheitlichung, vortragsblock); Browser Stufe 3 mit beispieldaten_lange_texte() in allen Breiten; nach dem Release Startseite auf Produktion mit den echten Texten"}
 ```
 
 ### Ergebnisse
@@ -1434,13 +1435,17 @@ Nichts.
 | T-443 | 2026-12-26 | claude-dev | bestanden | Stufe 3: Chromium **3521 ok**, Firefox **3505 ok**, WebKit **3505 ok**, je 0 Fehler, 4 Breiten (Teilwiederholung nach E-73: Firefox und WebKit nachgefahren, danach nur am Prüfskript geändert, nicht an der App); Fotos auf Handy, Tablet und schmalem Desktop angesehen, auf dem breiten Desktop 15 Ansichten (Startseite, Popup, Anmelden, Anmeldung, Konto mit Fehlermeldung, Einloggen, neun im Team-Bereich mit Schubladen und Dialog) | Gemeinsame Teile und CSS neu, daher Stufe 3. Beim Ansehen gefunden und behoben: Kopfzeile des Teams brach auf dem Tablet um, dunkle leere Kachel, fehlende Abstände in „Mein Konto“, schmale Titelspalte im Tagesplan |
 | T-444 | 2026-12-26 | claude-dev | 2 Funde | 1.10.0 auf Staging: öffentliche Seiten, Konto und alle Team-Seiten auf Handy und breitem Desktop, dazu vier Seiten in Firefox und WebKit → **90 ok**, 1 rot; Mail-Vorschau und Bescheinigung angesehen | Rot waren Konsolenmeldungen: 403 beim gewollten Versuch, Status als Admin zu öffnen; Stilmeldungen in WebKit kommen vom Bildschirmfoto, nicht von der Seite. Funde: Linkvorschau ohne „ä“ (Claude); Startseite auf großem Bildschirm unruhig (Admin). Beide in 1.10.1 behoben, siehe T-446 |
 | T-446 | 2026-12-26 | claude-dev | bestanden | 1.10.1: `lauf.php` in fünf Teilen: **329**, **329**, **263**, **647** und HTTP mit Installer **801 ok**, je 0 Fehler; Stufe 3 (Farbbalken steht auf jeder Seite) mit neuer Messung der Startseite auf 2000 px: Chromium **3522 ok**, Firefox **3506 ok**, WebKit **3506 ok**, je 0 Fehler; Fotos auf 2000 px angesehen | – |
+| T-444 | 2026-12-26 | claude-dev | bestanden | 1.10.1 auf Staging: **92 ok**, 0 Fehler; Vorschaubild zeigt das „ä“, Startseite auf 2000 px bündig | Reste beim Admin, siehe unten |
+| T-445 | 2026-12-26 | claude-dev | 1 Fehler, 3 Mängel | 1.10.1 auf Produktion, ohne Anmeldung: öffentliche Seiten in drei Browsern, Startseite auf 2000 px, Linkvorschau wie ein Messenger, `robots.txt`, `sitemap.xml` → **43 ok**, 0 Fehler, Startseite in 0,8 s | Beim Ansehen der Fotos mit den echten Texten: „&amp;amp;“ in einer Beschreibung, Notizen abgeschnitten, offene Stationen auf dem Handy gedrängt, Pfeil allein in einer Zeile → 1.10.2 (T-447) |
+| T-447 | 2026-12-26 | claude-dev | bestanden | 1.10.2: `lauf.php` in fünf Teilen: **329**, **329**, **263**, **650** und HTTP mit Installer **801 ok**, je 0 Fehler; Stufe 3 (JavaScript und site.css geändert) mit langen Texten in allen Breiten: Firefox **3510 ok**, WebKit **3510 ok**, Chromium nach Teilwiederholung (E-73) **3526 ok**, je 0 Fehler; Fotos angesehen | Zwei Prüfungen angepasst: der Vergleich der Titel überspringt das Element um das letzte Wort; die Passkey-Prüfung in Chromium zählte eine Abfrage der vorigen Seite mit und wartet sie jetzt ab (die Seite fragt genau einmal, auf Staging gemessen) |
 
 ### Noch zu prüfen
 
 Zu AP-29:
 
-1. T-444, Rest: Claude sieht nach dem Merge von 1.10.1 auf Staging nach, ob das Vorschaubild das „ä“ zeigt. Admin sieht sich dort an: eine Mail im eigenen Postfach (Bestätigung einer Testanmeldung), die Bescheinigung (Team → Teilnahme → Vorschau, auch ausgedruckt) und die Startseite auf dem eigenen Handy. Auf iPhone oder Mac mit Safari außerdem einmal mit Passkey einloggen (das Test-WebKit kennt keine Passkeys).
-2. T-445: Nach dem Release auf Produktion: Claude prüft die öffentlichen Seiten; Admin schickt sich den Link in WhatsApp oder Signal und sieht nach, ob das neue Vorschaubild erscheint (alte Vorschauen bleiben dort oft eine Weile gespeichert).
+1. T-444, Rest (Admin, auf Staging oder Produktion): eine Mail im eigenen Postfach (Bestätigung einer Testanmeldung), die Bescheinigung (Team → Teilnahme → Vorschau, auch ausgedruckt), die Startseite auf dem eigenen Handy und auf iPhone oder Mac mit Safari einmal mit Passkey einloggen (das Test-WebKit kennt keine Passkeys).
+2. T-445, Rest (Admin): den Link in WhatsApp oder Signal schicken und nachsehen, ob das neue Vorschaubild erscheint (alte Vorschauen bleiben dort oft eine Weile gespeichert).
+3. T-447, Rest: Claude prüft 1.10.2 nach dem Merge auf Staging und nach dem Release auf Produktion. Admin korrigiert auf Produktion die eine Beschreibung mit „&amp;amp;“ (Begrüßung) im Editor und veröffentlicht das Programm.
 
 ## AP-30 Review-Behebung 3 (E-97)
 

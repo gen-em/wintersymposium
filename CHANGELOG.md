@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.10.2] – 2026-12-26
+
+Korrekturen am Programm, die erst mit den echten Texten auf Produktion aufgefallen sind. Keine Datenbank-Migration.
+
+### Behoben
+
+- **Beschreibungen mit „&“:** Eine einzelne Zeile ohne Absatz zeigte „&amp;amp;“ statt „&“. Schon so gespeicherte Texte einmal im Editor korrigieren („amp;“ löschen) und das Programm veröffentlichen.
+- **Programm auf dem Handy:** Notizen an Workshops brechen um, statt mit „…“ abzuschneiden; bei offenen Stationen steht „offen, ohne Anmeldung“ unter dem Titel, der dadurch genug Platz hat.
+- **Pfeil hinter langen Titeln** steht nicht mehr allein in einer eigenen Zeile.
+
 ## [1.10.1] – 2026-12-26
 
 Zwei Korrekturen am neuen Erscheinungsbild. Keine Datenbank-Migration.
