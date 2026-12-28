@@ -26,7 +26,7 @@ const RM_BILD_MAX_BYTES = 10 * 1024 * 1024;
 /** Empfängerliste im Archiv: so lange wie Anmeldungen ohne Konto (E-24: 14 Monate nach dem Symposium). */
 const RM_ARCHIV_MONATE = 14;
 /** Mailbreite in Pixeln (Inhalt ohne Rand). */
-const RM_INHALT_BREITE = 544;
+const RM_INHALT_BREITE = 520;
 
 /* ---- Empfänger ----------------------------------------------------------- */
 
@@ -330,7 +330,7 @@ function rm_knoten(DOMNode $n, string $modus, array $k): string
             }
             $px = (int)min($b['breite'], round(RM_INHALT_BREITE * $breite / 100));
             $src = ($k['bild'])($id, $b);
-            return $src === null ? '' : '<img src="' . e($src) . '" alt="' . e($alt) . '" width="' . $px . '" style="display:block;width:' . $px . 'px;max-width:100%;height:auto;border:0;margin:0 0 16px;">';
+            return $src === null ? '' : '<img src="' . e($src) . '" alt="' . e($alt) . '" width="' . $px . '" style="display:block;width:100%;max-width:' . $px . 'px;height:auto;border:0;margin:0 0 16px;">';
         default:
             // Unbekannte Elemente (span, font, table …): nur der Inhalt bleibt
             return $innen;

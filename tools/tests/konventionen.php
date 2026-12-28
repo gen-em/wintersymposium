@@ -196,8 +196,8 @@ function konv_klassen_im_code(string $wurzel): array
     $dateien = array_merge(glob("$wurzel/server/seiten/*.php") ?: [], glob("$wurzel/server/lib/*.php") ?: [], glob("$wurzel/server/public/assets/*.js") ?: []);
     $k = [];
     foreach ($dateien as $p) {
-        if (basename($p) === 'gestaltung_lib.php') {
-            continue; // Farbnamen, keine Klassen
+        if (in_array(basename($p), ['gestaltung_lib.php', 'mail_html_lib.php'], true)) {
+            continue; // Farbnamen, keine Klassen; Mails bringen ihr CSS selbst mit (MAIL_CSS)
         }
         $q = (string)file_get_contents($p);
         preg_match_all('/class(?:Name)?\s*=\s*\\\\?"([^"]*)\\\\?"|class=\'([^\']*)\'|classList\.(?:add|remove|toggle)\(([^)]*)\)|\'(?:knopf|klasse|knopfklasse|form_klasse|ja_klasse)\'\s*=>\s*\'([^\']*)\'/', $q, $m, PREG_SET_ORDER);

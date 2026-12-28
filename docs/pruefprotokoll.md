@@ -65,6 +65,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 auf Staging und Produktion, Teil 2 lokal geprüft, Teil 3 offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467 | Claude: T-466, T-467; Admin: Rest zu T-427 |
 | AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c (1.13.0) auf Staging geprüft; 31d (1.14.0) lokal geprüft; offen 31e | T-480 bis T-483, T-485, T-486 | Staging T-487 (Claude nach dem Merge); Handy T-484 (Admin) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | 1.12.0 und 1.13.1 auf Staging und Produktion geprüft; alle Bänder ohne Zeit (1.13.3) lokal geprüft | T-470 bis T-477 | T-478 (Claude nach Merge bzw. Release) |
+| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) umgesetzt, lokal geprüft; 33b offen | T-490 bis T-492 | Staging T-493 (Claude nach dem Merge); Mailprogramme T-494 (Admin) |
 
 ## Wie geprüft wird
 
@@ -1628,3 +1629,28 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 1. T-487: Claude prüft nach dem Merge auf Staging.
 2. T-484: Admin öffnet auf dem eigenen Handy einen Programmpunkt und eine Einstellung, tippt in ein Feld weiter unten und sieht nach, ob „Speichern“ mit eingeblendeter Tastatur erreichbar bleibt. Die Tastatur lässt sich hier nicht nachstellen.
+
+## AP-33 Mails mit Kopfbild (E-108)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-490, ap: AP-33, was: "33a: Aufbau der Mails", wie: "lauf.php mit Testdatenbank; neu: Kopfbild genau einmal eingebettet und Content-ID passend zum HTML, Vorschau über die Adresse, Kopfbild neben eigenem Bild im Mailing, Frist und Datum als Block, Ersatzadresse vor dem Gruß, lange Überschrift kleiner"}
+- {id: T-491, ap: AP-33, was: "33a: alle Vorlagen ansehen", wie: "Alle Vorlagen mit echten Texten und zwei Mailings bei 320, 390 und 680 px: seitliches Scrollen messen, Fotos ansehen"}
+- {id: T-492, ap: AP-33, was: "33a: Vorschau im Team-Bereich", wie: "Browser Stufe 2, WS_SEITEN=team-mailing (nur diese Seite betroffen)"}
+- {id: T-493, ap: AP-33, was: "33a: Staging", wie: "Vorschau eines Mailings mit dem Testkonto; Mail „Neues Passwort“ anfordern"}
+- {id: T-494, ap: AP-33, was: "33a: echte Mailprogramme", wie: "Admin: dieselbe Mail in Outlook, Gmail und Mail-App am Handy öffnen; Bild, Knopf, Ränder"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-490 | 2026-12-28 | claude-dev | bestanden | `lauf.php` ganz: zwei rote Prüfungen, beide erwarteten das alte Aussehen (Zeile „Newsletter, Allgäu Akut“, Bildbreite 272 px). Angepasst, danach die Bereiche `mailings`, `reihen` und HTTP `mailings` ohne Fehler | Die Bestätigung in der Textfassung hat einen Satz mehr („Wir freuen uns auf dich!“) |
+| T-491 | 2026-12-28 | claude-dev | bestanden | Alle 30 Vorlagen und 2 Mailings bei 320, 390 und 680 px ohne seitliches Scrollen | Davor zu breit: „Teilnahmebescheinigung“ bei 320 px und das Mailing mit eigenem Bild; behoben |
+| T-492 | 2026-12-28 | claude-dev | bestanden | Stufe 2, `WS_SEITEN=team-mailing`: 428 ok, 0 Fehler (Chromium, Handy und breiter Desktop). Mit 1.14.0 zusammen Stufe 3: 10.864 ok, 0 Fehler (3 Engines × 4 Breiten) | Voller Lauf, weil ein Release auf Produktion folgt |
+
+### Noch zu prüfen
+
+1. T-493: Claude nach dem Merge auf Staging.
+2. T-494: Admin in Outlook, Gmail und der Mail-App am Handy.

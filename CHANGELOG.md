@@ -2,6 +2,21 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.15.0] – 2026-12-28
+
+Neues Aussehen aller Mails (AP-33). Keine Datenbank-Migration.
+
+### Geändert
+
+- **Alle Mails im neuen Aussehen:** oben „Allgäu Akut“ und der Farbbalken, darunter das Gipfelbild, dann Überschrift, Text und ein kurzer blauer Fuß. Das gilt für die automatischen Mails, Mailings und Newsletter. Das Bild steckt in der Mail (rund 50 KB) und wird nicht aus dem Netz nachgeladen; die Vorschau im Team-Bereich zeigt es auch.
+- **Das Wichtigste als eigener Block:** Wie lange ein Link, ein Code oder ein Platzangebot gilt und wann und wo die Veranstaltung ist, steht hervorgehoben auf hellem Orange.
+- **Knopf** kompakt statt über die ganze Breite, auf dem Handy so breit wie der Text. Die Adresse für den Fall, dass er nicht geht, steht klein weiter unten.
+- **Texte:** Die Bestätigung heißt „Du bist dabei“, freut sich auf die Person und bittet um Absage, wenn sie doch nicht kommt. Der Knopf zum neuen Passwort heißt „Passwort festlegen“.
+
+### Behoben
+
+- Ein eigenes Bild in einem Mailing machte die Mail in manchen Programmen auf dem Handy breiter als den Bildschirm.
+
 ## [1.14.0] – 2026-12-28
 
 Seitenleiste im Team-Bereich (AP-31, zweiter Teil). Keine Datenbank-Migration.
