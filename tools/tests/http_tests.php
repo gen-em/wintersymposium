@@ -1176,7 +1176,7 @@ function http_bereich_mailings(array $u): void
     pruefe(str_contains($r['text'], '/team/mailings/vorschau?id=' . $id) && str_contains($r['text'], 'sandbox="allow-same-origin'), 'Vorschau im iframe (ohne Skripte)');
     $r = http_anfrage($basis, 'GET', '/team/mailings/vorschau?id=' . $id, $h, [], null, $b);
     pruefe($r['status'] === 200 && str_contains($r['kopf']['content-security-policy'] ?? '', "style-src 'unsafe-inline'") && !str_contains($r['kopf']['content-security-policy'] ?? '', 'script-src') && ($r['kopf']['x-frame-options'] ?? '') === 'SAMEORIGIN', 'Vorschau: eigene Richtlinie ohne Skripte, nur im eigenen Rahmen');
-    pruefe(preg_match('/Hallo (Lea|Paula),/', $r['text']) === 1 && !str_contains($r['text'], '{vorname}') && str_contains($r['text'], 'width="272"') && str_contains($r['text'], '/impressum'), 'Vorschau mit Daten der ersten Person, Bild halbe Breite, Impressum');
+    pruefe(preg_match('/Hallo (Lea|Paula),/', $r['text']) === 1 && !str_contains($r['text'], '{vorname}') && str_contains($r['text'], 'width="260"') && str_contains($r['text'], '/impressum') && str_contains($r['text'], '<img src="' . MAIL_KOPFBILD . '?v='), 'Vorschau mit Daten der ersten Person, Bild halbe Breite, Kopfbild, Impressum');
     pruefe(preg_match('~<body[^>]*><div[^>]*>Von: [^<]+ · An: (Lea|Paula)[^<]*<br><strong[^>]*>[^<]+</strong></div>~', $r['text']) === 1 && str_contains($r['text'], '<base target="_blank">'), 'Vorschau: Zeile mit Von, An und Betreff über der Mail (O-59)');
     $r = http_anfrage($basis, 'GET', '/team/mailings/empfaenger?auswahl=angemeldet&bg=', $h, [], null, $b);
     // angemeldet = bestätigt: Lea und Paula (Tom und Adas untergeschobene sind unbestätigt)

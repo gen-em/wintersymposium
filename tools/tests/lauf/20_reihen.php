@@ -7,7 +7,7 @@ function test_reihen(): void
 {
     abschnitt('Dachmarke (AP-19 Unterpunkt 1, T-317)');
     $f = test_frisch();
-    pruefe(reihe_name() === 'Allgäu Akut' && mail_kicker('newsletter') === 'Newsletter, Allgäu Akut', 'Dachmarke unverändert in Mails (Wert der Einstellung reihe_name)');
+    pruefe(reihe_name() === 'Allgäu Akut' && mail_kicker('newsletter') === 'Newsletter' && str_contains(mail_rahmen('B', 'K', 'T', '', ''), '>Allgäu Akut</td>'), 'Dachmarke unverändert in Mails (Wert der Einstellung reihe_name)');
 
     abschnitt('Reihen als eigenes Objekt (AP-19 Unterpunkt 2, T-318)');
     $reihen = array_column(va_reihen(), null, 'name');

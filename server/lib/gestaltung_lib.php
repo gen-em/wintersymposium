@@ -52,6 +52,7 @@ const MAIL_FARBEN = [
     'kopf' => 'weiss', 'auf-kopf' => 'blau',
     'balken-1' => 'orange-30', 'balken-2' => 'orange-60', 'balken-3' => 'orange', 'balken-4' => 'orange-tief',
     'fuss' => 'blau', 'auf-fuss' => 'weiss',
+    'fakten' => 'orange-30', 'auf-fakten' => 'blau',
     'rahmen' => 'blau', 'linie' => 'blau-linie', 'art' => 'orange-text',
     'ok' => 'blau', 'auf-ok' => 'weiss', 'angebot' => 'orange-30', 'auf-angebot' => 'blau', 'warteliste' => 'sand', 'auf-warteliste' => 'blau',
     'vorschau-text' => 'blau-leise',
