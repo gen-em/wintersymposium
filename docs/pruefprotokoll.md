@@ -1544,6 +1544,7 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-459 | 2026-12-28 | Admin | bestanden | Rest: System → Status auf Produktion mit 1.11.0: „Schema 30 aktuell“ | – |
 | T-460 | 2026-12-28 | claude-dev | bestanden | Testreihe in drei Teilen nebeneinander: 676, 702 und 835 ok, je 0 Fehler (Grundlagen laufen in jedem Teil mit). Neuer Bereich `abfragen` und Grep-Test; Gegenproben (Vermerk nach dem Schreiben nicht verworfen) werden rot. 78 Seiten und Exporte mit 250 Anmeldungen, alter und neuer Stand an derselben Datenbank: gleiche Ausgabe, **Abfragen 6548 → 2109**. 50 Mails, PDF- und Excel-Dateien gleich. Bildvergleich gegen `main`: 286 Bilder, davon 3 abweichend, allein wiederholt 32 Bilder ohne Abweichung | Die 3 Abweichungen entstanden, weil andere Läufe gleichzeitig den Rechner belegten. `/team/status` zeigt den Ordner der Installation und unterschied sich nur darin |
 | T-461 | 2026-12-28 | claude-dev | bestanden | **Stufe 3 (3 Engines × 4 Breiten): 10612 ok, 0 Fehler** (Chromium 3548, Firefox 3532, WebKit 3532). Auf Fotos angesehen: Personen, Person öffnen, Startseite, Statistik | – |
+| T-460, T-461 | 2026-12-28 | claude-dev | bestanden | Noch einmal nach dem Hereinholen von 1.12.0 (Programm in Kapiteln): `lauf.php` **1920 ok, 0 Fehler**; Bildvergleich gegen `main` **286 Bilder und 50 Dateien, 0 Abweichungen**; Stufe 2 (Startseite, Programm im Team-Bereich, Anmeldung, Meine Anmeldung) **680 ok, 0 Fehler** | Stufe 3 nicht wiederholt: beim Zusammenführen gab es nur in der Doku Konflikte |
 
 ### Noch zu prüfen
 
