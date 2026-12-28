@@ -905,6 +905,7 @@ a.held-anmelden:hover { background: var(--haupt-ueber); }
 .kapitel-kopf .zeit { font-variant-numeric: tabular-nums; }
 .kapitel-kopf .zeit small { display: block; margin-top: 4px; font-size: var(--g-klein); font-weight: 400; white-space: nowrap; }
 .kapitel-kopf p { margin: 2px 0 0; }
+.kapitel-kopf > :only-child { grid-column: 1 / -1; } /* „Vorträge“ steht ohne Zeit */
 .kapitel > .programm, .kapitel > .ws-inhalt { padding: 0 var(--kapitel-rand); }
 .kapitel > .ws-inhalt { padding-top: 8px; }
 .kapitel.pause > .programm { border-top: var(--rand) solid var(--linie-stark); border-bottom: var(--rand) solid var(--linie-stark); }

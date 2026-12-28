@@ -41,6 +41,7 @@ function test_vortragsblock(): void
     pruefe($kap['ort'] === 'Saal' && $kap['zeile'] === 'Ort: Saal' && programm_kapitel([$v1, ['punkt' => ['ort' => 'Aula'] + $v2p['punkt']] + $v2p])[0]['ort'] === '', 'gemeinsamer Ort im Band (Pausen zählen nicht), verschiedene Orte an der Zeile');
     $html = programm_html(programm_veroeffentlicht()['punkte']);
     pruefe(preg_match_all('#<h3>([^<]*)</h3>#', $html, $m) && $m[1] === ['Vorträge', 'Workshops und offene Stationen', 'Vorträge'], 'Startseite: Bänder in der Reihenfolge des Abends');
+    pruefe(preg_match_all('#<div class="kapitel-kopf">\s*<div class="zeit">([^<]*)#', $html, $m) === 1 && $m[1] === ['19:30'], 'Band „Vorträge“ ohne Zeit, Band der Workshops mit Zeit');
     pruefe(str_contains($html, '<b>19:30</b> <span class="gb-stand">10 frei</span>') && str_contains($html, '<p>Workshops mit Anmeldung</p>'), 'Felder im Zeitraster nennen Startzeit und freie Plätze');
     pruefe(!str_contains(programm_html(programm_veroeffentlicht()['punkte'], ['nur' => $vt1]), 'kapitel-kopf') && str_contains(programm_html(programm_veroeffentlicht()['punkte'], ['nur' => $vt1]), 'Hörsaal') && str_contains(programm_html(programm_veroeffentlicht()['punkte'], ['nur' => $wsBlock]), 'kapitel-kopf'), 'Vorschau eines Vortrags ohne Band und mit Ort, eines Workshop-Blocks mit Band');
     $gleich = fn(int $id, string $typ, string $titel, string $ende) => ['id' => $id, 'typ' => $typ, 'titel' => $titel, 'beginn' => '20:00', 'ende' => $ende, 'block_id' => null, 'termine' => []];

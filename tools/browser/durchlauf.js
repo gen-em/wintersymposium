@@ -429,8 +429,8 @@ async function engines(engineInfo, STAND) {
         notiere(engine, breite, 'start', 'Vortragsblock: Vorträge untereinander', !!vb && vb.zahl === 2 && vb.unter && vb.zeiten === 0, JSON.stringify(vb));
         // Kapitel (E-106): farbige Bänder in der Breite der Liste, Startzeit in jedem Workshop-Feld
         const kap = await p.evaluate(() => { const liste = document.querySelector('.kapitel-liste').getBoundingClientRect();
-          return [...document.querySelectorAll('.kapitel-kopf')].map(k => ({ titel: k.querySelector('h3').textContent, farbe: getComputedStyle(k).backgroundColor, breit: Math.abs(k.getBoundingClientRect().width - liste.width) <= 1 })); });
-        notiere(engine, breite, 'start', 'Programm in Kapiteln mit farbigem Band', kap.length === 3 && kap.every(k => k.breit && k.farbe !== 'rgba(0, 0, 0, 0)') && kap[0].farbe === kap[2].farbe && kap[0].farbe !== kap[1].farbe, JSON.stringify(kap));
+          return [...document.querySelectorAll('.kapitel-kopf')].map(k => ({ titel: k.querySelector('h3').textContent, zeit: !!k.querySelector('.zeit'), farbe: getComputedStyle(k).backgroundColor, breit: Math.abs(k.getBoundingClientRect().width - liste.width) <= 1 })); });
+        notiere(engine, breite, 'start', 'Programm in Kapiteln mit farbigem Band', kap.length === 3 && kap.every(k => k.breit && k.farbe !== 'rgba(0, 0, 0, 0)') && kap[0].farbe === kap[2].farbe && kap[0].farbe !== kap[1].farbe && kap.map(k => k.zeit).join() === 'false,true,false', JSON.stringify(kap));
         if (w >= 760) notiere(engine, breite, 'start', 'Workshop-Felder nennen die Startzeit', await p.evaluate(() => { const f = [...document.querySelectorAll('.gb.termin b')]; return f.length > 0 && f.every(b => /^\d\d:\d\d$/.test(b.textContent) && b.getBoundingClientRect().right <= b.parentElement.getBoundingClientRect().right); }));
         if (w >= 760) {
           const balken = await p.evaluate(() => [...document.querySelectorAll('.gb')].every(b => b.getBoundingClientRect().width > 8));
