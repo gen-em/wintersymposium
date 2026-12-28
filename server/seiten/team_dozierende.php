@@ -40,8 +40,7 @@ if (ist_post()) {
         }
         $eingabe = $_POST;
     } elseif ($aktion === 'loeschen' && $id !== null) {
-        dozent_loeschen($id, $ich);
-        fertig('ok', 'Gelöscht. Die Zuordnung zu Programmpunkten ist entfernt (noch nicht veröffentlicht).', '/team/dozierende');
+        fertig_oder_fehler(dozent_loeschen($id, $ich), 'Gelöscht. Die Zuordnung zu Programmpunkten ist entfernt (noch nicht veröffentlicht).', '/team/dozierende');
     }
 }
 
@@ -118,7 +117,9 @@ team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorsch
             <?php endif; ?>
             <div class="aktionen"><?= knopf('Speichern') ?><?= knopf_link($zu, 'Abbrechen', 'zweit') ?></div>
         </form>
-        <?php if ($bearbeiten !== null): ?>
+        <?php if ($bearbeiten !== null && !team_darf_dozent((int)$bearbeiten['id'])): ?>
+        <p class="meta klein"><?= e(TEAM_DOZENT_FREMD_TEXT) ?></p>
+        <?php elseif ($bearbeiten !== null): ?>
         <?= bestaetigung_html('Person löschen', $bearbeiten['name'] . ' wird gelöscht und aus ' . (int)$bearbeiten['punkte'] . ' Programmpunkten entfernt.', 'Ja, löschen',
             ['aktion' => 'loeschen', 'id' => (int)$bearbeiten['id']], ['ziel' => '/team/dozierende', 'klasse' => 'gefahrzone', 'knopfklasse' => 'gefahr']) ?>
         <?php endif; ?>

@@ -654,13 +654,13 @@ function rm_einreihen(int $id, ?int $kontoId, ?int $jetzt = null): ?int
 }
 
 /** Planen: Zeitpunkt (UTC, in der Zukunft). */
-function rm_planen(int $id, string $utc, int $kontoId): bool
+function rm_planen(int $id, string $utc, int $kontoId): ?string
 {
     $n = db_ausfuehren("UPDATE rundmail SET status = 'geplant', geplant_fuer = ?, gesendet_von = ?, geaendert_am = ? WHERE id = ? AND status IN ('entwurf','geplant')", [$utc, $kontoId, db_jetzt(), $id])->rowCount();
     if ($n === 1) {
         audit_schreiben('mailing', audit_text('rundmail', $id, 'geplant für ' . datum_zeit_text($utc)), $kontoId, ['rundmail' => $id], rm_va((int)$id));
     }
-    return $n === 1;
+    return $n === 1 ? null : 'Nicht geplant: Dieses Mailing ist inzwischen unterwegs oder gelöscht.';
 }
 
 /**
@@ -718,14 +718,14 @@ function rm_kopieren(int $id, int $kontoId): ?int
     return rm_speichern(null, $w, $kontoId);
 }
 
-function rm_loeschen(int $id, int $kontoId): bool
+function rm_loeschen(int $id, int $kontoId): ?string
 {
     $va = rm_va($id);
     $n = db_ausfuehren("DELETE FROM rundmail WHERE id = ? AND status = 'entwurf'", [$id])->rowCount();
     if ($n === 1) {
         audit_schreiben('mailing', audit_text('rundmail', $id, 'Entwurf gelöscht'), $kontoId, ['rundmail' => $id], $va);
     }
-    return $n === 1;
+    return $n === 1 ? null : 'Nicht gelöscht: Dieses Mailing ist kein Entwurf mehr.';
 }
 
 /** Liste für die Übersicht: Entwürfe und geplante zuerst, dann gesendete. */

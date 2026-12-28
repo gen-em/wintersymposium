@@ -50,8 +50,9 @@ function stat_daten(string $bg = ''): array
         if ($t['id'] === 0) {
             continue;
         }
-        $belegt = $bg === '' ? $t['belegt'] : db_zahl("SELECT COUNT(*) FROM platz s JOIN anmeldung a ON a.id = s.anmeldung_id WHERE s.termin_id = ? AND s.status IN ('fest','angebot')" . $w, array_merge([$t['id']], $p));
-        $termine[] = ['text' => $t['text'], 'kap' => (int)$t['kap'], 'belegt' => $belegt, 'frei' => max(0, (int)$t['kap'] - $t['belegt']), 'warte' => $t['warte']];
+        // Mit Filter zählt nur die gewählte Berufsgruppe; frei ist, was für alle frei ist
+        $je = fn(string $status): int => $zahl("SELECT COUNT(*) FROM platz s JOIN anmeldung a ON a.id = s.anmeldung_id WHERE s.termin_id = ? AND s.status IN ($status)" . $w, [$t['id']]);
+        $termine[] = ['text' => $t['text'], 'kap' => (int)$t['kap'], 'belegt' => $bg === '' ? $t['belegt'] : $je("'fest','angebot'"), 'frei' => max(0, (int)$t['kap'] - $t['belegt']), 'warte' => $bg === '' ? $t['warte'] : $je("'warte'")];
     }
     $gruppen = [];
     foreach (va_liste('berufsgruppen') as $g) {

@@ -75,7 +75,7 @@ function test_anmeldung(): void
     pruefe($j['abgelaufen'] === 1 && db_wert("SELECT COUNT(*) FROM mail_ausgang WHERE an = 'kim@example.org' AND betreff LIKE 'Angebot abgelaufen%'") == 1, 'Job: abgelaufenes Angebot, Mail an Kim');
     $kimNeu = db_zeile('SELECT * FROM platz WHERE anmeldung_id = ? AND termin_id = ?', [$kim['id'], $voll]);
     pruefe($kimNeu['status'] === 'angebot' && db_ts($kimNeu['angebot_bis']) > $spaeter, 'Kim ist wieder dran (einzige auf der Liste), neue Frist');
-    pruefe(anm_angebot_ablehnen($kim['id'], (int)$kimNeu['id']) && anm_frei($voll) === 1, 'Ablehnen gibt den Platz frei');
+    pruefe(anm_angebot_ablehnen($kim['id'], (int)$kimNeu['id']) === null && anm_frei($voll) === 1, 'Ablehnen gibt den Platz frei');
     $datum = va('veranstaltung_datum');
     einstellung_setzen('veranstaltung_datum', gmdate('Y-m-d', time() + 10 * 86400));
     pruefe(anm_workshops_setzen($kim['id'], ['fest' => [], 'warte' => []]) === [] && anm_sperre(fn() => anm_nachruecken(0)) === 0, 'Nach der Grenze keine automatischen Angebote (E-19)');

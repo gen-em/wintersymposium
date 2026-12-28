@@ -29,7 +29,7 @@ if (ist_post()) {
                 fertig('ok', 'Hostname hinzugefügt. Die Domain muss beim Hoster auf diesen Ordner zeigen.', '/team/daten');
             case 'host_haupt':
             case 'host_aus':
-                fertig(host_aendern(post_text('host'), aktion() === 'host_haupt' ? 'haupt' : 'aus', $ich) ? 'ok' : 'fehler', 'Gespeichert.', '/team/daten');
+                fertig_oder_fehler(host_aendern(post_text('host'), aktion() === 'host_haupt' ? 'haupt' : 'aus', $ich), 'Gespeichert.', '/team/daten');
             case 'absender':
                 $f = mail_absender_setzen(post_text('postfach'), post_text('mail_absender'), post_text('mail_absender_name'), post_text('reihe_name'), $ich);
                 if ($f !== null) {
@@ -63,7 +63,7 @@ if (ist_post()) {
             case 'wiederherstellen':
                 if (($f = zweitfaktor_aus_formular($ich)) !== null) {
                     $fehler[] = $f;
-                } elseif (($f = sicherung_wiederherstellen($name, $ich)) !== null) {
+                } elseif (($f = wiederherstellung_starten($name, $ich)) !== null) {
                     $fehler[] = 'Nicht wiederhergestellt: ' . $f;
                 } else {
                     fertig('ok', 'Wiederhergestellt: ' . $name . '. Der Stand davor ist als eigene Sicherung abgelegt.', '/team/daten');

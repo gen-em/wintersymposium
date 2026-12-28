@@ -425,6 +425,22 @@ function beispieldaten_abend(array $anm): array
     return ['id' => $vid] + $ids;
 }
 
+/**
+ * Dieselbe Person im Programm zweier Veranstaltungen (AP-30): $dozentId hält
+ * zusätzlich einen Vortrag beim Fortbildungsabend. Nicht Teil von
+ * beispieldaten_laden(). Gibt die ID des Vortrags zurück.
+ */
+function beispieldaten_dozent_abend(int $abendId, int $dozentId): int
+{
+    return va_mit($abendId, function () use ($dozentId): int {
+        $r = programm_punkt_pruefen(['typ' => 'vortrag', 'kuerzel' => 'VT 03', 'titel' => 'Schmerz richtig behandeln', 'ort' => 'Hörsaal', 'beginn' => '20:25', 'ende' => '20:30', 'dozenten' => [$dozentId]]);
+        if ($r['fehler'] !== []) {
+            throw new RuntimeException('Beispieldaten Dozent Abend: ' . json_encode($r['fehler'], JSON_UNESCAPED_UNICODE));
+        }
+        return programm_punkt_speichern(null, $r, null);
+    });
+}
+
 /** Reihe „Fortbildungsabend“ (AP-19): vorhanden oder neu, mit eigener Newsletter-Liste. Gibt die ID zurück. */
 function beispieldaten_reihe_abend(): int
 {

@@ -43,6 +43,14 @@ function dozent_da(int $id): bool
     return db_gibt_es('SELECT COUNT(*) FROM dozent WHERE id = ?', [$id]);
 }
 
+/** Veranstaltungen, in deren Programm (Arbeitsstand) die Person steht, auch nur bei einem Termin. */
+function dozent_veranstaltungen(int $id): array
+{
+    return array_map('intval', array_column(db_zeilen(
+        'SELECT p.veranstaltung_id AS va FROM punkt_dozent d JOIN programmpunkt p ON p.id = d.punkt_id WHERE d.dozent_id = ?
+         UNION SELECT p.veranstaltung_id FROM termin_dozent d JOIN workshop_termin t ON t.id = d.termin_id JOIN programmpunkt p ON p.id = t.punkt_id WHERE d.dozent_id = ?', [$id, $id]), 'va'));
+}
+
 /** Programmpunkt eines Workshop-Termins (0 = gibt es nicht). */
 function programm_punkt_von_termin(int $terminId): int
 {
@@ -568,20 +576,20 @@ function programm_punkt_speichern(?int $id, array $r, ?int $kontoId): int
     });
 }
 
-function programm_punkt_loeschen(int $id, ?int $kontoId): bool
+function programm_punkt_loeschen(int $id, ?int $kontoId): ?string
 {
     if (!programm_punkt_im_kontext($id)) {
-        return false;
+        return 'Diesen Programmpunkt gibt es nicht mehr.';
     }
     foreach (db_zeilen('SELECT id FROM workshop_termin WHERE punkt_id = ?', [$id]) as $t) {
         if (termin_belegt((int)$t['id']) > 0) {
-            return false;
+            return 'Nicht gelöscht: Der Punkt hat Termine mit Anmeldungen.';
         }
     }
     db_ausfuehren('UPDATE programmpunkt SET block_id = NULL WHERE block_id = ?', [$id]);
     db_ausfuehren('DELETE FROM programmpunkt WHERE id = ?', [$id]);
     audit_schreiben('programm', audit_text('programmpunkt', $id, 'gelöscht'), $kontoId, ['programmpunkt' => $id]);
-    return true;
+    return null;
 }
 
 /**
@@ -816,22 +824,24 @@ function programm_block_typ(int $id): ?string
     return isset(PROGRAMM_BLOECKE[$t]) ? $t : null;
 }
 
+const PROGRAMM_ZUORDNEN_FEHLER = 'Zuordnen ging nicht: In einen Workshop-Block passen Workshops, Stationen, Vorträge und Fallbesprechungen, in einen Vortragsblock nur Vorträge und Fallbesprechungen.';
+
 /**
  * Workshop, Station, Vortrag oder Fallbesprechung einem Block zuordnen (null: lösen). Rückmeldung
- * 2026-10-30: im Plan auf den Block ziehen. Gibt false zurück, wenn es nicht geht.
+ * 2026-10-30: im Plan auf den Block ziehen. Gibt null oder einen Fehlertext zurück (K-a).
  */
-function programm_zuordnen(int $punktId, ?int $blockId, ?int $kontoId): bool
+function programm_zuordnen(int $punktId, ?int $blockId, ?int $kontoId): ?string
 {
     $p = db_zeile('SELECT id, typ, block_id FROM programmpunkt WHERE id = ? AND veranstaltung_id = ?', [$punktId, va_id()]);
     if ($p === null || !in_array($p['typ'], PROGRAMM_IM_BLOCK, true)) {
-        return false;
+        return PROGRAMM_ZUORDNEN_FEHLER;
     }
     if ($blockId !== null && !in_array($p['typ'], PROGRAMM_BLOECKE[programm_block_typ($blockId) ?? ''] ?? [], true)) {
-        return false;
+        return PROGRAMM_ZUORDNEN_FEHLER;
     }
     db_ausfuehren('UPDATE programmpunkt SET block_id = ?, geaendert_am = ? WHERE id = ?', [$blockId, db_jetzt(), $punktId]);
     audit_schreiben('programm', audit_text('programmpunkt', $punktId, $blockId !== null ? 'dem Block ' . $blockId . ' zugeordnet' : 'aus dem Block gelöst'), $kontoId, ['programmpunkt' => $punktId]);
-    return true;
+    return null;
 }
 
 /** Arbeitsstand auf den veröffentlichten Stand zurücksetzen. */
@@ -956,10 +966,18 @@ function dozent_speichern(?int $id, array $w, ?int $kontoId): int
     return $id;
 }
 
-function dozent_loeschen(int $id, ?int $kontoId): void
+/** Person löschen, mit allen Zuordnungen in jeder Veranstaltung. Gibt null oder einen Fehlertext zurück (K-a). */
+function dozent_loeschen(int $id, ?int $kontoId): ?string
 {
+    if (!dozent_da($id)) {
+        return 'Diese Person gibt es nicht mehr.';
+    }
+    if (!team_darf_dozent($id)) {
+        return TEAM_DOZENT_FREMD_TEXT;
+    }
     db_ausfuehren('DELETE FROM dozent WHERE id = ?', [$id]);
     audit_schreiben('programm', audit_text('dozent', $id, 'gelöscht'), $kontoId, ['dozent' => $id]);
+    return null;
 }
 
 /* ---- Fotos der Dozierenden ----------------------------------------------- */

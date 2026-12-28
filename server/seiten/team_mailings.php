@@ -24,7 +24,9 @@ $eingabe = null;
 
 if (ist_post()) {
     $aktion = aktion();
-    $ziel = fn(?int $i) => '/team/mailings' . ($i !== null ? '?id=' . $i : '');
+    // Inzwischen von jemand anderem gelöscht: zurück zur Liste
+    $ziel = fn(int $i) => '/team/mailings' . (rm_laden($i) !== null ? '?id=' . $i : '');
+    $keinEntwurf = 'Dieses Mailing ist kein Entwurf mehr und lässt sich nicht ändern.';
     if (in_array($aktion, ['abbrechen', 'kopieren'], true) && $rm !== null) {
         if ($aktion === 'abbrechen') {
             $t = rm_abbrechen($id, $ich);
@@ -34,20 +36,25 @@ if (ist_post()) {
         fertig('ok', 'Kopie als neuer Entwurf angelegt.', $ziel($kopie));
     }
     if ($aktion === 'loeschen' && $rm !== null) {
-        fertig(rm_loeschen($id, $ich) ? 'ok' : 'fehler', 'Entwurf gelöscht.', '/team/mailings');
+        fertig_oder_fehler(rm_loeschen($id, $ich), 'Entwurf gelöscht.', '/team/mailings');
     }
     if ($rm !== null && $rm['status'] !== 'entwurf') {
         if (in_array($aktion, ['senden', 'planen'], true) && $rm['status'] !== 'abgebrochen') {
             fertig('hinweis', $rm['status'] === 'geplant' ? 'Dieses Mailing ist schon geplant.' : 'Dieses Mailing ist schon unterwegs. Es geht nur einmal raus.', $ziel($id));
         }
-        fertig('fehler', 'Dieses Mailing ist kein Entwurf mehr und lässt sich nicht ändern.', $ziel($id));
+        fertig('fehler', $keinEntwurf, $ziel($id));
     }
     // Jede andere Aktion speichert zuerst den Entwurf
     $p = rm_pruefen($_POST);
     $fehler = $p['fehler'];
     $eingabe = $p['werte'];
     if ($fehler === []) {
-        $id = rm_speichern($id, $p['werte'], $ich);
+        $gespeichert = rm_speichern($id, $p['werte'], $ich);
+        if ($gespeichert === null) {
+            // Zwischen Öffnen und Speichern von jemand anderem gesendet oder gelöscht
+            fertig('fehler', $keinEntwurf, $ziel($id));
+        }
+        $id = $gespeichert;
         $rm = rm_laden($id);
         rm_formular_merken(post_text('formular'), $id);
         switch ($aktion) {
@@ -72,8 +79,7 @@ if (ist_post()) {
                 } elseif ($sf !== []) {
                     $fehler['senden'] = implode(' ', $sf);
                 } else {
-                    rm_planen($id, $utc, $ich);
-                    fertig('ok', 'Geplant für ' . datum_zeit_text($utc) . '. Bis dahin kannst du die Planung aufheben.', $ziel($id));
+                    fertig_oder_fehler(rm_planen($id, $utc, $ich), 'Geplant für ' . datum_zeit_text($utc) . '. Bis dahin kannst du die Planung aufheben.', $ziel($id));
                 }
                 break;
             case 'senden':

@@ -65,13 +65,13 @@ function install_weitere_hosts(string $text): array
 function install_ausfuehren(string $hauptHost, array $e): void
 {
     // Sperre gegen zwei gleichzeitige Installationsversuche.
-    if (db_zahl("SELECT GET_LOCK('ws_install', 10)") !== 1) {
+    if (!db_sperre('install', 10)) {
         throw new RuntimeException('Installationssperre nicht erhalten.');
     }
     try {
         install_ausfuehren_gesperrt($hauptHost, $e);
     } finally {
-        db_wert("SELECT RELEASE_LOCK('ws_install')");
+        db_sperre_frei('install');
     }
 }
 

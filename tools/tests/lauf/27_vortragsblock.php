@@ -26,7 +26,7 @@ function test_vortragsblock(): void
     pruefe($r['fehler'] === [] && $r['werte']['untertitel'] === 'U' && $r['werte']['kuerzel'] . $r['werte']['ort'] . $r['werte']['beginn'] . $r['werte']['ende'] === '', 'nur Titel und Untertitel, keine eigene Zeit');
     $r = programm_punkt_pruefen(['typ' => 'station', 'titel' => 'S', 'block_id' => (string)$vb]);
     pruefe(isset($r['fehler']['block_id']), 'Station in den Vortragsblock: Fehler am Feld');
-    pruefe(!programm_zuordnen(test_workshop('WS 01'), $vb, null) && !programm_zuordnen($wsBlock, $vb, null) && programm_zuordnen($fb1, $vb, null), 'nur Vorträge und Fallbesprechungen');
+    pruefe(programm_zuordnen(test_workshop('WS 01'), $vb, null) !== null && programm_zuordnen($wsBlock, $vb, null) !== null && programm_zuordnen($fb1, $vb, null) === null, 'nur Vorträge und Fallbesprechungen');
     pruefe($zeit($vb) === '18:45–23:00' && array_filter(programm_hinweise(programm_arbeitsstand()), fn($h) => str_contains($h, 'Abschluss') && str_contains($h, 'gehört aber nicht dazu')) !== [], 'Fremder Punkt in der Zeit des Blocks: Hinweis');
     programm_verwerfen(null);
     pruefe($zeit($vb) === '22:30–23:00' && !programm_status()['offen'] && db_wert('SELECT beginn FROM programmpunkt WHERE id = ?', [$vb]) === null, 'Verwerfen stellt Block und Zuordnung wieder her');

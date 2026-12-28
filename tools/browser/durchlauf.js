@@ -1730,6 +1730,10 @@ async function engines(engineInfo, STAND) {
         await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-admin-wechsler-offen.png`) });
         await p.click('.va-wechsler > summary');
         await pruefeSeite(p, fehler, engine, breite, 'admin-konto', basis + '/konto');
+        // AP-30 (E-103 (3)): Erika steht im Programm des Wintersymposiums, das Ada nicht bearbeiten darf
+        await pruefeSeite(p, fehler, engine, breite, 'admin-dozierende', basis + '/team/dozierende?id=1');
+        notiere(engine, breite, 'admin-dozierende', 'Fremde Dozierende: Hinweis statt „Person löschen“', (await p.textContent('.schublade')).includes('Löschen kann sie nur eine BetreiberIn') && await p.locator('.schublade :text("Person löschen")').count() === 0);
+        await p.goto(basis + '/konto');
         notiere(engine, breite, 'admin-konto', 'Mein Konto: „Admin für“ den Abend', (await p.textContent('.rechte-liste')).includes('Fortbildungsabend'));
         // AP-16 (Review S-3): unbestätigte Anmeldung mit Adas Adresse (Beispieldaten) ist nicht „Meine Anmeldung“
         await pruefeSeite(p, fehler, engine, breite, 'admin-anmeldung', basis + '/deine-anmeldung');

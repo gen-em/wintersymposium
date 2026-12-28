@@ -34,7 +34,7 @@ if (ist_post()) {
         case 'angebot':
             fertig_oder_fehler(team_angebot(post_zahl('platz')), 'Angebot ist unterwegs (mit Annahmefrist).', $ziel);
         case 'entfernen':
-            fertig(team_platz_entfernen(post_zahl('platz'), $mail) ? 'ok' : 'fehler', 'Eintrag entfernt' . ($mail ? '.' : ' (ohne Mail).'), $ziel);
+            fertig_oder_fehler(team_platz_entfernen(post_zahl('platz'), $mail), 'Eintrag entfernt' . ($mail ? '.' : ' (ohne Mail).'), $ziel);
     }
 }
 

@@ -19,6 +19,12 @@ if (konfig_maengel() !== [] || !installiert()) {
     exit(2);
 }
 
+// Auch der Cron macht ein abgebrochenes Wiederherstellen fertig (AP-30)
+if (!wiederherstellung_fortsetzen()) {
+    fwrite(STDERR, "Eine Sicherung wird gerade wiederhergestellt oder das Wiederherstellen ist gescheitert.\n");
+    exit(2);
+}
+
 $ergebnis = jobs_lauf('cli');
 echo json_encode($ergebnis, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), "\n";
 $fehler = array_filter($ergebnis['jobs'], fn($j) => ($j['status'] ?? '') === 'fehler');

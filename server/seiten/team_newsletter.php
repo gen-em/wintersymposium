@@ -37,7 +37,7 @@ if (ist_post()) {
             nl_anfragen($email, post_text('vorname'), $ids, 'team', $ich);
             fertig('ok', 'Einladung an ' . $email . ' geschickt. Eingetragen ist die Person erst, wenn sie bestätigt.', '/team/newsletter');
         case 'loeschen':
-            fertig(nl_person_loeschen(post_zahl('person'), $ich) ? 'ok' : 'fehler', 'Aus allen Listen gelöscht.', '/team/newsletter?' . http_build_query(array_filter(['q' => post_text('q'), 'liste' => post_text('liste')])));
+            fertig_oder_fehler(nl_person_loeschen(post_zahl('person'), $ich), 'Aus allen Listen gelöscht.', '/team/newsletter?' . http_build_query(array_filter(['q' => post_text('q'), 'liste' => post_text('liste')])));
     }
 }
 $zahlen = nl_zahlen();

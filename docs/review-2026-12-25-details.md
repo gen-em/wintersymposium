@@ -22,7 +22,7 @@ Alle Lücken aus diesem Durchgang sind behoben und auf Produktion. Hier steht, w
 | S2-9 | Bilder aus Mailings anderer Veranstaltungen abrufbar | niedrig | Konto als Admin | beim Speichern bleiben nur Bilder, die das Konto sehen darf | 1.9.0 (30e) |
 | S2-10 | Gleichzeitige Fehlversuche führten zu einer Fehlerseite; Absendername ohne Anführungszeichen (M-16) | Hinweis | – | Zählen in einer Anweisung; Name in Anführungszeichen | 1.9.0 (30e) |
 
-**Offen, Entscheidung des Admins (30g):** Admins mit nur einer Veranstaltung ändern und löschen auch Dozierende, die andere Veranstaltungen nutzen. E-58 (3) legt die Dozierenden bewusst als gemeinsam fest, die Rechte je Veranstaltung (E-60) kamen später. Soll das so bleiben?
+**Entschieden (E-103, 1.10.4): ändern weiter alle, löschen nur mit Recht an allen Veranstaltungen der Person.** Damalige Frage: Admins mit nur einer Veranstaltung ändern und löschen auch Dozierende, die andere Veranstaltungen nutzen. E-58 (3) legt die Dozierenden bewusst als gemeinsam fest, die Rechte je Veranstaltung (E-60) kamen später. Soll das so bleiben?
 
 **Geprüft ohne Befund:** Rollen und Rechte der Team-Seiten, Login und zweiter Faktor, Zugriff auf fremde Anmeldungen und Bescheinigungen, SQL (durchgehend Prepared Statements), Ausgabe in HTML und JavaScript, Kopfzeilen der Mails, Dateien und Bilder, CSRF, Umleitungen, die beiden mitgelieferten Bibliotheken.
 
@@ -111,11 +111,11 @@ Alle Lücken aus diesem Durchgang sind behoben und auf Produktion. Hier steht, w
 |---|---|---|---|
 | A-8 | Warteliste des Symposiums: Mail-Betreff „Deine Anmeldung … ist bestätigt“, mit Konto zusätzlich „Du bist angemeldet.“; die Warteliste steht nur in der Übersicht. Gefahr, dass jemand am 20.01. kommt | `mail_lib.php:594`, `anmelden.php:59` | nachgestellt; behoben in 1.8.10 (30c) |
 | A-9 | Mit Konto doppelt auf „Anmelden“ geklickt: Die zweite Antwort verlangt einen Bestätigungslink, den es nicht gibt. Die Anmeldung ist gültig | `anmelden.php:71-73` | nachgestellt; behoben in 1.9.0 (30e) |
-| A-10 | Nach dem Storno-Stichtag kann das Team „Konto löschen, Anmeldung auch stornieren“ nicht ausführen; es liest „Absagen geht nicht mehr selbst … schreib uns“. Umweg: erst stornieren, dann Konto löschen | `tnkonto_lib.php:378` | nachgestellt; offen, 30g |
-| A-11 | Falsche Meldungen: Passwort-Link an ein unbestätigtes Konto zeigt rot „ist unterwegs“, es geht nichts raus. Ein abgelaufenes Angebot ablehnen meldet „Angebot abgelehnt“, die Person bleibt auf der Warteliste | `team_personen.php:96`, `deine_anmeldung.php:141-143` | nachgestellt; offen, 30g |
+| A-10 | Nach dem Storno-Stichtag kann das Team „Konto löschen, Anmeldung auch stornieren“ nicht ausführen; es liest „Absagen geht nicht mehr selbst … schreib uns“. Umweg: erst stornieren, dann Konto löschen | `tnkonto_lib.php:378` | nachgestellt; behoben in 1.10.4 (30g) |
+| A-11 | Falsche Meldungen: Passwort-Link an ein unbestätigtes Konto zeigt rot „ist unterwegs“, es geht nichts raus. Ein abgelaufenes Angebot ablehnen meldet „Angebot abgelehnt“, die Person bleibt auf der Warteliste | `team_personen.php:96`, `deine_anmeldung.php:141-143` | nachgestellt; behoben in 1.10.4 (30g) |
 | A-12 | Schickt das Team in den letzten 48 h ein Angebot, endet die Frist nach der Veranstaltung; der Platz bleibt so lange blockiert. Besser „Platz geben“ nutzen | `team_lib.php:399` | nachgestellt; behoben in 1.9.0 (30e) |
-| A-13 | Das Workshop-Limit lässt sich über ein offenes Angebot überschreiten. Nur bei Limit über 0 (Startwert 0) | `anmeldung_lib.php:330 ff.` | nachgestellt; offen, 30g |
-| A-14 | Nach einem Eingabefehler im Workshop-Formular sind die Häkchen „entfernen“ wieder leer | `team_programm.php:293` | im Code belegt; offen, 30g |
+| A-13 | Das Workshop-Limit lässt sich über ein offenes Angebot überschreiten. Nur bei Limit über 0 (Startwert 0) | `anmeldung_lib.php:330 ff.` | nachgestellt; behoben in 1.10.4 (30g) |
+| A-14 | Nach einem Eingabefehler im Workshop-Formular sind die Häkchen „entfernen“ wieder leer | `team_programm.php:293` | im Code belegt; behoben in 1.10.4 (30g) |
 | A-15 | Sicherheit: Essen, Workshops und „Mail noch einmal schicken“ lösen ohne Ratenschutz je eine Mail an die eigene Adresse aus; eine Person könnte so das gemeinsame Tageslimit (Startwert 450) aufbrauchen | `deine_anmeldung.php:75-104` | im Code belegt; behoben in 1.9.0 (30e) |
 
 ## Geprüft, ohne Befund
@@ -227,7 +227,7 @@ Die Größe „240 Personen“ stammt aus E-86.
 - Behebung: Schreiben und Schließen prüfen, die Datei vor dem Umbenennen und vor jedem Löschen der Tabellen testen.
 
 ### M-10 Datenschutz-Job bricht ab, wenn es ein Mailing nach der Veranstaltung gab
-- **Status:** offen, 30g
+- **Status:** offen, 30g Teil 2
 - Stand: nachgestellt: „Duplicate entry '3-' for key 'rundmail_empfaenger.PRIMARY'“
 - Fundstelle: server/lib/datenschutz_lib.php:73 (setzt die Adresse mehrerer Personen eines Mailings auf leer, sie ist aber Teil des Schlüssels)
 - Ablauf: Dankesmail 5 Tage nach der Veranstaltung. Am 21.03.2028 wird die erste Person geleert, bei der zweiten bricht der Job ab. Bis 24.03.2028 bleiben Namen stehen, und die folgenden Löschungen laufen nicht. Danach löst es sich, weil das Mailing-Archiv gelöscht wird.
@@ -261,7 +261,7 @@ Die Größe „240 Personen“ stammt aus E-86.
 - Wahrscheinlichkeit am 20.01.: gering. Behebung: Namen auf zwei Zeilen umbrechen; vorab eine Probe-Bescheinigung mit dem echten Programm ansehen.
 
 ### M-15 Archiv der Mailings zeigt nicht, was wirklich verschickt wurde
-- **Status:** offen, 30g
+- **Status:** offen, 30g Teil 2
 - Stand: nachgestellt
 - Fundstelle: server/lib/rundmail_lib.php:682 und :729, server/seiten/team_mailings.php:153
 - Drei Fälle: (a) Nach 30 Tagen steht dort „vollständig gesendet“, auch wenn Mails gescheitert sind. (b) Wer vor dem Versand storniert hat, steht weiter als Empfänger in der Liste. (c) Ein Mailing, das beim Wiederherstellen einer Sicherung noch im Versand war, gilt sofort als vollständig gesendet.
@@ -282,6 +282,8 @@ Die Größe „240 Personen“ stammt aus E-86.
 - Wahrscheinlichkeit am 20.01.: sehr gering. Behebung: Beginn vor dem Job vermerken und `mail` zuerst ausführen.
 
 ## Kleinere Punkte, nicht nachgestellt
+
+Stand 1.10.4 (30g): Nr. 1 bis 6 behoben, Nr. 3 und 5 dabei nachgestellt. Nr. 7 bleibt so (E-103 (4)).
 
 1. Im Code belegt: „Entwurf gelöscht.“ erscheint auch, wenn das Löschen scheitert (server/seiten/team_mailings.php:35).
 2. Im Code belegt: „Geplant für …“ erscheint, auch wenn das Planen fehlschlägt (server/seiten/team_mailings.php:69).
@@ -338,7 +340,7 @@ if (!ctx_da('va_aktuell')) {
 ```
 
 ### C-2 Aktionen geben `bool` statt Fehlertext zurück (K-a)
-- **Status:** offen, 30g
+- **Status:** behoben in 1.10.4 (30g)
 - **Fundstellen:** `seiten/team_daten.php:31`, `team_mailings.php:35`, `team_newsletter.php:40`, `team_personen.php:83`, `:97`, `:119`, `team_teilnahme.php:45`, `team_workshops.php:36`. Schlägt die Aktion fehl, steht dort der Erfolgstext in Rot (F-2).
 - **Vorschlag:** Die Funktionen geben `?string` zurück, die Seiten nutzen `fertig_oder_fehler()`. Dieselbe Abweichung haben unter anderem `rm_planen`, `programm_punkt_loeschen`, `programm_zuordnen`, `nl_person_loeschen` und `host_aendern`. Dazu ein Grep-Test in `konventionen.php`, der `fertig(… ? 'ok' : 'fehler', '<fester Text>'` meldet.
 - **Nutzen** hoch, **Aufwand** klein bis mittel, **Risiko** gering, **Zeilen** etwa 0.
@@ -606,17 +608,17 @@ Grundlage: 249 Anmeldungen, 366 Plätze, 6 Termine, 3 Veranstaltungen, lokale Da
 **Nachgestellt**
 
 - _[behoben in 1.8.8 (30a)]_ **F-1 (schwer) Newsletter-Bestellung kommt nicht an.** `seiten/newsletter.php:51` fehlen `data-pow`, `data-pow-bits` und `data-pow-worker`, dem Knopf (`:65`) `data-pow-knopf`, und die Zustandszeile `data-pow-zustand` fehlt ganz. `pow.js` startet deshalb nicht, die Bestellung wird als Spam verworfen, die Seite meldet trotzdem „Fast geschafft“. In Chromium ohne die Angaben: keine Mail, keine Person angelegt. Mit den Angaben: Mail da, Person angelegt. Die Newsletter-Häkchen bei der Anmeldung laufen über ein anderes Formular, das die Angaben hat.
-- _[offen, 30g]_ **F-2 Erfolgstext in Rot bei gescheiterter Aktion** (8 Stellen, siehe C-2). Nachgestellt für „Entwurf gelöscht.“, „Aus allen Listen gelöscht.“, „Passwort-Link ist unterwegs.“, „Gespeichert.“ und „Eintrag entfernt“. Letzteres geht nur mit einer von Hand gebauten Anfrage; eine unbekannte Nummer ergibt vorher 404.
+- _[behoben in 1.10.4 (30g)]_ **F-2 Erfolgstext in Rot bei gescheiterter Aktion** (8 Stellen, siehe C-2). Nachgestellt für „Entwurf gelöscht.“, „Aus allen Listen gelöscht.“, „Passwort-Link ist unterwegs.“, „Gespeichert.“ und „Eintrag entfernt“. Letzteres geht nur mit einer von Hand gebauten Anfrage; eine unbekannte Nummer ergibt vorher 404.
 - _[behoben in 1.9.0 (30e)]_ **F-3 Adresse bleibt als „nicht zustellbar“ markiert,** auch wenn eine spätere Mail ankommt (`mail_lib:502`). Grund: Nach dem Versand wird die Adresse geleert (`:241`), die Abfrage findet den Erfolg nicht mehr.
-- _[offen, 30g]_ **F-4 Neue Adresse über den Konto-Link** (`tnkonto_lib`, `tk_link_einloesen`) ändert nur die Anmeldung der aktuellen Veranstaltung. Zwei weitere behielten im Versuch die alte Adresse. `konto_adresse_aendern` (`konto_lib:127`) ändert dagegen alle. Bitte entscheiden, was gelten soll.
-- _[offen, 30g]_ **F-5 Zweite Fehlermeldung ohne Grund** in den Einstellungen (`veranstaltung_lib:558`, `:572`): Bei ungültigem Beginn erscheint auch „Ende muss nach Beginn liegen“. `!isset($a, $b)` prüft nur, ob nicht beide Fehler da sind.
+- _[behoben in 1.10.4 (30g)]_ **F-4 Neue Adresse über den Konto-Link** (`tnkonto_lib`, `tk_link_einloesen`) ändert nur die Anmeldung der aktuellen Veranstaltung. Zwei weitere behielten im Versuch die alte Adresse. `konto_adresse_aendern` (`konto_lib:127`) ändert dagegen alle. Bitte entscheiden, was gelten soll.
+- _[behoben in 1.10.4 (30g)]_ **F-5 Zweite Fehlermeldung ohne Grund** in den Einstellungen (`veranstaltung_lib:558`, `:572`): Bei ungültigem Beginn erscheint auch „Ende muss nach Beginn liegen“. `!isset($a, $b)` prüft nur, ob nicht beide Fehler da sind.
 
 **Nur gelesen, nicht nachgestellt**
 
-- _[offen, 30g]_ **F-6** `team_mailings:69` wertet das Ergebnis von `rm_planen()` nicht aus.
+- _[behoben in 1.10.4 (30g)]_ **F-6** `team_mailings:69` wertet das Ergebnis von `rm_planen()` nicht aus.
 - _[behoben in 1.8.10 (30c)]_ **F-7** `team_personen:37`–`59` speichert Daten, Essen und Workshops ohne gemeinsame Transaktion. Scheitern die Workshops, ist der Rest schon gespeichert, ohne Mail.
 - _[behoben in 1.9.0 (30e)]_ **F-8** Die Mail „platz_erhalten“ schreibt „du hast den Platz angenommen“, auch wenn das Team ihn vergeben hat.
-- _[Bremse behoben in 1.9.0 (30e), Rest offen, 30g]_ **F-9** Kleinigkeiten: „Bestätigungsmail erneut“ in `deine_anmeldung` hat keine Bremse. `team_veranstaltungen` vergisst die gewählte Veranstaltung auch, wenn das Löschen scheitert.
+- _[Bremse behoben in 1.9.0 (30e), Rest in 1.10.4 (30g)]_ **F-9** Kleinigkeiten: „Bestätigungsmail erneut“ in `deine_anmeldung` hat keine Bremse. `team_veranstaltungen` vergisst die gewählte Veranstaltung auch, wenn das Löschen scheitert.
 
 ## Grenzen der Prüfung
 

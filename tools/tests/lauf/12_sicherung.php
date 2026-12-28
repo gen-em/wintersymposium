@@ -19,7 +19,7 @@ function test_sicherung(): void
     pruefe(sicherung_kopf($s1)['migration'] === migration_ist() && sicherung_pruefen($s1) === null, 'Sicherung angelegt und lesbar');
     db_ausfuehren('DELETE FROM anmeldung');
     db_ausfuehren("UPDATE programmpunkt SET titel = 'Geändert'");
-    pruefe(sicherung_wiederherstellen($s1, null) === null, 'Wiederherstellen ohne Fehler');
+    pruefe(wiederherstellung_starten($s1, null) === null, 'Wiederherstellen ohne Fehler');
     pruefe(['anmeldung' => $zahl('anmeldung'), 'programmpunkt' => $zahl('programmpunkt'), 'platz' => $zahl('platz'), 'konto' => $zahl('konto')] === $vorher
         && (anm_laden($lea)['email'] ?? '') === 'lea@example.org' && db_wert("SELECT COUNT(*) FROM programmpunkt WHERE titel = 'Geändert'") == 0, 'alle Daten zurück');
     pruefe(count(sicherung_liste()) === $sAnz + 2, 'Stand davor automatisch gesichert');
@@ -29,7 +29,7 @@ function test_sicherung(): void
     $kaputt = 'sicherung-20260101-000000-aaaaaa.jsonl.gz';
     $roh = (string)gzdecode((string)file_get_contents(sicherung_ordner() . '/' . $s1));
     file_put_contents(sicherung_ordner() . '/' . $kaputt, gzencode(substr($roh, 0, intdiv(strlen($roh), 2))));
-    pruefe(str_contains((string)sicherung_pruefen($kaputt), 'unvollständig') && sicherung_wiederherstellen($kaputt, null) !== null && $zahl('konto') === $vorher['konto'], 'unvollständige Sicherung abgelehnt, nichts geändert');
+    pruefe(str_contains((string)sicherung_pruefen($kaputt), 'unvollständig') && wiederherstellung_starten($kaputt, null) !== null && $zahl('konto') === $vorher['konto'], 'unvollständige Sicherung abgelehnt, nichts geändert');
     $neuer = 'sicherung-20260101-000000-bbbbbb.jsonl.gz';
     file_put_contents(sicherung_ordner() . '/' . $neuer, gzencode(preg_replace('/"migration":\d+/', '"migration":999', $roh, 1)));
     pruefe(str_contains((string)sicherung_pruefen($neuer), 'neueren Stand'), 'Sicherung aus neuerem Stand abgelehnt');

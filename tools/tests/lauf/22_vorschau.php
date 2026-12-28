@@ -196,7 +196,7 @@ function test_vorschau(): void
     foreach (VA_ICON_ARTEN as $endung) {
         @unlink($ordner . '/' . $name . $endung . '.png');
     }
-    pruefe(sicherung_pruefen($sich) === null && sicherung_wiederherstellen($sich, null) === null && is_file($ordner . '/' . $name . '-vorschau.png'), 'Sicherung und Wiederherstellen mit Icon');
+    pruefe(sicherung_pruefen($sich) === null && wiederherstellung_starten($sich, null) === null && is_file($ordner . '/' . $name . '-vorschau.png'), 'Sicherung und Wiederherstellen mit Icon');
     va_zwischenspeicher_leeren();
     // Kopie der Veranstaltung teilt das Icon; Entfernen bei einer löscht die Dateien erst, wenn keine es mehr nutzt
     $kopie = va_anlegen('kopie2027', 'Kopie', va_id(), null);

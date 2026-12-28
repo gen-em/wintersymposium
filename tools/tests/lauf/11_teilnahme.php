@@ -15,7 +15,7 @@ function test_teilnahme(): void
     $e = $tl[0];
     $symPlatz = (int)$e['platz']['id'];
     $wsPlatz = (int)$e['workshops'][0]['id'];
-    pruefe(zertifikat_verfuegbar(anm_laden($lea)) && zertifikat_sperren($lea, null) && !zertifikat_verfuegbar(anm_laden($lea)) && !zertifikat_sperren($lea, null), 'Freischaltung zurücknehmen (einmal)');
+    pruefe(zertifikat_verfuegbar(anm_laden($lea)) && zertifikat_sperren($lea, null) === null && !zertifikat_verfuegbar(anm_laden($lea)) && zertifikat_sperren($lea, null) !== null, 'Freischaltung zurücknehmen (einmal)');
     pruefe(array_column(zertifikat_daten($e['anm'])['workshops'], 'kuerzel') === ['WS 01', 'WS 02'], 'Zertifikat: alle festen Workshops als besucht');
     $audit0 = (int)db_wert("SELECT COUNT(*) FROM audit WHERE art = 'teilnahme' AND objekt_art = 'anmeldung' AND objekt_id = ?", [$lea]);
     pruefe(tn_setzen($wsPlatz, false, null) && array_column(zertifikat_daten(anm_laden($lea))['workshops'], 'kuerzel') === ['WS 02'] && tn_anwesend($lea), 'Workshop „nicht erschienen“: fehlt auf dem Zertifikat, Symposium bleibt');

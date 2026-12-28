@@ -255,13 +255,27 @@ function team_anm(int $anmId): ?array
  */
 function team_darf_konto(int $kontoId): bool
 {
+    $va = array_column(db_zeilen('SELECT DISTINCT veranstaltung_id AS id FROM anmeldung WHERE konto_id = ?', [$kontoId]), 'id');
+    return team_darf_alle($va, false);
+}
+
+/** Darf die eingeloggte Person alle diese Veranstaltungen bearbeiten? $ohne: Antwort, wenn es keine gibt (BetreiberInnen und Admins für alles: immer ja). */
+function team_darf_alle(array $vaIds, bool $ohne): bool
+{
     $ich = ctx('team_konto_zeile');
     $erlaubt = is_array($ich) ? va_erlaubte_ids($ich) : null;
     if ($erlaubt === null) {
         return true;
     }
-    $va = array_map('intval', array_column(db_zeilen('SELECT DISTINCT veranstaltung_id FROM anmeldung WHERE konto_id = ?', [$kontoId]), 'veranstaltung_id'));
-    return $va !== [] && array_diff($va, $erlaubt) === [];
+    return $vaIds === [] ? $ohne : array_diff(array_map('intval', $vaIds), $erlaubt) === [];
+}
+
+const TEAM_DOZENT_FREMD_TEXT = 'Diese Person steht auch im Programm von Veranstaltungen, für die du nicht freigeschaltet bist. Löschen kann sie nur eine BetreiberIn.';
+
+/** Dozierende gelten für alle Veranstaltungen; löschen darf nur, wer alle bearbeiten darf, in deren Programm die Person steht (AP-30, E-103). */
+function team_darf_dozent(int $dozentId): bool
+{
+    return team_darf_alle(dozent_veranstaltungen($dozentId), true);
 }
 
 /**
@@ -295,20 +309,18 @@ function team_anm_daten(int $anmId, array $e, bool $mail): array
     if ($neueAdresse) {
         $k = konto_per_email($w['email']);
         if (db_gibt_es('SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND email = ? AND id <> ?', [va_id(), $w['email'], $anmId])
+            || ($kontoMit && konto_adresse_belegt((int)$konto['id'], $w['email']))
             || ($k !== null && (int)$k['id'] !== (int)($a['konto_id'] ?? 0))) {
             return ['email' => 'Diese Adresse gehört schon zu einer anderen Anmeldung oder einem anderen Konto.'];
         }
     }
     db_transaktion(function () use ($anmId, $w, $a, $neueAdresse, $kontoMit): void {
         anm_profil_setzen($anmId, $w);
-        if ($neueAdresse) {
-            anm_adresse_setzen($anmId, $w['email']);
-        }
         if ($kontoMit) {
             konto_profil_setzen((int)$a['konto_id'], $w);
-            if ($neueAdresse) {
-                konto_adresse_setzen((int)$a['konto_id'], $w['email']);
-            }
+        }
+        if ($neueAdresse) {
+            $kontoMit ? konto_adresse_setzen((int)$a['konto_id'], $w['email']) : anm_adresse_setzen($anmId, $w['email']);
         }
     });
     if ($neueAdresse && $kontoMit) {
@@ -558,12 +570,12 @@ function team_angebot(int $platzId, ?int $jetzt = null): ?string
  * gewordener Platz geht ans Nachrücken (automatisch bis zur Grenze).
  * Den Platz beim Symposium nimmt nur das Stornieren weg.
  */
-function team_platz_entfernen(int $platzId, bool $mail): bool
+function team_platz_entfernen(int $platzId, bool $mail): ?string
 {
-    return anm_sperre(function () use ($platzId, $mail): bool {
+    return anm_sperre(function () use ($platzId, $mail): ?string {
         $p = db_zeile('SELECT * FROM platz WHERE id = ? AND veranstaltung_id = ? FOR UPDATE', [$platzId, va_id()]);
         if ($p === null || (int)$p['termin_id'] === 0) {
-            return false;
+            return 'Diesen Eintrag gibt es nicht mehr.';
         }
         db_ausfuehren('DELETE FROM platz WHERE id = ?', [$platzId]);
         if ($p['status'] !== 'warte') {
@@ -571,7 +583,7 @@ function team_platz_entfernen(int $platzId, bool $mail): bool
         }
         $was = ($p['status'] === 'warte' ? 'von der Warteliste genommen: ' : 'Platz entfernt: ') . anm_termin_text((int)$p['termin_id']) . '.';
         anm_geaendert_melden((int)$p['anmeldung_id'], $was, $mail, true);
-        return true;
+        return null;
     });
 }
 
@@ -660,34 +672,37 @@ function team_aufgaben(?int $jetzt = null, ?string $rolle = null): array
 /* ---- Konten -------------------------------------------------------------- */
 
 /** Passwort-Link an ein Teilnehmenden-Konto schicken. */
-function team_passwort_link(int $kontoId): bool
+function team_passwort_link(int $kontoId): ?string
 {
     $k = konto_laden($kontoId);
-    if ($k === null || $k['rolle'] !== 'teilnehmend' || $k['email_bestaetigt_am'] === null) {
-        return false;
+    if ($k === null || $k['rolle'] !== 'teilnehmend') {
+        return 'Dieses Konto gibt es nicht mehr, oder es ist inzwischen ein Team-Konto.';
+    }
+    if ($k['email_bestaetigt_am'] === null) {
+        return 'Kein Link verschickt: Die Adresse ist noch nicht bestätigt. Über „Passwort vergessen“ beim Einloggen bekommt die Person einen neuen Bestätigungslink.';
     }
     $l = tk_link($kontoId, 'passwort');
     mail_vorlage_einreihen($k['email'], 'konto_passwort', ['vorname' => tk_namen($k)['vorname'], 'link' => $l['url'], 'gueltig' => $l['gueltig']]);
     audit_schreiben('konto', audit_text('konto', $kontoId, 'Passwort-Link vom Team geschickt'), anm_team_konto(), ['konto' => $kontoId]);
-    return true;
+    return null;
 }
 
 /**
  * Teilnehmenden-Konto ins Team holen (E-41; nur Betreiber, mit Code auf der
  * Seite geprüft). Beim nächsten Login wird der zweite Faktor eingerichtet.
  */
-function team_rolle_vergeben(int $kontoId, string $rolle): bool
+function team_rolle_vergeben(int $kontoId, string $rolle): ?string
 {
     $k = konto_laden($kontoId);
     if ($k === null || $k['rolle'] !== 'teilnehmend' || !in_array($rolle, TEAM_ROLLEN, true)) {
-        return false;
+        return 'Nicht geändert: Hier bekommen nur Konten von Teilnehmenden eine Rolle. Team-Konten änderst du unter „Team-Konten“.';
     }
     konto_rolle_setzen($kontoId, $rolle, anm_team_konto());
     db_ausfuehren('UPDATE konto SET email_bestaetigt_am = COALESCE(email_bestaetigt_am, ?) WHERE id = ?', [db_jetzt(), $kontoId]);
     // Ohne Passwort: Einrichtungslink wie bei neuen Team-Konten (E-43)
     $link = $k['passwort_hash'] === null ? konto_link_url(konto_link_erzeugen($kontoId, 'einrichten', anm_team_konto())) : '';
     mail_vorlage_einreihen($k['email'], 'team_rolle', ['vorname' => tk_namen($k)['vorname'], 'rolle' => ROLLEN[$rolle], 'link' => $link]);
-    return true;
+    return null;
 }
 
 /* ---- CSV ----------------------------------------------------------------- */

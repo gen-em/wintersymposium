@@ -59,6 +59,27 @@ function db_wert(string $sql, array $param = []): mixed
     return $w === false ? null : $w;
 }
 
+/**
+ * Name einer Sperre in MySQL. GET_LOCK gilt für den ganzen Datenbankserver;
+ * mit der Datenbank im Namen halten sich Staging und Produktion nicht auf,
+ * wenn beide auf demselben Server liegen (AP-30). Höchstens 64 Zeichen.
+ */
+function db_sperrname(string $name, ?string $datenbank = null): string
+{
+    return 'ws_' . $name . '_' . substr(hash('sha256', $datenbank ?? (string)konfig('db.name', '')), 0, 16);
+}
+
+/** Sperre holen, höchstens $warten Sekunden lang ('platz', 'jobs', 'migration', 'install'). */
+function db_sperre(string $name, int $warten): bool
+{
+    return db_zahl('SELECT GET_LOCK(?, ?)', [db_sperrname($name), $warten]) === 1;
+}
+
+function db_sperre_frei(string $name): void
+{
+    db_wert('SELECT RELEASE_LOCK(?)', [db_sperrname($name)]);
+}
+
 /** Aktuelle Zeit in UTC im DATETIME-Format der Datenbank. */
 function db_jetzt(): string
 {
