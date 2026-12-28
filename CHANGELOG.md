@@ -4,7 +4,7 @@ Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://sem
 
 ## [1.10.5] – 2026-12-28
 
-Nur Dokumentation: Ergebnisse der Prüfung von 1.10.4 auf Staging im Prüfprotokoll. Kein Release nötig.
+Nur Dokumentation: Ergebnisse der Prüfung von 1.10.4 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.
 
 ## [1.10.4] – 2026-12-28
 
