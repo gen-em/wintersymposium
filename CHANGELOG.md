@@ -19,6 +19,10 @@ Letzte Fehler aus dem Code-Review (Paket 5b, zweiter Teil). **Mit Datenbank-Migr
 - **Datenschutz-Job:** Er wäre 14 Monate nach der Veranstaltung abgebrochen, sobald mehrere Personen dasselbe Mailing bekommen hatten. Scheitert eine Person, werden die übrigen trotzdem geleert, und der Status nennt die Nummer.
 - **Status:** Ein gerade laufender Job erscheint nicht mehr kurz als „abgebrochen“ (Fehler aus 1.10.4).
 
+## [1.10.6] – 2026-12-28
+
+Nur Dokumentation: neues Erscheinungsbild vom Admin abgenommen, AP-29 abgeschlossen. Kein Release nötig.
+
 ## [1.10.5] – 2026-12-28
 
 Nur Dokumentation: Ergebnisse der Prüfung von 1.10.4 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.

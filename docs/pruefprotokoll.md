@@ -61,7 +61,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | – (voller WebKit-Lauf mit T-399 nachgeholt) |
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
-| AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | umgesetzt | T-441 bis T-447 | T-444, T-445 und T-447, Reste (Admin) |
+| AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103, E-104) | in Arbeit; 30a bis 30e und 30g Teil 1 auf Staging und Produktion geprüft, 30g Teil 2 lokal | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-457 | T-458, T-459 (Claude); Admin: Rest zu T-427 |
 
 ## Wie geprüft wird
@@ -1439,14 +1439,12 @@ Nichts.
 | T-445 | 2026-12-26 | claude-dev | 1 Fehler, 3 Mängel | 1.10.1 auf Produktion, ohne Anmeldung: öffentliche Seiten in drei Browsern, Startseite auf 2000 px, Linkvorschau wie ein Messenger, `robots.txt`, `sitemap.xml` → **43 ok**, 0 Fehler, Startseite in 0,8 s | Beim Ansehen der Fotos mit den echten Texten: „&amp;amp;“ in einer Beschreibung, Notizen abgeschnitten, offene Stationen auf dem Handy gedrängt, Pfeil allein in einer Zeile → 1.10.2 (T-447) |
 | T-447 | 2026-12-26 | claude-dev | bestanden | 1.10.2: `lauf.php` in fünf Teilen: **329**, **329**, **263**, **650** und HTTP mit Installer **801 ok**, je 0 Fehler; Stufe 3 (JavaScript und site.css geändert) mit langen Texten in allen Breiten: Firefox **3510 ok**, WebKit **3510 ok**, Chromium nach Teilwiederholung (E-73) **3526 ok**, je 0 Fehler; Fotos angesehen | Zwei Prüfungen angepasst: der Vergleich der Titel überspringt das Element um das letzte Wort; die Passkey-Prüfung in Chromium zählte eine Abfrage der vorigen Seite mit und wartet sie jetzt ab (die Seite fragt genau einmal, auf Staging gemessen) |
 | T-447 | 2026-12-27 | claude-dev | bestanden | 1.10.2 auf Staging: **92 ok**, 0 Fehler; auf Produktion ohne Anmeldung: **43 ok**, 0 Fehler, Startseite in 0,6 s. Das Programm mit den echten Texten in drei Browsern und vier Breiten gemessen und angesehen: kein Pfeil allein, keine Notiz gekürzt, offene Stationen ohne Gedränge, kein seitliches Scrollen | Eine Beschreibung mit „&amp;amp;“ steht noch, siehe unten |
+| T-447 | 2026-12-28 | Admin, claude-dev | bestanden | Rest: Admin hat auf Produktion die Beschreibung mit „&amp;amp;“ korrigiert und das Ende auf 22:30 Uhr gesetzt (das Programm ging schon bis 22:30, die Grunddaten nur bis 22:00); Claude hat nachgesehen: „&“ richtig, 22:30 auf Startseite, Anmeldung, in der Linkvorschau und in den Daten für Suchmaschinen | – |
+| T-444, T-445 | 2026-12-28 | Admin | bestanden | Reste: Mail im eigenen Postfach, ausgedruckte Bescheinigung, Startseite auf dem Handy, Passkey in Safari, Vorschaubild im Messenger: „passt alles“ | – |
 
 ### Noch zu prüfen
 
-Zu AP-29:
-
-1. T-444, Rest (Admin, auf Staging oder Produktion): eine Mail im eigenen Postfach (Bestätigung einer Testanmeldung), die Bescheinigung (Team → Teilnahme → Vorschau, auch ausgedruckt), die Startseite auf dem eigenen Handy und auf iPhone oder Mac mit Safari einmal mit Passkey einloggen (das Test-WebKit kennt keine Passkeys).
-2. T-445, Rest (Admin): den Link in WhatsApp oder Signal schicken und nachsehen, ob das neue Vorschaubild erscheint (alte Vorschauen bleiben dort oft eine Weile gespeichert).
-3. T-447, Rest: Admin korrigiert auf Produktion die eine Beschreibung mit „&amp;amp;“ (Begrüßung) im Editor und veröffentlicht das Programm.
+Zu AP-26 bis AP-29 ist nichts offen.
 
 ## AP-30 Review-Behebung 3 (E-97)
 
