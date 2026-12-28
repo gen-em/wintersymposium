@@ -872,7 +872,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - "Keine Reste des alten Designs in der App; Klassen-Test grün"
     - "Browser Stufe 3 ohne Fehler; Kontraste und Bedienhöhe (R-06) eingehalten"
     - "Probe-Mail und Probe-Zertifikat vom Admin angesehen"
-  status: "umgesetzt 2026-12-26 in einem PR; offen: Prüfung auf Staging, Probe-Mail und Probe-Bescheinigung vom Admin (T-444)"
+  status: "erledigt 2026-12-28: auf Staging und Produktion geprüft, vom Admin an echten Geräten abgenommen (T-444, T-445, T-447)"
   ergebnis:
     - "29a: site.css neu geschrieben, alle Werte in :root (Palette aus dem Branding-Repo, darunter Aufgaben); eckige Formen, Linien statt Kästen; Klassen und Bausteine behalten ihre Namen, daher blieben die Seiten in der Struktur gleich; Komponentenblatt mit neuem Abschnitt für die öffentlichen Bausteine"
     - "29b: Startseite (Gipfelbild, Datumskasten, Aufkleber, Programm als Liste mit Zeitraster), Anmeldung in nummerierten Schritten, Meine Anmeldung, Konto, Login, Newsletter; va_datum_kasten_html() und va_datum_liste_html() für den Datumskasten auf drei Seiten"
@@ -1761,6 +1761,7 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-28 | AP-29 erledigt (vom Admin abgenommen). |
 | 2026-12-28 | E-103 neu (Regeln zu 30g); 30g geteilt, Teil 1 umgesetzt; Präfix-Tabelle um wiederherstellung_lib ergänzt; O-60 neu und entschieden (Newsletter zieht bei einer neuen Konto-Adresse mit). |
 | 2026-12-26 | E-102 (11) neu: Höchstbreite auf großen Bildschirmen. |
 | 2026-12-26 | E-102 neu (Erscheinungsbild der App); AP-28 erledigt, AP-29 umgesetzt; O-50, O-56 und O-57 angepasst. |
