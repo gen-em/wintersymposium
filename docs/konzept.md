@@ -956,8 +956,8 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {nr: 32d, titel: "Vorschauen, Komponentenblatt, Tests, Doku, README-Bild", stand: "umgesetzt 2026-12-28"}
     - {nr: 32e, titel: "Voller Browser-Lauf, Staging, Produktion", stand: "erledigt 2026-12-28 (T-472 bis T-474)"}
     - {nr: 32f, titel: "Band „Vorträge“ ohne Zeit (E-106 (9))", stand: "erledigt 2026-12-28 (T-475, T-476)"}
-    - {nr: 32g, titel: "Alle Bänder ohne Zeit, Stationen mit Beginn, Ende und Ort im Balken (E-106 (9))", stand: "umgesetzt 2026-12-28 (T-477)"}
-  status: "32a bis 32f auf Produktion; 32g umgesetzt, Prüfung auf Staging offen"
+    - {nr: 32g, titel: "Alle Bänder ohne Zeit, Stationen mit Beginn, Ende und Ort im Balken (E-106 (9))", stand: "erledigt 2026-12-28 (T-477, T-478)"}
+  status: "erledigt 2026-12-28, auf Produktion"
   ergebnis:
     - "programm_kapitel() und programm_kapitel_art() in programm_lib; Reihenfolge in programm_gliederung(); Markup in teil_programm.php; site.css Abschnitt 14 mit Tokens --kapitel-*; Abschnitt im Komponentenblatt; Prüfungen T-470 bis T-474"
   probleme:
