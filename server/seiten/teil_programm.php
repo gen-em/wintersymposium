@@ -118,7 +118,9 @@ if ($gliederung === []): ?>
 <div class="kapitel <?= e($kap['art']) ?><?= $block !== null ? ' wsblock' : '' ?>">
     <?php if ($kap['art'] !== 'pause' && ($block !== null || !isset($anzeige['nur']))): ?>
     <div class="kapitel-kopf">
-        <div class="zeit"><?php if ($kap['beginn'] !== ''): ?><?= e($kap['beginn']) ?><small>bis <?= e($kap['ende']) ?></small><?php endif; ?></div>
+        <?php if ($kap['beginn'] !== '' && ($kap['art'] !== 'vortrag' || $block !== null)): // „Vorträge“ ohne Zeit, jede Zeile darunter hat ihre eigene ?>
+        <div class="zeit"><?= e($kap['beginn']) ?><small>bis <?= e($kap['ende']) ?></small></div>
+        <?php endif; ?>
         <div><h3><?= e($kap['titel']) ?></h3><?php if ($kap['zeile'] !== ''): ?><p><?= e($kap['zeile']) ?></p><?php endif; ?></div>
     </div>
     <?php endif; ?>

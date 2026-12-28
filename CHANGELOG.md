@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.13.1] – 2026-12-28
+
+Keine Datenbank-Migration.
+
+### Geändert
+
+- **Programm auf der Startseite:** Das Band „Vorträge“ zeigt keine Zeit mehr, der Titel steht am linken Rand. Die Zeiten stehen weiter an jedem Vortrag. Workshops und offene Stationen behalten die Zeit im Band.
+
 ## [1.13.0] – 2026-12-28
 
 Team-Bereich übersichtlicher, erster Teil (AP-31). Keine Datenbank-Migration.

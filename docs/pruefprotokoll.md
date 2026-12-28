@@ -64,7 +64,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 lokal geprüft, Teil 2 und 3 offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463 | Claude: T-462, T-463; Admin: Rest zu T-427 |
 | AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c umgesetzt (1.13.0), lokal geprüft; offen 31d, 31e | T-480 bis T-482 | Staging T-483 (Claude nach dem Merge); Handy T-484 (Admin) |
-| AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0), lokal geprüft | lokal T-470, T-471; Browser Stufe 3 T-472 | Staging T-473, Produktion T-474 (Claude nach Merge bzw. Release) |
+| AP-32 | Programm der Startseite in Kapiteln (E-106) | 1.12.0 auf Staging und Produktion geprüft; Band „Vorträge“ ohne Zeit (1.13.1) lokal geprüft | T-470 bis T-475 | T-476 (Claude nach Merge bzw. Release) |
 
 ## Wie geprüft wird
 
@@ -1564,6 +1564,8 @@ Zu AP-26 bis AP-29 ist nichts offen.
 - {id: T-472, ap: AP-32, was: "Oberfläche", wie: "Browser Stufe 3, weil ein Arbeitspaket endet und ein Release folgt: Bänder, Startzeiten, Vortragsblock, eigene Termine, Popups, Vorschau; Fotos ansehen"}
 - {id: T-473, ap: AP-32, was: "Staging", wie: "Claude nach dem Merge: Startseite ohne Anmeldung und mit Testkonto (1440 und 390 px), Vorschau im Team-Bereich, kein seitliches Scrollen, keine Konsolenfehler"}
 - {id: T-474, ap: AP-32, was: "Produktion", wie: "Claude nach dem Release ohne Anmeldung: Startseite mit dem echten Programm (1440, 768 und 390 px), Linkvorschau"}
+- {id: T-475, ap: AP-32, was: "32f: Band „Vorträge“ ohne Zeit", wie: "lauf.php; Browser Stufe 2 (WS_SEITEN=start,team-programm,team-komponenten), weil nur eine Seite betroffen ist; Fotos ansehen"}
+- {id: T-476, ap: AP-32, was: "32f auf Staging und Produktion", wie: "Claude nach Merge bzw. Release: Startseite ohne Anmeldung (1440 und 390 px)"}
 ```
 
 ### Ergebnisse
@@ -1573,12 +1575,14 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-470 | 2026-12-28 | claude-dev | bestanden | `php tools/tests/lauf.php` mit Testdatenbank → **1899 ok, 0 Fehler** | – |
 | T-471 | 2026-12-28 | claude-dev | bestanden | Chromium, 390, 768, 1024 und 1440 px: kein seitliches Scrollen, keine Konsolenfehler, wie Entwurf A; zweiter Vortragsblock für das Bild im Browser eingesetzt | Bei 768 px endet „voll, Warteliste“ in 30-Minuten-Feldern mit „…“ (siehe AP-32 `probleme`) |
 | T-472 | 2026-12-28 | claude-dev | bestanden | Stufe 3: Chromium **3555 ok**, Firefox **3539 ok**, WebKit **3539 ok**, je 0 Fehler, 4 Breiten. Danach Stufe 2 (start, team-programm, team-komponenten) **563 ok, 0 Fehler** und `lauf.php` **1899 ok, 0 Fehler** für die letzte Änderung (Uhrzeiten über dem Zeitraster in der Vorschau). Fotos angesehen: Startseite mit langen Texten (Handy, 1024 px), eigene Plätze (Tablet), Vorschau eines Workshops, Komponentenblatt | In der Vorschau fehlten die Uhrzeiten über dem Zeitraster, schon vor dieser Änderung; auf den Fotos aufgefallen, behoben, Prüfung ergänzt |
+| T-473 | 2026-12-28 | claude-dev | bestanden | Staging 1.12.0, Chromium: Startseite ohne Anmeldung (390, 768, 1440 px) und mit dem Testkonto Teilnehmende (1440 px), kein seitliches Scrollen, keine Konsolenfehler; Vorschau eines Workshops als Admin mit Uhrzeiten über dem Zeitraster | Das Testkonto hat keinen Platz gebucht; hervorgehobene eigene Plätze sind nur lokal geprüft (T-472) |
+| T-474 | 2026-12-28 | claude-dev | bestanden | Produktion 1.12.0 und erneut 1.12.1, Chromium, Firefox und WebKit bei 390, 768 und 1440 px: drei Bänder, kein seitliches Scrollen, keine Konsolenfehler, Popup öffnet (390 px); Linkvorschau, robots.txt, sitemap.xml und Anmeldung 200 in 0,5 bis 0,8 s; Fotos angesehen | – |
+| T-475 | 2026-12-28 | claude-dev | bestanden | `lauf.php` **1922 ok, 0 Fehler**; Browser Stufe 2 (start, team-programm, team-komponenten) **581 ok, 0 Fehler**; Fotos angesehen (Handy, Desktop) | – |
 
 ### Noch zu prüfen
 
-1. T-473: Claude nach dem Merge auf Staging.
-2. T-474: Claude nach dem Release auf Produktion.
-3. Echtes Handy: Startseite einmal ansehen (Admin, freiwillig).
+1. T-476: Claude nach Merge bzw. Release.
+2. Echtes Handy: Startseite einmal ansehen (Admin, freiwillig).
 
 ## AP-31 Team-Bereich übersichtlicher (E-107)
 
