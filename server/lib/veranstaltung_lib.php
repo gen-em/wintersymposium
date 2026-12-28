@@ -544,7 +544,7 @@ function va_pruefen(array $eingabe): array
         $werte[$k] = $roh;
     }
     // Zusammenhänge
-    if (!isset($fehler['veranstaltung_beginn'], $fehler['veranstaltung_ende']) && $werte['veranstaltung_beginn'] !== '' && $werte['veranstaltung_ende'] !== ''
+    if (!isset($fehler['veranstaltung_beginn']) && !isset($fehler['veranstaltung_ende']) && $werte['veranstaltung_beginn'] !== '' && $werte['veranstaltung_ende'] !== ''
         && $werte['veranstaltung_ende'] <= $werte['veranstaltung_beginn']) {
         $fehler['veranstaltung_ende'] = '„Ende“ muss nach „Beginn“ liegen.';
     }
@@ -558,7 +558,7 @@ function va_pruefen(array $eingabe): array
             $fehler[$k] ??= '„' . VA_KATALOG[$k]['titel'] . '“ fehlt: Straße, PLZ und Stadt zusammen ausfüllen oder alle leer lassen.';
         }
     }
-    if (!isset($fehler['anmeldung_start'], $fehler['anmeldung_ende']) && $werte['anmeldung_ende'] !== '' && $werte['anmeldung_ende'] <= $werte['anmeldung_start']) {
+    if (!isset($fehler['anmeldung_start']) && !isset($fehler['anmeldung_ende']) && $werte['anmeldung_ende'] !== '' && $werte['anmeldung_ende'] <= $werte['anmeldung_start']) {
         $fehler['anmeldung_ende'] = '„Anmeldeschluss“ muss nach „Anmeldung ab“ liegen.';
     }
     if (!isset($fehler['veranstaltung_datum']) && $werte['veranstaltung_datum'] !== '') {

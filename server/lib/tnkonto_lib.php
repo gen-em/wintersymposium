@@ -265,20 +265,16 @@ function tk_link_einloesen(string $token): ?array
             break;
         case 'email':
             $neu = (string)$f['link']['neue_email'];
-            $a = tk_anmeldung($id);
-            if (konto_per_email($neu) !== null || db_wert('SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND email = ? AND id <> ?', [va_id(), $neu, $a['id'] ?? 0]) > 0) {
+            if (konto_per_email($neu) !== null || konto_adresse_belegt($id, $neu)) {
                 $ton = 'fehler';
                 $meldung = 'Diese Adresse gehört schon zu einem anderen Konto oder einer anderen Anmeldung. Deine Adresse bleibt, wie sie war.';
             } else {
-                db_transaktion(function () use ($id, $neu, $a, $k): void {
+                $n = db_transaktion(function () use ($id, $neu, $k): int {
                     tk_adresse_hinweis($k);
-                    konto_adresse_setzen($id, $neu);
-                    if ($a !== null) {
-                        anm_adresse_setzen((int)$a['id'], $neu);
-                    }
+                    return konto_adresse_setzen($id, $neu);
                 });
                 audit_schreiben('konto', audit_text('konto', $id, 'neue Adresse bestätigt'), $id, ['konto' => $id]);
-                $meldung = 'Deine neue Adresse gilt ab jetzt' . ($a !== null ? ', auch für deine Anmeldung.' : '.');
+                $meldung = 'Deine neue Adresse gilt ab jetzt' . ($n > 0 ? ', auch für deine ' . ($n === 1 ? 'Anmeldung' : 'Anmeldungen') . '.' : '.');
             }
             break;
     }
@@ -389,17 +385,17 @@ function tk_email_aendern(int $kontoId, string $neu): ?string
  * Konto löschen; die Anmeldung bleibt (ohne Konto, per Link erreichbar) oder
  * wird storniert (Admin 2026-10-29). Gibt eine Fehlermeldung oder null zurück.
  */
-function tk_loeschen(int $kontoId, bool $anmeldungAuch): ?string
+function tk_loeschen(int $kontoId, bool $anmeldungAuch, bool $team = false): ?string
 {
     $a = tk_anmeldung($kontoId);
     if ($anmeldungAuch && $a !== null) {
-        if (!anm_frist_offen('stichtag_storno')) {
+        if (!$team && !anm_frist_offen('stichtag_storno')) {
             return 'Absagen geht nicht mehr selbst. Lösche nur das Konto, oder schreib uns.';
         }
         anm_stornieren((int)$a['id']);
     }
     db_ausfuehren("DELETE FROM konto WHERE id = ? AND rolle = 'teilnehmend'", [$kontoId]);
-    audit_schreiben('konto', audit_text('konto', $kontoId, 'gelöscht' . ($a !== null ? ($anmeldungAuch ? ' (Anmeldung storniert)' : ' (Anmeldung bleibt)') : '')), null, ['konto' => $kontoId]);
+    audit_schreiben('konto', audit_text('konto', $kontoId, 'gelöscht' . ($a !== null ? ($anmeldungAuch ? ' (Anmeldung storniert)' : ' (Anmeldung bleibt)') : '')), $team ? anm_team_konto() : null, ['konto' => $kontoId]);
     return null;
 }
 

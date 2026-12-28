@@ -111,11 +111,11 @@ function test_team(): void
         && $ss['bestaetigt'] === 3 && $ss['angemeldet'] === 2, 'Statistik: Zahlen stimmen, auch mit Filter Berufsgruppe');
     pruefe(str_contains(stat_balken(['A' => 2, 'B' => 4], 'T'), 'width="50"') && str_contains(stat_balken(['A' => 2, 'B' => 4], 'T'), 'width="100"'), 'Balken als SVG-Attribut (keine Inline-Stile)');
     // Rolle vergeben (Teilnehmende → Team): Nils aus den Beispieldaten
-    pruefe(team_rolle_vergeben($nkId, 'admin') && konto_laden($nkId)['rolle'] === 'admin' && str_contains((string)test_mail_an('nils.nurkonto@example.org')['text'], '/einrichten?t='), 'Rolle vergeben: Admin, Mail mit Einrichtungslink (ohne Passwort)');
-    pruefe(!team_rolle_vergeben($nkId, 'betreiber') && konto_laden($nkId)['rolle'] === 'admin', 'nur Teilnehmende lassen sich ins Team holen');
+    pruefe(team_rolle_vergeben($nkId, 'admin') === null && konto_laden($nkId)['rolle'] === 'admin' && str_contains((string)test_mail_an('nils.nurkonto@example.org')['text'], '/einrichten?t='), 'Rolle vergeben: Admin, Mail mit Einrichtungslink (ohne Passwort)');
+    pruefe(team_rolle_vergeben($nkId, 'betreiber') !== null && konto_laden($nkId)['rolle'] === 'admin', 'nur Teilnehmende lassen sich ins Team holen');
     // Hosts und Absender
     host_anlegen('www.beispiel.test');
-    pruefe(host_aendern('www.beispiel.test', 'aus', null) && !host_erlaubt('www.beispiel.test'), 'weiteren Host abschalten');
+    pruefe(host_aendern('www.beispiel.test', 'aus', null) === null && !host_erlaubt('www.beispiel.test'), 'weiteren Host abschalten');
     einstellung_setzen('mail_absender', 'team@example.org');
     pruefe(mail_absender(mail_konfig()) === 'team@example.org', 'Absender aus der Einstellung vor config.php');
 }

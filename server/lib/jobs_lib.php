@@ -81,7 +81,7 @@ function jobs_lauf(string $ausloeser, ?int $jetzt = null): array
     if (wartung_aktiv()) {
         return ['status' => 'wartung', 'jobs' => []];
     }
-    if (db_zahl("SELECT GET_LOCK('ws_jobs', 0)") !== 1) {
+    if (!db_sperre('jobs', 0)) {
         return ['status' => 'laeuft_schon', 'jobs' => []];
     }
     try {
@@ -94,7 +94,7 @@ function jobs_lauf(string $ausloeser, ?int $jetzt = null): array
         }
         return ['status' => 'ok', 'jobs' => $ergebnisse];
     } finally {
-        db_wert("SELECT RELEASE_LOCK('ws_jobs')");
+        db_sperre_frei('jobs');
     }
 }
 

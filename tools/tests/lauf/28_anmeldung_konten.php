@@ -160,9 +160,9 @@ function test_anmeldung_konten(): void
     $fremd = (int)$abend['kai'];
     $fremdPlatz = (int)db_wert('SELECT id FROM platz WHERE anmeldung_id = ? AND termin_id = 0', [$fremd]);
     db_ausfuehren('UPDATE anmeldung SET zertifikat_am = ? WHERE id = ?', [db_jetzt(), $fremd]);
-    pruefe(!zertifikat_sperren($fremd, null) && anm_laden($fremd)['zertifikat_am'] !== null, 'Zertifikat einer anderen Veranstaltung bleibt');
+    pruefe(zertifikat_sperren($fremd, null) !== null && anm_laden($fremd)['zertifikat_am'] !== null, 'Zertifikat einer anderen Veranstaltung bleibt');
     db_ausfuehren("UPDATE platz SET status = 'warte' WHERE id = ?", [$fremdPlatz]);
-    pruefe(isset(team_platz_geben($fremd, 0, true, false)['fehler']) && team_angebot($fremdPlatz) !== null && !team_platz_entfernen($fremdPlatz, false)
+    pruefe(isset(team_platz_geben($fremd, 0, true, false)['fehler']) && team_angebot($fremdPlatz) !== null && team_platz_entfernen($fremdPlatz, false) !== null
         && db_wert('SELECT status FROM platz WHERE id = ?', [$fremdPlatz]) === 'warte', 'Platz geben, Angebot und Entfernen: abgelehnt');
     pruefe(team_anm_daten($fremd, $p('x@example.org'), false) !== [] && team_bestaetigen($fremd, false, $f['admin']) !== null, 'Daten ändern und Bestätigen: abgelehnt');
     ctx_weg('team_konto', 'team_rolle', 'team_konto_zeile');

@@ -2,6 +2,29 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.10.4] – 2026-12-28
+
+Kleinere Fehler aus dem Code-Review (Paket 5b, erster Teil). Keine Datenbank-Migration.
+
+### Behoben
+
+- **Falsche Meldungen:** Scheiterte im Team-Bereich eine Aktion, stand an acht Stellen trotzdem der Erfolgstext da, nur in Rot. Jetzt steht dort der Grund, zum Beispiel beim Passwort-Link an ein noch nicht bestätigtes Konto. „Geplant für …“ und „Angebot abgelehnt“ erscheinen nur noch, wenn es stimmt.
+- **Mailing:** Hat gerade jemand anderes den Entwurf verschickt oder gelöscht, kommt beim Speichern eine Meldung statt einer Fehlerseite.
+- **Einstellungen:** Eine ungültige Uhrzeit löst keine zweite, falsche Meldung am Feld daneben aus.
+- **Konto löschen:** Das Team kann ein Konto auch nach dem Storno-Stichtag samt Anmeldung löschen.
+- **Workshop-Limit:** Ein offenes Platzangebot zählt mit. Die Meldung sagt, dass man es ablehnen kann.
+- **Workshop-Formular:** Häkchen „entfernen“ an Terminen bleiben nach einem Eingabefehler gesetzt.
+- **Veranstaltungen:** Scheitert das Löschen, bleibt die gewählte Veranstaltung gewählt.
+- **Statistik:** Die Warteliste je Termin beachtet den Filter nach Berufsgruppe.
+- **Sicherung:** Alle Tabellen haben denselben Stand, auch wenn sich währenddessen jemand anmeldet.
+
+### Geändert
+
+- **Neue Adresse im Konto** gilt für alle Anmeldungen des Kontos, auch bei früheren Veranstaltungen.
+- **Dozierende löschen** kann nur, wer alle Veranstaltungen bearbeiten darf, in deren Programm die Person steht. Ändern dürfen weiter alle.
+- **Wiederherstellen einer Sicherung:** Bricht es ab, macht der nächste Seitenaufruf es fertig; bisher waren danach alle Konten weg, und niemand konnte sich mehr einloggen. Lässt sich die Sicherung nicht einspielen, kommt der Stand davor zurück.
+- **Staging und Produktion** warten nicht mehr aufeinander, wenn beide auf demselben Datenbankserver liegen.
+
 ## [1.10.3] – 2026-12-27
 
 Nur Dokumentation: Ergebnisse der Prüfung von 1.10.2 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.

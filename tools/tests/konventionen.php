@@ -164,6 +164,7 @@ const KONV_TEST_ANLEGEN_ERLAUBT = [
     'lauf/22_vorschau.php' => ['va_anlegen' => 'Kopie einer Veranstaltung übernimmt das Icon (AP-21, E-79)'],
     'lauf/30_mailausgang.php' => ['rm_speichern' => 'fehlgeschlagene Mails eines abgebrochenen und eines gesendeten Mailings'],
     'lauf/31_kontoregeln.php' => ['konto_anlegen' => 'Mail an die BetreiberInnen beim Anlegen (E-101)', 'rm_speichern' => 'fremde Bilder beim Speichern'],
+    'lauf/32_restliche_fehler.php' => ['INSERT audit' => 'Schreiben über eine zweite Verbindung während der Sicherung'],
     'lauf/23_team_konten.php' => ['INSERT passkey' => 'Passkey, der mit dem Team-Konto gelöscht wird (E-82); echte Passkeys entstehen nur im Browser'],
     'lauf/27_vortragsblock.php' => ['programm_punkt_speichern' => 'leerer Vortragsblock und Umstellen eines Workshop-Blocks (E-94)'],
     'lauf/28_anmeldung_konten.php' => ['team_anlegen' => '„Person anlegen“: Warteliste und Verknüpfung mit vorhandenen Konten (AP-30)', 'tk_anlegen_aus_anmeldung' => '„Konto anlegen“ bei vorhandenem Konto (AP-30)'],
@@ -267,6 +268,7 @@ const KONV_PRAEFIXE = [
     'veranstaltung_lib' => ['va'],
     'vorschau_lib' => ['robots', 'sitemap', 'vorschau'],
     'wartung_lib' => ['wartung'],
+    'wiederherstellung_lib' => ['wiederherstellung'],
     'zertifikat_lib' => ['code128', 'unterschrift', 'unterschriftenliste', 'zertifikat'],
     'zweitfaktor_lib' => ['mailcode', 'zweitfaktor'],
 ];
@@ -512,6 +514,7 @@ function konventionen_pruefen(string $wurzel): void
     $dbInSeiten = [];
     $closures = [];
     $einknopf = [];
+    $festerText = [];
     $auditInSeiten = [];
     foreach (glob("$wurzel/server/seiten/*.php") ?: [] as $p) {
         $quelle = (string)file_get_contents($p);
@@ -527,6 +530,12 @@ function konventionen_pruefen(string $wurzel): void
                 $closures[] = basename($p) . ':' . $t[2] . ': ' . $t[1];
             }
         }
+        // fertig(tu_etwas() ? 'ok' : 'fehler', 'Gespeichert.', …) zeigte den Erfolgstext in Rot (Review F-2)
+        if (preg_match_all("~\\? 'ok' : 'fehler',\\s*['\"]~", $quelle, $m, PREG_OFFSET_CAPTURE)) {
+            foreach ($m[0] as [, $pos]) {
+                $festerText[] = basename($p) . ':' . (substr_count($quelle, "\n", 0, $pos) + 1);
+            }
+        }
         if (preg_match_all('~<form[^>]*>\s*(?:<\?= csrf_feld\(\) \?>|\' \. csrf_feld\(\) \. \')\s*(?:<input type="hidden"[^>]*>\s*)+<button[^>]*>[^<]*</button>\s*</form>~', $quelle, $m, PREG_OFFSET_CAPTURE)) {
             foreach ($m[0] as [$x, $pos]) {
                 $einknopf[] = basename($p) . ':' . (substr_count($quelle, "\n", 0, $pos) + 1);
@@ -534,6 +543,7 @@ function konventionen_pruefen(string $wurzel): void
         }
     }
     konv_melden($dbInSeiten, 'K-d: keine db_*-Aufrufe in server/seiten');
+    konv_melden($festerText, 'K-a: scheitert eine Aktion, steht der Grund in der Meldung (fertig_oder_fehler), nicht der Erfolgstext');
     konv_melden($auditInSeiten, 'K-d: Protokoll (audit_schreiben) nur in Libs, nicht in Seiten');
     konv_melden($closures, 'Unterpunkt 4: keine Feld-Closures ($fehlerFeld, $ungueltig) in Seiten');
     konv_melden($einknopf, 'Unterpunkt 4: Einknopf-Formulare über aktion_knopf(), nicht von Hand');

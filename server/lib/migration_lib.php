@@ -803,7 +803,7 @@ function migration_ist(): int
 function migration_anwenden(): array
 {
     $pdo = db();
-    if (db_zahl("SELECT GET_LOCK('ws_migration', 30)") !== 1) {
+    if (!db_sperre('migration', 30)) {
         throw new RuntimeException('Migrationssperre nicht erhalten.');
     }
     try {
@@ -826,7 +826,7 @@ function migration_anwenden(): array
         return $neu;
     } finally {
         va_zwischenspeicher_leeren();
-        db_wert("SELECT RELEASE_LOCK('ws_migration')");
+        db_sperre_frei('migration');
     }
 }
 

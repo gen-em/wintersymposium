@@ -371,8 +371,14 @@ function anm_wahl_pruefen(array $wahl, array $bisher = [], bool $team = false, b
     $f = [];
     $eigenFest = [];
     $eigenWarte = [];
+    $angebote = []; // Workshops mit offenem Angebot: es bleibt beim Ändern stehen und zählt mit
     foreach ($bisher as $p) {
-        if ($p['status'] === 'fest') {
+        if ($p['status'] === 'angebot') {
+            $t = anm_termin((int)$p['termin_id']);
+            if ($t !== null) {
+                $angebote[(int)$t['workshop']['id']] = true;
+            }
+        } elseif ($p['status'] === 'fest') {
             $eigenFest[(int)$p['termin_id']] = true;
         } elseif ($p['status'] === 'warte') {
             $eigenWarte[(int)$p['termin_id']] = $p;
@@ -403,7 +409,7 @@ function anm_wahl_pruefen(array $wahl, array $bisher = [], bool $team = false, b
             }
         }
     }
-    $workshops = array_fill_keys(array_keys($wahl['fest']), true);
+    $workshops = array_fill_keys(array_keys($wahl['fest']), true) + $angebote;
     foreach ($wahl['warte'] as $tid) {
         $t = anm_termin($tid);
         if ($t === null) {
@@ -423,7 +429,7 @@ function anm_wahl_pruefen(array $wahl, array $bisher = [], bool $team = false, b
         return array_values(array_unique($f));
     }
     if ($limit > 0 && count($workshops) > $limit) {
-        $f[] = "Du kannst höchstens $limit " . ($limit === 1 ? 'Workshop' : 'Workshops') . ' wählen (feste Plätze und Wartelisten zusammen).';
+        $f[] = "Du kannst höchstens $limit " . ($limit === 1 ? 'Workshop' : 'Workshops') . ' wählen (feste Plätze und Wartelisten zusammen).' . ($angebote !== [] ? ' Dein offenes Angebot zählt mit: Lehne es ab, wenn du es nicht brauchst.' : '');
     }
     if (va('workshop_pflicht') === 'pflicht' && $workshops === [] && anm_workshops() !== []) {
         $f[] = 'Bitte wähle mindestens einen Workshop (oder setz dich auf eine Warteliste).';
@@ -447,7 +453,7 @@ function anm_sperre(callable $fn): mixed
     if (db()->inTransaction()) {
         throw new LogicException('anm_sperre() nicht innerhalb einer Transaktion aufrufen.');
     }
-    if (db_zahl("SELECT GET_LOCK('ws_platz', 20)") !== 1) {
+    if (!db_sperre('platz', 20)) {
         throw new RuntimeException('Platzsperre nicht erhalten.');
     }
     ctx_setzen('platzsperre', true);
@@ -455,7 +461,7 @@ function anm_sperre(callable $fn): mixed
         return db_transaktion($fn);
     } finally {
         ctx_weg('platzsperre');
-        db_wert("SELECT RELEASE_LOCK('ws_platz')");
+        db_sperre_frei('platz');
     }
 }
 
@@ -740,10 +746,11 @@ function anm_link_einloesen(string $token, ?int $jetzt = null): ?array
             if ($meldung !== null) {
                 $ton = 'fehler';
             } else {
-                anm_adresse_setzen($anmId, (string)$l['neue_email']);
                 if ($a['konto_id'] !== null) {
                     tk_adresse_hinweis(konto_laden((int)$a['konto_id']));
-                    konto_adresse_setzen((int)$a['konto_id'], (string)$l['neue_email']);
+                    konto_adresse_setzen((int)$a['konto_id'], (string)$l['neue_email']); // samt dieser Anmeldung
+                } else {
+                    anm_adresse_setzen($anmId, (string)$l['neue_email']);
                 }
                 audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'neue E-Mail-Adresse bestätigt'), null, ['anmeldung' => $anmId]);
                 $meldung = 'Deine neue Adresse gilt ab jetzt.';
@@ -767,7 +774,8 @@ function anm_adresse_hindernis(array $a, string $neu): ?string
         // zweite Sperre: ein Team-Konto ändert seine Adresse nie über die Anmeldung (E-63 (2))
         return ANM_TEAM_ADRESSE_TEXT . ' Deine Adresse bleibt, wie sie war.';
     }
-    if (db_gibt_es('SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND email = ? AND id <> ?', [$a['veranstaltung_id'], $neu, $a['id']])) {
+    if (db_gibt_es('SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND email = ? AND id <> ?', [$a['veranstaltung_id'], $neu, $a['id']])
+        || ($a['konto_id'] !== null && konto_adresse_belegt((int)$a['konto_id'], $neu))) {
         return 'Diese Adresse gehört schon zu einer anderen Anmeldung. Deine Adresse bleibt, wie sie war.';
     }
     $k = konto_per_email($neu);
@@ -1147,13 +1155,13 @@ function anm_angebot_annehmen(int $anmId, int $platzId, bool $tauschBestaetigt, 
 }
 
 /** Angebot ablehnen: von der Warteliste nehmen, der Platz geht weiter. */
-function anm_angebot_ablehnen(int $anmId, int $platzId, ?int $jetzt = null): bool
+function anm_angebot_ablehnen(int $anmId, int $platzId, ?int $jetzt = null): ?string
 {
     $jetzt ??= time();
-    return anm_sperre(function () use ($anmId, $platzId, $jetzt): bool {
+    return anm_sperre(function () use ($anmId, $platzId, $jetzt): ?string {
         $p = db_zeile("SELECT * FROM platz WHERE id = ? AND anmeldung_id = ? AND status = 'angebot' FOR UPDATE", [$platzId, $anmId]);
         if ($p === null) {
-            return false;
+            return 'Dieses Angebot gilt nicht mehr.';
         }
         db_ausfuehren('DELETE FROM platz WHERE id = ?', [$platzId]);
         if ((int)$p['termin_id'] === 0) {
@@ -1162,7 +1170,7 @@ function anm_angebot_ablehnen(int $anmId, int $platzId, ?int $jetzt = null): boo
         }
         audit_schreiben('nachruecken', audit_text('anmeldung', $anmId, 'Angebot für Termin ' . $p['termin_id'] . ' abgelehnt'), null, ['anmeldung' => $anmId]);
         anm_nachruecken((int)$p['termin_id'], $jetzt);
-        return true;
+        return null;
     });
 }
 

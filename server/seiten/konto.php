@@ -187,7 +187,7 @@ $emailOffen = isset($fehler['email']) || isset($fehler['email_passwort']);
                 <form class="form" method="post" action="/konto" novalidate>
                     <?= csrf_feld() ?><input type="hidden" name="aktion" value="email">
                     <?= feld('email', 'Neue Adresse', ['typ' => 'email', 'id' => 'neue-email', 'wert' => $emailOffen ? post_text('email') : '', 'fehler' => $fehler['email'] ?? null, 'attr' => ['autocomplete' => 'email', 'maxlength' => 190],
-                        'hilfe' => 'Gilt erst, wenn du den Link bestätigst, den wir dorthin schicken' . ($a !== null ? '; deine Anmeldung zieht mit' : '') . '. Die bisherige Adresse bekommt einen Hinweis.']) ?>
+                        'hilfe' => 'Gilt erst, wenn du den Link bestätigst, den wir dorthin schicken, dann auch für alle deine Anmeldungen. Die bisherige Adresse bekommt einen Hinweis.']) ?>
                     <?= feld('passwort', 'Dein Passwort', ['typ' => 'passwort', 'id' => 'email-passwort', 'fehler' => $fehler['email_passwort'] ?? null, 'attr' => ['autocomplete' => 'current-password']]) ?>
                     <div><?= knopf('Link schicken') ?></div>
                 </form>

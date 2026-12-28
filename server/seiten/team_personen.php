@@ -74,7 +74,7 @@ if (ist_post()) {
         case 'angebot':
             fertig_oder_fehler(team_angebot(post_zahl('platz')), 'Angebot ist unterwegs (mit Annahmefrist).', $ziel());
         case 'entfernen':
-            fertig(team_platz_entfernen(post_zahl('platz'), $mail) ? 'ok' : 'fehler', 'Eintrag entfernt' . ($mail ? '.' : ' (ohne Mail).'), $ziel());
+            fertig_oder_fehler(team_platz_entfernen(post_zahl('platz'), $mail), 'Eintrag entfernt' . ($mail ? '.' : ' (ohne Mail).'), $ziel());
         case 'storno':
             anm_stornieren($aId, null, $mail);
             fertig('ok', 'Anmeldung storniert. Freie Plätze gehen an die Warteliste.', $listeUrl());
@@ -88,7 +88,7 @@ if (ist_post()) {
             $modus = 'neu';
             break;
         case 'passwort_link':
-            fertig(team_passwort_link($kId) ? 'ok' : 'fehler', 'Passwort-Link ist unterwegs.', $ziel());
+            fertig_oder_fehler(team_passwort_link($kId), 'Passwort-Link ist unterwegs.', $ziel());
         case 'sperren':
             $k = konto_laden($kId);
             if ($k !== null && !team_darf_konto($kId)) {
@@ -105,7 +105,7 @@ if (ist_post()) {
                 fertig('fehler', TEAM_KONTO_FREMD_TEXT, $ziel());
             }
             if ($k !== null && $k['rolle'] === 'teilnehmend') {
-                fertig_oder_fehler(tk_loeschen($kId, post_text('anmeldung') === 'stornieren'), 'Konto gelöscht.', $listeUrl());
+                fertig_oder_fehler(tk_loeschen($kId, post_text('anmeldung') === 'stornieren', true), 'Konto gelöscht.', $listeUrl());
             }
             umleiten('/team/personen');
         case 'rolle':
@@ -116,7 +116,7 @@ if (ist_post()) {
                 $fehler[] = $f . ' Die Rolle wurde nicht geändert.';
             } else {
                 $rolle = post_text('rolle');
-                fertig(team_rolle_vergeben($kId, $rolle) ? 'ok' : 'fehler', 'Rolle vergeben: ' . (ROLLEN[$rolle] ?? '') . '. Die Person bekommt eine Mail und richtet beim nächsten Login den zweiten Faktor ein.', $ziel());
+                fertig_oder_fehler(team_rolle_vergeben($kId, $rolle), 'Rolle vergeben: ' . (ROLLEN[$rolle] ?? '') . '. Die Person bekommt eine Mail und richtet beim nächsten Login den zweiten Faktor ein.', $ziel());
             }
             break;
     }

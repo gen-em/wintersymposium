@@ -110,7 +110,7 @@ function test_mailings(): void
     pruefe(str_contains((string)rm_abbrechen($nl, 0), 'abgebrochen') && rm_fortschritt($nl)['wartet'] === 0 && rm_laden($nl)['status'] === 'abgebrochen', 'Restlichen Versand abbrechen');
     // Planen und Job
     $pl = rm_speichern(null, $w['werte'], null);
-    pruefe(rm_planen($pl, gmdate('Y-m-d H:i:s', time() + 3600), 0) && rm_laden($pl)['status'] === 'geplant', 'Mailing geplant');
+    pruefe(rm_planen($pl, gmdate('Y-m-d H:i:s', time() + 3600), 0) === null && rm_laden($pl)['status'] === 'geplant', 'Mailing geplant');
     rm_job(time());
     pruefe(rm_laden($pl)['status'] === 'geplant', 'vor dem Zeitpunkt passiert nichts');
     pruefe(str_contains((string)rm_abbrechen($pl, 0), 'Entwurf') && rm_laden($pl)['status'] === 'entwurf', 'Planung aufheben → wieder Entwurf');
@@ -124,7 +124,7 @@ function test_mailings(): void
     pruefe(rm_sendefehler(rm_laden($leer)) !== [] && rm_einreihen($leer, null) === null, 'ohne Empfänger nicht sendbar');
     $kopie = rm_kopieren($rmId, 0);
     pruefe(rm_laden($kopie)['status'] === 'entwurf' && rm_laden($kopie)['html'] === rm_laden($rmId)['html'], 'Als neue Mail kopieren');
-    pruefe(rm_loeschen($kopie, 0) && !rm_loeschen($rmId, 0), 'nur Entwürfe lassen sich löschen');
+    pruefe(rm_loeschen($kopie, 0) === null && rm_loeschen($rmId, 0) !== null, 'nur Entwürfe lassen sich löschen');
     // Bilder aufräumen: unbenutzt und älter als ein Tag
     $alt = rm_bild_aus_daten((function (): string { $g = imagecreatetruecolor(10, 10); ob_start(); imagepng($g); imagedestroy($g); return (string)ob_get_clean(); })(), null);
     pruefe($alt['typ'] === 'png' && rm_bilder_aufraeumen(time() + 2 * 86400) === 1 && rm_bild($alt['id']) === null && !is_file(foto_ordner() . '/' . $alt['datei']) && rm_bild($bildTest['id']) !== null, 'unbenutzte Bilder entfernt, benutzte bleiben');
@@ -170,7 +170,7 @@ function test_mailings(): void
     $termineWs = (int)db_wert('SELECT COUNT(*) FROM workshop_termin WHERE punkt_id = ?', [$wsId]);
     pruefe($kind($neuWs) === 1, 'Workshop ohne Termin über das Formular einem Block zugeordnet');
     $pauseId = $punkt("typ = 'pause'");
-    pruefe(!programm_zuordnen($blockId, $blockId, null) && !programm_zuordnen($neuWs, $wsId, null) && !programm_zuordnen($pauseId, $blockId, null), 'nur Inhalte (keine Pause, kein Block), nur zu einem Block');
+    pruefe(programm_zuordnen($blockId, $blockId, null) !== null && programm_zuordnen($neuWs, $wsId, null) !== null && programm_zuordnen($pauseId, $blockId, null) !== null, 'nur Inhalte (keine Pause, kein Block), nur zu einem Block');
     // Vorträge und Fallbesprechungen im Block (Rückmeldung 2026-10-30)
     $fb2 = $punkt("kuerzel = 'FB 02'");
     $vt1 = $punkt("kuerzel = 'VT 01'");

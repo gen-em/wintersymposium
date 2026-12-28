@@ -99,13 +99,13 @@ function zertifikat_freischalten_eine(int $anmId, bool $mail, int $jetzt): bool
 }
 
 /** Freischaltung zurücknehmen (z. B. versehentlich); nur in der Veranstaltung des Kontexts. */
-function zertifikat_sperren(int $anmId, ?int $kontoId): bool
+function zertifikat_sperren(int $anmId, ?int $kontoId): ?string
 {
     $n = db_ausfuehren('UPDATE anmeldung SET zertifikat_am = NULL WHERE id = ? AND veranstaltung_id = ? AND zertifikat_am IS NOT NULL', [$anmId, va_id()])->rowCount();
     if ($n === 1) {
         audit_schreiben('teilnahme', audit_text('anmeldung', $anmId, 'Zertifikat gesperrt'), $kontoId, ['anmeldung' => $anmId]);
     }
-    return $n === 1;
+    return $n === 1 ? null : 'Nichts geändert: Das Zertifikat ist nicht freigeschaltet.';
 }
 
 /** Mail „Zertifikat verfügbar“ mit Link zu „Meine Anmeldung“ (gilt ZERTIFIKAT_LINK_TAGE Tage, einmal). */

@@ -110,11 +110,11 @@ function host_tor(): string
 }
 
 /** Haupt-Host wechseln oder einen weiteren Host abschalten (System → Technik, AP-5). */
-function host_aendern(string $name, string $was, ?int $kontoId): bool
+function host_aendern(string $name, string $was, ?int $kontoId): ?string
 {
     $h = db_zeile('SELECT * FROM host WHERE name = ? AND aktiv = 1', [$name]);
     if ($h === null) {
-        return false;
+        return 'Diesen Hostnamen gibt es nicht mehr.';
     }
     if ($was === 'haupt') {
         db_transaktion(function () use ($name): void {
@@ -124,11 +124,11 @@ function host_aendern(string $name, string $was, ?int $kontoId): bool
     } elseif ($was === 'aus' && (int)$h['haupt'] === 0) {
         db_ausfuehren('UPDATE host SET aktiv = 0 WHERE name = ?', [$name]);
     } else {
-        return false;
+        return 'Der Haupt-Host lässt sich nicht abschalten. Mach zuerst einen anderen Hostnamen zum Haupt-Host.';
     }
     host_liste(true);
     audit_schreiben('host', 'Host ' . $name . ($was === 'haupt' ? ' ist Haupt-Host' : ' abgeschaltet'), $kontoId);
-    return true;
+    return null;
 }
 
 /** Hosts hinzufügen (Installer und System → Technik, AP-5). */

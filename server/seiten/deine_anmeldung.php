@@ -147,8 +147,7 @@ if (ist_post()) {
                 $_SESSION[SITZUNG_SCHLUESSEL_TK_PW] = true;
                 fertig('ok', 'Dein Konto ist angelegt. Leg jetzt dein Passwort fest.', '/konto');
             case 'ablehnen':
-                anm_angebot_ablehnen($id, post_zahl('platz'));
-                fertig('ok', 'Angebot abgelehnt. Der Platz geht an die nächste Person.', anm_laden($id) === null ? '/' : '/deine-anmeldung');
+                fertig_oder_fehler(anm_angebot_ablehnen($id, post_zahl('platz')), 'Angebot abgelehnt. Der Platz geht an die nächste Person.', anm_laden($id) === null ? '/' : '/deine-anmeldung');
         }
     }
 }

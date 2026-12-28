@@ -171,7 +171,7 @@ function test_va_form(string $csrf): array
 
 /** HTTP-Bereiche in der Reihenfolge des Laufs (Funktion http_bereich_<name>). */
 const HTTP_BEREICHE = ['login', 'einstellungen', 'programm', 'anmeldung', 'konto', 'daten', 'betrieb', 'team', 'mailings',
-    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30', 'ap30tag', 'ap30regeln'];
+    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30', 'ap30tag', 'ap30regeln', 'ap30rest'];
 
 function http_tests(string $wurzel, string $tmp): void
 {
@@ -2509,4 +2509,102 @@ function http_bereich_ap30regeln(array $u): void
     pruefe($r['status'] === 303 && http_mail_an($tmp, 'wieder@example.org', 20, 'Noch einmal bitte') !== '', 'Mail geht gleich raus');
     $r = http_anfrage($basis, 'GET', '/team/status', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'Eine Mail wird erneut gesendet.') && !str_contains($r['text'], 'mail_erneut'), 'Meldung, danach kein Knopf mehr');
+}
+
+/** Restliche Fehler aus dem Review (AP-30 Unterpunkt 30g, erster Teil). */
+function http_bereich_ap30rest(array $u): void
+{
+    ['basis' => $basis, 'h' => $h, 'tmp' => $tmp] = $u;
+    $f = http_frisch($u);
+    ['lea' => $lea, 'lea_konto' => $leaKonto, 'paula' => $paula] = $f['bd']['anmeldungen'];
+    $b = http_team_einloggen($u, TEST_BETREIBER, TEST_PASSWORT)['keks'];
+    $hole = fn(string $pfad, ?string $k): array => http_anfrage($basis, 'GET', $pfad, $h, [], null, $k);
+    $c = http_csrf($hole('/team/daten', $b)['text']);
+    // Absenden und der Meldung folgen
+    $danach = function (string $pfad, array $form, string $k, string $c) use ($basis, $h, $hole): string {
+        $r = http_anfrage($basis, 'POST', $pfad, $h, [], ['csrf' => $c] + $form, $k);
+        return $r['status'] === 303 ? $hole((string)$r['kopf']['location'], $k)['text'] : $r['text'];
+    };
+
+    abschnitt('HTTP: ehrliche Meldung, wenn eine Aktion scheitert (AP-30, F-2)');
+    $t = $danach('/team/daten', ['aktion' => 'host_aus', 'host' => '127.0.0.1'], $b, $c);
+    pruefe(str_contains($t, 'Der Haupt-Host lässt sich nicht abschalten') && !str_contains($t, 'Gespeichert.'), 'Haupt-Host abschalten');
+    db_ausfuehren('UPDATE konto SET email_bestaetigt_am = NULL WHERE id = ?', [$leaKonto]);
+    $t = $danach('/team/personen?a=' . $lea, ['aktion' => 'passwort_link', 'k' => $leaKonto], $b, $c);
+    pruefe(str_contains($t, 'Die Adresse ist noch nicht bestätigt') && !str_contains($t, 'Passwort-Link ist unterwegs'), 'Passwort-Link an ein unbestätigtes Konto');
+    db_ausfuehren('UPDATE konto SET email_bestaetigt_am = ? WHERE id = ?', [db_jetzt(), $leaKonto]);
+    $t = $danach('/team/teilnahme', ['aktion' => 'sperren', 'a' => $paula], $b, $c);
+    pruefe(str_contains($t, 'Nichts geändert') && !str_contains($t, 'Freischaltung zurückgenommen'), 'Freischaltung zurücknehmen, die es nicht gibt');
+    $platz = (int)db_wert("SELECT id FROM platz WHERE anmeldung_id = ? AND termin_id <> 0 AND status <> 'fest'", [$paula]);
+    db_ausfuehren("UPDATE platz SET status = 'angebot', angebot_bis = ? WHERE id = ?", [gmdate('Y-m-d H:i:s', time() + 86400), $platz]);
+    $kp = "$tmp/kekse-rest-paula.txt";
+    $tok = anm_link_erzeugen($paula, 'zugang', time() + 3600);
+    http_anfrage($basis, 'POST', '/link', $h, [], ['csrf' => http_csrf($hole('/link?t=' . $tok, $kp)['text']), 't' => $tok], $kp);
+    $cp = http_csrf($hole('/deine-anmeldung', $kp)['text']);
+    $t1 = $danach('/deine-anmeldung', ['aktion' => 'ablehnen', 'platz' => $platz], $kp, $cp);
+    $t2 = $danach('/deine-anmeldung', ['aktion' => 'ablehnen', 'platz' => $platz], $kp, $cp);
+    pruefe(str_contains($t1, 'Angebot abgelehnt.') && str_contains($t2, 'Dieses Angebot gilt nicht mehr.') && !str_contains($t2, 'Angebot abgelehnt.'), 'Platzangebot zweimal abgelehnt');
+
+    abschnitt('HTTP: Mailing, das gerade jemand anderes verschickt (AP-30)');
+    $entwurf = (int)db_wert("SELECT id FROM rundmail WHERE status = 'entwurf' LIMIT 1");
+    // Offene Transaktion hält die Zeile: Die Seite liest noch „Entwurf“ und wartet beim Speichern
+    $zweite = test_restliche_verbindung();
+    $zweite->beginTransaction();
+    $zweite->exec("UPDATE rundmail SET status = 'geplant', geplant_fuer = '2099-01-01 08:00:00' WHERE id = $entwurf");
+    $ch = curl_init($basis . '/team/mailings?id=' . $entwurf);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => ['Host: ' . $h], CURLOPT_COOKIEFILE => $b, CURLOPT_TIMEOUT => 20,
+        CURLOPT_POSTFIELDS => http_build_query(['csrf' => $c, 'aktion' => 'speichern', 'betreff' => 'Zu spät', 'html' => '<p>x</p>', 'auswahl' => 'angemeldet', 'postfach' => 'system'])]);
+    $m = curl_multi_init();
+    curl_multi_add_handle($m, $ch);
+    $ende = microtime(true) + 1;
+    do {
+        curl_multi_exec($m, $laeuft);
+        usleep(20_000);
+    } while ($laeuft > 0 && microtime(true) < $ende);
+    $gewartet = $laeuft > 0;
+    $zweite->commit();
+    do {
+        curl_multi_exec($m, $laeuft);
+        usleep(20_000);
+    } while ($laeuft > 0);
+    $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_multi_close($m);
+    pruefe($gewartet && $status === 303 && str_contains($hole('/team/mailings?id=' . $entwurf, $b)['text'], 'kein Entwurf mehr') && rm_laden($entwurf)['betreff'] !== 'Zu spät', 'Meldung statt Fehlerseite');
+    $t = $danach('/team/mailings?id=' . $entwurf, ['aktion' => 'loeschen'], $b, $c);
+    pruefe(str_contains($t, 'Nicht gelöscht') && !str_contains($t, 'Entwurf gelöscht.'), 'Löschen eines geplanten Mailings');
+
+    abschnitt('HTTP: Eingaben und Auswahl im Team-Bereich bleiben (AP-30)');
+    $ws = test_workshop('WS 01');
+    [$t1, $t2] = [test_termin('WS 01', '19:30'), test_termin('WS 01', '20:30')];
+    $form = ['aktion' => 'speichern', 'id' => $ws, 'typ' => 'workshop', 'kuerzel' => 'WS 01', 'titel' => '', 'ort' => 'Skills-Lab 1',
+        't_id' => [$t1, $t2], 't_key' => ['z0', 'z1'], 't_beginn' => ['19:30', '20:30'], 't_ende' => ['20:15', '21:15'], 't_plaetze' => ['12', '12'], 't_weg' => [1 => '1']];
+    $t = $danach('/team/programm?id=' . $ws, $form, $b, $c);
+    pruefe(preg_match('/name="t_weg\[1\]" value="1" checked/', $t) === 1 && preg_match('/name="t_weg\[0\]" value="1" checked/', $t) === 0, 'Titel fehlt: Häkchen „entfernen“ am Termin bleibt gesetzt');
+    $abend = (int)$f['bd']['abend']['id'];
+    $hole('/team/personen?va=' . $abend, $b);
+    $t = $danach('/team/veranstaltungen', ['aktion' => 'loeschen', 'id' => $abend, 'kuerzel' => 'falsch'], $b, $c);
+    pruefe(db_gibt_es('SELECT COUNT(*) FROM veranstaltung WHERE id = ?', [$abend]) && str_contains($hole('/team/personen', $b)['text'], 'kai.abend@example.org'), 'Löschen einer Veranstaltung gescheitert: die gewählte bleibt gewählt');
+
+    abschnitt('HTTP: Dozierende löschen nur mit Recht an allen Veranstaltungen (AP-30)');
+    [$erika, $ben] = $f['bd']['programm']['dozenten'];
+    beispieldaten_dozent_abend($abend, $erika);
+    va_rechte_setzen($f['admin'], false, [va_id()], null);
+    $a = http_team_einloggen($u, TEST_ADMIN, TEST_PASSWORT)['keks'];
+    $t = $hole('/team/dozierende?id=' . $erika, $a)['text'];
+    pruefe(str_contains($t, e(TEAM_DOZENT_FREMD_TEXT)) && !str_contains($t, 'Person löschen') && str_contains($hole('/team/dozierende?id=' . $ben, $a)['text'], 'Person löschen'), 'Hinweis statt Knopf');
+    $t = $danach('/team/dozierende', ['aktion' => 'loeschen', 'id' => $erika], $a, http_csrf($t));
+    pruefe(dozent_da($erika) && str_contains($t, e(TEAM_DOZENT_FREMD_TEXT)), 'auch von Hand abgeschickt abgelehnt');
+
+    abschnitt('HTTP: abgebrochenes Wiederherstellen (AP-30)');
+    $s = sicherung_anlegen('Test');
+    $zweite->query('SELECT GET_LOCK(' . $zweite->quote(db_sperrname('jobs')) . ', 0)');
+    test_restliche_abbruch($s, $s);
+    $r = $hole('/', null);
+    $rt = $hole('/team', $b);
+    pruefe($r['status'] === 503 && $rt['status'] === 503 && str_contains($r['text'], '<h1 class="titel">Wartung</h1>') && isset($r['kopf']['retry-after'], $r['kopf']['content-security-policy']) && wiederherstellung_offen(), 'läuft es noch: überall die Wartungsseite, ohne Datenbank');
+    $zweite->query('SELECT RELEASE_LOCK(' . $zweite->quote(db_sperrname('jobs')) . ')');
+    $zweite = null;
+    $r = $hole('/', null);
+    pruefe($r['status'] === 200 && !wiederherstellung_offen() && konto_per_email(TEST_BETREIBER) !== null && $hole('/team', $b)['status'] === 200, 'danach macht es der nächste Aufruf fertig, der Login gilt weiter');
+    sicherung_loeschen($s, null);
 }

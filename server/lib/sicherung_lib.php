@@ -17,7 +17,7 @@ declare(strict_types=1);
  * Wiederherstellen ersetzt alle Tabellen – auch die Team-Konten – durch den
  * Stand der Sicherung; vorher legt es selbst eine Sicherung an. Eine Sicherung
  * aus einem älteren Stand wird danach mit den Migrationen nachgezogen; eine
- * aus einem neueren Stand wird abgelehnt.
+ * aus einem neueren Stand wird abgelehnt. Das macht wiederherstellung_lib.php.
  */
 
 const SICHERUNG_FORMAT = 1;
@@ -97,7 +97,8 @@ function sicherung_anlegen(string $anlass, ?int $kontoId = null): string
     $pfad = sicherung_ordner() . '/' . $name;
     $tmp = $pfad . '.teil';
     try {
-        [$tabellen, $zeilen] = sicherung_schreiben($tmp, $anlass);
+        // Alle Tabellen auf einem Stand: Wer sich gerade anmeldet, steht ganz darin oder gar nicht
+        [$tabellen, $zeilen] = db_lesestand(fn() => sicherung_schreiben($tmp, $anlass));
         if (sicherung_datei_pruefen($tmp, sicherung_gz(), $tabellen, $zeilen) !== null || !@rename($tmp, $pfad)) {
             throw new SicherungFehler(SICHERUNG_FEHLER_TEXT);
         }
@@ -269,76 +270,6 @@ function sicherung_datei_pruefen(string $p, ?bool $gz = null, ?int $sollTabellen
     return null;
 }
 
-/**
- * Sicherung wiederherstellen. Legt vorher eine Sicherung des jetzigen Stands
- * an. Gibt null bei Erfolg zurück, sonst eine Fehlermeldung.
- */
-function sicherung_wiederherstellen(string $name, ?int $kontoId): ?string
-{
-    $fehler = sicherung_pruefen($name);
-    if ($fehler !== null) {
-        return $fehler;
-    }
-    try {
-        $vorher = sicherung_anlegen('vor dem Wiederherstellen von ' . $name, $kontoId);
-    } catch (SicherungFehler $ex) {
-        return $ex->getMessage();
-    }
-    $p = (string)sicherung_pfad($name);
-    $pdo = db();
-    foreach (['ws_jobs', 'ws_platz', 'ws_migration'] as $sperre) {
-        if (db_zahl('SELECT GET_LOCK(?, 20)', [$sperre]) !== 1) {
-            return 'Die Datenbank ist gerade beschäftigt. Bitte gleich noch einmal versuchen.';
-        }
-    }
-    try {
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-        foreach (db_zeilen('SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE()') as $t) {
-            $pdo->exec('DROP TABLE `' . str_replace('`', '', (string)$t['t']) . '`');
-        }
-        $h = sicherung_oeffnen($p, 'r');
-        $spalten = [];
-        while (($d = sicherung_zeile($h)) !== null) {
-            switch ($d['art'] ?? '') {
-                case 'tabelle':
-                    $pdo->exec((string)$d['ddl']);
-                    $spalten[$d['name']] = $d['spalten'];
-                    break;
-                case 'zeilen':
-                    $tab = (string)$d['name'];
-                    $sp = $spalten[$tab];
-                    $platz = '(' . implode(',', array_fill(0, count($sp), '?')) . ')';
-                    $sql = 'INSERT INTO `' . $tab . '` (`' . implode('`,`', $sp) . '`) VALUES ';
-                    $pdo->beginTransaction();
-                    foreach (array_chunk($d['daten'], 100) as $teil) {
-                        $st = $pdo->prepare($sql . implode(',', array_fill(0, count($teil), $platz)));
-                        $st->execute(array_merge(...$teil));
-                    }
-                    $pdo->commit();
-                    break;
-                case 'datei':
-                    $ziel = ($d['ordner'] ?? '') === 'zertifikat'
-                        ? laufzeit_pfad('zertifikat/' . (int)dirname((string)$d['name'])) . '/unterschrift.png'
-                        : foto_ordner() . '/' . basename((string)$d['name']);
-                    @file_put_contents($ziel, base64_decode((string)$d['inhalt'], true) ?: '');
-                    break;
-            }
-        }
-        fclose($h);
-    } finally {
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
-        foreach (['ws_migration', 'ws_platz', 'ws_jobs'] as $sperre) {
-            db_wert('SELECT RELEASE_LOCK(?)', [$sperre]);
-        }
-    }
-    migration_bei_bedarf();
-    if (function_exists('anm_workshops')) {
-        anm_workshops(true);
-    }
-    audit_schreiben('sicherung', 'Wiederhergestellt: ' . $name . ' (Stand davor gesichert als ' . $vorher . ')', $kontoId);
-    return null;
-}
-
 /* ---- Testdaten (nur Staging und Entwicklung) ----------------------------- */
 
 function testdaten_moeglich(): bool
@@ -424,18 +355,20 @@ function testdaten_zuruecksetzen(?int $kontoId, bool $testkonten = false): strin
         ? db_zeilen('SELECT kr.konto_id, r.name FROM konto_reihe kr JOIN reihe r ON r.id = kr.reihe_id WHERE kr.konto_id IN (' . implode(',', $ids) . ')') : [];
 
     $pdo = db();
-    foreach (['ws_jobs', 'ws_platz', 'ws_migration'] as $sperre) {
-        if (db_zahl('SELECT GET_LOCK(?, 20)', [$sperre]) !== 1) {
-            throw new RuntimeException('Die Datenbank ist gerade beschäftigt. Bitte gleich noch einmal versuchen.');
-        }
+    if (!wiederherstellung_sperren(20)) {
+        throw new RuntimeException('Die Datenbank ist gerade beschäftigt. Bitte gleich noch einmal versuchen.');
     }
     try {
+        // Bricht das Zurücksetzen ab, holt der nächste Aufruf den Stand davor zurück
+        if (!wiederherstellung_vormerken($sicherung, $sicherung, $kontoId)) {
+            throw new RuntimeException(WIEDERHERSTELLUNG_VERMERK_FEHLT);
+        }
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
         foreach (db_zeilen('SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE()') as $t) {
             $pdo->exec('DROP TABLE `' . str_replace('`', '', (string)$t['t']) . '`');
         }
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
-        db_wert('SELECT RELEASE_LOCK(?)', ['ws_migration']);
+        db_sperre_frei('migration');
         migration_anwenden();
         // Was die Migrationen vorbelegen (Texte, Hosts), weicht dem behaltenen Stand
         db_ausfuehren('DELETE FROM inhalt WHERE veranstaltung_id = 0');
@@ -452,11 +385,10 @@ function testdaten_zuruecksetzen(?int $kontoId, bool $testkonten = false): strin
                 db_ausfuehren('INSERT IGNORE INTO konto_reihe (konto_id, reihe_id) VALUES (?, ?)', [(int)$rr['konto_id'], (int)$reihen[$rr['name']]]);
             }
         }
+        wiederherstellung_vermerk_weg();
     } finally {
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
-        foreach (['ws_migration', 'ws_platz', 'ws_jobs'] as $sperre) {
-            db_wert('SELECT RELEASE_LOCK(?)', [$sperre]);
-        }
+        wiederherstellung_sperren_frei();
     }
     // Dateien: Fotos, Bilder der Mailings, Icons der Veranstaltungen und Unterschriften weg; Bilder in Impressum und Datenschutz bleiben
     $texte = implode(' ', array_column($behalten['inhalt'], 'text'));

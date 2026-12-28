@@ -42,7 +42,7 @@ if (ist_post()) {
             fertig('ok', $n === 0 ? 'Es war niemand mehr offen.' : $n . ' ' . ($n === 1 ? 'Zertifikat' : 'Zertifikate') . ' freigeschaltet' . ($mail ? '; die Mails gehen nacheinander raus, über das Tageslimit hinaus am nächsten Tag.' : ' (ohne Mail).'), $zurueck);
         case 'sperren':
             $aId = post_zahl('a');
-            fertig(zertifikat_sperren($aId, $kid) ? 'ok' : 'fehler', 'Freischaltung zurückgenommen. Die Person kann das Zertifikat nicht mehr herunterladen.', $zurueck . '#a' . $aId);
+            fertig_oder_fehler(zertifikat_sperren($aId, $kid), 'Freischaltung zurückgenommen. Die Person kann das Zertifikat nicht mehr herunterladen.', $zurueck . '#a' . $aId);
         case 'unterschrift':
             try {
                 unterschrift_speichern($_FILES['bild'] ?? [], $kid);

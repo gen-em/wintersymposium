@@ -40,6 +40,9 @@ if (konfig_maengel() !== [] || !installiert()) {
     exit;
 }
 
+// Abgebrochenes Wiederherstellen einer Sicherung zuerst fertig machen: sonst fehlen Tabellen (AP-30)
+wiederherstellung_tor();
+
 // 2. Host und HTTPS
 $host = host_tor();
 https_tor($host);

@@ -274,14 +274,30 @@ function konto_profil_setzen(int $id, array $w): void
 }
 
 /**
- * Neue Adresse eines Teilnehmenden-Kontos: Sitzungen und offene Links der
- * bisherigen Adresse enden (E-98 (3)); wie anm_adresse_setzen(). Team-Konten:
- * konto_adresse_aendern().
+ * Hat in einer Veranstaltung dieses Kontos (oder in der gewählten) schon eine
+ * andere Anmeldung die Adresse? Je Veranstaltung gibt es sie nur einmal.
  */
-function konto_adresse_setzen(int $id, string $neu): void
+function konto_adresse_belegt(int $id, string $neu): bool
+{
+    return db_gibt_es('SELECT COUNT(*) FROM anmeldung WHERE email = ? AND NOT (konto_id <=> ?)
+        AND (veranstaltung_id = ? OR veranstaltung_id IN (SELECT veranstaltung_id FROM anmeldung WHERE konto_id = ?))', [$neu, $id, va_id(), $id]);
+}
+
+/**
+ * Neue Adresse eines Teilnehmenden-Kontos und aller seiner Anmeldungen, auch
+ * früherer Veranstaltungen (E-103); vorher konto_adresse_belegt() prüfen.
+ * Sitzungen und offene Links der bisherigen Adresse enden (E-98 (3)).
+ * Gibt die Zahl der Anmeldungen zurück. Team-Konten: konto_adresse_aendern().
+ */
+function konto_adresse_setzen(int $id, string $neu): int
 {
     db_ausfuehren('UPDATE konto SET email = ?, sitzung_version = sitzung_version + 1, geaendert_am = ? WHERE id = ?', [$neu, db_jetzt(), $id]);
     link_loeschen('konto', $id);
+    $anm = db_zeilen('SELECT id FROM anmeldung WHERE konto_id = ?', [$id]);
+    foreach ($anm as $a) {
+        anm_adresse_setzen((int)$a['id'], $neu);
+    }
+    return count($anm);
 }
 
 /** Ob es schon ein Konto gibt (Installer: dann ist die App installiert). */

@@ -445,9 +445,9 @@ function nl_personen(string $q = '', int $listeId = 0): array
 }
 
 /** Person aus allen Listen löschen (Team). */
-function nl_person_loeschen(int $personId, int $kontoId): bool
+function nl_person_loeschen(int $personId, int $kontoId): ?string
 {
-    return nl_abmelden($personId, null, $kontoId) > 0;
+    return nl_abmelden($personId, null, $kontoId) > 0 ? null : 'Diese Person steht in keiner Liste mehr.';
 }
 
 /** Job: unbestätigte Einträge nach 7 Tagen, abgelaufene Links, Personen ohne Abo. */

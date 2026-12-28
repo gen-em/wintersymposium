@@ -35,8 +35,7 @@ if (ist_post()) {
             $eingabe = $_POST;
             break;
         case 'loeschen':
-            $ok = $id !== null && programm_punkt_loeschen($id, $ich);
-            fertig($ok ? 'ok' : 'fehler', $ok ? 'Gelöscht – auf der Startseite steht der Punkt, bis du veröffentlichst.' : 'Nicht gelöscht: Der Punkt hat Termine mit Anmeldungen.', '/team/programm');
+            fertig_oder_fehler(programm_punkt_loeschen((int)$id, $ich), 'Gelöscht – auf der Startseite steht der Punkt, bis du veröffentlichst.', '/team/programm');
         case 'verschieben':
             $art = post_text('art') === 'termin' ? 'termin' : 'punkt';
             $pid = $art === 'termin' ? programm_punkt_von_termin(post_zahl('id')) : post_zahl('id');
@@ -50,8 +49,7 @@ if (ist_post()) {
                 // Nach dem Ziehen die Liste mit dem markierten Punkt, nicht die Schublade darüber (AP-25)
                 '/team/programm' . ($pid > 0 ? '?markiert=' . $pid . '#pg-' . $pid : ''));
         case 'zuordnen':
-            $ok = programm_zuordnen(post_zahl('id'), post_zahl('block') ?: null, $ich);
-            fertig($ok ? 'ok' : 'fehler', $ok ? 'Zugeordnet – gespeichert, noch nicht veröffentlicht. Liegt ein Termin außerhalb der Blockzeit, steht unten ein Hinweis.' : 'Zuordnen ging nicht: In einen Workshop-Block passen Workshops, Stationen, Vorträge und Fallbesprechungen, in einen Vortragsblock nur Vorträge und Fallbesprechungen.', '/team/programm?markiert=' . post_zahl('id') . '#pg-' . post_zahl('id'));
+            fertig_oder_fehler(programm_zuordnen(post_zahl('id'), post_zahl('block') ?: null, $ich), 'Zugeordnet – gespeichert, noch nicht veröffentlicht. Liegt ein Termin außerhalb der Blockzeit, steht unten ein Hinweis.', '/team/programm?markiert=' . post_zahl('id') . '#pg-' . post_zahl('id'));
         case 'veroeffentlichen':
             $pubFehler = programm_veroeffentlichen($ich, post_text('zeiten'), post_haken('mail'), $nMails);
             if ($pubFehler === []) {
@@ -95,7 +93,7 @@ $termineForm = [];
 if ($eingabe !== null) {
     foreach ((array)($eingabe['t_beginn'] ?? []) as $i => $b) {
         $schl = (string)(($eingabe['t_key'] ?? [])[$i] ?? '');
-        $termineForm[] = ['id' => (int)(($eingabe['t_id'] ?? [])[$i] ?? 0), 'beginn' => (string)$b, 'ende' => (string)(($eingabe['t_ende'] ?? [])[$i] ?? ''), 'plaetze' => (string)(($eingabe['t_plaetze'] ?? [])[$i] ?? ''),
+        $termineForm[] = ['id' => (int)(($eingabe['t_id'] ?? [])[$i] ?? 0), 'beginn' => (string)$b, 'ende' => (string)(($eingabe['t_ende'] ?? [])[$i] ?? ''), 'plaetze' => (string)(($eingabe['t_plaetze'] ?? [])[$i] ?? ''), 'weg' => !empty(($eingabe['t_weg'] ?? [])[$i]),
             'doz' => array_map('intval', (array)(($eingabe['t_doz'] ?? [])[$schl] ?? []))];
     }
     $termineForm = array_values(array_filter($termineForm, fn($t) => $t['beginn'] !== '' || $t['ende'] !== '' || $t['plaetze'] !== ''));
@@ -304,7 +302,7 @@ if ($st['offen']):
                                     <?php foreach ($dozenten as $d): ?><label class="tag-wahl"><input type="checkbox" name="t_doz[<?= $schl ?>][]" value="<?= (int)$d['id'] ?>"<?= in_array((int)$d['id'], $tDoz, true) ? ' checked' : '' ?>><span><?= e($d['name']) ?></span></label><?php endforeach; ?></div>
                                 </details><?php endif; ?></td>
                             <td class="n" data-titel="Belegt"><?= (int)$t['id'] > 0 ? termin_belegt((int)$t['id']) : '–' ?></td>
-                            <td class="t-aktion"><button type="button" class="mini" data-duplizieren>Duplizieren</button><?php if ((int)$t['id'] > 0): ?><label class="mini-haken"><input type="checkbox" name="t_weg[<?= $i ?>]" value="1"> entfernen</label><?php else: ?><button type="button" class="mini" data-entfernen hidden>Entfernen</button><?php endif; ?></td>
+                            <td class="t-aktion"><button type="button" class="mini" data-duplizieren>Duplizieren</button><?php if ((int)$t['id'] > 0): ?><label class="mini-haken"><input type="checkbox" name="t_weg[<?= $i ?>]" value="1"<?= !empty($t['weg']) ? ' checked' : '' ?>> entfernen</label><?php else: ?><button type="button" class="mini" data-entfernen hidden>Entfernen</button><?php endif; ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>

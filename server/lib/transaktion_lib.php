@@ -30,3 +30,23 @@ function db_transaktion(callable $fn, ?PDO $pdo = null): mixed
         throw $ex;
     }
 }
+
+/**
+ * Nur lesen, alles auf einem gemeinsamen Stand (Sicherung, AP-30): Was andere
+ * währenddessen schreiben, ist nicht zu sehen. In einer laufenden Transaktion
+ * ist das schon so; START TRANSACTION würde sie vorzeitig festschreiben.
+ */
+function db_lesestand(callable $fn): mixed
+{
+    $pdo = db();
+    if ($pdo->inTransaction()) {
+        return $fn();
+    }
+    $pdo->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    $pdo->exec('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY');
+    try {
+        return $fn();
+    } finally {
+        $pdo->exec('COMMIT');
+    }
+}
