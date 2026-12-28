@@ -26,6 +26,7 @@ function db_transaktion(callable $fn, ?PDO $pdo = null): mixed
     } catch (Throwable $ex) {
         if ($eigene && $pdo->inTransaction()) {
             $pdo->rollBack();
+            va_zwischenspeicher_leeren(); // darin Gelesenes gilt nicht mehr
         }
         throw $ex;
     }

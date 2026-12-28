@@ -80,7 +80,7 @@ function tk_ausloggen(): void
         audit_schreiben('login', audit_text('konto', (int)$k['id'], 'ausgeloggt'), (int)$k['id'], ['konto' => (int)$k['id']]);
     }
     sitzung_beenden();
-    sitzung_starten('link');
+    sitzung_starten();
 }
 
 /** Verknüpfte Anmeldung eines Kontos oder null. */

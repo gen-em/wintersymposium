@@ -131,12 +131,6 @@ function db_tabelle_da(string $tabelle): bool
     );
 }
 
-/**
- * Wert aus der Tabelle einstellung (Schlüssel/Wert), null wenn nicht gesetzt.
- * Einstellungen der Veranstaltung (VA_KATALOG) liegen seit E-58 je
- * Veranstaltung in va_einstellung und gelten für die Veranstaltung des
- * Kontexts (va_id()).
- */
 /** Ob eine Spalte existiert (für Code, der vor einer Migration laufen kann); nur „ja“ wird je Anfrage gemerkt. */
 function db_spalte_da(string $tabelle, string $spalte): bool
 {
@@ -151,10 +145,16 @@ function db_spalte_da(string $tabelle, string $spalte): bool
     return $ja;
 }
 
+/**
+ * Wert aus der Tabelle einstellung (Schlüssel/Wert), null wenn nicht gesetzt.
+ * Einstellungen der Veranstaltung (VA_KATALOG) liegen seit E-58 je
+ * Veranstaltung in va_einstellung, gelten für die Veranstaltung des Kontexts
+ * (va_id()) und werden einmal je Anfrage gelesen (va_stand()).
+ */
 function einstellung(string $schluessel): ?string
 {
     if (einstellung_je_veranstaltung($schluessel)) {
-        $w = db_wert('SELECT wert FROM va_einstellung WHERE veranstaltung_id = ? AND schluessel = ?', [va_id(), $schluessel]);
+        $w = va_stand(va_id())['werte'][$schluessel] ?? null;
     } else {
         $w = db_wert('SELECT wert FROM einstellung WHERE schluessel = ?', [$schluessel]);
     }
@@ -169,6 +169,7 @@ function einstellung_setzen(string $schluessel, ?string $wert): void
              ON DUPLICATE KEY UPDATE wert = VALUES(wert), geaendert_am = VALUES(geaendert_am)',
             [va_id(), $schluessel, $wert, db_jetzt()]
         );
+        va_stand_weg();
         return;
     }
     db_ausfuehren(

@@ -589,7 +589,7 @@ function team_platz_entfernen(int $platzId, bool $mail): ?string
 
 /* ---- Termine und Aufgaben ------------------------------------------------ */
 
-/** Symposium und alle Termine mit Zahlen: [['id','text','kap','belegt','frei','warte','angebote']]. */
+/** Symposium und alle Termine mit Zahlen: [['id','text','termin','kap','belegt','frei','warte','warte_bestaetigt','angebote']]. */
 function team_termine(): array
 {
     $liste = [];
@@ -599,14 +599,14 @@ function team_termine(): array
             $ids[] = (int)$t['id'];
         }
     }
+    $zahlen = anm_termin_zahlen();
     foreach ($ids as $tid) {
         $kap = anm_kapazitaet($tid);
-        $belegt = anm_belegt($tid);
+        $z = $zahlen[$tid] ?? ['belegt' => 0, 'warte' => 0, 'warte_bestaetigt' => 0, 'angebote' => 0];
         $liste[] = [
             'id' => $tid, 'text' => $tid === 0 ? 'Symposium' : anm_termin_text($tid), 'termin' => $tid === 0 ? null : anm_termin($tid),
-            'kap' => $kap, 'belegt' => $belegt, 'frei' => $kap === null ? null : $kap - $belegt, 'warte' => anm_wartend($tid),
-            'angebote' => db_zahl("SELECT COUNT(*) FROM platz WHERE veranstaltung_id = ? AND termin_id = ? AND status = 'angebot'", [va_id(), $tid]),
-        ];
+            'kap' => $kap, 'frei' => $kap === null ? null : $kap - $z['belegt'],
+        ] + $z;
     }
     return $liste;
 }
@@ -627,23 +627,23 @@ function team_termin_personen(int $terminId): array
 /**
  * „Zu erledigen“ auf der Übersicht (Mockup). Liste von ['art','text','link','knopf'].
  * BetreiberInnen sehen dazu je rote Zeile der Status-Seite eine Aufgabe (AP-15, E-65 (4));
- * Rolle ohne Angabe aus team_tor().
+ * Rolle ohne Angabe aus team_tor(). $termine und $mail: team_termine() und
+ * mail_stand(), wenn die Seite sie schon geladen hat.
  */
-function team_aufgaben(?int $jetzt = null, ?string $rolle = null): array
+function team_aufgaben(?int $jetzt = null, ?string $rolle = null, ?array $termine = null, ?array $mail = null): array
 {
     $jetzt ??= time();
     $rolle ??= (string)(ctx('team_rolle') ?? '');
     $auf = [];
     $grenzeVorbei = $jetzt + va_zahl('nachrueck_frist_h') * 3600 > anm_grenze_ts();
-    foreach (team_termine() as $t) {
-        $wartendBestaetigt = db_zahl("SELECT COUNT(*) FROM platz p JOIN anmeldung a ON a.id = p.anmeldung_id WHERE p.veranstaltung_id = ? AND p.termin_id = ? AND p.status = 'warte' AND a.status = 'bestaetigt'", [va_id(), $t['id']]);
-        if ($t['frei'] !== null && $t['frei'] > 0 && $wartendBestaetigt > 0) {
-            $auf[] = ['art' => 'Manuell', 'text' => $t['text'] . ': ' . $t['frei'] . ($t['frei'] === 1 ? ' Platz' : ' Plätze') . ' frei, ' . $wartendBestaetigt . ' auf der Warteliste'
+    foreach ($termine ?? team_termine() as $t) {
+        if ($t['frei'] !== null && $t['frei'] > 0 && $t['warte_bestaetigt'] > 0) {
+            $auf[] = ['art' => 'Manuell', 'text' => $t['text'] . ': ' . $t['frei'] . ($t['frei'] === 1 ? ' Platz' : ' Plätze') . ' frei, ' . $t['warte_bestaetigt'] . ' auf der Warteliste'
                 . ($grenzeVorbei ? ' – automatische Angebote sind vorbei.' : ' – das Nachrücken läuft beim nächsten Job.'), 'link' => '/team/workshops?t=' . $t['id'], 'knopf' => 'Vergeben'];
         }
     }
     // Mail-Aufgaben für Admins; BetreiberInnen sehen sie als Status-Zeile (unten)
-    $ms = $rolle === 'betreiber' ? ['eingerichtet' => true, 'fehler' => 0] : mail_stand();
+    $ms = $rolle === 'betreiber' ? ['eingerichtet' => true, 'fehler' => 0] : ($mail ?? mail_stand());
     if (!$ms['eingerichtet']) {
         $auf[] = ['art' => 'Mail', 'text' => 'Der Mailversand ist nicht eingerichtet; ' . $ms['offen'] . ' Mails warten.', 'link' => '/team/daten', 'knopf' => 'Ansehen'];
     } elseif ($ms['fehler'] > 0) {
@@ -705,7 +705,7 @@ function team_rolle_vergeben(int $kontoId, string $rolle): ?string
     return null;
 }
 
-/* ---- CSV ----------------------------------------------------------------- */
+/* ---- Zahlen für die Übersicht -------------------------------------------- */
 
 /** Bestätigte Anmeldungen der Veranstaltung seit einem Zeitpunkt (Übersicht „seit gestern“). */
 function team_bestaetigt_seit(int $ts): int

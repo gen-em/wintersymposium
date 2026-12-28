@@ -162,6 +162,26 @@ function anm_wartend(int $terminId): int
     return db_zahl("SELECT COUNT(*) FROM platz WHERE veranstaltung_id = ? AND termin_id = ? AND status = 'warte'", [va_id(), $terminId]);
 }
 
+/**
+ * Zahlen aller Termine in einer Abfrage, nur zum Anzeigen (AP-30, C-4):
+ * [Termin-ID => ['belegt', 'warte', 'warte_bestaetigt', 'angebote']]; Termine ohne
+ * Plätze fehlen. $bg zählt nur eine Berufsgruppe. Prüfungen unter der Sperre
+ * lesen frisch mit anm_belegt().
+ */
+function anm_termin_zahlen(string $bg = ''): array
+{
+    $zahlen = [];
+    foreach (db_zeilen(
+        "SELECT p.termin_id, SUM(p.status IN ('fest','angebot')) AS belegt, SUM(p.status = 'warte') AS warte,
+                SUM(p.status = 'warte' AND a.status = 'bestaetigt') AS warte_bestaetigt, SUM(p.status = 'angebot') AS angebote
+         FROM platz p LEFT JOIN anmeldung a ON a.id = p.anmeldung_id WHERE p.veranstaltung_id = ?" . ($bg !== '' ? ' AND a.berufsgruppe = ?' : '') . ' GROUP BY p.termin_id',
+        $bg !== '' ? [va_id(), $bg] : [va_id()]
+    ) as $z) {
+        $zahlen[(int)$z['termin_id']] = ['belegt' => (int)$z['belegt'], 'warte' => (int)$z['warte'], 'warte_bestaetigt' => (int)$z['warte_bestaetigt'], 'angebote' => (int)$z['angebote']];
+    }
+    return $zahlen;
+}
+
 /** Plätze insgesamt; null = unbegrenzt (Gesamtkapazität 0). */
 function anm_kapazitaet(int $terminId): ?int
 {
@@ -457,6 +477,7 @@ function anm_sperre(callable $fn): mixed
         throw new RuntimeException('Platzsperre nicht erhalten.');
     }
     ctx_setzen('platzsperre', true);
+    va_stand_weg(); // Kapazität und Fristen unter der Sperre frisch lesen
     try {
         return db_transaktion($fn);
     } finally {
@@ -480,7 +501,40 @@ function anm_per_email(string $email): ?array
 /** Plätze einer Anmeldung (Symposium zuerst, dann nach Uhrzeit). */
 function anm_plaetze(int $anmId): array
 {
-    $liste = db_zeilen('SELECT * FROM platz WHERE anmeldung_id = ? ORDER BY termin_id = 0 DESC, id', [$anmId]);
+    return anm_plaetze_sortieren(db_zeilen('SELECT * FROM platz WHERE anmeldung_id = ?', [$anmId]));
+}
+
+/**
+ * Plätze aller Anmeldungen der Veranstaltung (Exporte, AP-30, C-5):
+ * [Anmeldung-ID => Plätze wie anm_plaetze()]. Einträge auf der Warteliste
+ * bringen 'position' mit, wie anm_position().
+ */
+function anm_plaetze_alle(): array
+{
+    $je = [];
+    $vor = [];
+    foreach (db_zeilen('SELECT * FROM platz WHERE veranstaltung_id = ? ORDER BY seit, id', [va_id()]) as $p) {
+        if ($p['status'] === 'warte') {
+            $vor[$p['termin_id']] = ($vor[$p['termin_id']] ?? 0) + 1;
+            $p['position'] = [$vor[$p['termin_id']], 0];
+        }
+        $je[(int)$p['anmeldung_id']][] = $p;
+    }
+    foreach ($je as &$liste) {
+        foreach ($liste as &$p) {
+            if (isset($p['position'])) {
+                $p['position'][1] = $vor[$p['termin_id']];
+            }
+        }
+        unset($p);
+        $liste = anm_plaetze_sortieren($liste);
+    }
+    unset($liste);
+    return $je;
+}
+
+function anm_plaetze_sortieren(array $liste): array
+{
     usort($liste, function ($a, $b) {
         $ta = (int)$a['termin_id'] === 0 ? '' : (anm_termin((int)$a['termin_id'])['beginn'] ?? '99');
         $tb = (int)$b['termin_id'] === 0 ? '' : (anm_termin((int)$b['termin_id'])['beginn'] ?? '99');
@@ -511,7 +565,7 @@ function anm_platz_zeile(array $p, bool $bestaetigt = true): array
             $st = 'Platzangebot – annehmen bis ' . datum_zeit_text($p['angebot_bis']);
             break;
         default:
-            [$pos, $von] = anm_position($p);
+            [$pos, $von] = $p['position'] ?? anm_position($p);
             $st = "Warteliste · Platz $pos von $von";
     }
     return ['text' => $text, 'status' => $st];
@@ -1220,7 +1274,7 @@ function anm_job(int $jetzt): array
 function anm_sitzung(): void
 {
     team_gesehen();
-    sitzung_starten('link');
+    sitzung_starten();
 }
 
 /**
@@ -1313,7 +1367,7 @@ function anm_ausloggen(): void
 function anm_aus_keks(): ?array
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {
-        if (!isset($_COOKIE[SITZUNG_ARTEN['link']['name']])) {
+        if (!isset($_COOKIE[SITZUNG_NAME])) {
             return null;
         }
         anm_sitzung();

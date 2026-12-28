@@ -16,7 +16,7 @@ $termine = team_termine();
 $wl = array_filter($termine, fn($t) => $t['id'] !== 0 && $t['warte'] > 0);
 $ms = mail_stand();
 $essen = team_essen_zahlen();
-$aufgaben = team_aufgaben();
+$aufgaben = team_aufgaben(termine: $termine, mail: $ms);
 
 team_seite_kopf($konto, 'Übersicht', '/team');
 if ($zf['codes_offen'] <= 2) {

@@ -120,7 +120,31 @@ function va_tabellen_da(): bool
 /** Nach Migrationen oder geleerter Datenbank neu nachsehen. */
 function va_zwischenspeicher_leeren(): void
 {
-    ctx_weg('va_tab', 'va_aktuell', 'inhalt_cache', 'va_rechte', 'va_reihen_da');
+    ctx_weg('va_tab', 'va_aktuell', 'va_stand', 'inhalt_cache', 'va_rechte', 'va_reihen_da');
+}
+
+/**
+ * Zeile und Einstellungen einer Veranstaltung, einmal je Anfrage gelesen
+ * (AP-30, C-3): ['zeile' => ?array, 'werte' => [Schlüssel => Wert]]. Wer in
+ * veranstaltung oder va_einstellung schreibt, ruft danach va_stand_weg() auf.
+ */
+function va_stand(int $id): array
+{
+    $alle = ctx('va_stand') ?? [];
+    if (!isset($alle[$id])) {
+        $alle[$id] = [
+            'zeile' => db_zeile('SELECT * FROM veranstaltung WHERE id = ?', [$id]),
+            'werte' => array_column(db_zeilen('SELECT schluessel, wert FROM va_einstellung WHERE veranstaltung_id = ?', [$id]), 'wert', 'schluessel'),
+        ];
+        ctx_setzen('va_stand', $alle);
+    }
+    return $alle[$id];
+}
+
+/** Gemerkte Veranstaltungen vergessen (nach dem Schreiben, vor einer Platzvergabe, je Job). */
+function va_stand_weg(): void
+{
+    ctx_weg('va_stand');
 }
 
 function va_kontext(int $id): void
@@ -166,7 +190,7 @@ function va_zeile(?int $id = null): ?array
     if (!va_tabellen_da()) {
         return null;
     }
-    return db_zeile('SELECT * FROM veranstaltung WHERE id = ?', [$id ?? va_id()]);
+    return va_stand($id ?? va_id())['zeile'];
 }
 
 function va_per_kuerzel(string $kuerzel): ?array
@@ -183,17 +207,7 @@ function va_abgeschlossen(?int $id = null): bool
 /** Ein Wert einer anderen Veranstaltung lesen, ohne den Kontext zu wechseln. */
 function va_von(int $id, string $schluessel): string
 {
-    $alt = ctx('va_id') ?? null;
-    va_kontext($id);
-    try {
-        return va($schluessel);
-    } finally {
-        if ($alt === null) {
-            ctx_weg('va_id');
-        } else {
-            va_kontext((int)$alt);
-        }
-    }
+    return va_mit($id, fn(): string => va($schluessel));
 }
 
 /** Code im Kontext einer anderen Veranstaltung ausführen (Jobs, Profil, Mailings). */
@@ -255,6 +269,7 @@ function va_kuerzel_setzen(int $id, string $kuerzel, ?int $kontoId): ?string
     $alt = (string)db_wert('SELECT kuerzel FROM veranstaltung WHERE id = ?', [$id]);
     if ($alt !== $kuerzel) {
         db_ausfuehren('UPDATE veranstaltung SET kuerzel = ? WHERE id = ?', [$kuerzel, $id]);
+        va_stand_weg();
         audit_schreiben('einstellungen', audit_text('veranstaltung', $id, 'Kürzel ' . $alt . ' → ' . $kuerzel), $kontoId, ['veranstaltung' => $id]);
     }
     return null;
@@ -306,6 +321,7 @@ function va_anlegen(string $kuerzel, string $name, ?int $vorlage, ?int $kontoId,
         }
         return $id;
     });
+    va_stand_weg();
     audit_schreiben('einstellungen', audit_text('veranstaltung', $id, 'angelegt: ' . $kuerzel . ($vorlage !== null ? ' (Kopie von ' . $vorlage . ')' : '')), $kontoId, ['veranstaltung' => $id]);
     return ['id' => $id];
 }
@@ -322,7 +338,7 @@ function va_aktuell_machen(int $id, ?int $kontoId): ?string
         return 'Es gibt schon eine aktuelle Veranstaltung. Schließ sie zuerst ab.';
     }
     db_ausfuehren("UPDATE veranstaltung SET status = 'aktuell' WHERE id = ?", [$id]);
-    ctx_weg('va_aktuell');
+    ctx_weg('va_aktuell', 'va_stand');
     audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ' ist jetzt die aktuelle'), $kontoId, ['veranstaltung' => $id]);
     return null;
 }
@@ -335,7 +351,7 @@ function va_abschliessen(int $id, ?int $kontoId): ?string
         return 'Diese Veranstaltung ist schon abgeschlossen.';
     }
     db_ausfuehren("UPDATE veranstaltung SET status = 'abgeschlossen', abgeschlossen_am = ? WHERE id = ?", [db_jetzt(), $id]);
-    ctx_weg('va_aktuell');
+    ctx_weg('va_aktuell', 'va_stand');
     audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ' abgeschlossen'), $kontoId, ['veranstaltung' => $id]);
     return null;
 }
@@ -379,6 +395,7 @@ function va_loeschen(int $id, ?int $kontoId, string $bestaetigung = ''): ?string
         db_ausfuehren('DELETE FROM konto_veranstaltung WHERE veranstaltung_id = ?', [$id]);
         db_ausfuehren('DELETE FROM veranstaltung WHERE id = ?', [$id]); // Einstellungen per Fremdschlüssel
     });
+    va_stand_weg();
     $unterschrift = laufzeit_pfad('zertifikat/' . $id) . '/unterschrift.png';
     if (is_file($unterschrift)) {
         @unlink($unterschrift);
@@ -746,7 +763,7 @@ function va_icon_name(?int $id = null): ?string
     if (!va_tabellen_da() || va_keine()) {
         return null;
     }
-    $w = db_wert("SELECT wert FROM va_einstellung WHERE veranstaltung_id = ? AND schluessel = 'icon'", [$id ?? va_id()]);
+    $w = va_stand($id ?? va_id())['werte']['icon'] ?? null;
     return is_string($w) && preg_match('/^va-[0-9a-f]{16}$/', $w) === 1 ? $w : null;
 }
 
@@ -775,6 +792,7 @@ function va_icon_setzen(string $name): void
     $alt = va_icon_name();
     db_ausfuehren("INSERT INTO va_einstellung (veranstaltung_id, schluessel, wert, geaendert_am) VALUES (?, 'icon', ?, ?)
         ON DUPLICATE KEY UPDATE wert = VALUES(wert), geaendert_am = VALUES(geaendert_am)", [va_id(), $name, db_jetzt()]);
+    va_stand_weg();
     if ($alt !== $name) {
         va_icon_loeschen_wenn_frei($alt);
     }
@@ -834,6 +852,7 @@ function va_icon_entfernen(?int $kontoId): void
         return;
     }
     db_ausfuehren("DELETE FROM va_einstellung WHERE veranstaltung_id = ? AND schluessel = 'icon'", [va_id()]);
+    va_stand_weg();
     va_icon_loeschen_wenn_frei($alt);
     audit_schreiben('einstellungen', 'Icon der Veranstaltung entfernt', $kontoId);
 }
@@ -998,6 +1017,7 @@ function va_reihe_setzen(int $vaId, ?int $reiheId, ?int $kontoId): void
         return;
     }
     db_ausfuehren('UPDATE veranstaltung SET reihe_id = ? WHERE id = ?', [$reiheId, $vaId]);
+    va_stand_weg();
     audit_schreiben('einstellungen', audit_text('veranstaltung', $vaId, 'Reihe: ' . ($reiheId === null ? 'einzeln' : va_reihe($reiheId)['name'])), $kontoId, ['veranstaltung' => $vaId]);
 }
 

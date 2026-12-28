@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
-| AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103, E-104) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; offen 30f | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459 | Admin: Rest zu T-427 |
+| AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 lokal geprüft, Teil 2 und 3 offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463 | Claude: T-462, T-463; Admin: Rest zu T-427 |
 
 ## Wie geprüft wird
 
@@ -1484,6 +1484,10 @@ Zu AP-26 bis AP-29 ist nichts offen.
 - {id: T-457, ap: AP-30, was: "30g Teil 2: Oberfläche", wie: "Browser Stufe 3 (Release folgt), danach Stufe 2 für zuletzt geänderte Hinweistexte; Fotos der geänderten Seiten und der neuen Mail ansehen"}
 - {id: T-458, ap: AP-30, was: "30g Teil 2 auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Schema 30, Zahlen bestehender Mailings, neue Adresse mit Newsletter, Sicherung und Wiederherstellen, Fehlerprotokoll; Wartungsseite bei der nächsten Auslieferung danach beobachten"}
 - {id: T-459, ap: AP-30, was: "30g Teil 2 auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, Formulare, Linkvorschau; Fotos vorher und nachher vergleichen. Schema 30 sieht nur der Admin (System → Status)"}
+- {id: T-460, ap: AP-30, was: "30f Teil 1: weniger Abfragen, gleiche Ausgabe", wie: "lauf.php mit neuem Bereich abfragen (je Schreibweg gilt der neue Wert sofort, gesammelte Zahlen wie einzeln gezählt) und Grep-Test; alter und neuer Stand an derselben Datenbank mit 250 Anmeldungen: Ausgabe vergleichen, Abfragen zählen; Bildvergleich gegen main"}
+- {id: T-461, ap: AP-30, was: "30f Teil 1 im Browser", wie: "Stufe 3, weil Sitzung und Einstellungen jede Seite betreffen"}
+- {id: T-462, ap: AP-30, was: "30f Teil 1 auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Seiten, Einstellung speichern und gleich sehen, Exporte, Statistik, Fehlerprotokoll"}
+- {id: T-463, ap: AP-30, was: "30f Teil 1 auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, Fotos vorher und nachher, Ladezeiten"}
 ```
 
 ### Ergebnisse

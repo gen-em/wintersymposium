@@ -72,6 +72,15 @@ function tn_anwesend(int $anmId): bool
     );
 }
 
+/** IDs aller Anwesenden der Veranstaltung als Schlüssel (CME-Liste), Regel wie tn_anwesend(). */
+function tn_anwesende(): array
+{
+    return array_column(db_zeilen(
+        "SELECT a.id FROM anmeldung a JOIN platz p ON p.anmeldung_id = a.id AND p.termin_id = 0 AND p.status = 'fest' AND p.nicht_erschienen = 0 WHERE a.veranstaltung_id = ? AND a.status = 'bestaetigt'",
+        [va_id()]
+    ), 'id', 'id');
+}
+
 /** „Nicht erschienen“ setzen oder zurücknehmen (fester Platz). Gibt false zurück, wenn es den Platz nicht gibt. */
 function tn_setzen(int $platzId, bool $erschienen, ?int $kontoId): bool
 {
@@ -102,16 +111,3 @@ function tn_zahlen(): array
         'offen' => count(array_filter($anw, fn($e) => $e['anm']['zertifikat_am'] === null)),
     ];
 }
-
-/* ---- Zertifikat: Freischalten ------------------------------------------- */
-
-/* ---- Zertifikat: Inhalt -------------------------------------------------- */
-
-/* ---- Unterschrift (PNG) -------------------------------------------------- */
-
-/* ---- Zertifikat: PDF (Entwurf C) ----------------------------------------- */
-
-/* ---- Barcode (Code 128, Zeichensatz B) ----------------------------------- */
-
-/* ---- Unterschriftenliste ------------------------------------------------- */
-
