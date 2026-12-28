@@ -122,6 +122,13 @@
     --auf-voll: var(--blau);
     --eigen: var(--orange-30);          /* eigene Termine */
     --auf-eigen: var(--blau);
+    --kapitel-vortrag: var(--blau);     /* Bänder über den Kapiteln (E-106) */
+    --auf-kapitel-vortrag: var(--weiss);
+    --kapitel-workshop: var(--orange);
+    --auf-kapitel-workshop: var(--blau-tief);
+    --kapitel-station: var(--sand);
+    --auf-kapitel-station: var(--blau);
+    --vortragsblock: var(--sand-50);
     --block: var(--sand);               /* Programm-Pflege: Zeile eines Blocks, Linie davor */
     --auf-block: var(--blau);
     --neu: var(--orange-30);
@@ -180,6 +187,7 @@
     --g-klein: .9375rem;                /* 15 px: Etiketten, Tabellen, Hilfen */
     --g-text: 1.0625rem;                /* 17 px */
     --g-eingabe: 1.125rem;              /* 18 px */
+    --g-im-block: 1.1875rem;            /* 19 px, fett: Vorträge im Vortragsblock; kleiner reicht der Kontrast der Kürzel auf der Fläche nicht */
     --g-programm: clamp(1.1875rem, 1.05rem + .6vw, 1.375rem);
     --g-einleitung: clamp(1.25rem, 1.15rem + .4vw, 1.4375rem);
     --g-abschnitt: 1.5rem;              /* 24 px: Überschrift eines Abschnitts */
@@ -853,31 +861,47 @@ a.held-anmelden:hover { background: var(--haupt-ueber); }
 .start-kachel p, .start-kachel ul { margin: 8px 0 0; }
 .start-kachel a, .start-kachel a:hover { color: inherit; }
 @media (min-width: 760px) { .start-kacheln { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .start-kachel { padding: 36px clamp(20px, 3vw, 36px); } .start-kachel:first-child { padding-left: max(var(--seitenrand), calc(50cqw - var(--breite) / 2)); } }
+/* Kapitel des Programms (E-106): Band mit Zeit und Titel, darunter die Liste oder das Zeitraster; .pause ohne Band */
+.kapitel-liste { --kapitel-rand: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 760px) { .kapitel-liste { --kapitel-rand: 24px; } }
+.kapitel-kopf { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 0 14px; padding: 16px var(--kapitel-rand); }
+.kapitel.vortrag > .kapitel-kopf { background: var(--kapitel-vortrag); color: var(--auf-kapitel-vortrag); }
+.kapitel.workshop > .kapitel-kopf { background: var(--kapitel-workshop); color: var(--auf-kapitel-workshop); }
+.kapitel.station > .kapitel-kopf { background: var(--kapitel-station); color: var(--auf-kapitel-station); }
+.kapitel-kopf h3, .kapitel-kopf .zeit { margin: 0; font-size: var(--g-abschnitt); font-weight: 900; line-height: 1.2; }
+.kapitel-kopf .zeit { font-variant-numeric: tabular-nums; }
+.kapitel-kopf .zeit small { display: block; margin-top: 4px; font-size: var(--g-klein); font-weight: 400; white-space: nowrap; }
+.kapitel-kopf p { margin: 2px 0 0; }
+.kapitel > .programm, .kapitel > .ws-inhalt { padding: 0 var(--kapitel-rand); }
+.kapitel > .ws-inhalt { padding-top: 8px; }
+.kapitel.pause > .programm { border-top: var(--rand) solid var(--linie-stark); border-bottom: var(--rand) solid var(--linie-stark); }
 .programm { list-style: none; margin: 0; padding: 0; }
 .mit-pfeil { white-space: nowrap; }
-.pp { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 0 14px; padding: 16px 0; border-top: var(--rand) solid var(--linie-stark); }
-@media (min-width: 760px) { .pp { grid-template-columns: 64px 150px minmax(0, 3fr) minmax(0, 2fr); gap: 0 24px; } }
+.pp { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 0 14px; padding: 16px 0; border-top: var(--rand) solid var(--linie); }
+.programm > .pp:first-child { border-top: 0; }
+@media (min-width: 760px) { .kapitel-kopf, .pp { grid-template-columns: 104px minmax(0, 1fr); gap: 0 24px; } .kapitel-kopf { padding-top: 18px; padding-bottom: 18px; } .pp { grid-template-columns: 104px minmax(0, 3fr) minmax(0, 1.4fr); } }
 .pp .zeit { font-size: var(--g-eingabe); font-weight: 600; font-variant-numeric: tabular-nums; }
 .pp .zeit small { display: block; white-space: nowrap; color: var(--meta); font-size: var(--g-klein); font-weight: 400; }
 .pp > * { grid-column: 2; min-width: 0; }
 .pp > .zeit { grid-column: 1; grid-row: 1 / span 4; }
-.pp > .pp-art { font-size: var(--g-klein); font-weight: 600; line-height: 1.6; color: var(--betont); }
 .pp > .pp-wer { font-size: var(--g-klein); }
-@media (min-width: 760px) { .pp > *, .pp > .zeit { grid-column: auto; grid-row: auto; } .pp > .pp-art { line-height: 1.8; } .pp > .pp-wer { font-size: var(--g-text); padding-top: 2px; } }
-.pp h3 { margin: 0; font-size: var(--g-programm); font-weight: 700; line-height: 1.35; }
+@media (min-width: 760px) { .pp > *, .pp > .zeit { grid-column: auto; grid-row: auto; } .pp > .pp-wer { font-size: var(--g-text); padding-top: 2px; } }
+.pp h4 { margin: 0; font-size: var(--g-programm); font-weight: 700; line-height: 1.35; }
+.pp h5 { margin: 0; font-size: var(--g-im-block); font-weight: 700; line-height: 1.35; }
 .pp .titelzeile { min-width: 0; }
 .pp p { margin: 2px 0 0; }
-/* Vortragsblock (E-94): Vorträge untereinander unter dem Titel des Blocks */
-.vb-liste { list-style: none; margin: 8px 0 0; padding: 0; }
-.vb-liste > .pp { padding: 12px 0; border-top-color: var(--linie); }
+/* Vortragsblock (E-94, E-106): Fläche über die volle Breite; Linie oben und Abstand unten trennen zwei Blöcke hintereinander */
+.pp.vortragsblock { display: block; margin: 0 calc(-1 * var(--kapitel-rand, 0px)) 16px; padding: 18px var(--kapitel-rand, 16px); background: var(--vortragsblock); border-top: var(--rand-stark) solid var(--linie-stark); }
+.pp.vortragsblock:last-child { margin-bottom: 0; }
+.pp.vortragsblock + .pp:not(.vortragsblock) { border-top: 0; padding-top: 4px; }
+.vb-liste { list-style: none; margin: 12px 0 0; padding: 0; }
+.vb-liste > .pp { padding: 12px 0; }
 .vb-liste > .pp:last-child { padding-bottom: 0; }
-.pp h4 { margin: 0; font-size: var(--g-eingabe); font-weight: 700; line-height: 1.35; }
 /* Programm: Infos-Knopf, Workshop-Blöcke (Handy: Liste, Desktop: Zeitraster) */
 .pp-link { all: unset; cursor: pointer; }
 .pp-link:hover, .ws-link:hover, .gl:hover { color: var(--betont); text-decoration: underline; }
 .pp-link .icon, .ws-link .icon { margin-left: 4px; }
 .pp-link:focus-visible, .ws-link:focus-visible, .ws-zeile:focus-visible, .gl:focus-visible, .gb:focus-visible { outline: var(--fokus-breite) solid var(--akz); outline-offset: 2px; }
-.pp.wsblock > .ws-inhalt { grid-column: 1 / -1; margin-top: 12px; }
 .ws-mobil { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ws-zeile, .ws-mobil li.offen { box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 14px; min-height: 56px; background: var(--bg); border: var(--rand-stark) solid var(--linie-stark); border-radius: 0; color: var(--fg); font: 600 var(--g-klein)/1.3 var(--f-text); text-align: left; cursor: pointer; }
 .ws-mobil li.im-block { box-sizing: border-box; display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 14px; min-height: 56px; background: var(--station); border: var(--rand-stark) solid var(--station); color: var(--auf-station); font: 600 var(--g-klein)/1.3 var(--f-text); }
@@ -897,13 +921,16 @@ a.held-anmelden:hover { background: var(--haupt-ueber); }
 /* Namensspalte schrumpft auf Tabletbreite mit, damit das Raster ohne seitliches Scrollen passt */
 .gz { display: grid; grid-template-columns: minmax(150px, 34%) minmax(0, 1fr); border-top: var(--rand) solid var(--linie); min-height: 56px; }
 @media (min-width: 1000px) { .gz { grid-template-columns: 262px minmax(0, 1fr); } }
-.gz.kopf { border-top: 0; min-height: 30px; }
+.gantt > .gz:first-child { border-top: 0; min-height: 30px; }
 span.gl { cursor: default; }
 .gs { position: relative; }
 .gs.skala span { position: absolute; top: 0; transform: translateX(-50%); font-size: var(--g-klein); font-weight: 600; white-space: nowrap; }
 .gs.skala span:first-child { transform: none; }
 .gs.skala span:last-child { transform: translateX(-100%); }
 .gb { all: unset; box-sizing: border-box; text-overflow: ellipsis; position: absolute; top: 6px; bottom: 6px; display: flex; align-items: center; gap: 5px; padding: 0 10px; font-size: var(--g-klein); font-weight: 600; overflow: hidden; white-space: nowrap; border: var(--rand-stark) solid var(--linie-stark); border-right-width: var(--rand-stark); background: var(--bg); cursor: pointer; }
+.gb.termin { flex-wrap: wrap; align-content: center; gap: 0 10px; line-height: 1.25; }
+.gb.termin b { font-size: var(--g-text); }
+.gb-stand { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
 .gb.voll { background: var(--voll); color: var(--auf-voll); }
 .gb.offen { background: var(--station); border-color: var(--station); color: var(--auf-station); cursor: default; }
 /* Vorträge und Fallbesprechungen im Block (Rückmeldung 2026-10-30) */

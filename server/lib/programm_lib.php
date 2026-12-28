@@ -259,8 +259,83 @@ function programm_gliederung(array $punkte): array
     foreach ($aussen as $a) {
         $liste[] = $a + ['beginn' => $a['termin']['beginn'] ?? ''];
     }
-    usort($liste, fn($a, $b) => [$a['beginn'] !== '', $a['beginn'], $a['art'] === 'block' ? 0 : 1] <=> [$b['beginn'] !== '', $b['beginn'], $b['art'] === 'block' ? 0 : 1]);
+    // Beginn, dann das frühere Ende, dann der Titel (E-106); ohne Uhrzeit oben
+    $rang = fn(array $g): array => [$g['beginn'] !== '', $g['beginn'], $g['termin']['ende'] ?? $g['punkt']['ende'], mb_strtolower($g['punkt']['titel'])];
+    usort($liste, fn($a, $b) => $rang($a) <=> $rang($b));
     return $liste;
+}
+
+/** Kapitel eines Eintrags der Gliederung: 'vortrag', 'workshop', 'station' oder 'pause' (ohne Band). */
+function programm_kapitel_art(array $g): string
+{
+    $typ = $g['punkt']['typ'];
+    if ($typ === 'block') {
+        $typen = array_unique(array_map(fn($k) => $k['punkt']['typ'], $g['kinder']));
+        if ($typen === [] || in_array('workshop', $typen, true)) {
+            return 'workshop';
+        }
+        return in_array('station', $typen, true) ? 'station' : 'vortrag';
+    }
+    return ['vblock' => 'vortrag', 'fall' => 'vortrag'][$typ] ?? $typ;
+}
+
+/**
+ * Kapitel der Programm-Anzeige (E-106) aus programm_gliederung(): Vorträge, die
+ * aufeinander folgen, bilden eines (Pausen dazwischen gehören dazu), jeder
+ * Workshop-Block ist eines, Workshops und Stationen ohne Block je eines. Pausen
+ * davor und danach stehen ohne Band.
+ * Gibt [['art', 'titel', 'zeile', 'beginn', 'ende', 'ort' => gemeinsamer Ort oder '', 'eintraege' => [g…]], …].
+ */
+function programm_kapitel(array $gliederung): array
+{
+    // Workshops ohne Termin stehen nicht im Programm
+    $gliederung = array_values(array_filter($gliederung, fn($g) => $g['art'] !== 'punkt' || $g['punkt']['typ'] !== 'workshop'));
+    $gruppen = [];
+    foreach ($gliederung as $i => $g) {
+        $art = programm_kapitel_art($g);
+        $letzte = count($gruppen) - 1;
+        if ($art === 'pause' && ($gruppen[$letzte]['art'] ?? '') === 'vortrag') {
+            // Nur zwischen zwei Vorträgen gehört die Pause ins Kapitel
+            $danach = array_filter(array_slice($gliederung, $i + 1), fn($x) => $x['punkt']['typ'] !== 'pause');
+            $naechster = reset($danach);
+            if ($naechster !== false && $naechster['punkt']['typ'] !== 'block' && programm_kapitel_art($naechster) === 'vortrag') {
+                $art = 'vortrag';
+            }
+        }
+        $eigen = $g['punkt']['typ'] === 'block';
+        if (!$eigen && $letzte >= 0 && $gruppen[$letzte]['art'] === $art && !$gruppen[$letzte]['eigen']) {
+            $gruppen[$letzte]['eintraege'][] = $g;
+        } else {
+            $gruppen[] = ['art' => $art, 'eigen' => $eigen, 'eintraege' => [$g]];
+        }
+    }
+    return array_map(function (array $k): array {
+        // Vorträge einzeln, auch die in einem Vortragsblock
+        $punkte = [];
+        foreach ($k['eintraege'] as $g) {
+            $punkte = array_merge($punkte, $g['punkt']['typ'] === 'vblock' ? array_column($g['kinder'], 'punkt') : [$g['punkt']]);
+        }
+        $ohnePause = array_values(array_filter($punkte, fn($p) => $p['typ'] !== 'pause'));
+        $orte = array_unique(array_column($ohnePause, 'ort'));
+        $ort = $k['art'] === 'vortrag' && !$k['eigen'] && count($ohnePause) > 1 && count($orte) === 1 ? (string)reset($orte) : '';
+        $zeiten = fn(string $feld): array => array_filter(array_map(fn($g) => $g['termin'][$feld] ?? $g['punkt'][$feld], $k['eintraege']), fn($z) => $z !== '');
+        $beginn = $zeiten('beginn');
+        $ende = $zeiten('ende');
+        return [
+            'art' => $k['art'],
+            'titel' => $k['eigen'] ? $k['eintraege'][0]['punkt']['titel'] : ['vortrag' => 'Vorträge', 'workshop' => 'Workshops', 'station' => 'Offene Stationen'][$k['art']] ?? '',
+            'zeile' => match ($k['art']) {
+                'vortrag' => $ort !== '' ? 'Ort: ' . $ort : '',
+                'workshop' => va_abgeschlossen() ? ($k['eigen'] ? 'Workshops' : '') : ($k['eigen'] ? 'Workshops mit Anmeldung' : 'Mit Anmeldung'),
+                'station' => $k['eigen'] ? 'Offene Stationen, ohne Anmeldung' : 'Ohne Anmeldung',
+                default => '',
+            },
+            'beginn' => $beginn === [] ? '' : min($beginn),
+            'ende' => $ende === [] ? '' : max($ende),
+            'ort' => $ort,
+            'eintraege' => $k['eintraege'],
+        ];
+    }, $gruppen);
 }
 
 /** Vergebene Plätze eines Termins (feste Plätze und offene Nachrück-Angebote, AP-4). */

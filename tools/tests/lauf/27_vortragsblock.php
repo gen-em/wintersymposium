@@ -18,8 +18,33 @@ function test_vortragsblock(): void
     $html = programm_html(programm_veroeffentlicht()['punkte'], ['nur' => $vb]);
     $ohneSpan = preg_replace('#</?span[^>]*>#', '', $html);
     pruefe(str_contains($html, '<span class="mit-pfeil">Kopfkino <span class="sr">'), 'Pfeil hängt am letzten Wort des Titels');
-    pruefe(preg_match('#Narkose im Einsatz.*Drei Fragen.*<ol class="vb-liste">.*22:30.*<h4>.*Checkliste statt Kopfkino.*Die Basics.*22:50.*Wer macht was#s', $ohneSpan) === 1 && !str_contains($html, 'gantt'), 'Startseite: Titel, Untertitel, Vorträge untereinander, kein Zeitraster');
+    pruefe(preg_match('#Narkose im Einsatz.*Drei Fragen.*<ol class="vb-liste">.*22:30.*<h5>.*Checkliste statt Kopfkino.*Die Basics.*22:50.*Wer macht was#s', $ohneSpan) === 1 && !str_contains($html, 'gantt'), 'Startseite: Titel, Untertitel, Vorträge untereinander, kein Zeitraster');
     pruefe(str_contains($html, 'id="pp-' . $v2 . '"') && !str_contains($html, 'id="pp-' . $vb . '"'), 'Popup je Vortrag, keines für den Block');
+
+    abschnitt('Programm in Kapiteln (E-106)');
+    $p = fn(string $typ, string $titel, string $von = '', string $bis = '', string $ort = '') => ['art' => 'punkt', 'punkt' => ['typ' => $typ, 'titel' => $titel, 'beginn' => $von, 'ende' => $bis, 'ort' => $ort], 'beginn' => $von];
+    $b = fn(string $typ, string $titel, string $von, string $bis, array $kinder) => ['kinder' => $kinder] + $p($typ, $titel, $von, $bis);
+    $t = fn(string $titel, string $von, string $bis) => ['art' => 'termin', 'termin' => ['beginn' => $von, 'ende' => $bis]] + $p('workshop', $titel);
+    $kurz = fn(array $g) => implode(' | ', array_map(fn($k) => $k['art'] . ':' . $k['titel'] . ' ' . $k['beginn'] . '-' . $k['ende'] . ' (' . count($k['eintraege']) . ')', programm_kapitel($g)));
+    $v1 = $p('vortrag', 'A', '18:00', '18:30', 'Saal');
+    $v2p = $p('fall', 'B', '19:00', '19:30', 'Saal');
+    $pause = $p('pause', 'Pause', '18:30', '19:00', 'Foyer');
+    pruefe($kurz([$v1, $pause, $v2p]) === 'vortrag:Vorträge 18:00-19:30 (3)', 'Vorträge und Fälle in einem Kapitel, Pause dazwischen gehört dazu');
+    pruefe($kurz([$p('pause', 'Ankommen', '17:30', '18:00'), $v1, $pause]) === 'pause: 17:30-18:00 (1) | vortrag:Vorträge 18:00-18:30 (1) | pause: 18:30-19:00 (1)', 'Pause davor und danach ohne Band');
+    $ws = $b('block', 'Block', '20:00', '21:00', [$t('W', '20:00', '20:20')]);
+    pruefe($kurz([$v1, $ws, $ws, $v2p]) === 'vortrag:Vorträge 18:00-18:30 (1) | workshop:Block 20:00-21:00 (1) | workshop:Block 20:00-21:00 (1) | vortrag:Vorträge 19:00-19:30 (1)', 'jeder Workshop-Block ein Kapitel, Vorträge danach ein neues');
+    $st = $p('station', 'S', '20:00', '21:00', 'Foyer');
+    pruefe(array_column(programm_kapitel([$b('block', 'X', '20:00', '21:00', [$st]), $b('block', 'Y', '20:00', '21:00', [$st, $t('W', '20:00', '20:20')]), $b('block', 'Z', '20:00', '21:00', [$v1]), $b('block', 'L', '20:00', '21:00', [])]), 'art') === ['station', 'workshop', 'vortrag', 'workshop'], 'Art des Blocks nach seinem Inhalt');
+    pruefe($kurz([$t('W1', '20:00', '20:20'), $t('W2', '20:10', '20:50'), $st]) === 'workshop:Workshops 20:00-20:50 (2) | station:Offene Stationen 20:00-21:00 (1)', 'Workshops und Stationen ohne Block je ein Kapitel');
+    pruefe(programm_kapitel([$p('workshop', 'ohne Termin')]) === [], 'Workshop ohne Termin: kein leeres Kapitel');
+    $kap = programm_kapitel([$v1, $pause, $v2p])[0];
+    pruefe($kap['ort'] === 'Saal' && $kap['zeile'] === 'Ort: Saal' && programm_kapitel([$v1, ['punkt' => ['ort' => 'Aula'] + $v2p['punkt']] + $v2p])[0]['ort'] === '', 'gemeinsamer Ort im Band (Pausen zählen nicht), verschiedene Orte an der Zeile');
+    $html = programm_html(programm_veroeffentlicht()['punkte']);
+    pruefe(preg_match_all('#<h3>([^<]*)</h3>#', $html, $m) && $m[1] === ['Vorträge', 'Workshops und offene Stationen', 'Vorträge'], 'Startseite: Bänder in der Reihenfolge des Abends');
+    pruefe(str_contains($html, '<b>19:30</b> <span class="gb-stand">10 frei</span>') && str_contains($html, '<p>Workshops mit Anmeldung</p>'), 'Felder im Zeitraster nennen Startzeit und freie Plätze');
+    pruefe(!str_contains(programm_html(programm_veroeffentlicht()['punkte'], ['nur' => $vt1]), 'kapitel-kopf') && str_contains(programm_html(programm_veroeffentlicht()['punkte'], ['nur' => $vt1]), 'Hörsaal') && str_contains(programm_html(programm_veroeffentlicht()['punkte'], ['nur' => $wsBlock]), 'kapitel-kopf'), 'Vorschau eines Vortrags ohne Band und mit Ort, eines Workshop-Blocks mit Band');
+    $gleich = fn(int $id, string $typ, string $titel, string $ende) => ['id' => $id, 'typ' => $typ, 'titel' => $titel, 'beginn' => '20:00', 'ende' => $ende, 'block_id' => null, 'termine' => []];
+    pruefe(array_column(array_column(programm_gliederung([$gleich(1, 'vortrag', 'zwei', '21:00'), $gleich(2, 'block', 'Eins', '21:00'), $gleich(3, 'vortrag', 'Zuletzt', '20:30')]), 'punkt'), 'id') === [3, 2, 1], 'Reihenfolge: Beginn, Ende, Titel');
 
     abschnitt('Vortragsblock: Prüfen und Zuordnen');
     $r = programm_punkt_pruefen(['typ' => 'vblock', 'titel' => 'B', 'untertitel' => 'U', 'kuerzel' => 'X', 'ort' => 'Y', 'beginn' => '10:00', 'ende' => '11:00']);

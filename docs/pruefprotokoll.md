@@ -57,12 +57,13 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | E-90 | Helle Schrift auf Dunkelblau gedämpft (ohne AP) | 1.5.2 auf Staging und Produktion geprüft | lokal T-380; Staging und Produktion T-381 | – |
 | E-91 | Strukturierte Daten für Google vervollständigt (ohne AP) | 1.6.0 auf Staging und Produktion geprüft | lokal T-382; Browser Stufe 2 T-383; Staging und Produktion T-384 | Search Console „Fehlerbehebung überprüfen“ (Admin) |
 | E-92 | Adresse des Orts getrennt vom angezeigten Ort (ohne AP) | 1.7.0 auf Staging und Produktion geprüft | lokal T-385; Browser Stufe 2 T-386; Staging und Produktion T-387 | – |
-| E-93 | Programm auf der Startseite im Kasten (ohne AP) | umgesetzt (1.7.2), lokal geprüft | lokal T-388; Browser Stufe 2 T-389 | Staging und Produktion T-390 (Claude nach Merge bzw. Release) |
+| E-93 | Programm auf der Startseite im Kasten (ohne AP) | umgesetzt (1.7.2), lokal geprüft; ersetzt durch E-106 | lokal T-388; Browser Stufe 2 T-389 | Staging und Produktion T-390 (Claude nach Merge bzw. Release) |
 | E-94 | Vortragsblock im Programm (ohne AP) | umgesetzt (1.8.0), auf Staging und Produktion geprüft | lokal T-391; Browser Stufe 3 T-392; Staging und Produktion T-393 | – (voller WebKit-Lauf mit T-399 nachgeholt) |
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103, E-104) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; offen 30f | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459 | Admin: Rest zu T-427 |
+| AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0), lokal geprüft | lokal T-470, T-471; Browser Stufe 3 T-472 | Staging T-473, Produktion T-474 (Claude nach Merge bzw. Release) |
 
 ## Wie geprüft wird
 
@@ -1542,3 +1543,29 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 1. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
 2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
+
+## AP-32 Programm der Startseite in Kapiteln (E-106)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-470, ap: AP-32, was: "Logik und Markup", wie: "lauf.php: Kapitel mit allen Sonderfällen (Pausen, gemischte und leere Blöcke, Vorträge nach den Workshops, ohne Block, Ort), Reihenfolge, Vorschau ohne Band, Startzeit in den Feldern; alle übrigen Bereiche"}
+- {id: T-471, ap: AP-32, was: "Darstellung gegen den Entwurf", wie: "Bilder bei 390, 768, 1024 und 1440 px; zwei Vortragsblöcke hintereinander; Komponentenblatt"}
+- {id: T-472, ap: AP-32, was: "Oberfläche", wie: "Browser Stufe 3, weil ein Arbeitspaket endet und ein Release folgt: Bänder, Startzeiten, Vortragsblock, eigene Termine, Popups, Vorschau; Fotos ansehen"}
+- {id: T-473, ap: AP-32, was: "Staging", wie: "Claude nach dem Merge: Startseite ohne Anmeldung und mit Testkonto (1440 und 390 px), Vorschau im Team-Bereich, kein seitliches Scrollen, keine Konsolenfehler"}
+- {id: T-474, ap: AP-32, was: "Produktion", wie: "Claude nach dem Release ohne Anmeldung: Startseite mit dem echten Programm (1440, 768 und 390 px), Linkvorschau"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-470 | 2026-12-28 | claude-dev | bestanden | `php tools/tests/lauf.php` mit Testdatenbank → **1899 ok, 0 Fehler** | – |
+| T-471 | 2026-12-28 | claude-dev | bestanden | Chromium, 390, 768, 1024 und 1440 px: kein seitliches Scrollen, keine Konsolenfehler, wie Entwurf A; zweiter Vortragsblock für das Bild im Browser eingesetzt | Bei 768 px endet „voll, Warteliste“ in 30-Minuten-Feldern mit „…“ (siehe AP-32 `probleme`) |
+| T-472 | 2026-12-28 | claude-dev | bestanden | Stufe 3: Chromium **3555 ok**, Firefox **3539 ok**, WebKit **3539 ok**, je 0 Fehler, 4 Breiten. Danach Stufe 2 (start, team-programm, team-komponenten) **563 ok, 0 Fehler** und `lauf.php` **1899 ok, 0 Fehler** für die letzte Änderung (Uhrzeiten über dem Zeitraster in der Vorschau). Fotos angesehen: Startseite mit langen Texten (Handy, 1024 px), eigene Plätze (Tablet), Vorschau eines Workshops, Komponentenblatt | In der Vorschau fehlten die Uhrzeiten über dem Zeitraster, schon vor dieser Änderung; auf den Fotos aufgefallen, behoben, Prüfung ergänzt |
+
+### Noch zu prüfen
+
+1. T-473: Claude nach dem Merge auf Staging.
+2. T-474: Claude nach dem Release auf Produktion.
+3. Echtes Handy: Startseite einmal ansehen (Admin, freiwillig).
