@@ -61,13 +61,6 @@ function audit_schreiben(string $art, string $text, ?int $durch = null, array $b
     );
 }
 
-/** Die neuesten Einträge, neueste zuerst. */
-function audit_liste(int $anzahl = 100): array
-{
-    $anzahl = max(1, min(1000, $anzahl));
-    return db_zeilen("SELECT id, zeit, konto_id, art, text FROM audit ORDER BY id DESC LIMIT $anzahl");
-}
-
 /*
  * Sichtbarkeit (Rückmeldung 2026-10-30): Betreiber sehen alles. Admins sehen
  * die Arten, deren Aktionen sie selbst ausführen dürfen, und ihre eigenen

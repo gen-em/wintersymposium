@@ -25,15 +25,15 @@ function inhalt_va(string $schluessel): int
 function inhalt(string $schluessel): string
 {
     $va = inhalt_va($schluessel);
-    $k = $va . ':' . $schluessel;
     $cache = ctx('inhalt_cache') ?? [];
-    if (!array_key_exists($k, $cache)) {
-        $cache[$k] = (string)(va_tabellen_da()
-            ? db_wert('SELECT text FROM inhalt WHERE veranstaltung_id = ? AND schluessel = ?', [$va, $schluessel]) ?? ''
-            : db_wert('SELECT text FROM inhalt WHERE schluessel = ?', [$schluessel]) ?? '');
+    if (!isset($cache[$va])) {
+        // Alle Texte der Veranstaltung auf einmal (AP-30, C-4)
+        $cache[$va] = array_column(va_tabellen_da()
+            ? db_zeilen('SELECT schluessel, text FROM inhalt WHERE veranstaltung_id = ?', [$va])
+            : db_zeilen('SELECT schluessel, text FROM inhalt'), 'text', 'schluessel');
         ctx_setzen('inhalt_cache', $cache);
     }
-    return $cache[$k];
+    return (string)($cache[$va][$schluessel] ?? '');
 }
 
 function inhalt_setzen(string $schluessel, string $text, ?int $kontoId = null): void
@@ -52,9 +52,7 @@ function inhalt_setzen(string $schluessel, string $text, ?int $kontoId = null): 
          ON DUPLICATE KEY UPDATE text = VALUES(text), geaendert_am = VALUES(geaendert_am), geaendert_von = VALUES(geaendert_von)',
         [$va, $schluessel, $text, db_jetzt(), $kontoId]
     );
-    $cache = ctx('inhalt_cache') ?? [];
-    unset($cache[$va . ':' . $schluessel]);
-    ctx_setzen('inhalt_cache', $cache);
+    ctx_weg('inhalt_cache');
 }
 
 /** Pfad eines hochgeladenen Text-Bildes (öffentlich unter /bild/). */
@@ -302,9 +300,6 @@ const START_TEXTE = [
     'start_cme_titel' => ['Überschrift', 'text', 'Leer: Kasten ohne Überschrift.', 'merke'],
     'start_cme' => ['Text', 'block', 'Leer: kein Kasten.', 'merke'],
 ];
-
-/** Abschnitte der Seite „Startseite“ in der Reihenfolge der Startseite. */
-const START_ABSCHNITTE = ['kopf' => 'Kopf', 'programm' => 'Programm', 'merke' => 'Fortbildungspunkte', 'infos' => 'Worum es geht (drei Kacheln)'];
 
 /** Startwerte für eine neue Veranstaltung ohne Vorlage und beim Update (Migration 22): die bisher festen Texte. */
 const START_STANDARD = ['start_infos_kicker' => 'Worum es geht', 'start_programm_kicker' => 'Programm', 'start_programm_titel' => 'Der Abend im Überblick', 'start_cme_titel' => 'Fortbildungspunkte'];

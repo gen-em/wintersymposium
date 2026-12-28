@@ -19,18 +19,22 @@ function stat_filter(string $bg, string $alias = 'a'): array
 function stat_daten(string $bg = ''): array
 {
     [$w, $p] = stat_filter($bg);
-    $zahl = fn(string $sql, array $par = []) => db_zahl($sql, array_merge($par, $p));
-    $angemeldet = $zahl("SELECT COUNT(*) FROM anmeldung a JOIN platz s ON s.anmeldung_id = a.id AND s.termin_id = 0 AND s.status = 'fest' WHERE a.status = 'bestaetigt'" . $w);
-    $unbestaetigt = $zahl("SELECT COUNT(*) FROM anmeldung a WHERE a.status = 'unbestaetigt'" . $w);
-    $warteSym = $zahl("SELECT COUNT(*) FROM anmeldung a JOIN platz s ON s.anmeldung_id = a.id AND s.termin_id = 0 AND s.status <> 'fest' WHERE a.status = 'bestaetigt'" . $w);
-    $wlEintraege = $zahl("SELECT COUNT(*) FROM platz s JOIN anmeldung a ON a.id = s.anmeldung_id WHERE s.status = 'warte' AND s.termin_id <> 0" . $w);
-    $wlPersonen = $zahl("SELECT COUNT(DISTINCT s.anmeldung_id) FROM platz s JOIN anmeldung a ON a.id = s.anmeldung_id WHERE s.status = 'warte' AND s.termin_id <> 0" . $w);
-    $erste = va_liste('berufsgruppen')[0] ?? '';
-    $aerzte = db_zahl("SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND status = 'bestaetigt' AND berufsgruppe = ?", [va_id(), $erste]);
-    $mitEfn = db_zahl("SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND status = 'bestaetigt' AND berufsgruppe = ? AND efn IS NOT NULL", [va_id(), $erste]);
-    $bestaetigt = $zahl("SELECT COUNT(*) FROM anmeldung a WHERE a.status = 'bestaetigt'" . $w);
-    $konten = $zahl("SELECT COUNT(*) FROM anmeldung a WHERE a.status = 'bestaetigt' AND a.konto_id IS NOT NULL" . $w);
-    $newsletter = $zahl("SELECT COUNT(*) FROM anmeldung a WHERE a.status = 'bestaetigt' AND (a.newsletter = 1 OR a.nl_interessen <> '')" . $w);
+    // Je Anmeldung höchstens ein Platz beim Symposium (Termin 0): Der JOIN zählt niemanden doppelt
+    $a = array_map(intval(...), db_zeile(
+        "SELECT SUM(a.status = 'bestaetigt') AS bestaetigt, SUM(a.status = 'unbestaetigt') AS unbestaetigt,
+                SUM(a.status = 'bestaetigt' AND s.status = 'fest') AS angemeldet, SUM(a.status = 'bestaetigt' AND s.status <> 'fest') AS warteliste,
+                SUM(a.status = 'bestaetigt' AND a.konto_id IS NOT NULL) AS konten,
+                SUM(a.status = 'bestaetigt' AND (a.newsletter = 1 OR a.nl_interessen <> '')) AS newsletter
+         FROM anmeldung a LEFT JOIN platz s ON s.anmeldung_id = a.id AND s.termin_id = 0 WHERE 1 = 1" . $w, $p));
+    $wl = db_zeile("SELECT COUNT(*) AS eintraege, COUNT(DISTINCT s.anmeldung_id) AS personen FROM platz s JOIN anmeldung a ON a.id = s.anmeldung_id WHERE s.status = 'warte' AND s.termin_id <> 0" . $w, $p);
+    // Berufsgruppen und EFN immer über alle, auch mit Filter; eine Spalte je Gruppe der Liste
+    $gruppenliste = va_liste('berufsgruppen');
+    $erste = $gruppenliste[0] ?? '';
+    $je = array_values(array_map(intval(...), db_zeile(
+        'SELECT SUM(berufsgruppe = ?), SUM(berufsgruppe = ? AND efn IS NOT NULL)' . implode('', array_map(fn(int $i): string => ', SUM(berufsgruppe = ?) AS g' . $i, array_keys($gruppenliste)))
+        . " FROM anmeldung WHERE veranstaltung_id = ? AND status = 'bestaetigt'", [$erste, $erste, ...$gruppenliste, va_id()])));
+    [$aerzte, $mitEfn] = $je;
+    $gruppen = array_combine($gruppenliste, array_slice($je, 2));
 
     // Verlauf: bestätigte Anmeldungen je Tag (Ortszeit), kumuliert
     $tage = [];
@@ -46,26 +50,23 @@ function stat_daten(string $bg = ''): array
     }
 
     $termine = [];
+    $gefiltert = $bg === '' ? [] : anm_termin_zahlen($bg);
     foreach (team_termine() as $t) {
         if ($t['id'] === 0) {
             continue;
         }
         // Mit Filter zählt nur die gewählte Berufsgruppe; frei ist, was für alle frei ist
-        $je = fn(string $status): int => $zahl("SELECT COUNT(*) FROM platz s JOIN anmeldung a ON a.id = s.anmeldung_id WHERE s.termin_id = ? AND s.status IN ($status)" . $w, [$t['id']]);
-        $termine[] = ['text' => $t['text'], 'kap' => (int)$t['kap'], 'belegt' => $bg === '' ? $t['belegt'] : $je("'fest','angebot'"), 'frei' => max(0, (int)$t['kap'] - $t['belegt']), 'warte' => $bg === '' ? $t['warte'] : $je("'warte'")];
-    }
-    $gruppen = [];
-    foreach (va_liste('berufsgruppen') as $g) {
-        $gruppen[$g] = db_zahl("SELECT COUNT(*) FROM anmeldung WHERE veranstaltung_id = ? AND status = 'bestaetigt' AND berufsgruppe = ?", [va_id(), $g]);
+        $gezaehlt = $bg === '' ? $t : ($gefiltert[$t['id']] ?? ['belegt' => 0, 'warte' => 0]);
+        $termine[] = ['text' => $t['text'], 'kap' => (int)$t['kap'], 'belegt' => $gezaehlt['belegt'], 'frei' => max(0, (int)$t['kap'] - $t['belegt']), 'warte' => $gezaehlt['warte']];
     }
     $inst = [];
     foreach (db_zeilen("SELECT a.institution, COUNT(*) AS n FROM anmeldung a WHERE a.status = 'bestaetigt'" . $w . ' GROUP BY a.institution ORDER BY n DESC, a.institution LIMIT 15', $p) as $r) {
         $inst[$r['institution']] = (int)$r['n'];
     }
     return [
-        'angemeldet' => $angemeldet, 'unbestaetigt' => $unbestaetigt, 'warteliste' => $warteSym, 'kapazitaet' => anm_kapazitaet(0),
-        'wl_eintraege' => $wlEintraege, 'wl_personen' => $wlPersonen, 'aerzte' => $aerzte, 'mit_efn' => $mitEfn,
-        'bestaetigt' => $bestaetigt, 'konten' => $konten, 'newsletter' => $newsletter,
+        'angemeldet' => $a['angemeldet'], 'unbestaetigt' => $a['unbestaetigt'], 'warteliste' => $a['warteliste'], 'kapazitaet' => anm_kapazitaet(0),
+        'wl_eintraege' => (int)$wl['eintraege'], 'wl_personen' => (int)$wl['personen'], 'aerzte' => $aerzte, 'mit_efn' => $mitEfn,
+        'bestaetigt' => $a['bestaetigt'], 'konten' => $a['konten'], 'newsletter' => $a['newsletter'],
         'verlauf' => $verlauf, 'termine' => $termine, 'berufsgruppen' => $gruppen, 'institutionen' => $inst, 'essen' => team_essen_zahlen($bg),
     ];
 }

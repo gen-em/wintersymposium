@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
-| AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103, E-104) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; offen 30f | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459 | Admin: Rest zu T-427 |
+| AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 lokal geprüft, Teil 2 und 3 offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463 | Claude: T-462, T-463; Admin: Rest zu T-427 |
 | AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c umgesetzt (1.13.0), lokal geprüft; offen 31d, 31e | T-480 bis T-482 | Staging T-483 (Claude nach dem Merge); Handy T-484 (Admin) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0), lokal geprüft | lokal T-470, T-471; Browser Stufe 3 T-472 | Staging T-473, Produktion T-474 (Claude nach Merge bzw. Release) |
 
@@ -1486,6 +1486,10 @@ Zu AP-26 bis AP-29 ist nichts offen.
 - {id: T-457, ap: AP-30, was: "30g Teil 2: Oberfläche", wie: "Browser Stufe 3 (Release folgt), danach Stufe 2 für zuletzt geänderte Hinweistexte; Fotos der geänderten Seiten und der neuen Mail ansehen"}
 - {id: T-458, ap: AP-30, was: "30g Teil 2 auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Schema 30, Zahlen bestehender Mailings, neue Adresse mit Newsletter, Sicherung und Wiederherstellen, Fehlerprotokoll; Wartungsseite bei der nächsten Auslieferung danach beobachten"}
 - {id: T-459, ap: AP-30, was: "30g Teil 2 auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, Formulare, Linkvorschau; Fotos vorher und nachher vergleichen. Schema 30 sieht nur der Admin (System → Status)"}
+- {id: T-460, ap: AP-30, was: "30f Teil 1: weniger Abfragen, gleiche Ausgabe", wie: "lauf.php mit neuem Bereich abfragen (je Schreibweg gilt der neue Wert sofort, gesammelte Zahlen wie einzeln gezählt) und Grep-Test; alter und neuer Stand an derselben Datenbank mit 250 Anmeldungen: Ausgabe vergleichen, Abfragen zählen; Bildvergleich gegen main"}
+- {id: T-461, ap: AP-30, was: "30f Teil 1 im Browser", wie: "Stufe 3, weil Sitzung und Einstellungen jede Seite betreffen"}
+- {id: T-462, ap: AP-30, was: "30f Teil 1 auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Seiten, Einstellung speichern und gleich sehen, Exporte, Statistik, Fehlerprotokoll"}
+- {id: T-463, ap: AP-30, was: "30f Teil 1 auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, Fotos vorher und nachher, Ladezeiten"}
 ```
 
 ### Ergebnisse
@@ -1539,11 +1543,16 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-458 | 2026-12-28 | claude-dev | bestanden | 1.11.0 auf Staging: Schema 30 aktuell, Version richtig, alle drei Testkonten können sich einloggen, acht Seiten ohne Anmeldung in WebKit, keine Konsolenfehler, Fehlerprotokoll ohne neue Einträge. Neue Adresse durch das Team (Lea aus den Beispieldaten): Newsletter bleibt bei der alten, Hinweis unter „Mein Konto“, nach dem Zurücksetzen weg. Mailing an eine Person: „1 gesendet“. Sicherung zweimal wiederhergestellt (1,3 und 0,9 s), Statistik gleich, Probe-Mailing weg. Mailing aus der Zeit vor dem Update: „Zahlen nicht mehr vorhanden“. **Auslieferung alle 2 s beobachtet:** einmal Fehler 500, solange die alte `index.php` noch lag, danach „Wartung“ (503), nach 10 s die neue Version | Den Klick auf den Bestätigungslink prüfen nur die lokalen Tests, Claude hat auf Staging kein Postfach. Bis zum nächsten Cron-Lauf heißt es „1 gesendet“ statt „vollständig gesendet“, wie bisher |
 | T-459 | 2026-12-28 | claude-dev | bestanden | 1.11.0 auf Produktion, ohne Anmeldung: Auslieferung alle 2 s beobachtet, 8 s „Wartung“ (503), kein Fehler 500; die Wartungsseite schaltete sich danach von selbst aus. Acht öffentliche Seiten in drei Browsern auf Handy-Breite ohne Konsolenfehler, Rechenaufgabe im Newsletter gelöst → **27 ok, 0 Fehler**; 16 Fotos (Chromium, Handy und Desktop) vor und nach der Auslieferung **pixelgleich**; Linkvorschau mit Text und Bild, `robots.txt` und `sitemap.xml` in Ordnung; `auslieferung.lock` von außen nicht erreichbar; Startseite antwortet in 0,7 bis 0,8 s | Nichts abgesendet. Den Team-Bereich sieht auf Produktion nur der Admin; derselbe Stand lief auf Staging (T-458) |
 | T-459 | 2026-12-28 | Admin | bestanden | Rest: System → Status auf Produktion mit 1.11.0: „Schema 30 aktuell“ | – |
+| T-460 | 2026-12-28 | claude-dev | bestanden | Testreihe in drei Teilen nebeneinander: 676, 702 und 835 ok, je 0 Fehler (Grundlagen laufen in jedem Teil mit). Neuer Bereich `abfragen` und Grep-Test; Gegenproben (Vermerk nach dem Schreiben nicht verworfen) werden rot. 78 Seiten und Exporte mit 250 Anmeldungen, alter und neuer Stand an derselben Datenbank: gleiche Ausgabe, **Abfragen 6548 → 2109**. 50 Mails, PDF- und Excel-Dateien gleich. Bildvergleich gegen `main`: 286 Bilder, davon 3 abweichend, allein wiederholt 32 Bilder ohne Abweichung | Die 3 Abweichungen entstanden, weil andere Läufe gleichzeitig den Rechner belegten. `/team/status` zeigt den Ordner der Installation und unterschied sich nur darin |
+| T-461 | 2026-12-28 | claude-dev | bestanden | **Stufe 3 (3 Engines × 4 Breiten): 10612 ok, 0 Fehler** (Chromium 3548, Firefox 3532, WebKit 3532). Auf Fotos angesehen: Personen, Person öffnen, Startseite, Statistik | – |
+| T-460, T-461 | 2026-12-28 | claude-dev | bestanden | Noch einmal nach dem Hereinholen von 1.12.0 (Programm in Kapiteln): `lauf.php` **1920 ok, 0 Fehler**; Bildvergleich gegen `main` **286 Bilder und 50 Dateien, 0 Abweichungen**; Stufe 2 (Startseite, Programm im Team-Bereich, Anmeldung, Meine Anmeldung) **680 ok, 0 Fehler** | Stufe 3 nicht wiederholt: beim Zusammenführen gab es nur in der Doku Konflikte |
 
 ### Noch zu prüfen
 
 1. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
 2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
+3. T-462: Claude prüft 30f Teil 1 nach dem Merge auf Staging mit den Testkonten.
+4. T-463: Claude prüft 30f Teil 1 nach dem Release auf Produktion ohne Anmeldung.
 
 ## AP-32 Programm der Startseite in Kapiteln (E-106)
 
@@ -1587,8 +1596,8 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
-| T-480 | 2026-12-28 | claude-dev | bestanden | `lauf.php`: **1889 ok, 0 Fehler** (vorher 1888); mit der Programmanzeige (AP-32) zusammen **1900 ok, 0 Fehler** | Installer nicht dabei, davon ist nichts geändert |
-| T-481 | 2026-12-28 | claude-dev | bestanden | **Stufe 3 (3 Engines × 4 Breiten), zusammen mit AP-32: 10528 ok, 0 Fehler** (Chromium 3520, Firefox 3504, WebKit 3504) | Davor ohne AP-32: 10495 ok, 0 Fehler. Erster Lauf 10489 ok, 6 rot: Die Prüfung las die Farbe von „Speichern“, während der Farbwechsel noch lief. Prüfung wartet jetzt; danach alle drei Engines neu gefahren |
+| T-480 | 2026-12-28 | claude-dev | bestanden | `lauf.php`: **1889 ok, 0 Fehler** (vorher 1888); mit der Programmanzeige (AP-32) zusammen **1900 ok, 0 Fehler**; nach dem Hereinholen von 30f Teil 1 **1921 ok, 0 Fehler** | Installer nicht dabei, davon ist nichts geändert |
+| T-481 | 2026-12-28 | claude-dev | bestanden | **Stufe 3 (3 Engines × 4 Breiten), zusammen mit AP-32: 10528 ok, 0 Fehler** (Chromium 3520, Firefox 3504, WebKit 3504). Nach dem Hereinholen von 30f Teil 1 (nur Abfragen, nichts an der Oberfläche) **Stufe 2** für Einstellungen und Programm: 503 ok, 0 Fehler | Davor ohne AP-32: 10495 ok, 0 Fehler. Erster Lauf 10489 ok, 6 rot: Die Prüfung las die Farbe von „Speichern“, während der Farbwechsel noch lief. Prüfung wartet jetzt; danach alle drei Engines neu gefahren |
 | T-482 | 2026-12-28 | claude-dev | bestanden | Kacheln, Popup, Fehler im Popup, Knopfzeile mit und ohne Änderung in drei Browsern angesehen | Dabei geändert: bei 1024 px zwei statt drei Spalten, weil Titel und Werte in den schmalen Kacheln mitten im Wort umbrachen |
 
 ### Noch zu prüfen

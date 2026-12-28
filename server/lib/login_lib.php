@@ -21,7 +21,7 @@ const ANMELDUNG_HALB_FRIST_S = 300;
 
 function team_sitzung(): void
 {
-    sitzung_starten('team');
+    sitzung_starten();
 }
 
 /** Das angemeldete Team-Konto oder null. */
@@ -73,7 +73,7 @@ function ich(): array
 function team_gesehen(): ?array
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {
-        $c = $_COOKIE[SITZUNG_ARTEN['team']['name']] ?? null;
+        $c = $_COOKIE[SITZUNG_NAME] ?? null;
         if (!is_string($c) || preg_match('/^[A-Za-z0-9,-]{22,256}$/', $c) !== 1) {
             return null;
         }

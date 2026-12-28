@@ -17,6 +17,20 @@ Team-Bereich übersichtlicher, erster Teil (AP-31). Keine Datenbank-Migration.
 - **Einstellungen, Fehler:** Passt eine Angabe nicht zu einer anderen Kachel, zum Beispiel ein neues Datum zu einem Stichtag, öffnet sich nur die bearbeitete Kachel und nennt die andere. Bisher klappten mehrere auf.
 - Der Knopf der Kachel „Startseite“ heißt „Zur Seite“.
 
+## [1.12.1] – 2026-12-28
+
+Seiten und Exporte brauchen deutlich weniger Datenbankabfragen (Paket 6 aus dem Code-Review, erster Teil). Am Aussehen und an den Abläufen ändert sich nichts. Keine Datenbank-Migration.
+
+### Geändert
+
+- **Schnellere Seiten:** Einstellungen, Veranstaltung und Texte werden je Aufruf nur noch einmal gelesen. Im Testaufbau mit rund 250 Anmeldungen: Startseite 39 statt 242 Abfragen, Anmeldung 20 statt 116, Team-Übersicht 69 statt 144, Statistik 28 statt 89.
+- **Exporte:** Die Zahl der Abfragen wächst nicht mehr mit den Anmeldungen. „Teilnehmende“ braucht 18 statt 453, „Essen“ 18 statt 238.
+- Vor jeder Platzvergabe werden Kapazität und Fristen weiterhin frisch gelesen.
+
+### Entfernt
+
+- Drei nie benutzte Funktionen und eine Konstante, die doppelte Unterscheidung der Sitzungsarten, leere Überschriften und veraltete Kommentare im Code.
+
 ## [1.12.0] – 2026-12-28
 
 Programm auf der Startseite visuell gegliedert. Keine Datenbank-Migration.

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
  * Exporte als xlsx und PDF (O-35, E-56). Die Daten liefert export_erzeugen()
- * (statistik_lib.php): Kopf, Zeilen, Titel. CSV bleibt wie bisher.
+ * (weiter unten): Kopf, Zeilen, Titel. CSV bleibt wie bisher.
  *
  * xlsx: selbst geschrieben (Office Open XML, ZipArchive): Kopfzeile in Blau,
  * fixiert, mit Filter; Spaltenbreiten nach Inhalt; Zahlen als Zahl, Datum
@@ -507,10 +507,11 @@ function export_erzeugen(string $art, string $bg = '', int $terminId = -1): ?arr
     switch ($art) {
         case 'teilnehmende':
             $z = [];
+            $plaetze = anm_plaetze_alle();
             foreach ($anm as $a) {
                 $ws = [];
                 $sym = '';
-                foreach (anm_plaetze((int)$a['id']) as $pl) {
+                foreach ($plaetze[(int)$a['id']] ?? [] as $pl) {
                     if ((int)$pl['termin_id'] === 0) {
                         $sym = $pl['status'] === 'fest' ? 'Platz' : 'Warteliste';
                     } else {
@@ -535,7 +536,7 @@ function export_erzeugen(string $art, string $bg = '', int $terminId = -1): ?arr
                 $pers = team_termin_personen($t['id']);
                 $liste = $art === 'wartelisten' ? $pers['warte'] : $pers['fest'];
                 foreach ($liste as $i => $pl) {
-                    if ($bg !== '' && db_wert('SELECT berufsgruppe FROM anmeldung WHERE id = ?', [$pl['anmeldung_id']]) !== $bg) {
+                    if ($bg !== '' && $pl['berufsgruppe'] !== $bg) {
                         continue;
                     }
                     $z[] = [$t['text'], $art === 'wartelisten' ? $i + 1 : ($pl['status'] === 'fest' ? 'Platz' : 'Angebot offen'), $pl['nachname'], $pl['vorname'], $pl['berufsgruppe'], $pl['email']];
@@ -550,8 +551,10 @@ function export_erzeugen(string $art, string $bg = '', int $terminId = -1): ?arr
             return $paket($datei($name), $titel, ['Termin', $art === 'wartelisten' ? 'Platz auf der Liste' : 'Status', 'Nachname', 'Vorname', 'Berufsgruppe', 'E-Mail'], $z, ['gruppe' => 0, 'ohne' => [5], 'info' => $info, 'alle_gruppen' => array_keys($info)]);
         case 'essen':
             $z = [];
+            $plaetze = anm_plaetze_alle();
             foreach ($anm as $a) {
-                if (anm_symposium_status((int)$a['id']) === 'fest') {
+                $sym = array_column($plaetze[(int)$a['id']] ?? [], 'status', 'termin_id')[0] ?? null; // Termin 0 = Symposium
+                if ($sym === 'fest') {
                     $z[] = [ANM_ESSEN[$a['essen']] ?? '', $a['nachname'], $a['vorname']];
                 }
             }
@@ -560,8 +563,9 @@ function export_erzeugen(string $art, string $bg = '', int $terminId = -1): ?arr
         case 'cme':
             $erste = va_liste('berufsgruppen')[0] ?? '';
             $z = [];
+            $da = tn_anwesende();
             foreach ($anm as $a) {
-                if ($a['berufsgruppe'] === $erste && tn_anwesend((int)$a['id'])) {
+                if ($a['berufsgruppe'] === $erste && isset($da[$a['id']])) {
                     $z[] = [$a['nachname'], $a['vorname'], $a['berufsgruppe'], $a['efn'] ?? ''];
                 }
             }

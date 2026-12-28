@@ -4,9 +4,8 @@ declare(strict_types=1);
 /*
  * Sitzungen (angepasst aus NAdoku sitzung_lib.php und session_lib.php).
  *
- * Eine Sitzung für alles (Admin 2026-10-30, E-54: „ein Konto für alles“): Die
- * Arten 'team' und 'link' teilen sich denselben Keks. Team-Login (mit zweitem
- * Faktor), Konto für Teilnehmende und Einmal-Link stehen nebeneinander in
+ * Eine Sitzung für alles (Admin 2026-10-30, E-54: „ein Konto für alles“): Team-Login
+ * (mit zweitem Faktor), Konto für Teilnehmende und Einmal-Link stehen nebeneinander in
  * derselben Sitzung; Ausloggen beendet alles.
  *
  * Der Hoster teilt session.save_path mit anderen Kunden und räumt nach 24 min
@@ -15,10 +14,7 @@ declare(strict_types=1);
  * Ablauf nach 30 min ohne Anfrage wird in der Sitzung selbst geprüft.
  */
 
-const SITZUNG_ARTEN = [
-    'team' => ['name' => 'ws_sitzung', 'samesite' => 'Lax'],
-    'link' => ['name' => 'ws_sitzung', 'samesite' => 'Lax'],
-];
+const SITZUNG_NAME = 'ws_sitzung';
 
 /** Ablauf ohne Aktivität in Sekunden. Technische Sicherheitsgrenze, keine Veranstaltungseinstellung. */
 const SITZUNG_LEERLAUF_S = 1800;
@@ -45,22 +41,17 @@ const SITZUNG_SCHLUESSEL_FLASH = 'flash'; // Meldung über die Umleitung
 const SITZUNG_SCHLUESSEL_ABGELAUFEN = '_abgelaufen'; // Sitzung war abgelaufen
 const SITZUNG_SCHLUESSEL_ZF_MAIL_HALB = 'zf_mail_halb'; // Mail-Code bei halber Anmeldung
 const SITZUNG_SCHLUESSEL_ZULETZT = '_zuletzt'; // letzte Aktivität
-const SITZUNG_SCHLUESSEL_ART = '_art'; // Art der Sitzung
 
 function sitzung_ablage_pfad(): string
 {
     return laufzeit_pfad('sitzungen');
 }
 
-function sitzung_starten(string $art): void
+function sitzung_starten(): void
 {
-    if (!isset(SITZUNG_ARTEN[$art])) {
-        throw new InvalidArgumentException('Unbekannte Sitzungsart: ' . $art);
-    }
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
-    $a = SITZUNG_ARTEN[$art];
     ini_set('session.save_path', sitzung_ablage_pfad());
     ini_set('session.gc_probability', '0');
     ini_set('session.gc_maxlifetime', (string)(SITZUNG_LEERLAUF_S + 600));
@@ -68,10 +59,10 @@ function sitzung_starten(string $art): void
     ini_set('session.use_only_cookies', '1');
     ini_set('session.sid_length', '48');
     ini_set('session.sid_bits_per_character', '6');
-    session_name($a['name']);
+    session_name(SITZUNG_NAME);
     // Nach team_gesehen() steht noch die ID der Team-Sitzung: durch die eigene ersetzen
     if (session_id() !== '') {
-        $c = $_COOKIE[$a['name']] ?? null;
+        $c = $_COOKIE[SITZUNG_NAME] ?? null;
         session_id(is_string($c) && preg_match('/^[A-Za-z0-9,-]{22,256}$/', $c) === 1 ? $c : session_create_id());
     }
     session_set_cookie_params([
@@ -79,7 +70,7 @@ function sitzung_starten(string $art): void
         'path' => '/',
         'secure' => kopf_https(),
         'httponly' => true,
-        'samesite' => $a['samesite'],
+        'samesite' => 'Lax',
     ]);
     session_start();
 
@@ -91,29 +82,7 @@ function sitzung_starten(string $art): void
         session_regenerate_id(true);
         $_SESSION[SITZUNG_SCHLUESSEL_ABGELAUFEN] = true;
     }
-    $_SESSION[SITZUNG_SCHLUESSEL_ART] = $art;
     $_SESSION[SITZUNG_SCHLUESSEL_ZULETZT] = $jetzt;
-}
-
-/**
- * Zur anderen Sitzungsart wechseln (gemeinsamer Login, E-48): z. B. nach dem
- * Passwort auf /einloggen für ein Teilnehmenden-Konto von 'team' zu 'link'.
- */
-function sitzung_wechseln(string $art): void
-{
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        // Gleicher Keks (E-54): es ist dieselbe Sitzung, nichts zu wechseln
-        if (($_SESSION[SITZUNG_SCHLUESSEL_ART] ?? '') === $art || session_name() === SITZUNG_ARTEN[$art]['name']) {
-            return;
-        }
-        session_write_close();
-        $_SESSION = [];
-        // Sonst nähme session_start() die ID der alten Sitzung mit
-        $name = SITZUNG_ARTEN[$art]['name'];
-        $id = is_string($_COOKIE[$name] ?? null) && preg_match('/^[A-Za-z0-9,-]{22,256}$/', $_COOKIE[$name]) === 1 ? $_COOKIE[$name] : session_create_id();
-        session_id($id);
-    }
-    sitzung_starten($art);
 }
 
 /** Neue Sitzungs-ID nach Login oder Rechtewechsel. */

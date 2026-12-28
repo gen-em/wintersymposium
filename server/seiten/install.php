@@ -32,7 +32,7 @@ if (konto_irgendeins_da()) {
     seite_meldung(200, 'Bereits installiert', 'Die Installation ist schon erfolgt. Die Sperre des Installers wurde wiederhergestellt.');
 }
 
-sitzung_starten('team');
+sitzung_starten();
 $fehler = [];
 $werte = ['name' => '', 'email' => '', 'weitere_hosts' => ''];
 
