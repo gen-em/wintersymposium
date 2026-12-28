@@ -3,15 +3,29 @@ declare(strict_types=1);
 
 /* Testbereich: Mail-Ausgang und Jobs (AP-30 Unterpunkt 30e, E-101) – Störung beim Mailserver, erneut senden, Adressen, die wieder gehen, Absendername, abgebrochene Jobs. */
 
+/** Selbst ausgestelltes Zertifikat für den Schein-Mailserver; gibt den Pfad zurück (danach löschen). */
+function test_mailausgang_zertifikat(): string
+{
+    $schluessel = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+    openssl_x509_export(openssl_csr_sign(openssl_csr_new(['commonName' => 'localhost'], $schluessel), null, $schluessel, 2), $zert);
+    openssl_pkey_export($schluessel, $privat);
+    $pem = tempnam(sys_get_temp_dir(), 'wspem');
+    file_put_contents($pem, $zert . $privat);
+    return $pem;
+}
+
 /** Schein-Mailserver starten und als System-Postfach eintragen; $fn läuft mit [Protokolldatei]. */
 function test_mailausgang_mit_server(string $pem, string $art, callable $fn, array $mail = []): void
 {
     $protokoll = tempnam(sys_get_temp_dir(), 'wssmtp');
     $p = proc_open([PHP_BINARY, dirname(__DIR__) . '/smtp_schein.php', $pem, $protokoll, $art], [1 => ['pipe', 'w']], $rohre);
     $port = (int)fgets($rohre[1]);
+    $caVorher = getenv('SSL_CERT_FILE');
+    putenv('SSL_CERT_FILE=' . $pem);
     try {
         test_mailausgang_mit_port($port, fn() => $fn($protokoll), $mail);
     } finally {
+        putenv($caVorher === false ? 'SSL_CERT_FILE' : 'SSL_CERT_FILE=' . $caVorher);
         proc_terminate($p);
         proc_close($p);
         @unlink($protokoll);
@@ -43,13 +57,7 @@ function test_mailausgang_zeile(string $id, int $jetzt): array
 
 function test_mailausgang(): void
 {
-    $schluessel = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-    openssl_x509_export(openssl_csr_sign(openssl_csr_new(['commonName' => 'localhost'], $schluessel), null, $schluessel, 2), $zert);
-    openssl_pkey_export($schluessel, $privat);
-    $pem = tempnam(sys_get_temp_dir(), 'wspem');
-    file_put_contents($pem, $zert . $privat);
-    $caVorher = getenv('SSL_CERT_FILE');
-    putenv('SSL_CERT_FILE=' . $pem);
+    $pem = test_mailausgang_zertifikat();
     $logAlt = ini_set('error_log', '/dev/null'); // erwartete Fehlschläge nicht ins Protokoll des Testlaufs
 
     abschnitt('Mailserver gestört: Mails warten, statt verloren zu gehen (AP-30, E-101)');
@@ -106,7 +114,6 @@ function test_mailausgang(): void
         mail_senden_faellige(50, 20.0);
         pruefe(test_mail_an('system@example.org') === null && test_mail_an('nl@example.org')['status'] === 'offen' && mail_stoerung('newsletter') !== null && mail_stoerung('system') === null, 'Newsletter-Postfach gestört: System-Mails gehen weiter');
     }, ['newsletter' => ['host' => 'localhost', 'port' => 1, 'absender' => 'newsletter@example.org']]);
-    putenv($caVorher === false ? 'SSL_CERT_FILE' : 'SSL_CERT_FILE=' . $caVorher);
     @unlink($pem);
 
     abschnitt('Fehlgeschlagene Mails erneut senden (AP-30, E-101)');

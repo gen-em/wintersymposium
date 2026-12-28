@@ -6,6 +6,7 @@ declare(strict_types=1);
  * Grundeinstellungen setzen, Fehlerbehandlung.
  */
 
+require_once __DIR__ . '/lib/auslieferung_lib.php'; // index.php und cli/jobs.php haben sie schon geladen
 require __DIR__ . '/lib/konfig_lib.php';
 require __DIR__ . '/lib/kontext_lib.php';
 require __DIR__ . '/lib/db_lib.php';

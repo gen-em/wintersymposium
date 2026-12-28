@@ -6,7 +6,7 @@ declare(strict_types=1);
  * die per Mail verschickt werden – Team-Konten (einrichten, passwort),
  * Teilnehmenden-Konten (bestaetigen, passwort, email), Anmeldungen
  * (bestaetigen, zugang, email, uebernehmen) und Newsletter (bestaetigen,
- * verwalten). Eine Tabelle `link`, gespeichert wird nur der SHA-256-Hash
+ * umzug, verwalten). Eine Tabelle `link`, gespeichert wird nur der SHA-256-Hash
  * des Tokens (R-02).
  *
  * Statt einer ziel_id hat die Tabelle je Art eine eigene Spalte mit
@@ -24,7 +24,7 @@ declare(strict_types=1);
 const LINK_ARTEN = [
     'konto' => ['spalte' => 'konto_id', 'zwecke' => ['einrichten', 'passwort', 'bestaetigen', 'email'], 'alte' => 'zweck'],
     'anmeldung' => ['spalte' => 'anmeldung_id', 'zwecke' => ['bestaetigen', 'zugang', 'email', 'uebernehmen'], 'alte' => 'keine'],
-    'newsletter' => ['spalte' => 'person_id', 'zwecke' => ['bestaetigen', 'verwalten'], 'alte' => 'keine'],
+    'newsletter' => ['spalte' => 'person_id', 'zwecke' => ['bestaetigen', 'umzug', 'verwalten'], 'alte' => 'keine'],
 ];
 
 /** Neues Token: 32 Zufallsbytes als Base64url ohne Auffüllung (43 Zeichen). */
@@ -126,7 +126,7 @@ function link_url(string $art, string $token, string $zweck = '', bool $team = f
     $pfad = match ($art) {
         'konto' => $team ? '/einrichten' : '/konto/link',
         'anmeldung' => '/link',
-        'newsletter' => $zweck === 'bestaetigen' ? '/newsletter/bestaetigen' : '/newsletter/verwalten',
+        'newsletter' => in_array($zweck, ['bestaetigen', 'umzug'], true) ? '/newsletter/bestaetigen' : '/newsletter/verwalten',
     };
     return url($pfad . '?t=' . rawurlencode($token));
 }

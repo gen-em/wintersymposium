@@ -227,7 +227,7 @@ Die Größe „240 Personen“ stammt aus E-86.
 - Behebung: Schreiben und Schließen prüfen, die Datei vor dem Umbenennen und vor jedem Löschen der Tabellen testen.
 
 ### M-10 Datenschutz-Job bricht ab, wenn es ein Mailing nach der Veranstaltung gab
-- **Status:** offen, 30g Teil 2
+- **Status:** behoben in 1.11.0 (30g Teil 2)
 - Stand: nachgestellt: „Duplicate entry '3-' for key 'rundmail_empfaenger.PRIMARY'“
 - Fundstelle: server/lib/datenschutz_lib.php:73 (setzt die Adresse mehrerer Personen eines Mailings auf leer, sie ist aber Teil des Schlüssels)
 - Ablauf: Dankesmail 5 Tage nach der Veranstaltung. Am 21.03.2028 wird die erste Person geleert, bei der zweiten bricht der Job ab. Bis 24.03.2028 bleiben Namen stehen, und die folgenden Löschungen laufen nicht. Danach löst es sich, weil das Mailing-Archiv gelöscht wird.
@@ -261,7 +261,7 @@ Die Größe „240 Personen“ stammt aus E-86.
 - Wahrscheinlichkeit am 20.01.: gering. Behebung: Namen auf zwei Zeilen umbrechen; vorab eine Probe-Bescheinigung mit dem echten Programm ansehen.
 
 ### M-15 Archiv der Mailings zeigt nicht, was wirklich verschickt wurde
-- **Status:** offen, 30g Teil 2
+- **Status:** behoben in 1.11.0 (30g Teil 2)
 - Stand: nachgestellt
 - Fundstelle: server/lib/rundmail_lib.php:682 und :729, server/seiten/team_mailings.php:153
 - Drei Fälle: (a) Nach 30 Tagen steht dort „vollständig gesendet“, auch wenn Mails gescheitert sind. (b) Wer vor dem Versand storniert hat, steht weiter als Empfänger in der Liste. (c) Ein Mailing, das beim Wiederherstellen einer Sicherung noch im Versand war, gilt sofort als vollständig gesendet.

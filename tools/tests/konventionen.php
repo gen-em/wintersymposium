@@ -229,6 +229,7 @@ const KONV_PRAEFIXE = [
     'gestaltung_lib' => ['farbe'],
     'anmeldung_lib' => ['anm'],
     'audit_lib' => ['audit'],
+    'auslieferung_lib' => ['auslieferung'],
     'betrieb_lib' => ['betrieb'],
     'bild_lib' => ['bild', 'datei', 'foto', 'text'],
     'datenschutz_lib' => ['ds'],

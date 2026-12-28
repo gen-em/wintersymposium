@@ -217,7 +217,7 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
             <td data-label="Aktionen"><div class="zellen-aktionen">
                 <?= bestaetigung_html('Herunterladen', 'Die Datei enthält personenbezogene Daten. Nur verschlüsselt aufbewahren.', 'Herunterladen', ['aktion' => 'herunterladen', 'name' => $s['name']],
                     ['ziel' => '/team/daten', 'art' => 'bestaetigen', 'titel' => 'Sicherung herunterladen?', 'inhalt_html' => $codeFeld('totp-dl-' . $i)]) ?>
-                <?= bestaetigung_html('Wiederherstellen', 'Alle Daten werden durch diesen Stand ersetzt, auch die Team-Konten. Der jetzige Stand wird vorher gesichert.', 'Ja, wiederherstellen', ['aktion' => 'wiederherstellen', 'name' => $s['name']],
+                <?= bestaetigung_html('Wiederherstellen', 'Alle Daten werden durch diesen Stand ersetzt, auch die Team-Konten. Der jetzige Stand wird vorher gesichert. Mails, die noch auf den Versand warten, gehen nicht mehr raus.', 'Ja, wiederherstellen', ['aktion' => 'wiederherstellen', 'name' => $s['name']],
                     ['ziel' => '/team/daten', 'titel' => 'Sicherung wiederherstellen?', 'knopfklasse' => 'gefahr klein', 'inhalt_html' => $codeFeld('totp-wh-' . $i)]) ?>
                 <?= bestaetigung_html('Löschen', 'Diese Sicherung wird endgültig gelöscht.', 'Ja, löschen', ['aktion' => 'loeschen', 'name' => $s['name']], ['ziel' => '/team/daten', 'titel' => 'Sicherung löschen?']) ?>
             </div></td>

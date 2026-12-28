@@ -6,6 +6,7 @@ declare(strict_types=1);
  * die Datei wartung.lock im Laufzeitordner liegt (per FTP anlegen/löschen).
  * Öffentliche Seiten antworten dann mit 503; der Team-Bereich (/team…),
  * der Health-Endpunkt und der Installer bleiben erreichbar. Jobs pausieren.
+ * Während einer Auslieferung gilt stattdessen auslieferung_lib.php.
  */
 
 const WARTUNG_AUSNAHMEN = ['/team', '/einloggen', '/ausloggen', '/einrichten', '/notzugang', '/health', '/install', '/assets'];
@@ -56,8 +57,6 @@ function wartung_seite_schlicht(): never
     http_response_code(503);
     header('Retry-After: 60');
     kopfzeilen_seite();
-    echo '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wartung</title>'
-        . '<link rel="stylesheet" href="' . e(seite_asset('site.css')) . '"></head><body><main><div class="innen seitenkopf"><h1 class="titel">Wartung</h1></div>'
-        . '<div class="innen"><p class="text">Die Webseite wird gerade gewartet und ist in Kürze wieder erreichbar.</p></div></main></body></html>';
+    echo auslieferung_seite_html(seite_asset('site.css'), 'Die Webseite wird gerade gewartet und ist in Kürze wieder erreichbar.');
     exit;
 }

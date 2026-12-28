@@ -256,7 +256,7 @@ function beispieldaten_mailings(): array
     ], null);
     rm_einreihen($gesendet, null);
     db_ausfuehren('DELETE FROM mail_ausgang WHERE rundmail_id = ?', [$gesendet]);
-    db_ausfuehren("UPDATE rundmail SET status = 'gesendet' WHERE id = ?", [$gesendet]);
+    db_ausfuehren("UPDATE rundmail SET status = 'gesendet', gesendet_zahl = empfaenger_zahl WHERE id = ?", [$gesendet]);
     $entwurf = rm_speichern(null, [
         'betreff' => 'WS 01 Atemweg: Raumänderung',
         'html' => html_bereinigen('<p>Hallo {vorname},</p><p>dein Workshop <strong>WS 01 Atemweg. Plan B.</strong> findet nicht im Skills-Lab 1 statt, sondern im <strong>Hörsaal-Nebenraum (EG)</strong>. Der Weg ist ausgeschildert:</p>'
@@ -742,6 +742,44 @@ function beispieldaten_fristen(): array
     $ids['kai_konto'] = (int)va_mit($alt, fn() => tk_anlegen_aus_anmeldung($ids['kai']));
     db_ausfuehren('DELETE FROM mail_ausgang');
     return $ids;
+}
+
+/** Kurzes Mailing als Entwurf (AP-30), z. B. für den Versand. $auswahl wie in rm_auswahl_optionen() oder 'nl:<liste>'. Gibt die ID zurück. */
+function beispieldaten_mailing(string $betreff, string $auswahl = 'angemeldet'): int
+{
+    return (int)rm_speichern(null, ['betreff' => $betreff, 'html' => '<p>Hallo {vorname}, danke, dass du dabei bist.</p>', 'auswahl' => $auswahl, 'berufsgruppe' => '', 'postfach' => 'system'], null);
+}
+
+/**
+ * Eintrag im Newsletter (AP-30, E-104), z. B. an der Adresse eines Kontos:
+ * bestätigte Listen und solche, die noch auf die Bestätigung warten. Es geht
+ * keine Mail raus. Gibt die ID der Person zurück.
+ */
+function beispieldaten_newsletter_eintrag(string $email, string $vorname, array $bestaetigt, array $offen = [], string $interessen = 'klinik'): int
+{
+    $id = nl_person_anlegen($email, $vorname);
+    nl_listen_setzen($id, $bestaetigt, 'formular', $interessen);
+    foreach ($offen as $liste) {
+        db_ausfuehren("INSERT INTO newsletter_abo (person_id, liste_id, status, quelle, angefragt_am) VALUES (?, ?, 'offen', 'formular', ?)", [$id, $liste, db_jetzt()]);
+    }
+    return $id;
+}
+
+/**
+ * Dankesmail an die Anwesenden einer vergangenen Veranstaltung (AP-30, M-10),
+ * zum Beispiel des alten Symposiums aus beispieldaten_fristen(): Die
+ * Empfängerliste gibt es noch, wenn deren Anmeldungen geleert werden. Es geht
+ * keine Mail raus. Gibt die ID des Mailings zurück.
+ */
+function beispieldaten_dankesmail(int $va): int
+{
+    return va_mit($va, function (): int {
+        $id = beispieldaten_mailing('Danke, dass du dabei warst');
+        rm_einreihen($id, null, time() - 400 * 86400);
+        db_ausfuehren('DELETE FROM mail_ausgang WHERE rundmail_id = ?', [$id]);
+        db_ausfuehren("UPDATE rundmail SET status = 'gesendet', gesendet_zahl = empfaenger_zahl WHERE id = ?", [$id]);
+        return $id;
+    });
 }
 
 /**

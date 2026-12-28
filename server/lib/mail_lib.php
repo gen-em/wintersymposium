@@ -224,10 +224,13 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
     $gestoert = []; // Postfächer, deren Server in diesem Lauf nichts annimmt
     // Hängengebliebene Versuche (Abbruch mitten im Versand) nach 10 min freigeben: höchstens so oft wie
     // nach einem Fehler und nie, wenn die Mail schon übertragen war
-    db_ausfuehren(
-        "UPDATE mail_ausgang SET status = IF(versuche > ? OR fehler = ?, 'fehler', 'offen'), fehler = COALESCE(fehler, 'Versand abgebrochen') WHERE status = 'sendet' AND naechster_versuch < ?",
-        [count(MAIL_WIEDERHOLUNG_MIN), MAIL_ANNAHME_OFFEN, db_zeit($jetzt - 600)]
-    );
+    foreach (db_zeilen("SELECT id, versuche, COALESCE(fehler, 'Versand abgebrochen') AS fehler FROM mail_ausgang WHERE status = 'sendet' AND naechster_versuch < ?", [db_zeit($jetzt - 600)]) as $h) {
+        if ((int)$h['versuche'] > count(MAIL_WIEDERHOLUNG_MIN) || $h['fehler'] === MAIL_ANNAHME_OFFEN) {
+            mail_gescheitert((int)$h['id'], (int)$h['versuche'], $h['fehler']);
+        } else {
+            db_ausfuehren("UPDATE mail_ausgang SET status = 'offen', fehler = ? WHERE id = ? AND status = 'sendet'", [$h['fehler'], $h['id']]);
+        }
+    }
     for ($i = 0; $i < $max && microtime(true) < $ende; $i++) {
         // Je Postfach: alles, ab dem Tageslimit nur System-Mails, bei einer Störung nichts
         $wo = [];
@@ -249,34 +252,40 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
             continue;
         }
         $opt = ['postfach' => $z['postfach']] + ($z['html'] !== null ? ['html' => $z['html']] : []) + ($z['absender_name'] !== null ? ['absender_name' => $z['absender_name']] : []);
+        $an = $z['an'];
         $betreff = $z['betreff'];
         $text = $z['text'];
         $fehler = null;
         if ($z['rundmail_id'] !== null) {
-            // Rundmail erst jetzt zusammensetzen. Gelöscht wird der Eintrag nur, wenn die
-            // Anmeldung storniert oder die Person abgemeldet ist; fehlt das Mailing selbst,
-            // ist das ein Fehler mit Wiederholung (Review B-1)
+            // Rundmail erst jetzt zusammensetzen, an die Adresse von jetzt (M-15). Gelöscht wird
+            // der Eintrag nur, wenn die Anmeldung storniert oder die Person abgemeldet ist; fehlt
+            // das Mailing selbst, ist das ein Fehler mit Wiederholung (Review B-1)
             if (rm_laden((int)$z['rundmail_id']) === null) {
                 $fehler = 'Mailing ' . (int)$z['rundmail_id'] . ' nicht gefunden';
             } else {
                 $m = $z['nl_person_id'] !== null ? rm_mail_fuer_nl((int)$z['rundmail_id'], (int)$z['nl_person_id']) : rm_mail_fuer((int)$z['rundmail_id'], (int)$z['anmeldung_id']);
                 if ($m === null) {
-                    db_ausfuehren('DELETE FROM mail_ausgang WHERE id = ?', [$z['id']]);
+                    rm_empfaenger_entfernen((int)$z['rundmail_id'], (int)$z['id'], $an);
                     continue;
                 }
-                [$betreff, $text] = [$m['betreff'], $m['text']];
+                if ($m['an'] !== $an) {
+                    rm_empfaenger_umstellen((int)$z['rundmail_id'], (int)$z['id'], $an, $m['an']);
+                }
+                [$an, $betreff, $text] = [$m['an'], $m['betreff'], $m['text']];
                 $opt = ['postfach' => $z['postfach'], 'html' => $m['html'], 'bilder' => $m['bilder'], 'rundmail' => true, 'kopf' => $m['kopf'] ?? [], 'absender_name' => $m['absender_name'] ?? null];
             }
         }
         // Übertragen, Antwort steht aus: vermerken, falls der Server diesen Lauf beim Warten abbricht
         $opt['uebertragen'] = fn() => db_ausfuehren('UPDATE mail_ausgang SET fehler = ? WHERE id = ?', [MAIL_ANNAHME_OFFEN, $z['id']]);
         $art = null;
-        $fehler ??= mail_zustellen($z['an'], $betreff, $text, $opt, $art);
+        $fehler ??= mail_zustellen($an, $betreff, $text, $opt, $art);
         if ($fehler === null) {
-            // R-02: Inhalt und Empfänger nach dem Versand leeren
-            db_ausfuehren("UPDATE mail_ausgang SET status = 'gesendet', gesendet_am = ?, an = '', betreff = '', text = '', html = NULL, absender_name = NULL, fehler = NULL WHERE id = ?", [db_zeit(max($jetzt, time())), $z['id']]);
+            // R-02: Inhalt und Empfänger nach dem Versand leeren; die Zahl bleibt am Mailing (M-15)
+            db_ausfuehren("UPDATE mail_ausgang m LEFT JOIN rundmail r ON r.id = m.rundmail_id
+                SET m.status = 'gesendet', m.gesendet_am = ?, m.an = '', m.betreff = '', m.text = '', m.html = NULL, m.absender_name = NULL, m.fehler = NULL, r.gesendet_zahl = r.gesendet_zahl + 1
+                WHERE m.id = ?", [db_zeit(max($jetzt, time())), $z['id']]);
             // Die Adresse geht wieder: ältere Fehlschläge markieren sie nicht mehr (mail_fehler_adressen)
-            db_ausfuehren("UPDATE mail_ausgang SET spaeter_ok = 1 WHERE status = 'fehler' AND an = ?", [$z['an']]);
+            db_ausfuehren("UPDATE mail_ausgang SET spaeter_ok = 1 WHERE status = 'fehler' AND an = ?", [$an]);
             mail_stoerung_merken($z['postfach'], null);
             $erg['gesendet']++;
             continue;
@@ -294,7 +303,7 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
         } else {
             $versuche = (int)$z['versuche'] + 1;
             if ($versuche > count(MAIL_WIEDERHOLUNG_MIN) || $fehler === MAIL_ANNAHME_OFFEN || $art === MAIL_ART_ADRESSE) {
-                db_ausfuehren("UPDATE mail_ausgang SET status = 'fehler', versuche = ?, fehler = ? WHERE id = ?", [$versuche, $fehler, $z['id']]);
+                mail_gescheitert((int)$z['id'], $versuche, $fehler);
             } else {
                 $naechster = db_zeit($jetzt + 60 * MAIL_WIEDERHOLUNG_MIN[$versuche - 1]);
                 db_ausfuehren("UPDATE mail_ausgang SET status = 'offen', versuche = ?, naechster_versuch = ?, fehler = ? WHERE id = ?", [$versuche, $naechster, $fehler, $z['id']]);
@@ -304,6 +313,13 @@ function mail_senden_faellige(int $max = 20, float $budget = 20.0, ?int $jetzt =
     }
     $erg['wartet'] = db_zahl("SELECT COUNT(*) FROM mail_ausgang WHERE status = 'offen'");
     return $erg;
+}
+
+/** Mail beim Senden endgültig gescheitert: Status und Zahl am Mailing (M-15) in einem Schritt. */
+function mail_gescheitert(int $id, int $versuche, string $fehler): void
+{
+    db_ausfuehren("UPDATE mail_ausgang m LEFT JOIN rundmail r ON r.id = m.rundmail_id SET m.status = 'fehler', m.versuche = ?, m.fehler = ?, r.fehler_zahl = r.fehler_zahl + 1
+        WHERE m.id = ? AND m.status = 'sendet'", [$versuche, $fehler, $id]);
 }
 
 /** Beginn einer Störung je Postfach merken ($seit) oder mit null aufheben. true, wenn sich etwas geändert hat. */
@@ -339,7 +355,12 @@ function mail_erneut_zahl(): int
  */
 function mail_erneut_senden(?int $durch): int
 {
-    $n = db_ausfuehren('UPDATE mail_ausgang SET versuche = 0, naechster_versuch = ?, fehler = NULL, spaeter_ok = 0, status = \'offen\' WHERE ' . MAIL_ERNEUT_SQL, [db_jetzt(), MAIL_ANNAHME_OFFEN])->rowCount();
+    $n = db_transaktion(function (): int {
+        // Was wieder wartet, zählt am Mailing nicht mehr als gescheitert (M-15)
+        db_ausfuehren('UPDATE rundmail r JOIN (SELECT rundmail_id, COUNT(*) AS n FROM mail_ausgang WHERE rundmail_id IS NOT NULL AND ' . MAIL_ERNEUT_SQL . ' GROUP BY rundmail_id) m ON m.rundmail_id = r.id
+            SET r.fehler_zahl = r.fehler_zahl-LEAST(r.fehler_zahl, m.n)', [MAIL_ANNAHME_OFFEN]);
+        return db_ausfuehren('UPDATE mail_ausgang SET versuche = 0, naechster_versuch = ?, fehler = NULL, spaeter_ok = 0, status = \'offen\' WHERE ' . MAIL_ERNEUT_SQL, [db_jetzt(), MAIL_ANNAHME_OFFEN])->rowCount();
+    });
     if ($n > 0) {
         audit_schreiben('mail', $n . ($n === 1 ? ' fehlgeschlagene Mail' : ' fehlgeschlagene Mails') . ' erneut in den Versand gestellt', $durch);
         mail_nach_antwort_vormerken();
@@ -715,7 +736,7 @@ function reihe_name(): string
 
 /** Vorlagen, die für alle Veranstaltungen gelten (E-67): Absender, Betreff, Kicker und Gruß mit dem Namen der Reihe. */
 const MAIL_VORLAGEN_ALLGEMEIN = ['konto_loeschen_bald', 'konto_bestaetigen', 'konto_vorhanden', 'konto_passwort', 'konto_adresse', 'team_rolle', 'team_einladung', 'team_adresse', 'team_betreiber_neu',
-    'newsletter_bestaetigen', 'newsletter_schon', 'zweitfaktor_code', 'team_passwort', 'test'];
+    'newsletter_bestaetigen', 'newsletter_umzug', 'newsletter_schon', 'zweitfaktor_code', 'team_passwort', 'test'];
 
 /** Betreff und Text einer Vorlage; allgemeine Vorlagen grüßen im Namen der Reihe. */
 function mail_vorlage(string $name, array $d): array
@@ -848,6 +869,14 @@ function mail_vorlage_roh(string $name, array $d): array
                 . "\n\nDer Link gilt " . dauer_text(NL_BESTAETIGEN_S) . '. Ohne Bestätigung tragen wir dich nicht ein und löschen die Anfrage.'
                 . "\n\nMit der Bestätigung willigst du ein: „" . $d['einwilligung'] . '“'
                 . "\n\nDu hast dich nicht eingetragen? Dann ignoriere diese Mail." . mail_gruss()];
+        case 'newsletter_umzug':
+            // an die neue Adresse, wenn das Team die Adresse eines Kontos geändert hat (E-104)
+            return ['Newsletter an diese Adresse?',
+                'Hallo' . (($d['vorname'] ?? '') !== '' ? ' ' . $d['vorname'] : '') . ",\n\n"
+                . 'das Team hat diese Adresse in deinem Konto eingetragen. Zu deinem Konto gehören diese Newsletter: ' . $d['listen'] . ". Sollen sie ab jetzt hierher kommen? Dann bestätige das über diesen Link:\n\n" . $d['link']
+                . "\n\nDer Link gilt " . dauer_text(NL_BESTAETIGEN_S) . '. Ohne Bestätigung gehen die Newsletter weiter an deine bisherige Adresse.'
+                . "\n\nMit der Bestätigung willigst du ein: „" . $d['einwilligung'] . '“'
+                . "\n\nDu hast kein Konto bei uns? Dann ignoriere diese Mail." . mail_gruss()];
         case 'newsletter_schon':
             return ['Dein Newsletter bei ' . reihe_name(),
                 'Hallo' . (($d['vorname'] ?? '') !== '' ? ' ' . $d['vorname'] : '') . ",\n\n"

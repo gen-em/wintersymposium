@@ -136,9 +136,10 @@ function konto_rolle_setzen(int $id, string $rolle, ?int $durch): void
 /**
  * Adresse eines Team-Kontos ändern (O-48, Admin 2026-11-01): nur BetreiberInnen
  * unter Team-Konten (E-63 (2)). Die neue Adresse gilt sofort für Login und
- * verknüpfte Anmeldungen aller Veranstaltungen; offene Einrichtungs-, Passwort-
- * und Adress-Links des Kontos verfallen; die alte Adresse bekommt eine
- * Hinweis-Mail; das Protokoll nennt keine Adressen (R-02).
+ * verknüpfte Anmeldungen aller Veranstaltungen, der Newsletter zieht nach einem
+ * Klick an der neuen Adresse um (E-104); offene Einrichtungs-, Passwort- und
+ * Adress-Links des Kontos verfallen; die alte Adresse bekommt eine Hinweis-Mail;
+ * das Protokoll nennt keine Adressen (R-02).
  * Gibt null oder einen Fehlertext zurück (K-a).
  */
 function konto_adresse_aendern(int $id, string $neu, ?int $durch): ?string
@@ -161,10 +162,11 @@ function konto_adresse_aendern(int $id, string $neu, ?int $durch): ?string
         return 'Diese Adresse gehört schon zu einer Anmeldung. Bitte zuerst dort ändern oder eine andere Adresse wählen.';
     }
     $alt = (string)$k['email'];
-    db_transaktion(function () use ($id, $neu): void {
+    db_transaktion(function () use ($id, $neu, $alt): void {
         $jetzt = db_jetzt();
         db_ausfuehren('UPDATE konto SET email = ?, geaendert_am = ? WHERE id = ?', [$neu, $jetzt, $id]);
         db_ausfuehren('UPDATE anmeldung SET email = ?, geaendert_am = ? WHERE konto_id = ?', [$neu, $jetzt, $id]);
+        nl_adresse_mitnehmen($alt, $neu, false);
     });
     link_loeschen('konto', $id);
     mail_vorlage_einreihen($alt, 'team_adresse', ['vorname' => (string)$k['name']]);
@@ -286,17 +288,21 @@ function konto_adresse_belegt(int $id, string $neu): bool
 /**
  * Neue Adresse eines Teilnehmenden-Kontos und aller seiner Anmeldungen, auch
  * früherer Veranstaltungen (E-103); vorher konto_adresse_belegt() prüfen.
- * Sitzungen und offene Links der bisherigen Adresse enden (E-98 (3)).
- * Gibt die Zahl der Anmeldungen zurück. Team-Konten: konto_adresse_aendern().
+ * Sitzungen und offene Links der bisherigen Adresse enden (E-98 (3)). Der
+ * Newsletter zieht mit; $bestaetigt: die Person hat die neue Adresse über einen
+ * Link bestätigt, sonst fragt eine Mail dort nach (E-104). Gibt die Zahl der
+ * Anmeldungen zurück. Team-Konten: konto_adresse_aendern().
  */
-function konto_adresse_setzen(int $id, string $neu): int
+function konto_adresse_setzen(int $id, string $neu, bool $bestaetigt): int
 {
+    $alt = (string)konto_laden($id)['email'];
     db_ausfuehren('UPDATE konto SET email = ?, sitzung_version = sitzung_version + 1, geaendert_am = ? WHERE id = ?', [$neu, db_jetzt(), $id]);
     link_loeschen('konto', $id);
     $anm = db_zeilen('SELECT id FROM anmeldung WHERE konto_id = ?', [$id]);
     foreach ($anm as $a) {
         anm_adresse_setzen((int)$a['id'], $neu);
     }
+    nl_adresse_mitnehmen($alt, $neu, $bestaetigt);
     return count($anm);
 }
 

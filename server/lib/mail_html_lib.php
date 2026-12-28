@@ -41,6 +41,7 @@ const MAIL_VORLAGE_KOPF = [
     'team_adresse' => ['Adresse geändert', null],
     'team_betreiber_neu' => ['Neues BetreiberIn-Konto', null],
     'newsletter_bestaetigen' => ['Newsletter bestätigen', 'Newsletter bestätigen'],
+    'newsletter_umzug' => ['Newsletter an diese Adresse?', 'Newsletter bestätigen'],
     'newsletter_schon' => ['Dein Newsletter', 'Newsletter verwalten'],
     'zweitfaktor_code' => ['Dein Code', null],
     'team_passwort' => ['Neues Passwort', 'Neues Passwort festlegen'],

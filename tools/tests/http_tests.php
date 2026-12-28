@@ -171,7 +171,7 @@ function test_va_form(string $csrf): array
 
 /** HTTP-Bereiche in der Reihenfolge des Laufs (Funktion http_bereich_<name>). */
 const HTTP_BEREICHE = ['login', 'einstellungen', 'programm', 'anmeldung', 'konto', 'daten', 'betrieb', 'team', 'mailings',
-    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30', 'ap30tag', 'ap30regeln', 'ap30rest'];
+    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30', 'ap30tag', 'ap30regeln', 'ap30rest', 'ap30umzug'];
 
 function http_tests(string $wurzel, string $tmp): void
 {
@@ -2607,4 +2607,63 @@ function http_bereich_ap30rest(array $u): void
     $r = $hole('/', null);
     pruefe($r['status'] === 200 && !wiederherstellung_offen() && konto_per_email(TEST_BETREIBER) !== null && $hole('/team', $b)['status'] === 200, 'danach macht es der nächste Aufruf fertig, der Login gilt weiter');
     sicherung_loeschen($s, null);
+}
+
+/** Archiv der Mailings, Newsletter-Umzug und Wartungsseite während einer Auslieferung (AP-30, 30g zweiter Teil, E-104). */
+function http_bereich_ap30umzug(array $u): void
+{
+    ['basis' => $basis, 'h' => $h, 'tmp' => $tmp] = $u;
+    $f = http_frisch($u);
+    ['lea' => $lea, 'lea_konto' => $leaKonto] = $f['bd']['anmeldungen'];
+    $b = http_team_einloggen($u, TEST_BETREIBER, TEST_PASSWORT)['keks'];
+    $hole = fn(string $pfad, ?string $k): array => http_anfrage($basis, 'GET', $pfad, $h, [], null, $k);
+
+    abschnitt('HTTP: Archiv der Mailings (AP-30, M-15)');
+    $rm = (int)db_wert("SELECT id FROM rundmail WHERE status = 'gesendet' LIMIT 1");
+    pruefe(str_contains($hole('/team/mailings?id=' . $rm, $b)['text'], '<dd>vollständig gesendet</dd>'), 'gesendetes Mailing: vollständig');
+    db_ausfuehren('UPDATE rundmail SET gesendet_zahl = gesendet_zahl - 1, fehler_zahl = 1 WHERE id = ?', [$rm]);
+    $t = $hole('/team/mailings?id=' . $rm, $b)['text'];
+    pruefe(str_contains($t, '1 Fehler</span></dd>') && !str_contains($t, 'vollständig gesendet'), 'eine Mail gescheitert: bleibt sichtbar, auch ohne Warteschlange');
+    db_ausfuehren('UPDATE rundmail SET gesendet_zahl = NULL, fehler_zahl = NULL WHERE id = ?', [$rm]);
+    pruefe(str_contains($hole('/team/mailings?id=' . $rm, $b)['text'], '<dd>Zahlen nicht mehr vorhanden</dd>'), 'Mailing aus der Zeit davor: sagt es');
+
+    abschnitt('HTTP: Newsletter zieht nach einer Änderung durch das Team um (AP-30, E-104)');
+    $lw = (int)array_column(nl_listen(), 'id', 'name')['Wintersymposium'];
+    $pid = beispieldaten_newsletter_eintrag('lea@example.org', 'Lea', [$lw]);
+    $alt = nl_link_erzeugen($pid, 'verwalten');
+    $c = http_csrf($hole('/team/personen?a=' . $lea, $b)['text']);
+    http_anfrage($basis, 'POST', '/team/personen?a=' . $lea, $h, [], ['csrf' => $c, 'aktion' => 'speichern', 'a' => $lea, 'email' => 'lea.neu@example.org', 'stand' => team_anm_stand($lea)]
+        + array_map('strval', array_intersect_key(anm_laden($lea), array_flip(['vorname', 'nachname', 'berufsgruppe', 'beruf_sonstige', 'institution', 'efn', 'essen']))), $b);
+    $mail = http_mail_an($tmp, 'lea.neu@example.org', 20, '/newsletter/bestaetigen?t=');
+    $tok = preg_match('#/newsletter/bestaetigen\?t=([A-Za-z0-9_-]{43})#', $mail, $m) === 1 ? $m[1] : '';
+    pruefe($tok !== '' && nl_person_per_email('lea@example.org') !== null, 'neue Adresse bekommt die Bestätigungsmail, der Newsletter bleibt vorerst');
+    $kl = "$tmp/kekse-umzug-lea.txt";
+    http_anfrage($basis, 'POST', '/einloggen', $h, [], ['csrf' => http_csrf($hole('/einloggen', $kl)['text']), 'aktion' => 'passwort', 'email' => 'lea.neu@example.org', 'passwort' => BEISPIEL_PASSWORT], $kl);
+    pruefe(str_contains($hole('/konto', $kl)['text'], 'Dein Newsletter geht noch an deine bisherige Adresse'), '„Mein Konto“ sagt, worauf der Newsletter wartet');
+    $k = "$tmp/kekse-umzug.txt";
+    $r = $hole('/newsletter/bestaetigen?t=' . $tok, $k);
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Für lea.neu@example.org: ') && str_contains($r['text'], 'Wintersymposium') && nl_person_per_email('lea@example.org') !== null, 'Öffnen allein ändert nichts (Mail-Scanner)');
+    $r = http_anfrage($basis, 'POST', '/newsletter/bestaetigen', $h, [], ['csrf' => http_csrf($r['text']), 't' => $tok], $k);
+    pruefe(str_contains($r['text'], 'Danke!') && nl_person_per_email('lea@example.org') === null && (nl_abos((int)(nl_person_per_email('lea.neu@example.org')['id'] ?? 0))[$lw] ?? '') === 'bestaetigt', 'nach dem Klick umgezogen');
+    pruefe(!str_contains($hole('/konto', $kl)['text'], 'Dein Newsletter geht noch'), 'der Hinweis in „Mein Konto“ ist weg');
+    foreach (['/newsletter/verwalten', '/newsletter/abmelden'] as $pfad) {
+        $t = $hole($pfad . '?t=' . $alt, $k)['text'];
+        pruefe(stripos($t, 'deine neue Adresse') !== false && !str_contains($t, 'lea.neu@example.org'), "$pfad mit einem Link aus einer alten Mail: gilt, nennt die neue Adresse nicht");
+    }
+    http_anfrage($basis, 'POST', '/newsletter/abmelden', $h, [], ['t' => $alt], $k);
+    pruefe(nl_person_per_email('lea.neu@example.org') === null, 'Abmelden über den alten Link geht weiter');
+
+    abschnitt('HTTP: Wartungsseite während einer Auslieferung (AP-30)');
+    touch(auslieferung_datei());
+    foreach (['/' => null, '/anmelden' => null, '/team' => $b, '/einloggen' => null, '/health' => null] as $pfad => $keks) {
+        $r = $hole($pfad, $keks);
+        pruefe($r['status'] === 503 && str_contains($r['text'], '<h1 class="titel">Wartung</h1>') && isset($r['kopf']['retry-after'], $r['kopf']['content-security-policy']) && ($r['kopf']['cache-control'] ?? '') === 'no-store', "$pfad: Wartung");
+    }
+    pruefe($hole('/assets/site.css', null)['status'] === 200, 'das Stylesheet kommt weiter');
+    exec('WS_CONFIG=' . escapeshellarg(konfig_datei()) . ' ' . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(dirname(__DIR__, 2) . '/server/cli/jobs.php'), $aus, $code);
+    pruefe($code === 0 && json_decode(implode("\n", $aus), true) === ['status' => 'auslieferung', 'jobs' => []], 'der Cron wartet und meldet keinen Fehler');
+    touch(auslieferung_datei(), time() - AUSLIEFERUNG_HOECHSTENS_S - 5);
+    pruefe($hole('/', null)['status'] === 200 && $hole('/team', $b)['status'] === 200, 'nach fünf Minuten ohne Ende der Auslieferung: wieder frei, der Login gilt weiter');
+    unlink(auslieferung_datei());
+    pruefe($hole('/', null)['status'] === 200, 'nach der Auslieferung: normaler Betrieb');
 }

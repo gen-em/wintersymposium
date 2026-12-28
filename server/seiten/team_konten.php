@@ -190,7 +190,7 @@ if (is_array($link)): ?>
                     <form method="post" action="/team/konten" class="formular">
                         <?= csrf_feld() ?><input type="hidden" name="id" value="<?= $kid ?>"><input type="hidden" name="aktion" value="adresse">
                         <?= feld('email', 'Neue E-Mail-Adresse', ['typ' => 'email', 'id' => 'adresse-' . $kid, 'pflicht' => true, 'attr' => ['maxlength' => 254, 'autocomplete' => 'off'], 'ohne_rahmen' => true,
-                            'hilfe' => 'Gilt sofort für Login und Anmeldungen. Die alte Adresse ' . $k['email'] . ' bekommt einen Hinweis; offene Einladungs- und Passwort-Links verfallen.']) ?>
+                            'hilfe' => 'Gilt sofort für Login und Anmeldungen. Die alte Adresse ' . $k['email'] . ' bekommt einen Hinweis; offene Einladungs- und Passwort-Links verfallen. Ein Newsletter zieht erst nach einem Klick in der Mail an die neue Adresse um.']) ?>
                         <?= zweitfaktor_feld_html($konto, 'totp-ad-' . $kid) ?>
                         <?= knopf('Adresse ändern') ?>
                     </form>

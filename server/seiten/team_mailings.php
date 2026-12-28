@@ -150,7 +150,6 @@ if ($rm === null && !$neu && $eingabe === null): ?>
 <?php
 /* ---- Gesendet, geplant, abgebrochen: Archiv ---- */
 elseif ($rm !== null && $rm['status'] !== 'entwurf'):
-    $fs = rm_fortschritt($id);
     $empf = rm_empfaenger_archiv($id); ?>
 <p><a href="/team/mailings">← Alle Mailings</a></p>
 <div class="ml-raster">
@@ -162,7 +161,7 @@ elseif ($rm !== null && $rm['status'] !== 'entwurf'):
             <div><dt>An</dt><dd><?= e($rm['auswahl_text'] !== '' ? $rm['auswahl_text'] : rm_auswahl_text($rm['auswahl'], $rm['berufsgruppe'])) ?></dd></div>
             <?php if ($rm['status'] !== 'geplant'): ?>
             <div><dt>Empfänger</dt><dd class="mono"><?= (int)$rm['empfaenger_zahl'] ?></dd></div>
-            <div><dt>Versand</dt><dd><?php if ($rm['status'] === 'gesendet' && $fs['fehler'] === 0): ?>vollständig gesendet<?php else: ?><?= $fs['gesendet'] ?> gesendet<?= $fs['wartet'] > 0 ? ' · ' . $fs['wartet'] . ' warten (Tageslimit)' : '' ?><?php endif; ?><?= $fs['fehler'] > 0 ? ' · ' . chip('wl', $fs['fehler'] . ' Fehler') : '' ?></dd></div>
+            <div><dt>Versand</dt><dd><?= rm_versand_html($rm) ?></dd></div>
             <?php endif; ?>
         </dl>
         <?php if ($rm['status'] !== 'geplant'): ?>

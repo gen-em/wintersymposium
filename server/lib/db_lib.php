@@ -80,6 +80,12 @@ function db_sperre_frei(string $name): void
     db_wert('SELECT RELEASE_LOCK(?)', [db_sperrname($name)]);
 }
 
+/** Hält gerade irgendeine Verbindung diese Sperre? */
+function db_sperre_belegt(string $name): bool
+{
+    return db_wert('SELECT IS_USED_LOCK(?)', [db_sperrname($name)]) !== null;
+}
+
 /** Aktuelle Zeit in UTC im DATETIME-Format der Datenbank. */
 function db_jetzt(): string
 {

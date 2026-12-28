@@ -451,7 +451,7 @@ function rm_mail_fuer_nl(int $rmId, int $personId): ?array
     $m = rm_zusammensetzen($rm, ['{vorname}' => (string)$p['vorname'], '{nachname}' => '', '{workshops}' => '', '{link}' => $verwalten], 'cid',
         substr(strrchr($absender, '@') ?: '@localhost', 1), ['listen' => implode('“, „', $namen), 'url' => $verwalten]);
     $abmelden = url('/newsletter/abmelden?t=' . $token);
-    return $m + ['kopf' => ['List-Unsubscribe: <' . $abmelden . '>', 'List-Unsubscribe-Post: List-Unsubscribe=One-Click'],
+    return $m + ['an' => (string)$p['email'], 'kopf' => ['List-Unsubscribe: <' . $abmelden . '>', 'List-Unsubscribe-Post: List-Unsubscribe=One-Click'],
         'absender_name' => $erste !== null && $erste['absender_name'] !== '' ? $erste['absender_name'] : null];
 }
 
@@ -469,7 +469,7 @@ function rm_mail_fuer(int $rmId, int $anmId): ?array
     }
     $absender = mail_absender(mail_konfig($rm['postfach']));
     // Mailing an Angemeldete: Absender ist die Veranstaltung (E-67)
-    return rm_zusammensetzen($rm, rm_werte($a, true), 'cid', substr(strrchr($absender, '@') ?: '@localhost', 1)) + ['absender_name' => va_absender_name()];
+    return rm_zusammensetzen($rm, rm_werte($a, true), 'cid', substr(strrchr($absender, '@') ?: '@localhost', 1)) + ['an' => (string)$a['email'], 'absender_name' => va_absender_name()];
 }
 
 /** Vorschau: mit der ersten Person der Auswahl, sonst mit Beispielwerten. */
@@ -641,7 +641,7 @@ function rm_einreihen(int $id, ?int $kontoId, ?int $jetzt = null): ?int
             );
         }
         db_ausfuehren(
-            "UPDATE rundmail SET status = 'versand', gesendet_am = ?, gesendet_von = ?, empfaenger_zahl = ?, auswahl_text = ?, loeschen_ab = ?, geplant_fuer = NULL WHERE id = ?",
+            "UPDATE rundmail SET status = 'versand', gesendet_am = ?, gesendet_von = ?, empfaenger_zahl = ?, gesendet_zahl = 0, fehler_zahl = 0, auswahl_text = ?, loeschen_ab = ?, geplant_fuer = NULL WHERE id = ?",
             [$jetztDb, $kontoId ?? $rm['gesendet_von'], count($liste), mb_substr(rm_auswahl_text($rm['auswahl'], $rm['berufsgruppe']), 0, 200), $loeschen, $id]
         );
         return count($liste);
@@ -696,15 +696,71 @@ function rm_abbrechen(int $id, int $kontoId): ?string
     return null;
 }
 
-/** Stand des Versands: gesendet, wartet, fehler. */
+/** Wer vor dem Versand storniert oder sich abgemeldet hat, bekommt die Mail nicht und steht auch nicht in der Empfängerliste (M-15). */
+function rm_empfaenger_entfernen(int $id, int $mailId, string $email): void
+{
+    db_transaktion(function () use ($id, $mailId, $email): void {
+        db_ausfuehren('DELETE FROM mail_ausgang WHERE id = ?', [$mailId]);
+        db_ausfuehren('DELETE FROM rundmail_empfaenger WHERE rundmail_id = ? AND email = ?', [$id, $email]);
+        db_ausfuehren('UPDATE rundmail SET empfaenger_zahl = empfaenger_zahl - 1 WHERE id = ? AND empfaenger_zahl > 0', [$id]);
+    });
+}
+
+/** Adresse seit dem Einreihen geändert: Warteschlange und Empfängerliste nennen die, an die wirklich gesendet wird (M-15). */
+function rm_empfaenger_umstellen(int $id, int $mailId, string $alt, string $neu): void
+{
+    db_transaktion(function () use ($id, $mailId, $alt, $neu): void {
+        db_ausfuehren('UPDATE mail_ausgang SET an = ? WHERE id = ?', [$neu, $mailId]);
+        db_ausfuehren('UPDATE IGNORE rundmail_empfaenger SET email = ? WHERE rundmail_id = ? AND email = ?', [$neu, $id, $alt]);
+    });
+}
+
+/**
+ * Stand des Versands: gesendet, wartet, fehler. Gesendete und gescheiterte
+ * zählt der Mail-Ausgang am Mailing mit, weil er selbst nach 30 Tagen geleert
+ * wird (M-15); null: Mailing aus der Zeit davor, Zahlen nicht mehr vorhanden.
+ */
 function rm_fortschritt(int $id): array
 {
-    $z = ['gesendet' => 0, 'wartet' => 0, 'fehler' => 0];
-    foreach (db_zeilen('SELECT status, COUNT(*) AS n FROM mail_ausgang WHERE rundmail_id = ? GROUP BY status', [$id]) as $r) {
-        $k = $r['status'] === 'gesendet' ? 'gesendet' : ($r['status'] === 'fehler' ? 'fehler' : 'wartet');
-        $z[$k] += (int)$r['n'];
+    $r = db_zeile('SELECT gesendet_zahl, fehler_zahl FROM rundmail WHERE id = ?', [$id]);
+    $zahl = fn(string $k): ?int => ($r[$k] ?? null) === null ? null : (int)$r[$k];
+    return ['gesendet' => $zahl('gesendet_zahl'), 'wartet' => db_zahl("SELECT COUNT(*) FROM mail_ausgang WHERE rundmail_id = ? AND status IN ('offen','sendet')", [$id]), 'fehler' => $zahl('fehler_zahl')];
+}
+
+/** Stand des Versands für die Seite des Mailings. */
+function rm_versand_html(array $rm): string
+{
+    $z = rm_fortschritt((int)$rm['id']);
+    if ($z['gesendet'] === null) {
+        return 'Zahlen nicht mehr vorhanden';
     }
-    return $z;
+    // Weder gesendet noch gescheitert noch wartend: beim Wiederherstellen einer Sicherung unterbrochen
+    $offen = (int)$rm['empfaenger_zahl'] - array_sum($z);
+    if ($rm['status'] === 'gesendet' && $z['wartet'] + $z['fehler'] === 0 && $offen <= 0) {
+        return 'vollständig gesendet';
+    }
+    return $z['gesendet'] . ' gesendet' . ($z['wartet'] > 0 ? ' · ' . $z['wartet'] . ' warten (Tageslimit)' : '')
+        . ($offen > 0 ? ' · ' . $offen . ' nicht bekannt (Sicherung wiederhergestellt)' : '')
+        . ($z['fehler'] > 0 ? ' · ' . chip('wl', $z['fehler'] . ' Fehler') : '');
+}
+
+/**
+ * Nach dem Wiederherstellen einer Sicherung: Die Warteschlange steht nicht
+ * darin (R-02). Mailings im Versand gelten als abgebrochen statt als
+ * vollständig gesendet (M-15). Geplante, deren Zeitpunkt vorbei ist, werden
+ * wieder Entwurf: Sie sind vermutlich schon verschickt und gingen sonst doppelt raus.
+ */
+function rm_nach_wiederherstellen(int $jetzt): void
+{
+    $was = [
+        'versand' => ['abgebrochen', 'Versand unterbrochen: Sicherung eingespielt'],
+        'geplant' => ['entwurf', 'wieder Entwurf: Sicherung eingespielt, der geplante Zeitpunkt war schon vorbei'],
+    ];
+    foreach (db_zeilen("SELECT id, status FROM rundmail WHERE status = 'versand' OR (status = 'geplant' AND geplant_fuer <= ?)", [db_zeit($jetzt)]) as $r) {
+        [$status, $text] = $was[$r['status']];
+        db_ausfuehren('UPDATE rundmail SET status = ?, geplant_fuer = NULL WHERE id = ?', [$status, $r['id']]);
+        audit_schreiben('mailing', audit_text('rundmail', (int)$r['id'], $text), null, ['rundmail' => (int)$r['id']], rm_va((int)$r['id']));
+    }
 }
 
 /** Als neuen Entwurf kopieren. */
@@ -859,8 +915,8 @@ function rm_bild_anhaengen(int $rmId, int $bildId): void
     db_ausfuehren('UPDATE rundmail SET html = CONCAT(html, ?) WHERE id = ?', ['<p><img src="/team/mailings/bild?id=' . $bildId . '" alt="" data-breite="100"></p>', $rmId]);
 }
 
-/** Empfängerliste eines verschickten Mailings aus dem Archiv: [['name', 'email'], …]. */
+/** Empfängerliste eines verschickten Mailings aus dem Archiv: [['name', 'email'], …]; geleerte Personen ohne Adresse (ds_anmeldung_leeren). */
 function rm_empfaenger_archiv(int $rmId): array
 {
-    return db_zeilen('SELECT name, email FROM rundmail_empfaenger WHERE rundmail_id = ? ORDER BY name', [$rmId]);
+    return db_zeilen("SELECT name, IF(LOCATE('@', email) > 0, email, '') AS email FROM rundmail_empfaenger WHERE rundmail_id = ? ORDER BY name", [$rmId]);
 }

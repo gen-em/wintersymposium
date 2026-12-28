@@ -187,7 +187,7 @@ $emailOffen = isset($fehler['email']) || isset($fehler['email_passwort']);
                 <form class="form" method="post" action="/konto" novalidate>
                     <?= csrf_feld() ?><input type="hidden" name="aktion" value="email">
                     <?= feld('email', 'Neue Adresse', ['typ' => 'email', 'id' => 'neue-email', 'wert' => $emailOffen ? post_text('email') : '', 'fehler' => $fehler['email'] ?? null, 'attr' => ['autocomplete' => 'email', 'maxlength' => 190],
-                        'hilfe' => 'Gilt erst, wenn du den Link bestätigst, den wir dorthin schicken, dann auch für alle deine Anmeldungen. Die bisherige Adresse bekommt einen Hinweis.']) ?>
+                        'hilfe' => 'Gilt erst, wenn du den Link bestätigst, den wir dorthin schicken, dann auch für alle deine Anmeldungen und den Newsletter. Die bisherige Adresse bekommt einen Hinweis.']) ?>
                     <?= feld('passwort', 'Dein Passwort', ['typ' => 'passwort', 'id' => 'email-passwort', 'fehler' => $fehler['email_passwort'] ?? null, 'attr' => ['autocomplete' => 'current-password']]) ?>
                     <div><?= knopf('Link schicken') ?></div>
                 </form>
@@ -237,6 +237,7 @@ $emailOffen = isset($fehler['email']) || isset($fehler['email_passwort']);
                 <fieldset class="feld nl-listen"><legend class="sr">Newsletter</legend>
                 <?= nl_listen_html(array_keys(array_filter($abos, fn($st) => $st === 'bestaetigt')), $np !== null ? nl_interessen_von((int)$np['id']) : '') ?>
                 </fieldset>
+                <?php if (nl_umzuege_an((string)$k['email']) !== []): ?><p>Dein Newsletter geht noch an deine bisherige Adresse. Er zieht um, sobald du den Link in unserer Mail an <?= e($k['email']) ?> anklickst.</p><?php endif; ?>
                 <p class="meta klein"><?= e(NL_EINWILLIGUNG) ?></p>
                 <div><?= knopf('Newsletter speichern', 'zweit') ?></div>
             </form>

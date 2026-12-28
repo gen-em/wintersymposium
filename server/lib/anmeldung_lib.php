@@ -748,7 +748,7 @@ function anm_link_einloesen(string $token, ?int $jetzt = null): ?array
             } else {
                 if ($a['konto_id'] !== null) {
                     tk_adresse_hinweis(konto_laden((int)$a['konto_id']));
-                    konto_adresse_setzen((int)$a['konto_id'], (string)$l['neue_email']); // samt dieser Anmeldung
+                    konto_adresse_setzen((int)$a['konto_id'], (string)$l['neue_email'], true); // samt dieser Anmeldung
                 } else {
                     anm_adresse_setzen($anmId, (string)$l['neue_email']);
                 }

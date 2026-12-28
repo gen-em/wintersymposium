@@ -68,7 +68,7 @@ function jobs_reihenfolge(): array
 /** Läuft gerade ein Job-Lauf (dann ist JOB_ABGEBROCHEN noch kein Fehler)? */
 function jobs_laeuft(): bool
 {
-    return db_wert("SELECT IS_USED_LOCK('ws_jobs')") !== null;
+    return db_sperre_belegt('jobs');
 }
 
 /**
@@ -167,9 +167,14 @@ function job_anmeldung(int $jetzt): array
     return $erg + ['konten' => tk_aufraeumen($jetzt), 'loeschfrist' => tk_loeschfrist($jetzt)];
 }
 
+/** Alle Fristen anwenden; scheitert das Leeren einzelner Anmeldungen, meldet es der Job erst danach. */
 function job_datenschutz(int $jetzt): array
 {
-    return ds_anmeldungen_leeren($jetzt) + ['cme_geloescht' => ds_cme_loeschen($jetzt)] + ds_protokoll_kuerzen($jetzt);
+    $erg = ds_anmeldungen_leeren($jetzt) + ['cme_geloescht' => ds_cme_loeschen($jetzt)] + ds_protokoll_kuerzen($jetzt);
+    if ($erg['gescheitert'] !== []) {
+        throw new RuntimeException('Nicht geleert: Anmeldung ' . implode(', ', $erg['gescheitert']) . '. Den Grund nennt das Fehlerprotokoll.');
+    }
+    return array_diff_key($erg, ['gescheitert' => true]);
 }
 
 function job_rundmail(int $jetzt): array

@@ -756,6 +756,21 @@ function migration_katalog(): array
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
             ],
         ],
+        30 => [
+            'beschreibung' => 'Mailings: Zahl der gesendeten und gescheiterten Mails bleibt am Mailing (AP-30, M-15)',
+            'sql' => [
+                // NULL = nicht mehr bekannt: Der Mail-Ausgang wird nach 30 Tagen geleert
+                "ALTER TABLE rundmail
+                    ADD COLUMN gesendet_zahl INT UNSIGNED NULL AFTER empfaenger_zahl,
+                    ADD COLUMN fehler_zahl INT UNSIGNED NULL AFTER gesendet_zahl",
+                // Jüngere Mailings stehen noch ganz im Mail-Ausgang. Wer vor dem Versand storniert hat, steht dort nicht und zählt nicht mehr als Empfänger
+                "UPDATE rundmail r
+                    JOIN (SELECT rundmail_id, COUNT(*) AS alle, SUM(status = 'gesendet') AS gesendet, SUM(status = 'fehler') AS fehler
+                          FROM mail_ausgang WHERE rundmail_id IS NOT NULL GROUP BY rundmail_id) m ON m.rundmail_id = r.id
+                    SET r.empfaenger_zahl = m.alle, r.gesendet_zahl = m.gesendet, r.fehler_zahl = m.fehler
+                    WHERE r.gesendet_am >= UTC_TIMESTAMP() - INTERVAL 29 DAY",
+            ],
+        ],
     ];
 }
 

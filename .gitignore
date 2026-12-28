@@ -4,3 +4,5 @@ server/config.php
 server/var/
 # Wird bei der Auslieferung aus VERSION erzeugt
 server/VERSION
+# Wartungsseite während einer Auslieferung (lib/auslieferung_lib.php)
+server/auslieferung.lock
