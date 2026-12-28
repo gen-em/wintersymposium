@@ -866,7 +866,7 @@ async function engines(engineInfo, STAND) {
           ['Statistik', null, '/team/statistik', 'team-statistik'],
           ['Verwaltung', null, '/team/einstellungen', 'team-einstellungen'], ['Verwaltung', 'Startseite', '/team/startseite', 'team-startseite'], ['Verwaltung', 'Protokoll', '/team/protokoll', 'team-protokoll'],
           // Bereich System (nur BetreiberInnen; bis E-85 „Betrieb“)
-          ['System', null, '/team/status', 'team-status'], ['System', 'Veranstaltungen', '/team/veranstaltungen', 'team-veranstaltungen'], ['System', 'Team-Konten', '/team/konten', 'team-konten'], ['System', 'Newsletter', '/team/newsletter', 'team-newsletter'], ['System', 'Texte', '/team/texte', 'team-texte'], ['System', 'Technik', '/team/daten', 'team-daten']]) {
+          ['System', null, '/team/status', 'team-status'], ['System', 'Veranstaltungen', '/team/veranstaltungen', 'team-veranstaltungen'], ['System', 'Team-Konten', '/team/konten', 'team-konten'], ['System', 'Newsletter', '/team/newsletter', 'team-newsletter'], ['System', 'Texte und Bilder', '/team/texte', 'team-texte'], ['System', 'Technik', '/team/daten', 'team-daten']]) {
           await teamGehe(bereich, seite, ziel);
           notiere(engine, breite, name, 'Navigation führt zur Seite', new URL(p.url()).pathname === ziel, p.url());
           await pruefeSeite(p, fehler, engine, breite, name, null);
@@ -1573,6 +1573,21 @@ async function engines(engineInfo, STAND) {
       await bearbeiten('icon');
       notiere(engine, 'handy', 'team-einstellungen', 'Icon: Hochladen im Popup', await p.isVisible('#icon dialog[open] input[type=file]') && await p.isVisible('#icon dialog[open] button:has-text("Hochladen")'));
       await p.keyboard.press('Escape');
+      // AP-33: Bild der Startseite hochladen, ansehen, entfernen (danach gilt wieder das mitgelieferte)
+      await bearbeiten('bild-titel');
+      await pruefeSeite(p, fehler, engine, 'handy', 'team-einstellungen-bild', null, false);
+      await p.setInputFiles('#bild-titel-datei', path.join(__dirname, '../../server/public/assets/bilder/notaufnahme.jpg'));
+      await p.fill('#bild-titel-alt', 'Rettungswagen im Schnee');
+      await Promise.all([p.waitForNavigation(), p.click('#bild-titel .knopfzeile button[type=submit]:not([value=abbrechen])')]);
+      notiere(engine, 'handy', 'team-einstellungen', 'Titelbild hochgeladen, Kachel zeigt es', (await p.textContent('.meldung')).includes('Titelbild gespeichert') && (await p.textContent('#bild-titel .einst-zus')).includes('Eigenes Bild')
+        && await p.locator('#bild-titel .einst-zus img').evaluate(async b => { b.scrollIntoView(); await b.decode(); return b.naturalWidth > 0 && b.getAttribute('src').startsWith('/bild/platz-'); }));
+      await p.goto(basis + '/');
+      notiere(engine, 'handy', 'start', 'Startseite zeigt das eigene Titelbild', await p.locator('.held-bild img').evaluate(async b => { await b.decode(); return b.alt === 'Rettungswagen im Schnee' && b.naturalWidth === 1400; }));
+      await p.screenshot({ path: path.join(AUS, `${engine}-handy-start-eigenes-bild.png`) });
+      await p.goto(basis + '/team/einstellungen');
+      await bearbeiten('bild-titel');
+      await Promise.all([p.waitForNavigation(), p.click('#bild-titel button[value=bild_weg]')]);
+      notiere(engine, 'handy', 'team-einstellungen', 'Titelbild entfernt: mitgeliefertes gilt wieder', (await p.textContent('#bild-titel .einst-zus')).includes('mitgelieferte'));
       await bearbeiten('veranstaltung');
       await p.fill('#veranstaltung_ende', '17:00');
       // Auf die neue Seite warten: waitForLoadState allein gilt schon für die alte (E-94, WebKit unter Last)

@@ -507,7 +507,7 @@ function start_html(array $w): string
         . ($kicker !== '' ? '<p class="kicker">' . e($kicker) . '</p>' : '')
         . '<h1 class="titel ' . start_titel_stufe($titel)['klasse'] . '">' . $titel . '</h1>'
         . ($w['start_unter'] !== '' ? '<p class="unter">' . editor_html($w['start_unter'], 'inline') . '</p>' : '')
-        . '</div><div class="held-seite"><div class="held-bild"><img src="' . seite_asset('bilder/gipfel-quer.jpg') . '" alt="Rettungshubschrauber vor einem verschneiten Gipfel mit Sendemast" width="1400" height="879">'
+        . '</div><div class="held-seite"><div class="held-bild">' . bildplatz_html('titel')
         . ($w['start_sticker'] !== '' ? '<span class="sticker">' . e($w['start_sticker']) . '</span>' : '') . '</div>'
         . ($keine ? '' : va_datum_kasten_html($unten))
         . (anm_zeitraum() === 'offen' ? '<a class="held-anmelden" href="/anmelden"><span>Jetzt anmelden</span>' . icon('arrow_forward', 32) . '</a>' : '')
@@ -532,7 +532,7 @@ function start_html(array $w): string
     if ($kacheln !== '' && ($w['start_infos_kicker'] !== '' || $w['start_infos_titel'] !== '')) {
         $h .= start_abschnitt_kopf_html('infos', $w['start_infos_kicker'], $w['start_infos_titel']) . '</div></section>';
     }
-    return $h . '<img class="start-bild" src="' . seite_asset('bilder/notaufnahme.jpg') . '" srcset="' . seite_asset('bilder/notaufnahme-klein.jpg') . ' 960w, ' . seite_asset('bilder/notaufnahme.jpg') . ' 1920w" sizes="100vw" alt="Zwei Rettungswagen im Schnee vor einer Notaufnahme" width="1920" height="1080" loading="lazy">'
+    return $h . bildplatz_html('unten', ['class' => 'start-bild', 'loading' => 'lazy'])
         . ($kacheln !== '' ? '<div class="start-kacheln">' . $kacheln . '</div>' : '');
 }
 

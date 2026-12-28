@@ -404,7 +404,7 @@ function rm_zusammensetzen(array $rm, array $werte, string $bildArt, string $dom
     $text .= "\n\n-- \n" . $fuss . ($nl !== null ? "\nAbmelden oder Listen ändern: " . $nl['url'] : '') . "\nImpressum: " . url('/impressum') . "\nDatenschutz: " . url('/datenschutz') . "\n";
     // Rahmen wie alle Mails (E-102); Fuß mit Grund, Abmelden, Impressum und Datenschutz
     $fussHtml = mail_fuss_html(e($fuss) . ($nl !== null ? '<br><a href="' . e($nl['url']) . '" style="' . mail_stil('fuss-link') . '">Abmelden oder Listen ändern</a>' : ''));
-    $html = mail_rahmen($betreff, $nl === null ? mail_kicker() : mail_kicker('newsletter'), $betreff, $inhalt, $fussHtml);
+    $html = mail_rahmen($betreff, $nl === null ? mail_kicker() : mail_kicker('newsletter'), $betreff, $inhalt, $fussHtml, $nl !== null);
     return ['betreff' => $betreff, 'html' => $html, 'text' => $text, 'bilder' => $bilder];
 }
 

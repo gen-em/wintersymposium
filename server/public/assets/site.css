@@ -1277,9 +1277,11 @@ table.teilnahme tr.fehlt td:first-child a { text-decoration: line-through; }
 /* Einstellungen als Übersicht (AP-18, E-70 (8); Kacheln mit Rahmen und Popup AP-31): Kacheln einer Reihe gleich hoch,
    Grunddaten über zwei Reihen. So viele Spalten, wie mit 327 px Platz haben: Darunter bricht „Fortbildungspunkte“ im Wort um. details.einst-auf nur ohne JavaScript, sonst macht basis.js daraus das Popup. */
 .einst-raster { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 327px), 1fr)); }
-@media (min-width: 760px) { .einst-raster > .einst-kachel:first-child { grid-row: span 2; } .einst-kachel:has(> .einst-auf[open]) { grid-column: 1 / -1; } }
+@media (min-width: 760px) { .einst-raster:not(.einst-gleich) > .einst-kachel:first-child { grid-row: span 2; } .einst-kachel:has(> .einst-auf[open]) { grid-column: 1 / -1; } }
 .einst-kachel { min-width: 0; padding: 0; border: var(--rand) solid var(--linie-stark); }
 .einst-icon { display: block; width: 96px; height: 96px; border: var(--rand) solid var(--linie); }
+.einst-bild { display: block; width: 100%; margin-bottom: 10px; aspect-ratio: 16 / 9; object-fit: cover; border: var(--rand) solid var(--linie); }
+.einst-bild.flach { aspect-ratio: 12 / 5; }
 .einst-kachel:has(> .einst-auf[open]) > .einst-zus { display: none; }
 .einst-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px 10px; padding: 10px 16px; min-height: 60px; box-sizing: border-box; background: var(--flaeche2); border-bottom: var(--rand) solid var(--linie-stark); }
 .einst-kopf .kasten-titel { margin: 0; min-width: 0; font-size: var(--g-programm); overflow-wrap: anywhere; }
