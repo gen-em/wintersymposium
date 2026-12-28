@@ -1648,7 +1648,7 @@ Zu AP-26 bis AP-29 ist nichts offen.
 |---|---|---|---|---|---|
 | T-490 | 2026-12-28 | claude-dev | bestanden | `lauf.php` ganz: zwei rote Prüfungen, beide erwarteten das alte Aussehen (Zeile „Newsletter, Allgäu Akut“, Bildbreite 272 px). Angepasst, danach die Bereiche `mailings`, `reihen` und HTTP `mailings` ohne Fehler | Die Bestätigung in der Textfassung hat einen Satz mehr („Wir freuen uns auf dich!“) |
 | T-491 | 2026-12-28 | claude-dev | bestanden | Alle 30 Vorlagen und 2 Mailings bei 320, 390 und 680 px ohne seitliches Scrollen | Davor zu breit: „Teilnahmebescheinigung“ bei 320 px und das Mailing mit eigenem Bild; behoben |
-| T-492 | 2026-12-28 | claude-dev | bestanden | Stufe 2, `WS_SEITEN=team-mailing`: 428 ok, 0 Fehler (Chromium, Handy und breiter Desktop) | Gemeinsame Teile der Seiten (CSS, JavaScript, Kopfleiste) sind nicht geändert |
+| T-492 | 2026-12-28 | claude-dev | bestanden | Stufe 2, `WS_SEITEN=team-mailing`: 428 ok, 0 Fehler (Chromium, Handy und breiter Desktop). Mit 1.14.0 zusammen Stufe 3: 10.864 ok, 0 Fehler (3 Engines × 4 Breiten) | Voller Lauf, weil ein Release auf Produktion folgt |
 
 ### Noch zu prüfen
 
