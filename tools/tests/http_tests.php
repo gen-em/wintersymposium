@@ -975,7 +975,7 @@ function komponenten_http_tests(string $basis, string $h, string $b): void
     $da = array_filter($abschnitte, fn($a) => str_contains($r['text'], 'id="' . $a . '"'));
     pruefe($r['status'] === 200 && count($da) === count($abschnitte), 'Betreiber: Komponentenblatt mit allen ' . count($abschnitte) . ' Abschnitten');
     pruefe(substr_count($r['text'], 'class="kb-code"') >= count($abschnitte) && str_contains($r['text'], 'class="bestaetigen"') && str_contains($r['text'], 'class="kachel"'), 'je Abschnitt der Aufruf als Text, Helfer erzeugen das Markup');
-    $navi = preg_match('#<div class="team-navi">.*?</nav>(?:<nav class="team-unter".*?</nav>)?</div>#s', $r['text'], $nm) === 1 ? $nm[0] : '';
+    $navi = preg_match('#<nav class="team-leiste".*?</nav>#s', $r['text'], $nm) === 1 ? $nm[0] : '';
     pruefe($navi !== '' && !str_contains($navi, '/team/komponenten'), 'Komponentenblatt nicht in der Navigation (nur über die Adresse, Rückmeldung nach AP-19)');
     $a0 = (int)db_wert('SELECT COUNT(*) FROM audit');
     $r = http_anfrage($basis, 'POST', '/team/komponenten', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'beispiel'], $b);
@@ -991,8 +991,8 @@ function status_http_tests(string $basis, string $h, string $b): void
     $zeilen = preg_match_all('/<div id="zeile-[a-z]+"><dt>/', $r['text']);
     pruefe(preg_match('~<div id="zeile-formulare">.*?</div>~s', $r['text'], $mz) === 1 && !str_contains($mz[0], '<details'), 'Zeile ohne Details: kein leerer Aufklapper');
     pruefe($r['status'] === 200 && $zeilen === 8 && str_contains($r['text'], 'href="/team/status" aria-current') && str_contains($r['text'], 'Jetzt prüfen'), 'Betreiber: Status mit allen acht Zeilen, Reiter aktiv');
-    $unter = substr($r['text'], (int)strpos($r['text'], 'aria-label="Unterseiten von System"'));
-    pruefe(str_contains($r['text'], 'href="/team/status" class="an alle"') && strpos($unter, 'href="/team/status"') < strpos($unter, 'href="/team/veranstaltungen"'), 'Status ist die erste Seite unter System');
+    $unter = substr($r['text'], (int)strpos($r['text'], '<div class="team-block alle">'));
+    pruefe(strpos($unter, 'href="/team/status" aria-current="page"') < strpos($unter, 'href="/team/veranstaltungen"') && str_contains($unter, 'href="/team/status" aria-current="page"'), 'Status ist die erste Seite unter „Alle Veranstaltungen“, in der Leiste markiert');
     pruefe(str_contains($r['text'], '/cli/jobs.php') && str_contains($r['text'], 'token=&lt;jobs_token&gt;') && !str_contains($r['text'], $token) && str_contains($r['text'], 'data-kopieren="cron-kommando"') && str_contains($r['text'], '/assets/status.js'), 'GET: Befehl mit Kopieren, URL mit Platzhalter, kein Token im HTML');
     pruefe(str_contains(http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b)['text'], 'href="/team/status#zeile-mail"'), 'Technik verweist für Mail-Zahlen auf Status');
     $csrf = http_csrf($r['text']);
@@ -1149,7 +1149,7 @@ function http_bereich_mailings(array $u): void
 
     abschnitt('HTTP: Mailings und Team-Mails (AP-6)');
     $r = http_anfrage($basis, 'GET', '/team/mailings', $h, [], null, $b);
-    pruefe($r['status'] === 200 && str_contains($r['text'], 'href="/team/mailings" class="an" aria-current="page"') && str_contains($r['text'], '+ Neues Mailing') && str_contains($r['text'], 'Anfahrt und Parken'), 'Reiter Mailings mit Übersicht (Beispiel-Mailings)');
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'href="/team/mailings" aria-current="page"') && str_contains($r['text'], '+ Neues Mailing') && str_contains($r['text'], 'Anfahrt und Parken'), 'Mailings mit Übersicht (Beispiel-Mailings)');
     pruefe(str_contains($r['kopf']['content-security-policy'] ?? '', "frame-src 'self'"), 'Seite erlaubt die Vorschau im eigenen iframe');
     $r = http_anfrage($basis, 'GET', '/team/mailings?neu=1', $h, [], null, $b);
     $c = http_csrf($r['text']);
@@ -1327,27 +1327,27 @@ function http_bereich_konto_alles(array $u): void
 
     abschnitt('HTTP: Ein Konto für alles, Navigation, Editor (E-54)');
     $r = http_anfrage($basis, 'GET', '/team/personen', $h, [], null, $k2);
-    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Anmeldungen"') && str_contains($r['text'], 'href="/team/workshops"') && str_contains($r['text'], '>Mailings<') && !str_contains($r['text'], '>Kommunikation<') && !str_contains($r['text'], '>Team-Konten<') && !str_contains($r['text'], '>System<') && !str_contains($r['text'], 'Neue Veranstaltung'), 'Team-Navigation: Bereiche mit Unterseiten; System (Team-Konten, Neue Veranstaltung) nur für Betreiber (AP-12)');
+    pruefe(str_contains($r['text'], '<p class="team-gruppe">Anmeldungen</p>') && str_contains($r['text'], 'href="/team/workshops"') && str_contains($r['text'], '>Mailings<') && !str_contains($r['text'], '>Kommunikation<') && !str_contains($r['text'], '>Team-Konten<') && !str_contains($r['text'], 'team-block alle') && !str_contains($r['text'], 'Neue Veranstaltung'), 'Team-Navigation: Bereiche mit Unterseiten; „Alle Veranstaltungen“ (Team-Konten, Neue Veranstaltung) nur für Betreiber (AP-12)');
     pruefe(str_contains($r['text'], 'class="person-menue"') && str_contains($r['text'], '<strong>Anna Admin</strong>') && str_contains($r['text'], 'href="/konto"'), 'Personen-Menü mit Name und „Mein Konto“');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von Verwaltung"') && str_contains($r['text'], '>Startseite<') && preg_match('#<a href="/team/status" class="alle">(?:<span>)?System#s', $r['text']) === 1, 'Betreiber: Verwaltung mit Startseite, Reiter System führt zu Status (AP-15, E-85)');
+    pruefe(str_contains($r['text'], '<p class="team-gruppe">Verwaltung</p>') && str_contains($r['text'], '>Startseite<') && str_contains($r['text'], '<p class="team-block-kopf">Alle Veranstaltungen</p><a href="/team/status">Status</a>'), 'Betreiber: Verwaltung mit Startseite, Kasten „Alle Veranstaltungen“ beginnt mit Status (AP-15, AP-31)');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'aria-label="Unterseiten von System"') && str_contains($r['text'], '>Team-Konten<') && str_contains($r['text'], '>Newsletter<') && str_contains($r['text'], '>Texte<') && str_contains($r['text'], 'class="va-wechsler"') && str_contains($r['text'], 'Neue Veranstaltung'), 'Betreiber: Reiter System mit Unterseiten, Wechsler mit „Neue Veranstaltung“ (AP-12)');
-    // E-85: Hinweis „Gilt für …“ an der Unterzeile, Handy-Menü mit der aktuellen Stelle und zwei Gruppen
+    pruefe(str_contains($r['text'], '<div class="team-block alle">') && str_contains($r['text'], '>Team-Konten<') && str_contains($r['text'], '>Newsletter<') && str_contains($r['text'], '>Texte<') && str_contains($r['text'], 'class="va-wechsler"') && str_contains($r['text'], 'Neue Veranstaltung'), 'Betreiber: Kasten „Alle Veranstaltungen“ mit seinen Seiten, Wechsler mit „Neue Veranstaltung“ (AP-12)');
+    // E-85, AP-31: Menü-Knopf mit der aktuellen Stelle und zwei Gruppen
     $rk = $r['text'];
     $liste = preg_match('#<nav class="team-menue-liste".*?</nav>#s', $rk, $lm) === 1 ? $lm[0] : '';
     $vaName = preg_match('#<span class="va-wahl">.*?<span class="va-name">(.*?)</span>#s', $rk, $vm) === 1 ? $vm[1] : '?';
-    pruefe(str_contains($rk, '<span class="team-gilt">Gilt für alle Veranstaltungen</span>') && str_contains($rk, '<strong>System › Team-Konten</strong>'), 'System: Unterzeile „Gilt für alle Veranstaltungen“, Handy-Menü nennt die Stelle (E-85)');
+    pruefe(str_contains($rk, '<strong>Alle Veranstaltungen › Team-Konten</strong>') && !str_contains($rk, 'team-gilt'), 'Menü-Knopf nennt die Stelle, kein Hinweis „Gilt für …“ mehr (AP-31)');
     pruefe(str_contains($liste, '<p class="team-gruppe">' . $vaName . '</p>') && strpos($liste, 'team-gruppe alle">Alle Veranstaltungen') > strpos($liste, 'href="/team/protokoll"')
         && str_contains($liste, '<a href="/team/konten" aria-current="page">Team-Konten</a>') && str_contains($liste, '<a href="/team/daten">Technik</a>') && !str_contains($liste, ' open>'),
         'Handy-Menü: Gruppe der Veranstaltung, danach „Alle Veranstaltungen“ mit Technik; aktive Seite markiert, kein Zweig offen');
     $re = http_anfrage($basis, 'GET', '/team/startseite', $h, [], null, $b)['text'];
-    pruefe(str_contains($re, '<span class="team-gilt">Gilt für ' . $vaName . '</span>') && str_contains($re, '<strong>Verwaltung › Startseite</strong>')
+    pruefe(str_contains($re, '<strong>Verwaltung › Startseite</strong>')
         && preg_match('#<details class="team-zweig" name="team-zweig" open><summary><span>Verwaltung</span>#', $re) === 1 && substr_count($re, '<details class="team-zweig" name="team-zweig" open>') === 1,
-        'Verwaltung: „Gilt für <Veranstaltung>“, im Handy-Menü nur dieser Zweig offen');
+        'Verwaltung: im Menü nur dieser Zweig offen');
     $ru = http_anfrage($basis, 'GET', '/team', $h, [], null, $k2)['text'];
-    pruefe(!str_contains($ru, 'class="team-unter"') && str_contains($ru, '<strong>Übersicht</strong>') && str_contains($ru, '<a href="/team" aria-current="page">Übersicht</a>') && !str_contains($ru, 'Alle Veranstaltungen</p>'),
-        'Übersicht (Admin): keine Unterzeile, Handy-Menü ohne Gruppe „Alle Veranstaltungen“');
+    pruefe(!str_contains($ru, 'team-block alle') && str_contains($ru, '<strong>Übersicht</strong>') && str_contains($ru, '<a href="/team" aria-current="page">Übersicht</a>') && !str_contains($ru, 'Alle Veranstaltungen</p>'),
+        'Übersicht (Admin): Leiste und Menü ohne Gruppe „Alle Veranstaltungen“');
     pruefe(str_contains(http_anfrage($basis, 'GET', '/team/daten', $h, [], null, $b)['text'], '<h1 class="titel">Technik</h1>') && AUDIT_ARTEN['betrieb'] === 'System'
         && icon('drag_indicator') !== '' && icon('list') !== '' && icon('gibtsnicht') === '', 'Seite „Technik“ (bisher „Betrieb“), Protokoll-Art heißt „System“, Symbole vorhanden');
     $r = http_anfrage($basis, 'GET', '/team/profil', $h, [], null, $k2);
@@ -1623,7 +1623,7 @@ function http_bereich_rechte(array $u): void
     $kuerzel = (string)va_zeile($erlaubt)['kuerzel'];
     $fremd = (string)va_zeile($aktuell)['kuerzel'];
     pruefe($r['status'] === 200 && str_contains($r['text'], 'class="va-wechsler"') && str_contains($r['text'], '?va=' . $erlaubt . '"') && !str_contains($r['text'], '?va=' . $aktuell . '"') && !str_contains($r['text'], '?va=' . $f['bd']['abend']['id'] . '"'), 'Wechsler zeigt nur die freigeschaltete Veranstaltung');
-    pruefe(!str_contains($r['text'], 'Neue Veranstaltung') && !str_contains($r['text'], 'href="/team/veranstaltungen"') && !str_contains($r['text'], '>System<') && !str_contains($r['text'], 'team-gruppe alle'), 'Admin: kein Reiter System, keine Gruppe „Alle Veranstaltungen“, keine neue Veranstaltung');
+    pruefe(!str_contains($r['text'], 'Neue Veranstaltung') && !str_contains($r['text'], 'href="/team/veranstaltungen"') && !str_contains($r['text'], 'team-block alle') && !str_contains($r['text'], 'team-gruppe alle'), 'Admin: kein Kasten und keine Gruppe „Alle Veranstaltungen“, keine neue Veranstaltung');
     pruefe(http_anfrage($basis, 'GET', '/team/personen?va=' . $aktuell, $h, [], null, $k)['status'] === 403, 'fremde Veranstaltung per ?va= abgewiesen (403)');
     pruefe(http_anfrage($basis, 'GET', '/team/personen?a=' . $fremdAnm, $h, [], null, $k)['status'] === 404, 'Anmeldung einer fremden Veranstaltung: 404');
     $nur = [];
@@ -1804,7 +1804,7 @@ function http_bereich_ap18(array $u): void
     abschnitt('HTTP: Seite „Startseite“ (AP-18 Unterpunkt 5, T-313)');
     $r = http_anfrage($basis, 'GET', '/team/startseite', $h, [], null, $k);
     $c = http_csrf($r['text']);
-    pruefe($r['status'] === 200 && str_contains($r['text'], 'aria-label="Unterseiten von Verwaltung"') && str_contains($r['text'], 'href="/team/startseite" aria-current="page"'), 'Admin: Verwaltung → Startseite mit Unterreiter');
+    pruefe($r['status'] === 200 && str_contains($r['text'], '<p class="team-gruppe">Verwaltung</p>') && str_contains($r['text'], 'href="/team/startseite" aria-current="page"'), 'Admin: Verwaltung → Startseite mit Seitenleiste');
     pruefe(str_contains($r['text'], 'name="start_titel"') && str_contains($r['text'], 'data-editor="titel" data-werkzeug="betonen trennstelle"') && str_contains($r['text'], 'name="start_programm_titel"')
         && str_contains($r['text'], 'Fest, nicht hier zu ändern') && str_contains($r['text'], 'data-vorschau="/team/startseite/vorschau"'), 'Abschnitte Kopf, Worum es geht, Programm, Merke; Titel mit Editor „Betonen · Trennstelle“; feste Teile genannt');
     $alleFelder = array_map(fn($k) => start_text_wert($k), array_combine(array_keys(START_TEXTE), array_keys(START_TEXTE)));

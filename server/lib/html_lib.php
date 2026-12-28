@@ -91,7 +91,7 @@ function seite_kopf(string $titel, array $opt = []): void
         . (session_status() === PHP_SESSION_ACTIVE ? '<meta name="csrf" content="' . e(csrf_token()) . '">' : '')
         // basis.js zuerst (AP-17, V-42): window.ws, Bestätigungsdialoge, Kopfleiste
         . implode('', array_map(fn($js) => '<script src="' . e(seite_asset($js)) . '" defer></script>', array_values(array_unique(array_merge(['basis.js'], $opt['skripte'] ?? [])))))
-        . '</head><body' . ($vorschau ? ' class="vorschau-seite" data-hinweise="' . e(json_encode($opt['vorschau'], JSON_UNESCAPED_UNICODE)) . '"' : '') . '>'
+        . '</head><body' . (isset($opt['klasse']) ? ' class="' . e($opt['klasse']) . '"' : '') . ($vorschau ? ' class="vorschau-seite" data-hinweise="' . e(json_encode($opt['vorschau'], JSON_UNESCAPED_UNICODE)) . '"' : '') . '>'
         . '<a class="sprung" href="#inhalt">Zum Inhalt</a>'
         . '<header class="kopf"><div class="farbbalken" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="innen">'
         . '<a class="kopf-name" href="/">'
@@ -192,39 +192,40 @@ function icon(string $name, int $groesse = 20, string $klasse = 'icon'): string
 
 /**
  * Bereiche des Team-Bereichs (Admin 2026-10-30, Mockup Variante A; neu
- * geordnet mit AP-12, E-60): darunter die Unterseiten des aktiven Bereichs.
+ * geordnet mit AP-12, E-60, und AP-31: Einzelseiten zuerst) mit ihren Seiten.
  * Dritter Wert true = nur für Betreiber; ein Bereich ohne sichtbare Seite
- * entfällt. „System“ (bis E-85 „Betrieb“) bündelt alles, was für alle
+ * entfällt. „Alle Veranstaltungen“ (bis AP-31 „System“) bündelt alles, was für alle
  * Veranstaltungen gilt; die übrigen Bereiche gelten für die gewählte.
  */
 const TEAM_BEREICHE = [
     'Übersicht' => [['/team', 'Übersicht']],
-    'Anmeldungen' => [['/team/personen', 'Personen'], ['/team/workshops', 'Workshops'], ['/team/teilnahme', 'Teilnahme']],
-    'Programm' => [['/team/programm', 'Programm'], ['/team/dozierende', 'Dozierende']],
     'Mailings' => [['/team/mailings', 'Mailings']],
     'Statistik' => [['/team/statistik', 'Statistik']],
+    'Anmeldungen' => [['/team/personen', 'Personen'], ['/team/workshops', 'Workshops'], ['/team/teilnahme', 'Teilnahme']],
+    'Programm' => [['/team/programm', 'Programm'], ['/team/dozierende', 'Dozierende']],
     'Verwaltung' => [['/team/einstellungen', 'Einstellungen'], ['/team/startseite', 'Startseite'], ['/team/protokoll', 'Protokoll']],
-    'System' => [['/team/status', 'Status', true], ['/team/veranstaltungen', 'Veranstaltungen', true], ['/team/konten', 'Team-Konten', true], ['/team/newsletter', 'Newsletter', true], ['/team/texte', 'Texte', true], ['/team/daten', 'Technik', true]],
+    'Alle Veranstaltungen' => [['/team/status', 'Status', true], ['/team/veranstaltungen', 'Veranstaltungen', true], ['/team/konten', 'Team-Konten', true], ['/team/newsletter', 'Newsletter', true], ['/team/texte', 'Texte', true], ['/team/daten', 'Technik', true]],
 ];
-/** Der Bereich, der für alle Veranstaltungen gilt (E-85): rechts abgesetzt, im Handy-Menü eine eigene Gruppe. */
-const TEAM_BEREICH_ALLE = 'System';
+/** Der Bereich, der für alle Veranstaltungen gilt (E-85): eigener Kasten der Seitenleiste, im Menü eine eigene Gruppe. */
+const TEAM_BEREICH_ALLE = 'Alle Veranstaltungen';
 
 /**
- * Navigation des Team-Bereichs (E-85). Ab 760 px Reiter mit der Unterzeile
- * des aktiven Bereichs und dem Hinweis, wofür er gilt; darunter ein
- * Menü-Knopf mit der aktuellen Stelle, aufgeklappt alle Seiten in zwei
- * Gruppen (details, ohne JavaScript). Beide Formen stehen im Markup, das CSS
- * zeigt je Breite eine.
+ * Navigation des Team-Bereichs (AP-31, E-107): Seitenleiste mit zwei Kästen,
+ * oben die gewählte Veranstaltung (Kopf ist der Wechsler) mit ihren Seiten,
+ * darunter „Alle Veranstaltungen“ (nur BetreiberInnen). Ist zu wenig Platz,
+ * steht stattdessen ein Menü-Knopf mit der aktuellen Stelle da, aufgeklappt
+ * alle Seiten in zwei Gruppen (details, ohne JavaScript). Beide Formen stehen
+ * im Markup, das CSS zeigt je Breite eine.
  */
-function team_reiter(array $konto, string $aktiv): string
+function team_navigation(array $konto, string $aktiv): string
 {
     $betreiber = $konto['rolle'] === 'betreiber';
     // Name wie im Wechsler (va_alle): Name, sonst Kurzname, sonst Kürzel
     $v = va_zeile();
     $vaName = $v === null ? '' : (string)(va_von((int)$v['id'], 'veranstaltung_name') ?: va_von((int)$v['id'], 'veranstaltung_kurz') ?: $v['kuerzel']);
     $link = fn(array $s): string => '<a href="' . e($s[0]) . '"' . ($s[0] === $aktiv ? ' aria-current="page"' : '') . '>' . e($s[1]) . '</a>';
-    $haupt = '';
-    $unter = '';
+    $eigene = '';
+    $fuerAlle = '';
     $wo = '';
     $liste = $vaName !== '' ? '<p class="team-gruppe">' . e($vaName) . '</p>' : '';
     foreach (TEAM_BEREICHE as $bereich => $seiten) {
@@ -232,38 +233,32 @@ function team_reiter(array $konto, string $aktiv): string
         if ($seiten === []) {
             continue;
         }
-        $alle = $bereich === TEAM_BEREICH_ALLE;
         $mehr = count($seiten) > 1;
-        $an = in_array($aktiv, array_column($seiten, 0), true);
+        $stelle = array_search($aktiv, array_column($seiten, 0), true);
         $kinder = implode('', array_map($link, $seiten));
-        $klasse = trim(($an ? 'an' : '') . ($alle ? ' alle' : ''));
-        $haupt .= '<a href="' . e($seiten[0][0]) . '"' . ($klasse !== '' ? ' class="' . $klasse . '"' : '')
-            . ($an ? ' aria-current="' . ($aktiv === $seiten[0][0] && !$mehr ? 'page' : 'true') . '"' : '') . '>'
-            . '<span>' . e($bereich) . '</span>' . ($mehr ? icon('keyboard_arrow_down', 20, 'icon team-pfeil') : '') . '</a>';
-        if ($an) {
-            $wo = $bereich . ($mehr ? ' › ' . $seiten[(int)array_search($aktiv, array_column($seiten, 0), true)][1] : '');
+        if ($stelle !== false) {
+            $wo = $bereich . ($mehr ? ' › ' . $seiten[$stelle][1] : '');
         }
-        if ($an && $mehr) {
-            $gilt = $alle ? 'alle Veranstaltungen' : $vaName;
-            $unter = '<nav class="team-unter" aria-label="Unterseiten von ' . e($bereich) . '">' . $kinder
-                . ($gilt !== '' ? '<span class="team-gilt">Gilt für ' . e($gilt) . '</span>' : '') . '</nav>';
-        }
-        if ($alle) {
-            $liste .= '<p class="team-gruppe alle">Alle Veranstaltungen</p>' . $kinder;
+        if ($bereich === TEAM_BEREICH_ALLE) {
+            $fuerAlle = '<div class="team-block alle"><p class="team-block-kopf">' . e($bereich) . '</p>' . $kinder . '</div>';
+            $liste .= '<p class="team-gruppe alle">' . e($bereich) . '</p>' . $kinder;
         } elseif ($mehr) {
-            $liste .= '<details class="team-zweig" name="team-zweig"' . ($an ? ' open' : '') . '><summary><span>' . e($bereich) . '</span>' . icon('keyboard_arrow_down', 22, 'icon team-pfeil') . '</summary>'
+            $eigene .= '<p class="team-gruppe">' . e($bereich) . '</p>' . $kinder;
+            $liste .= '<details class="team-zweig" name="team-zweig"' . ($stelle !== false ? ' open' : '') . '><summary><span>' . e($bereich) . '</span>' . icon('keyboard_arrow_down', 22, 'icon team-pfeil') . '</summary>'
                 . '<div class="team-kinder">' . $kinder . '</div></details>';
         } else {
+            $eigene .= $kinder;
             $liste .= $kinder;
         }
     }
     $menue = '<details class="team-menue"><summary>' . icon('menu', 24) . '<span class="team-menue-wo"><span class="etikett">Menü</span><strong>' . e($wo !== '' ? $wo : 'Team-Bereich') . '</strong></span>'
         . icon('keyboard_arrow_down', 24, 'icon team-pfeil') . '</summary><nav class="team-menue-liste" aria-label="Team-Bereich">' . $liste . '</nav></details>';
-    return '<div class="team-navi">' . $menue . '<nav class="team-nav" aria-label="Team-Bereich">' . $haupt . '</nav>' . $unter . '</div>';
+    return '<div class="team-navi">' . team_veranstaltung_wechsler($konto, $aktiv) . $menue
+        . '<nav class="team-leiste" aria-label="Team-Bereich"><div class="team-block">' . $eigene . '</div>' . $fuerAlle . '</nav></div>';
 }
 
 /**
- * Kopf einer Team-Seite: Rahmen, Titel, Reiter, Meldung aus der Umleitung.
+ * Kopf einer Team-Seite: Rahmen, Seitenleiste, Titel, Meldung aus der Umleitung.
  * $opt['schublade'] = true: Die Meldung gehört in die offene Schublade (dahinter
  * sieht man sie nicht); die Seite gibt sie dort mit meldung_html(flash_holen()) aus.
  */
@@ -271,14 +266,13 @@ function team_seite_kopf(array $konto, string $titel, string $aktiv, array $opt 
 {
     // Ein Editor für alle Textfelder (E-54): auf jeder Team-Seite geladen, wirkt nur auf textarea[data-editor]
     $opt['skripte'] = array_values(array_unique(array_merge(['editor.js'], $opt['skripte'] ?? [])));
-    seite_kopf($titel, $opt + ['konto' => $konto, 'aktiv' => '/team']);
-    echo '<div class="innen team-kopf"><div><h1 class="titel">' . e($titel) . '</h1></div>' . team_veranstaltung_wechsler($konto, $aktiv) . '</div>'
-        . '<div class="innen">' . team_reiter($konto, $aktiv) . team_veranstaltung_hinweis() . (empty($opt['schublade']) ? meldung_html(flash_holen()) : '');
+    seite_kopf($titel, $opt + ['konto' => $konto, 'aktiv' => '/team', 'klasse' => 'team-seite']);
+    echo '<div class="innen"><div class="team-rahmen"><div class="team-spalten">' . team_navigation($konto, $aktiv)
+        . '<div class="team-inhalt"><h1 class="titel">' . e($titel) . '</h1>' . team_veranstaltung_hinweis() . (empty($opt['schublade']) ? meldung_html(flash_holen()) : '');
 }
 
 /**
- * Wechsler rechts neben dem Seitentitel (AP-12, E-60, ersetzt die Leiste aus
- * E-58): gewählte Veranstaltung mit Status, aufgeklappt die erlaubten mit
+ * Wechsler über der Navigation (AP-12, E-60; seit AP-31 Kopf der Seitenleiste): gewählte Veranstaltung mit Status, aufgeklappt die erlaubten mit
  * Häkchen; Betreiber dazu „Neue Veranstaltung“ und „Alle verwalten“. Ohne
  * JavaScript (details/summary), die Einträge sind Links mit ?va=.
  */
@@ -303,11 +297,11 @@ function team_veranstaltung_wechsler(array $konto, string $aktiv): string
     $aktionen = $konto['rolle'] === 'betreiber' ? '<div class="va-aktionen"><a href="/team/veranstaltungen#neu">' . icon('add', 22) . '<span>Neue Veranstaltung …</span></a>'
         . '<a class="va-verwalten" href="/team/veranstaltungen">' . icon('list', 22) . '<span>Alle Veranstaltungen verwalten</span></a></div>' : '';
     return '<details class="va-wechsler"><summary aria-label="Veranstaltung wechseln, gewählt: ' . e($gewaehltName) . '">'
-        . '<span class="va-wahl"><span class="va-label">Veranstaltung</span><span class="va-name">' . e($gewaehltName) . '</span></span>' . $chip($v['status']) . icon('keyboard_arrow_down', 24, 'icon va-pfeil') . '</summary>'
+        . '<span class="va-wahl"><span class="va-oben"><span class="va-label">Veranstaltung</span>' . $chip($v['status']) . '</span><span class="va-name">' . e($gewaehltName) . '</span></span>' . icon('keyboard_arrow_down', 24, 'icon va-pfeil') . '</summary>'
         . '<div class="menue-karte va-menue"><p class="va-label">Wechseln zu</p>' . $liste . $aktionen . '</div></details>';
 }
 
-/** Hinweis unter den Reitern, wenn die gewählte Veranstaltung ein Entwurf oder abgeschlossen ist (E-58). */
+/** Hinweis unter dem Seitentitel, wenn die gewählte Veranstaltung ein Entwurf oder abgeschlossen ist (E-58). */
 function team_veranstaltung_hinweis(): string
 {
     if (!va_tabellen_da() || ($v = va_zeile()) === null) {
@@ -317,13 +311,14 @@ function team_veranstaltung_hinweis(): string
         return '<p class="meldung hinweis va-hinweis" role="status">Abgeschlossen am ' . e(datum_zeit_text($v['abgeschlossen_am'])) . ' – alles nur noch zum Ansehen; Exporte und Zertifikate gehen weiter.</p>';
     }
     if ($v['status'] === 'entwurf') {
-        return '<p class="meldung hinweis va-hinweis" role="status">Entwurf – noch nicht öffentlich. Unter System → Veranstaltungen wird sie zur aktuellen.</p>';
+        return '<p class="meldung hinweis va-hinweis" role="status">Entwurf – noch nicht öffentlich. Unter „Veranstaltungen“ wird sie zur aktuellen.</p>';
     }
     return '';
 }
 
 function team_seite_fuss(): void
 {
+    echo '</div></div></div>';
     echo '</div>';
     seite_fuss();
 }

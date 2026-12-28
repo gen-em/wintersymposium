@@ -63,9 +63,9 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 auf Staging und Produktion, Teil 2 lokal geprüft, Teil 3 offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467 | Claude: T-466, T-467; Admin: Rest zu T-427 |
-| AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c umgesetzt (1.13.0), lokal geprüft; offen 31d, 31e | T-480 bis T-482 | Staging T-483 (Claude nach dem Merge); Handy T-484 (Admin) |
+| AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c (1.13.0) auf Staging geprüft; 31d (1.14.0) lokal geprüft; offen 31e | T-480 bis T-483, T-485, T-486 | Staging T-487 (Claude nach dem Merge); Handy T-484 (Admin) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | 1.12.0 und 1.13.1 auf Staging und Produktion geprüft; alle Bänder ohne Zeit (1.13.3) lokal geprüft | T-470 bis T-477 | T-478 (Claude nach Merge bzw. Release) |
-| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a umgesetzt, lokal geprüft; 33b offen | T-490 bis T-492 | Staging T-493 (Claude nach dem Merge); Mailprogramme T-494 (Admin) |
+| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) umgesetzt, lokal geprüft; 33b offen | T-490 bis T-492 | Staging T-493 (Claude nach dem Merge); Mailprogramme T-494 (Admin) |
 
 ## Wie geprüft wird
 
@@ -1608,6 +1608,9 @@ Zu AP-26 bis AP-29 ist nichts offen.
 - {id: T-482, ap: AP-31, was: "Fotos", wie: "Einstellungen, Popup und Programmpunkt auf vier Breiten ansehen"}
 - {id: T-483, ap: AP-31, was: "Staging", wie: "Mit dem Testkonto: Einstellung ändern, verwerfen, speichern; Programmpunkt ändern und schließen; Konsolenfehler"}
 - {id: T-484, ap: AP-31, was: "Echtes Handy", wie: "Admin: Popup und Programmpunkt mit eingeblendeter Tastatur; Speichern bleibt erreichbar"}
+- {id: T-485, ap: AP-31, was: "31d Seitenleiste: Seiten", wie: "lauf.php mit Testdatenbank; angepasst: Kästen, Rechte (Admin ohne „Alle Veranstaltungen“), Menü-Knopf mit Stelle"}
+- {id: T-486, ap: AP-31, was: "31d Seitenleiste: Browser", wie: "Stufe 3 (Navigation auf allen Team-Seiten). Neu im Durchlauf: Leiste ab 1280 px, zwei Kästen, aktive Seite, jede Seite über die Leiste bzw. das Menü; bei 1280 und 1920 px neben dem Inhalt und nichts ragt hinaus. Alle Team-Seiten auf 1440 px ansehen"}
+- {id: T-487, ap: AP-31, was: "31d auf Staging", wie: "Mit den Testkonten (BetreiberIn, Admin): Leiste, Auswahl, Seiten auf Desktop und Handybreite, Konsolenfehler"}
 ```
 
 ### Ergebnisse
@@ -1617,10 +1620,14 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-480 | 2026-12-28 | claude-dev | bestanden | `lauf.php`: **1889 ok, 0 Fehler** (vorher 1888); mit der Programmanzeige (AP-32) zusammen **1900 ok, 0 Fehler**; nach dem Hereinholen von 30f Teil 1 **1921 ok, 0 Fehler** | Installer nicht dabei, davon ist nichts geändert |
 | T-481 | 2026-12-28 | claude-dev | bestanden | **Stufe 3 (3 Engines × 4 Breiten), zusammen mit AP-32: 10528 ok, 0 Fehler** (Chromium 3520, Firefox 3504, WebKit 3504). Nach dem Hereinholen von 30f Teil 1 (nur Abfragen, nichts an der Oberfläche) **Stufe 2** für Einstellungen und Programm: 503 ok, 0 Fehler | Davor ohne AP-32: 10495 ok, 0 Fehler. Erster Lauf 10489 ok, 6 rot: Die Prüfung las die Farbe von „Speichern“, während der Farbwechsel noch lief. Prüfung wartet jetzt; danach alle drei Engines neu gefahren |
 | T-482 | 2026-12-28 | claude-dev | bestanden | Kacheln, Popup, Fehler im Popup, Knopfzeile mit und ohne Änderung in drei Browsern angesehen | Dabei geändert: bei 1024 px zwei statt drei Spalten, weil Titel und Werte in den schmalen Kacheln mitten im Wort umbrachen |
+| T-483 | 2026-12-28 | claude-staging | bestanden | Chromium mit dem Admin-Testkonto, 1440 und 390 px: **20 ok, 0 Fehler** – Popup, Kacheln unverändert, „Speichern“ hervorgehoben, Rückfrage, Verwerfen, Speichern und zurück, feste Knopfzeile, keine Konsolenfehler | – |
+| T-485 | 2026-12-28 | claude-dev | bestanden | `lauf.php` **1922 ok, 0 Fehler** | – |
+| T-486 | 2026-12-28 | claude-dev | bestanden | **Stufe 3** (Navigation und Stylesheet betreffen alle Team-Seiten): **10864 ok, 0 Fehler** (3 Engines × 4 Breiten). Alle Team-Seiten auf 1440 px angesehen, dazu 1279, 1280 und 390 px; README-Bilder des Team-Bereichs neu | Im ersten Lauf nahm WebKit im Titelfeld der Seite „Startseite“ keine Eingaben an, weil der Klick genau auf die Trennstelle traf; behoben und Lauf vollständig wiederholt |
+| T-485, T-486 | 2026-12-28 | claude-dev | bestanden | Nach dem Hereinholen von 1.13.2: `lauf.php` **1931 ok, 0 Fehler**; Stufe 2 über alle Team-Seiten **1383 ok, 0 Fehler** | – |
 
 ### Noch zu prüfen
 
-1. T-483: Claude prüft nach dem Merge auf Staging.
+1. T-487: Claude prüft nach dem Merge auf Staging.
 2. T-484: Admin öffnet auf dem eigenen Handy einen Programmpunkt und eine Einstellung, tippt in ein Feld weiter unten und sieht nach, ob „Speichern“ mit eingeblendeter Tastatur erreichbar bleibt. Die Tastatur lässt sich hier nicht nachstellen.
 
 ## AP-33 Mails mit Kopfbild (E-108)
