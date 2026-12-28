@@ -64,7 +64,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 auf Staging und Produktion, Teil 2 lokal geprüft, Teil 3 offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467 | Claude: T-466, T-467; Admin: Rest zu T-427 |
 | AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c (1.13.0) auf Staging geprüft; 31d (1.14.0) lokal geprüft; offen 31e | T-480 bis T-483, T-485, T-486 | Staging T-487 (Claude nach dem Merge); Handy T-484 (Admin) |
-| AP-32 | Programm der Startseite in Kapiteln (E-106) | 1.12.0 und 1.13.1 auf Staging und Produktion geprüft; alle Bänder ohne Zeit (1.13.3) lokal geprüft | T-470 bis T-477 | T-478 (Claude nach Merge bzw. Release) |
+| AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
 | AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) umgesetzt, lokal geprüft; 33b offen | T-490 bis T-492 | Staging T-493 (Claude nach dem Merge); Mailprogramme T-494 (Admin) |
 
 ## Wie geprüft wird
@@ -1592,11 +1592,11 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-475 | 2026-12-28 | claude-dev | bestanden | `lauf.php` **1922 ok, 0 Fehler**; Browser Stufe 2 (start, team-programm, team-komponenten) **581 ok, 0 Fehler**; Fotos angesehen (Handy, Desktop) | – |
 | T-476 | 2026-12-28 | claude-dev | bestanden | Staging und Produktion 1.13.1, Chromium, Firefox und WebKit bei 390, 768 und 1440 px: Band „Vorträge“ ohne Zeit, kein seitliches Scrollen, keine Konsolenfehler, Popup öffnet (390 px). Produktion: Startseite, Anmeldung, robots.txt, sitemap.xml 200 in 0,4 bis 0,8 s | – |
 | T-477 | 2026-12-28 | claude-dev | bestanden | `lauf.php` **1931 ok, 0 Fehler**; Browser Stufe 2 (start, team-programm, team-komponenten; nur eine Seite betroffen) **581 ok, 0 Fehler**; Fotos angesehen (768 und 1440 px): kein Band mit Zeit, Stationsbalken „19:30 bis 21:30 · Foyer“. Den Block nur aus Stationen für das Foto im Browser nachgestellt, mit echten Daten folgt T-478 | – |
+| T-478 | 2026-12-28 | claude-dev | bestanden | Staging 1.13.3 und Produktion 1.15.0 (1.13.3 hatte kein eigenes Release), Chromium, Firefox und WebKit bei 390, 768 und 1440 px: kein Band mit Zeit, kein seitliches Scrollen, keine Konsolenfehler, Popup öffnet (390 px). Produktion: alle vier Balken von „Freies Üben & Trainieren“ beginnen mit „20:20 bis 22:30“ und nennen den Ort; Anmeldung, robots.txt, sitemap.xml 200 in 0,5 bis 0,7 s | – |
 
 ### Noch zu prüfen
 
-1. T-478: Claude nach Merge bzw. Release.
-2. Echtes Handy: Startseite einmal ansehen (Admin, freiwillig).
+1. Echtes Handy: Startseite einmal ansehen (Admin, freiwillig).
 
 ## AP-31 Team-Bereich übersichtlicher (E-107)
 
