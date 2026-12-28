@@ -4,7 +4,11 @@ Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://sem
 
 ## [1.13.3] – 2026-12-28
 
-Nur Dokumentation: Ergebnisse der Prüfung von 1.13.1 auf Staging und Produktion im Prüfprotokoll, AP-32 abgeschlossen. Kein Release nötig.
+Keine Datenbank-Migration.
+
+### Geändert
+
+- **Programm auf der Startseite:** Auch die Bänder der Workshops und offenen Stationen zeigen keine Zeit mehr. Dafür nennt jeder Balken einer Station im Zeitraster Beginn, Ende und Ort; bisher war der Beginn dort nicht zu erkennen. Ein Workshop-Block ohne Termine zeigt seine Zeit neben „Termine folgen“.
 
 ## [1.13.2] – 2026-12-28
 
