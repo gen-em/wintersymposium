@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.10.6] – 2026-12-28
+
+Nur Dokumentation: neues Erscheinungsbild vom Admin abgenommen, AP-29 abgeschlossen. Kein Release nötig.
+
 ## [1.10.5] – 2026-12-28
 
 Nur Dokumentation: Ergebnisse der Prüfung von 1.10.4 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.
