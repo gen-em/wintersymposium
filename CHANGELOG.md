@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.11.1] – 2026-12-28
+
+Nur Dokumentation: Ergebnisse der Prüfung von 1.11.0 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.
+
 ## [1.11.0] – 2026-12-28
 
 Letzte Fehler aus dem Code-Review (Paket 5b, zweiter Teil). **Mit Datenbank-Migration** (Schema 30); sie läuft beim ersten Aufruf nach der Auslieferung von selbst.
