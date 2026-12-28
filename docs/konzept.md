@@ -297,6 +297,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
 | `auslieferung_lib` | `auslieferung` | Wartungsseite, solange eine Auslieferung läuft; lädt vor allen anderen |
 | `betrieb_lib` | `betrieb` | Betrieb → Status |
 | `bild_lib` | `bild`, `datei`, `foto`, `text` | Bilder hochladen, verkleinern, ausliefern; Fotos der Dozierenden, Bilder der Texte; Dateien senden |
+| `bildplatz_lib` | `bildplatz` | Austauschbare Bilder der Startseite und Mails, je Veranstaltung und als Standard |
 | `datenschutz_lib` | `ds` | Löschfristen |
 | `db_lib` | `db`, `einstellung` | Datenbank, Einstellungen |
 | `export_lib` | `csv`, `export`, `xlsx` | Exporte (CSV, xlsx, PDF) |
@@ -924,18 +925,22 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   frist: 2027-01-20   # vor dem Symposium
   unterpunkte:
     - {nr: 33a, titel: "Neuer Rahmen für alle Mails mit eingebettetem Kopfbild", stand: "umgesetzt 2026-12-28"}
-    - {nr: 33b, titel: "Drei Bildplätze (Titelbild, unteres Bild der Startseite, Kopfbild der Mails), je Standard und je Veranstaltung: Hochladen, Beschreibung, Entfernen; Linkvorschau folgt dem Titelbild", stand: "offen, vom Admin freigegeben; eigener PR"}
+    - {nr: 33b, titel: "Drei Bildplätze (Titelbild, unteres Bild der Startseite, Kopfbild der Mails), je Standard und je Veranstaltung: Hochladen, Beschreibung, Entfernen; Linkvorschau folgt dem Titelbild", stand: "umgesetzt 2026-12-28"}
   abnahmekriterien:
     - "Jede Mail-Vorlage ohne seitliches Scrollen bei 320, 390 und 680 px"
     - "Kopfbild eingebettet, kein Zugriff auf fremde Server"
     - "Ein Bild lässt sich als Standard und je Veranstaltung tauschen und wieder entfernen"
-  status: "33a umgesetzt, Prüfung auf Staging offen; 33b offen"
+  status: "33a auf Staging geprüft; 33b umgesetzt, Prüfung auf Staging offen"
   ergebnis:
     - "33a: mail_rahmen() neu, dazu mail_html_fakten(), mail_html_termin(), mail_html_ersatzlink() und mail_kopfbild*() in mail_html_lib; Einbetten in mail_nachricht(); Prüfungen T-490 bis T-492"
+    - "33b: neue bildplatz_lib (BILDPLAETZE, bildplatz_bild() bestimmt das geltende Bild); je Platz eine Kachel unter Einstellungen (Veranstaltung) und unter „Texte und Bilder“ (Standard, Menüpunkt umbenannt); kasten_einstellung_html() für Kacheln beider Seiten; Prüfungen T-495 bis T-497"
   probleme:
     - {problem: "Die Mail liegt fertig in der Warteschlange, die Domain der Content-ID kennt erst der Versand", loesung: "Im HTML steht ein Schlüssel, mail_nachricht() ersetzt ihn und hängt die Datei an"}
     - {problem: "„Teilnahmebescheinigung“ passt als große Überschrift und auf dem Knopf nicht auf schmale Handys (320 px)", loesung: "Kleinere Stufe bei langen Wörtern, weniger Innenabstand am Knopf"}
     - {problem: "Bilder in Mailings hatten eine feste Breite und machten die Mail auf dem Handy breiter als den Bildschirm (schon vorher so)", loesung: "Breite 100 %, höchstens die gewählte"}
+    - {problem: "Hat die Veranstaltung nur ein Titelbild, der Standard aber ein eigenes Mail-Bild: Welches gilt in ihren Mails?", loesung: "Der Ausschnitt ihres Titelbilds, damit eine Veranstaltung in Web und Mail gleich aussieht"}
+    - {problem: "Drei große Bilder in einem Formular überschreiten leicht die Upload-Grenze des Servers", loesung: "Je Bild eine Kachel mit eigenem Formular; darüber hinaus nennt die Meldung die Grenze (vorher „Sitzung abgelaufen“)"}
+    - {problem: "Mails in der Warteschlange verweisen auf ein inzwischen ersetztes Kopfbild", loesung: "Der Job aufraeumen löscht die Datei erst, wenn keine wartende Mail sie mehr nutzt"}
 
 - id: AP-32
   titel: "Programm auf der Startseite visuell gliedern"
@@ -1867,6 +1872,7 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-28 | 33b umgesetzt (austauschbare Bilder); Präfix `bildplatz` in der Tabelle zu K-h. |
 | 2026-12-28 | E-108 und AP-33 neu (Mails mit Kopfbild, Bilder austauschbar); 33a umgesetzt. |
 | 2026-12-28 | 31d umgesetzt (Seitenleiste); Zeitpunkt von 31d und 31e entschieden: sobald fertig. |
 | 2026-12-28 | 30f Teil 2 umgesetzt; E-105 um den Akteur ergänzt, K-b angepasst (kein Standardwert); Präfix-Tabelle um drei Dateien für Veranstaltungen ergänzt; C-7 nach Teil 3. |

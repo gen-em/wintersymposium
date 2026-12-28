@@ -313,6 +313,20 @@ function kasten_titel(string $text, array $opt = []): string
     return '<' . $h . attr_html(['class' => 'zwischen kasten-titel', 'id' => $opt['id'] ?? null]) . '>' . e($text) . '</' . $h . '>';
 }
 
+/**
+ * Kachel der Einstellungen (AP-18, AP-31): Kopfzeile mit „Bearbeiten“, darunter der
+ * Inhalt; $form = Formular (.einst-form) im Popup, '' = nur ansehen. $auf: offen
+ * ausliefern (nach einem Fehler). Gehört in ein .einst-raster.
+ */
+function kasten_einstellung_html(string $id, string $titel, string $inhalt, string $form, bool $auf = false): string
+{
+    return kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel', 'attr' => ['id' => $id]])
+        . ($form === '' ? '<div class="einst-kopf">' . kasten_titel($titel) . '</div>'
+            : '<details class="einst-auf"' . ($auf ? ' open' : '') . ' name="einstellungen"><summary class="einst-kopf">' . kasten_titel($titel) . knopf('Bearbeiten', 'zweit klein', ['tag' => 'span', 'klasse' => 'einst-zu', 'attr' => ['aria-hidden' => 'true']])
+                . '<span class="meta klein einst-offen">wird bearbeitet</span></summary>' . $form . '</details>')
+        . '<div class="einst-zus">' . $inhalt . '</div>' . kasten_zu('section');
+}
+
 /* ---- Tabelle (AP-27) ------------------------------------------------------- */
 
 /** Arten einer Tabelle: '' = immer Tabelle, 'karten' = unter 1000 px je Zeile eine Karte, 'immer' = in jeder Breite Karten. */

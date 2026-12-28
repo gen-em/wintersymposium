@@ -172,6 +172,7 @@ const KONV_TEST_ANLEGEN_ERLAUBT = [
     'lauf/20_reihen.php' => ['va_anlegen' => 'Reihe beim Anlegen und Kopieren, neue Veranstaltung einer Reihe (AP-19)', 'nl_person_anlegen' => 'Abonnierende einer Reihe, die mit ihr gelöscht werden (O-51)',
         'nl_liste_speichern' => 'Name einer Reihen-Liste bleibt bei der Reihe (AP-19)'],
     'lauf/18_vereinheitlichung.php' => ['INSERT anmeldung_link' => 'Altdaten für Migration 20', 'INSERT konto_link' => 'Altdaten für Migration 20', 'INSERT newsletter_link' => 'Altdaten für Migration 20', 'INSERT audit' => 'Altdaten für Migration 21'],
+    'lauf/36_bilder.php' => ['va_anlegen' => 'Kopie einer Veranstaltung übernimmt das Bild (AP-33)'],
     'lauf/34_abfragen.php' => ['va_anlegen' => 'eine neue Veranstaltung ist sofort zu lesen, nicht der gemerkte Stand', 'INSERT va_einstellung' => 'Wert, den eine andere Anfrage an einstellung_setzen() vorbei schreibt'],
 ];
 
@@ -232,6 +233,7 @@ const KONV_PRAEFIXE = [
     'auslieferung_lib' => ['auslieferung'],
     'betrieb_lib' => ['betrieb'],
     'bild_lib' => ['bild', 'datei', 'foto', 'text'],
+    'bildplatz_lib' => ['bildplatz'],
     'datenschutz_lib' => ['ds'],
     'db_lib' => ['db', 'einstellung'],
     'export_lib' => ['csv', 'export', 'xlsx'],

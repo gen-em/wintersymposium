@@ -65,7 +65,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 auf Staging und Produktion, Teil 2 lokal geprüft, Teil 3 offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467 | Claude: T-466, T-467; Admin: Rest zu T-427 |
 | AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c (1.13.0) auf Staging geprüft; 31d (1.14.0) lokal geprüft; offen 31e | T-480 bis T-483, T-485, T-486 | Staging T-487 (Claude nach dem Merge); Handy T-484 (Admin) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | 1.12.0 und 1.13.1 auf Staging und Produktion geprüft; alle Bänder ohne Zeit (1.13.3) lokal geprüft | T-470 bis T-477 | T-478 (Claude nach Merge bzw. Release) |
-| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) umgesetzt, lokal geprüft; 33b offen | T-490 bis T-492 | Staging T-493 (Claude nach dem Merge); Mailprogramme T-494 (Admin) |
+| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging geprüft; 33b (1.16.0) lokal geprüft | T-490 bis T-493, T-495 bis T-497 | Staging T-498 (Claude nach dem Merge); Mailprogramme T-494 (Admin) |
 
 ## Wie geprüft wird
 
@@ -1640,6 +1640,10 @@ Zu AP-26 bis AP-29 ist nichts offen.
 - {id: T-492, ap: AP-33, was: "33a: Vorschau im Team-Bereich", wie: "Browser Stufe 2, WS_SEITEN=team-mailing (nur diese Seite betroffen)"}
 - {id: T-493, ap: AP-33, was: "33a: Staging", wie: "Vorschau eines Mailings mit dem Testkonto; Mail „Neues Passwort“ anfordern"}
 - {id: T-494, ap: AP-33, was: "33a: echte Mailprogramme", wie: "Admin: dieselbe Mail in Outlook, Gmail und Mail-App am Handy öffnen; Bild, Knopf, Ränder"}
+- {id: T-495, ap: AP-33, was: "33b: Regeln der austauschbaren Bilder", wie: "lauf.php, Bereich bilder: Zuschnitt und Größen, Reihenfolge Veranstaltung, Standard, mitgeliefert, Mail-Bild aus dem Titelbild, Linkvorschau, Kopie, Entfernen, Sicherung und Wiederherstellen, Aufräumen mit wartender Mail"}
+- {id: T-496, ap: AP-33, was: "33b: Hochladen über die Seiten", wie: "lauf.php, HTTP-Bereich vorschau: Standard und Veranstaltung hochladen und entfernen, zu kleines Bild, Auslieferung ohne Anmeldung, abgeschlossene Veranstaltung nur ansehen"}
+- {id: T-497, ap: AP-33, was: "33b: Kacheln und Popup im Browser", wie: "Browser-Durchlauf: Titelbild im Popup hochladen, Kachel und Startseite zeigen es, entfernen; dazu Startseite, Einstellungen, Texte und Bilder, Komponentenblatt"}
+- {id: T-498, ap: AP-33, was: "33b: Staging", wie: "Testkonten: Bild als Standard und je Veranstaltung hochladen und wieder entfernen; Upload-Grenze des Servers im Formular ablesen"}
 ```
 
 ### Ergebnisse
@@ -1649,8 +1653,12 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-490 | 2026-12-28 | claude-dev | bestanden | `lauf.php` ganz: zwei rote Prüfungen, beide erwarteten das alte Aussehen (Zeile „Newsletter, Allgäu Akut“, Bildbreite 272 px). Angepasst, danach die Bereiche `mailings`, `reihen` und HTTP `mailings` ohne Fehler | Die Bestätigung in der Textfassung hat einen Satz mehr („Wir freuen uns auf dich!“) |
 | T-491 | 2026-12-28 | claude-dev | bestanden | Alle 30 Vorlagen und 2 Mailings bei 320, 390 und 680 px ohne seitliches Scrollen | Davor zu breit: „Teilnahmebescheinigung“ bei 320 px und das Mailing mit eigenem Bild; behoben |
 | T-492 | 2026-12-28 | claude-dev | bestanden | Stufe 2, `WS_SEITEN=team-mailing`: 428 ok, 0 Fehler (Chromium, Handy und breiter Desktop). Mit 1.14.0 zusammen Stufe 3: 10.864 ok, 0 Fehler (3 Engines × 4 Breiten) | Voller Lauf, weil ein Release auf Produktion folgt |
+| T-493 | 2026-12-28 | claude-staging | bestanden | 1.15.0: Vorschau von zwei Mailings mit Kopfbild bei 390 und 680 px, kein seitliches Scrollen, keine Konsolenfehler; Mail „Neues Passwort“ ausgelöst, Warteschlange leer, nichts fehlgeschlagen | Wie die Mail im Postfach aussieht: T-494 |
+| T-495 | 2026-12-28 | claude-dev | bestanden | `lauf.php` ganz, Bereiche und HTTP: drei rote Prüfungen erwarteten die alte Zahl der Kacheln und den alten Menünamen; angepasst, danach ohne Fehler | |
+| T-496 | 2026-12-28 | claude-dev | bestanden | HTTP-Bereich `vorschau` ohne Fehler | |
+| T-497 | 2026-12-28 | claude-dev | bestanden | Stufe 2 mit `team-einstellungen,team-texte,start,team-komponenten`: 608 ok, 0 Fehler; danach Stufe 3 (Menü und CSS geändert): 10.960 ok, 0 Fehler (3 Engines × 4 Breiten); Fotos angesehen | |
 
 ### Noch zu prüfen
 
-1. T-493: Claude nach dem Merge auf Staging.
-2. T-494: Admin in Outlook, Gmail und der Mail-App am Handy.
+1. T-494: Admin in Outlook, Gmail und der Mail-App am Handy.
+2. T-498: Claude nach dem Merge auf Staging.

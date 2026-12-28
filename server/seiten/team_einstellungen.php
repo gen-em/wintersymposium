@@ -32,6 +32,16 @@ if (ist_post() && in_array(aktion(), ['icon', 'icon_weg'], true)) {
     }
 }
 
+// Bilder der Startseite und der Mails (AP-33, E-108): je Platz eine Kachel
+if (ist_post() && in_array(aktion(), ['bild', 'bild_weg'], true)) {
+    $platz = post_text('platz');
+    try {
+        fertig('ok', bildplatz_speichern($platz, false, $_FILES['bild'] ?? [], post_text('alt'), aktion() === 'bild_weg', (int)$konto['id']), '/team/einstellungen#bild-' . $platz);
+    } catch (RuntimeException $ex) {
+        fertig('fehler', $ex->getMessage(), '/team/einstellungen' . (isset(BILDPLAETZE[$platz]) ? '#bild-' . $platz : ''));
+    }
+}
+
 if (ist_post()) {
     $gruppe = isset(VA_GRUPPEN[post_text('gruppe')]) ? post_text('gruppe') : null;
     if (aktion() === 'abbrechen') {
@@ -136,14 +146,7 @@ $zusammenfassung = function (string $g): string {
     return '<dl class="liste-def">' . implode('', array_map(fn($x) => '<div><dt>' . e($x[0]) . '</dt><dd>' . e($x[1]) . '</dd></div>', $z)) . '</dl>';
 };
 
-/** Eine Kachel: Kopfzeile mit „Bearbeiten“, Inhalt; $form = Formular im Popup ('' = nur ansehen). */
-$kachelHtml = fn(string $id, string $titel, string $inhalt, string $form, bool $auf = false): string => kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel', 'attr' => ['id' => $id]])
-    . ($form === '' ? '<div class="einst-kopf">' . kasten_titel($titel) . '</div>'
-        : '<details class="einst-auf"' . ($auf ? ' open' : '') . ' name="einstellungen"><summary class="einst-kopf">' . kasten_titel($titel) . knopf('Bearbeiten', 'zweit klein', ['tag' => 'span', 'klasse' => 'einst-zu', 'attr' => ['aria-hidden' => 'true']])
-            . '<span class="meta klein einst-offen">wird bearbeitet</span></summary>' . $form . '</details>')
-    . '<div class="einst-zus">' . $inhalt . '</div>' . kasten_zu('section');
-
-$kachel = fn(string $g): string => $kachelHtml($g, VA_GRUPPEN[$g][0], $zusammenfassung($g), $nurLesen ? '' : $formular($g, VA_GRUPPEN[$g][1]), $istOffen($g));
+$kachel = fn(string $g): string => kasten_einstellung_html($g, VA_GRUPPEN[$g][0], $zusammenfassung($g), $nurLesen ? '' : $formular($g, VA_GRUPPEN[$g][1]), $istOffen($g));
 
 // Icon (AP-21, E-79): Bild in der Kachel, Hochladen und Entfernen im Popup
 $icon = va_icon_datei('icon');
@@ -164,7 +167,10 @@ team_seite_kopf($konto, 'Einstellungen', '/team/einstellungen');
 <div class="einst-raster">
     <?= $kachel('veranstaltung') ?>
     <?= $kachel('bausteine') ?>
-    <?= $kachelHtml('icon', 'Icon', $iconBild, $nurLesen ? '' : $iconForm) ?>
+    <?= kasten_einstellung_html('icon', 'Icon', $iconBild, $nurLesen ? '' : $iconForm) ?>
+    <?php foreach (array_keys(BILDPLAETZE) as $platz): ?>
+    <?= bildplatz_kachel_html($platz, false, '/team/einstellungen', $nurLesen) ?>
+    <?php endforeach; ?>
     <?= kasten_auf('', ['tag' => 'section', 'klasse' => 'einst-kachel einst-start', 'attr' => ['id' => 'startseite']]) ?>
         <div class="einst-kopf"><?= kasten_titel('Startseite') ?><?= knopf_link('/team/startseite', 'Zur Seite', 'zweit klein', ['attr' => ['aria-label' => 'Zur Seite Startseite']]) ?></div>
         <div class="einst-mini" aria-label="Kopf der Startseite">

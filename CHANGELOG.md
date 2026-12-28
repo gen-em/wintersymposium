@@ -2,6 +2,22 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.16.0] – 2026-12-28
+
+Bilder der Startseite und der Mails selbst austauschen (AP-33, zweiter Teil). Keine Datenbank-Migration.
+
+### Neu
+
+- **Drei Bilder sind austauschbar:** Titelbild und unteres Bild der Startseite und das Kopfbild der Mails. Je Veranstaltung unter „Einstellungen“, als Standard für alle unter „Texte und Bilder“ (nur BetreiberInnen). Es gilt das Bild der Veranstaltung, sonst der Standard, sonst das mitgelieferte; „Bild entfernen“ geht eine Stufe zurück.
+- **Mails** ohne eigenes Kopfbild zeigen einen Ausschnitt des Titelbilds. Mails zu Konten, Team und Newsletter nehmen den Standard.
+- Die App schneidet das Bild auf Querformat zu und verkleinert es. Zu jedem Bild gehört eine Beschreibung für Screenreader.
+- Die Vorschau geteilter Links zeigt das neue Titelbild.
+
+### Geändert
+
+- Der Menüpunkt „Texte“ heißt „Texte und Bilder“.
+- Ist eine Datei zu groß für den Server, steht das jetzt in der Meldung statt „Sitzung abgelaufen“.
+
 ## [1.15.0] – 2026-12-28
 
 Neues Aussehen aller Mails (AP-33). Keine Datenbank-Migration.

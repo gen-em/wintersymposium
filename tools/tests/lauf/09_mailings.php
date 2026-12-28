@@ -92,7 +92,7 @@ function test_mailings(): void
         && base64_decode($kb[2] ?? '') === file_get_contents(mail_kopfbild_datei('standard')) && str_contains($rohM, 'Content-Type: image/jpeg'), 'Mail: Kopfbild eingebettet, Content-ID passt zum HTML (E-108)');
     pruefe((getimagesize(mail_kopfbild_datei('standard')) ?: [])[0] === 1200 && filesize(mail_kopfbild_datei('standard')) < 80 * 1024, 'Kopfbild: 1200 px breit, unter 80 KB');
     $vor = mail_vorschau_html($ha, 'V', 'A', 'B');
-    pruefe(str_contains($vor, '<img src="' . MAIL_KOPFBILD . '?v=') && !str_contains($vor, 'cid:'), 'Mail-Vorschau: Kopfbild über seine Adresse');
+    pruefe(str_contains($vor, '<img src="/assets/bilder/mail-kopf.jpg?v=') && !str_contains($vor, 'cid:'), 'Mail-Vorschau: Kopfbild über seine Adresse');
     pruefe(substr_count($roh, 'Content-ID: <kopfbild@') === 1 && substr_count($roh, 'Content-ID: <bild' . $bildTest['id'] . '@') === 1, 'Mailing: Kopfbild und eigenes Bild nebeneinander');
     // Datum und Ort als Block über der Übersicht, nicht noch einmal darunter
     [$dt, $dx] = mail_vorlage('bestaetigt', ['vorname' => 'Lea', 'uebersicht' => $ueb . "\n\nDatum: " . tag_text(va('veranstaltung_datum')) . ", 18:00–22:00"]);

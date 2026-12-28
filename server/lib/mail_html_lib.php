@@ -58,30 +58,28 @@ const MAIL_VORLAGE_KOPF = [
 /** Vorlagen, die zusätzlich einen Knopf zu „Meine Anmeldung“ bekommen (Text nennt die Adresse nur im Satz). */
 const MAIL_KNOPF_ANMELDUNG = ['bestaetigt', 'warteliste', 'neue_uhrzeit', 'geaendert', 'platz_erhalten', 'angebot_abgelaufen'];
 
-/** Mitgeliefertes Kopfbild (1200 × 500, im Verhältnis 12 : 5) und seine Beschreibung. */
-const MAIL_KOPFBILD = '/assets/bilder/mail-kopf.jpg';
-const MAIL_KOPFBILD_ALT = 'Rettungshubschrauber vor verschneiten Bergen, daneben ein Sendemast';
-
 /**
  * Kopfbild der Mails: ['schluessel', 'alt']. Der Schlüssel steht im HTML der
  * Mail; mail_kopfbild_datei() und mail_kopfbild_adresse() machen daraus Datei
- * und Adresse. Einzige Stelle, die bestimmt, welches Bild eine Mail zeigt.
+ * und Adresse. $allgemein: Mail ohne Veranstaltung (Konto, Team, Newsletter),
+ * dann gilt der Standard (E-108 (6)).
  */
-function mail_kopfbild(): array
+function mail_kopfbild(bool $allgemein = false): array
 {
-    return ['schluessel' => 'standard', 'alt' => MAIL_KOPFBILD_ALT];
+    $b = bildplatz_bild('mail', $allgemein);
+    return ['schluessel' => $b['name'] ?? 'standard', 'alt' => $b['alt']];
 }
 
 /** Datei zu einem Schlüssel; unbekannte Schlüssel nehmen das mitgelieferte Bild. */
 function mail_kopfbild_datei(string $schluessel): string
 {
-    return dirname(__DIR__) . '/public' . MAIL_KOPFBILD;
+    return bildplatz_pfad('mail', 'mail', $schluessel);
 }
 
 /** Adresse zu einem Schlüssel, für die Vorschau im Browser. */
 function mail_kopfbild_adresse(string $schluessel): string
 {
-    return MAIL_KOPFBILD . '?v=' . (int)@filemtime(mail_kopfbild_datei($schluessel));
+    return bildplatz_adresse('mail', 'mail', $schluessel);
 }
 
 /** „cid:kopfbild-<schlüssel>“ im HTML ersetzen; $durch bekommt den Schlüssel. */
@@ -277,7 +275,7 @@ function mail_html_aus_text(string $vorlage, string $betreff, string $text): str
     if ($mitAnmeldeKnopf) {
         $knopfDazu('Anmeldung ansehen oder ändern', url('/deine-anmeldung'));
     }
-    return mail_rahmen($betreff, mail_kicker($vorlage, !$mitTermin), $titel, $inhalt . $ersatz, mail_fuss_html());
+    return mail_rahmen($betreff, mail_kicker($vorlage, !$mitTermin), $titel, $inhalt . $ersatz, mail_fuss_html(), in_array($vorlage, MAIL_VORLAGEN_ALLGEMEIN, true));
 }
 
 /** Zeile über der Überschrift: Bereich oder Veranstaltung mit Datum. Die Dachmarke steht schon ganz oben. */
@@ -313,15 +311,15 @@ function mail_fuss_html(string $vorne = ''): string
 const MAIL_CSS = '@media (max-width:620px){.m-aussen{padding:0!important}.m-rand{padding-left:20px!important;padding-right:20px!important}.m-balken{width:190px!important}'
     . '.m-titel{font-size:36px!important}.m-titel-lang{font-size:23px!important}.m-knopf{width:100%!important}.m-knopf-link{display:block!important;padding:14px 12px!important}}';
 
-/** Der Rahmen aller Mails. $inhalt und $fuss sind fertiges HTML. */
-function mail_rahmen(string $betreff, string $kicker, string $titel, string $inhalt, string $fuss): string
+/** Der Rahmen aller Mails. $inhalt und $fuss sind fertiges HTML; $allgemein wie bei mail_kopfbild(). */
+function mail_rahmen(string $betreff, string $kicker, string $titel, string $inhalt, string $fuss, bool $allgemein = false): string
 {
     $schrift = mail_stil('schrift');
     // Farbbalken oben rechts, Anteile 9 : 12 : 24 : 55 (Markenregeln)
     $zelle = fn(int $anteil, string $farbe): string => '<td width="' . $anteil . '%" style="height:12px;line-height:12px;font-size:1px;background:' . farbe_mail($farbe) . ';">&nbsp;</td>';
     // Lange Überschriften und Wörter (Mailings, „Teilnahmebescheinigung“) kleiner, damit sie auf das Handy passen
     $lang = mb_strlen($titel) > 32 || max(array_map(mb_strlen(...), preg_split('/[\s-]+/u', $titel) ?: [''])) > 15;
-    $bild = mail_kopfbild();
+    $bild = mail_kopfbild($allgemein);
     return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="color-scheme" content="light"><title>' . e($betreff) . '</title><style>' . MAIL_CSS . '</style></head>'
         . '<body style="margin:0;padding:0;background:' . farbe_mail('grund') . ';">'

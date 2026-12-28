@@ -38,6 +38,7 @@ require __DIR__ . '/lib/veranstaltung_icon_lib.php';
 require __DIR__ . '/lib/veranstaltung_reihen_lib.php';
 require __DIR__ . '/lib/veranstaltung_rechte_lib.php';
 require __DIR__ . '/lib/bild_lib.php';
+require __DIR__ . '/lib/bildplatz_lib.php';
 require __DIR__ . '/lib/programm_lib.php';
 require __DIR__ . '/lib/mail_lib.php';
 require __DIR__ . '/lib/mail_html_lib.php';

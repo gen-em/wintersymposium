@@ -164,6 +164,11 @@ function csrf_ok(): bool
 function csrf_pruefen(): void
 {
     if (!csrf_ok()) {
+        // Über post_max_size verwirft PHP das ganze Formular, auch das Token
+        $grenze = ini_parse_quantity((string)ini_get('post_max_size'));
+        if ($_POST === [] && $grenze > 0 && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > $grenze) {
+            seite_meldung(413, 'Datei zu groß', 'Die Datei ist zu groß (höchstens ' . bytes_text(bild_max_bytes($grenze)) . '). Bitte geh zurück und wähle eine kleinere.');
+        }
         seite_meldung(403, 'Sitzung abgelaufen', 'Das Formular war zu alt oder ungültig. Bitte die Seite neu laden und noch einmal absenden.');
     }
 }
