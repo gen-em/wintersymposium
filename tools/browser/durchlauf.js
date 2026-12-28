@@ -1755,6 +1755,27 @@ async function engines(engineInfo, STAND) {
         vaStatus('aktuell');
       }
 
+      // AP-30 (E-104): Wartungsseite während einer Auslieferung, auch im Team-Bereich (Sperrdatei wie im Workflow)
+      const sperre = path.join(path.dirname(vor.config), 'auslieferung.lock');
+      fs.writeFileSync(sperre, '');
+      try {
+        for (const [breite, w, h] of BREITEN) {
+          await p.setViewportSize({ width: w, height: h });
+          for (const pfad of ['/', '/team']) {
+            fehler.length = 0;
+            const antwort = await p.goto(basis + pfad, { waitUntil: 'load' });
+            const m = await p.evaluate(async () => { await document.fonts.ready; const s = getComputedStyle(document.querySelector('h1.titel'));
+              return { h1: document.querySelector('h1.titel').textContent, passt: document.documentElement.scrollWidth <= window.innerWidth, schrift: [...document.fonts].some(f => f.status === 'loaded'), groesse: parseFloat(s.fontSize) }; });
+            // Den Status 503 selbst melden Browser als Fehler, das ist hier gewollt
+            const andere = fehler.filter(f => !/503/.test(f));
+            notiere(engine, breite, 'auslieferung', `${pfad}: Wartungsseite im Erscheinungsbild`, antwort.status() === 503 && m.h1 === 'Wartung' && m.passt && m.schrift && m.groesse > 24 && andere.length === 0, JSON.stringify([antwort.status(), m, andere]));
+          }
+          await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-auslieferung.png`), fullPage: true });
+        }
+      } finally {
+        fs.unlinkSync(sperre);
+      }
+
       // Abdeckung (V-52): jede HTML-Seite aus ROUTEN wurde in dieser Engine aufgerufen (nicht bei Stufe 2 mit Seitenauswahl)
       if (!SEITEN.length) {
         const fehlt = [...SEITENLISTE.oeffentlich, ...SEITENLISTE.team, ...SEITENLISTE.betreiber].filter(x => !besucht.has(x));

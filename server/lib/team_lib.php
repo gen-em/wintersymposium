@@ -320,7 +320,7 @@ function team_anm_daten(int $anmId, array $e, bool $mail): array
             konto_profil_setzen((int)$a['konto_id'], $w);
         }
         if ($neueAdresse) {
-            $kontoMit ? konto_adresse_setzen((int)$a['konto_id'], $w['email']) : anm_adresse_setzen($anmId, $w['email']);
+            $kontoMit ? konto_adresse_setzen((int)$a['konto_id'], $w['email'], false) : anm_adresse_setzen($anmId, $w['email']);
         }
     });
     if ($neueAdresse && $kontoMit) {

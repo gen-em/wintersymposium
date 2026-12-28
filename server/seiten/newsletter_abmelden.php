@@ -32,7 +32,7 @@ if ($f === null) {
     seite_ende();
 }
 // Formular von Hand: ohne Sitzung und CSRF-Token (aktion_knopf setzt beides voraus)
-echo seiten_kopfzeile('Abmelden', 'Newsletter', $f['person']['email'] . ' von allen Newslettern abmelden?', true)
+echo seiten_kopfzeile('Abmelden', 'Newsletter', ucfirst(nl_link_adresse($f)) . ' von allen Newslettern abmelden?', true)
     . '<form method="post" action="/newsletter/abmelden">' . versteckt_html(['t' => $token]) . knopf('Ja, abmelden', 'gefahr') . '</form>'
     . '<p class="meta klein"><a href="/newsletter/verwalten?t=' . e($token) . '">Nur einzelne Listen ändern</a></p></div>';
 seite_fuss();

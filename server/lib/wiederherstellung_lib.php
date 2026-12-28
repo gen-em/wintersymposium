@@ -121,7 +121,10 @@ function wiederherstellung_einspielen(string $name): void
     }
 }
 
-/** Nach dem Einspielen: ältere Stände nachziehen, Zwischenspeicher leeren. */
+/**
+ * Nach dem Einspielen, noch unter den Sperren (sonst startet ein Job dazwischen
+ * ein Mailing): ältere Stände nachziehen, Zwischenspeicher leeren.
+ */
 function wiederherstellung_abschluss(string $text, ?int $kontoId): void
 {
     va_zwischenspeicher_leeren();
@@ -130,6 +133,7 @@ function wiederherstellung_abschluss(string $text, ?int $kontoId): void
         anm_workshops(true);
     }
     audit_schreiben('sicherung', $text, $kontoId);
+    rm_nach_wiederherstellen(time());
 }
 
 /**
@@ -166,11 +170,11 @@ function wiederherstellung_starten(string $name, ?int $kontoId): ?string
             wiederherstellung_einspielen($vorher);
         }
         wiederherstellung_vermerk_weg();
+        wiederherstellung_abschluss($gescheitert ? 'Wiederherstellen von ' . $name . ' gescheitert, Stand davor wieder eingespielt (' . $vorher . ')'
+            : 'Wiederhergestellt: ' . $name . ' (Stand davor gesichert als ' . $vorher . ')', $kontoId);
     } finally {
         wiederherstellung_sperren_frei();
     }
-    wiederherstellung_abschluss($gescheitert ? 'Wiederherstellen von ' . $name . ' gescheitert, Stand davor wieder eingespielt (' . $vorher . ')'
-        : 'Wiederhergestellt: ' . $name . ' (Stand davor gesichert als ' . $vorher . ')', $kontoId);
     return $gescheitert ? 'Diese Sicherung ließ sich nicht einspielen. Der Stand davor ist wieder da, nur Mails, die noch auf den Versand gewartet haben, sind weg. Den Grund nennt das Fehlerprotokoll unter Status.' : null;
 }
 
@@ -205,10 +209,10 @@ function wiederherstellung_fortsetzen(): bool
             }
             wiederherstellung_einspielen($name);
             wiederherstellung_vermerk_weg();
+            wiederherstellung_abschluss('Wiederhergestellt: ' . $name . ', fortgesetzt nach einem Abbruch' . ($name !== $v['name'] ? ' (statt ' . $v['name'] . ')' : ''), $v['konto']);
         } finally {
             wiederherstellung_sperren_frei();
         }
-        wiederherstellung_abschluss('Wiederhergestellt: ' . $name . ', fortgesetzt nach einem Abbruch' . ($name !== $v['name'] ? ' (statt ' . $v['name'] . ')' : ''), $v['konto']);
         return true;
     } catch (Throwable $ex) {
         error_log('Wiederherstellen fortsetzen: ' . $ex->getMessage());

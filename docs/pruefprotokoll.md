@@ -2,7 +2,7 @@
 dokument: pruefprotokoll
 projekt: wintersymposium
 repo: gen-em/wintersymposium
-stand: 2026-12-27
+stand: 2026-12-28
 ---
 
 # Prüfprotokoll: Webseite Wintersymposium
@@ -62,7 +62,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | umgesetzt | T-441 bis T-447 | T-444, T-445 und T-447, Reste (Admin) |
-| AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103) | in Arbeit; 30a bis 30e und 30g Teil 1 auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453 | Admin: Rest zu T-427 |
+| AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103, E-104) | in Arbeit; 30a bis 30e und 30g Teil 1 auf Staging und Produktion geprüft, 30g Teil 2 lokal | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-457 | T-458, T-459 (Claude); Admin: Rest zu T-427 |
 
 ## Wie geprüft wird
 
@@ -1480,6 +1480,12 @@ Zu AP-29:
 - {id: T-451, ap: AP-30, was: "30g Teil 1: Browser", wie: "Stufe 3, weil ein Release folgt; neue Hinweise und die Wartungsseite auf Fotos ansehen"}
 - {id: T-452, ap: AP-30, was: "30g Teil 1 auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Meldungen, Dozierende als Admin mit und ohne Recht, Statistik mit Filter, Sicherung anlegen und wiederherstellen; Fehlerprotokoll; Seiten ohne Anmeldung"}
 - {id: T-453, ap: AP-30, was: "30g Teil 1 auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, Formulare, Linkvorschau; Fotos vorher und nachher vergleichen"}
+- {id: T-454, ap: AP-30, was: "30g Teil 2: neue Prüfungen schlagen ohne die Behebung an", wie: "Bereich archiv_umzug gegen den alten Stand (1.10.5)"}
+- {id: T-455, ap: AP-30, was: "30g Teil 2: Mailing-Archiv, Migration 30, Wiederherstellen, Datenschutz-Job, Newsletter-Umzug, Wartungsseite; sonst nichts verändert", wie: "lauf.php mit Testdatenbank und Installer"}
+- {id: T-456, ap: AP-30, was: "30g Teil 2: Wartungsseite im Workflow ein- und ausschalten", wie: "Die Schritte aus auslieferung.yml gegen einen lokalen FTPS-Server, auch mit falschem Passwort, fehlendem Ordner und fehlender Datei"}
+- {id: T-457, ap: AP-30, was: "30g Teil 2: Oberfläche", wie: "Browser Stufe 3 (Release folgt), danach Stufe 2 für zuletzt geänderte Hinweistexte; Fotos der geänderten Seiten und der neuen Mail ansehen"}
+- {id: T-458, ap: AP-30, was: "30g Teil 2 auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Schema 30, Zahlen bestehender Mailings, neue Adresse mit Newsletter, Sicherung und Wiederherstellen, Fehlerprotokoll; Wartungsseite bei der nächsten Auslieferung danach beobachten"}
+- {id: T-459, ap: AP-30, was: "30g Teil 2 auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten, Formulare, Linkvorschau; Fotos vorher und nachher vergleichen. Schema 30 sieht nur der Admin (System → Status)"}
 ```
 
 ### Ergebnisse
@@ -1526,8 +1532,13 @@ Zu AP-29:
 | T-451 | 2026-12-28 | claude-dev | bestanden | **Stufe 3 (3 Engines × 4 Breiten): 10546 ok, 0 Fehler** (Chromium 3526, Firefox 3510, WebKit 3510). Neu im Durchlauf: Admin ohne Recht an der Veranstaltung sieht bei fremden Dozierenden den Hinweis statt „Person löschen“; dazu gezielt **Stufe 2: 345 ok, 0 Fehler**. Auf Fotos angesehen: dieser Hinweis (Desktop), Häkchen „entfernen“ nach einem Eingabefehler, Meldung zum Limit mit offenem Angebot, Wartungsseite, „Mein Konto“, Statistik, Technik | Während Stufe 3 kamen noch der Schutz eines leeren Vermerks beim Wiederherstellen und Doku dazu, beides ohne Einfluss auf die gezeigten Seiten; der Schutz ist in T-449 geprüft. Der neue Hinweis lief nur in Chromium (Handy und breiter Desktop), die Wartungsseite wurde nur auf dem Handy angesehen |
 | T-452 | 2026-12-28 | claude-dev | bestanden | 1.10.4 auf Staging, 33 Prüfungen ohne Fehler. BetreiberIn: Entwurf in zwei Fenstern, im zweiten nach dem Löschen kein Erfolgstext mehr; ein nicht mehr vorhandener Platz nennt den Grund; Prüfperson bei den Dozierenden angelegt und gelöscht; Warteliste je Berufsgruppe ergibt zusammen die Zahl ohne Filter. Sicherung angelegt und wiederhergestellt (1,4 s), Zahlen der Statistik danach gleich, alle drei Testkonten können sich weiter einloggen. Acht Seiten ohne Anmeldung in WebKit, keine Konsolenfehler; Fehlerprotokoll seit der Auslieferung leer | Das Admin-Testkonto darf alle Veranstaltungen bearbeiten: Den Hinweis bei fremden Dozierenden prüfen nur T-449 und T-451. Zwei Sicherungen von der Prüfung liegen noch auf Staging, sie werden nach 90 Tagen gelöscht |
 | T-453 | 2026-12-28 | claude-dev | bestanden | 1.10.4 auf Produktion, ohne Anmeldung: acht öffentliche Seiten in drei Browsern auf Handy-Breite ohne Konsolenfehler, Rechenaufgabe im Newsletter gelöst → **27 ok, 0 Fehler**; 16 Fotos (Chromium, Handy und Desktop) vor und nach der Auslieferung **pixelgleich**; Linkvorschau mit Text und Bild, `robots.txt` und `sitemap.xml` in Ordnung; Startseite antwortet in 0,6 bis 0,7 s | Nichts abgesendet. Der Team-Bereich ist auf Produktion nicht geprüft, dort hat Claude kein Konto; derselbe Stand lief auf Staging (T-452) |
+| T-454 | 2026-12-28 | claude-dev | bestanden | Alter Stand (1.10.5): 27 der neuen Prüfungen rot, darunter „Duplicate entry“ beim Leeren der zweiten Person, „vollständig gesendet“ trotz gescheiterter Mail, geplantes Mailing nach dem Wiederherstellen erneut verschickt, Newsletter weiter an die alte Adresse, laufender Job als abgebrochen gemeldet. Mit der Behebung alles grün | Fehlende Funktionen im alten Stand durch das alte Verhalten ersetzt; die Prüfung der Migration entfällt dort |
+| T-455 | 2026-12-28 | claude-dev | bestanden | `lauf.php` in neun Teilen: **3096 ok, 0 Fehler** (Funktionen 390 + 404 + 462 + 402, HTTP 299 + 327 + 286 + 315, Installer 211) | Neuer Bereich `archiv_umzug`, neuer HTTP-Bereich `ap30umzug`; im Bereich `mailausgang` nur das Testzertifikat in einen Helfer ausgelagert |
+| T-456 | 2026-12-28 | claude-dev | bestanden | Lokaler FTPS-Server mit erzwungener Verschlüsselung: Datei liegt nach dem Einschalten im Zielordner und ist nach dem Ausschalten weg. Falsches Passwort (curl 67), fehlender Ordner (curl 9), fehlende Datei beim Löschen (curl 21): jeweils nur eine Warnung, der Lauf geht weiter | Der FTPS-Server des Hosters ist erst bei der Auslieferung dran (T-458) |
+| T-457 | 2026-12-28 | claude-dev | bestanden | **Stufe 3 (3 Engines × 4 Breiten): 10612 ok, 0 Fehler** (Chromium 3548, Firefox 3532, WebKit 3532). Neu im Durchlauf: Wartungsseite auf Startseite und Team-Bereich, in Schrift und Farben der Website. **Stufe 2 (Personen, Konten, Mein Konto): 599 ok, 0 Fehler**. Auf Fotos angesehen: Mailing mit gescheiterten und unbekannten Mails, Hinweis unter „Mein Konto“, Bestätigen und Danke, Mail „Newsletter an diese Adresse?“, Wartungsseite | Während Stufe 3 kamen drei ergänzte Hinweistexte an Adressfeldern und Doku dazu, deshalb Stufe 2 danach |
 
 ### Noch zu prüfen
 
-1. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
-2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
+1. T-458 und T-459: Claude nach dem Merge auf Staging und nach dem Release auf Produktion.
+2. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
+3. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.

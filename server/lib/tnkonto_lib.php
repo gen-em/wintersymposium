@@ -271,7 +271,7 @@ function tk_link_einloesen(string $token): ?array
             } else {
                 $n = db_transaktion(function () use ($id, $neu, $k): int {
                     tk_adresse_hinweis($k);
-                    return konto_adresse_setzen($id, $neu);
+                    return konto_adresse_setzen($id, $neu, true);
                 });
                 audit_schreiben('konto', audit_text('konto', $id, 'neue Adresse bestätigt'), $id, ['konto' => $id]);
                 $meldung = 'Deine neue Adresse gilt ab jetzt' . ($n > 0 ? ', auch für deine ' . ($n === 1 ? 'Anmeldung' : 'Anmeldungen') . '.' : '.');

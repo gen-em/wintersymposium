@@ -2,6 +2,23 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.11.0] – 2026-12-28
+
+Letzte Fehler aus dem Code-Review (Paket 5b, zweiter Teil). **Mit Datenbank-Migration** (Schema 30); sie läuft beim ersten Aufruf nach der Auslieferung von selbst.
+
+### Neu
+
+- **Newsletter zieht mit:** Ändert jemand die Adresse im Konto und bestätigt sie, geht auch der Newsletter dorthin. Steht die neue Adresse schon im Newsletter, werden beide Einträge zusammengeführt. Ändert das Team die Adresse, fragt eine Mail an der neuen Adresse nach; bis zum Klick bleibt der Newsletter bei der alten. „Mein Konto“ weist darauf hin.
+- **Wartungsseite während einer Auslieferung:** Für die rund 20 Sekunden zeigen alle Seiten „Wartung“, auch der Team-Bereich. Bricht die Auslieferung ab, endet das nach fünf Minuten von selbst. Vollständig wirkt es ab der nächsten Auslieferung nach dieser.
+
+### Behoben
+
+- **Mailings, Zahlen:** Gesendete und gescheiterte Mails stehen dauerhaft am Mailing. Bisher hieß es nach 30 Tagen immer „vollständig gesendet“. Bei älteren Mailings steht „Zahlen nicht mehr vorhanden“.
+- **Mailings, Empfänger:** Wer vor dem Versand storniert oder sich abmeldet, steht nicht mehr in der Empfängerliste. Ändert sich eine Adresse vor dem Versand, geht die Mail an die neue.
+- **Sicherung wiederherstellen:** Ein Mailing, das beim Sichern noch im Versand war, gilt danach als abgebrochen statt als vollständig gesendet. Ein geplantes, dessen Zeitpunkt schon vorbei ist, wird wieder Entwurf und geht nicht ein zweites Mal raus. Die Rückfrage vor dem Wiederherstellen sagt, dass wartende Mails nicht mehr rausgehen.
+- **Datenschutz-Job:** Er wäre 14 Monate nach der Veranstaltung abgebrochen, sobald mehrere Personen dasselbe Mailing bekommen hatten. Scheitert eine Person, werden die übrigen trotzdem geleert, und der Status nennt die Nummer.
+- **Status:** Ein gerade laufender Job erscheint nicht mehr kurz als „abgebrochen“ (Fehler aus 1.10.4).
+
 ## [1.10.5] – 2026-12-28
 
 Nur Dokumentation: Ergebnisse der Prüfung von 1.10.4 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.

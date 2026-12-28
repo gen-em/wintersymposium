@@ -195,9 +195,9 @@ function nl_person_anlegen(string $email, string $vorname): int
     return (int)db()->lastInsertId();
 }
 
-function nl_link_erzeugen(int $personId, string $zweck, ?int $jetzt = null): string
+function nl_link_erzeugen(int $personId, string $zweck, ?int $jetzt = null, array $daten = []): string
 {
-    return link_erzeugen('newsletter', $personId, $zweck, $zweck === 'bestaetigen' ? NL_BESTAETIGEN_S : NL_VERWALTEN_S, [], $jetzt);
+    return link_erzeugen('newsletter', $personId, $zweck, $zweck === 'verwalten' ? NL_VERWALTEN_S : NL_BESTAETIGEN_S, $daten, $jetzt);
 }
 
 /** Gültigen Link finden: ['link' => …, 'person' => …] oder null. */
@@ -209,6 +209,16 @@ function nl_link_finden(string $token, ?string $zweck = null): ?array
     }
     $p = nl_person($l['ziel_id']);
     return $p === null ? null : ['link' => $l, 'person' => $p];
+}
+
+/**
+ * Adresse, die eine Seite zu diesem Link zeigt. Links aus Mails an eine frühere
+ * Adresse gelten nach einem Umzug weiter, damit das Abmelden immer geht; sie
+ * nennen die neue Adresse aber nicht (E-104).
+ */
+function nl_link_adresse(array $f): string
+{
+    return isset($f['link']['daten']['umgezogen']) ? 'deine neue Adresse' : (string)($f['link']['neue_email'] ?? $f['person']['email']);
 }
 
 function nl_verwalten_url(int $personId): string
@@ -261,20 +271,120 @@ function nl_anfragen(string $email, string $vorname, array $listeIds, string $qu
     audit_schreiben('newsletter', audit_text('person', $pid, 'Eintrag angefragt (' . $quelle . '): ' . implode(', ', $namen)), $kontoId, ['person' => $pid]);
 }
 
-/** Bestätigungslink einlösen: offene Abos werden bestätigt. Gibt die Person zurück oder null. */
+/** Link aus einer Bestätigungsmail finden: neue Bestellung (bestaetigen) oder neue Adresse (umzug). */
+function nl_bestaetigung_finden(string $token): ?array
+{
+    return nl_link_finden($token, 'bestaetigen') ?? nl_link_finden($token, 'umzug');
+}
+
+/** Namen der Listen einer Person mit diesem Status ('offen', 'bestaetigt'). */
+function nl_abo_namen(int $personId, string $status): array
+{
+    $abos = nl_abos($personId);
+    return array_column(array_filter(nl_listen(), fn($l) => ($abos[(int)$l['id']] ?? '') === $status), 'name');
+}
+
+/**
+ * Bestätigungslink einlösen: offene Abos werden bestätigt; bei einer neuen
+ * Adresse zieht der Eintrag dorthin um. Gibt die Person zurück oder null.
+ */
 function nl_bestaetigen(string $token): ?array
 {
-    $f = nl_link_finden($token, 'bestaetigen');
+    $f = nl_bestaetigung_finden($token);
     if ($f === null) {
         return null;
     }
     $pid = (int)$f['person']['id'];
+    if ($f['link']['zweck'] === 'umzug') {
+        return db_transaktion(function () use ($f, $pid): ?array {
+            if (!link_verbrauchen((int)$f['link']['id'])) {
+                return null;
+            }
+            // Nachweis der Einwilligung an der neuen Adresse
+            db_ausfuehren("UPDATE newsletter_abo SET bestaetigt_am = ?, fassung = ? WHERE person_id = ? AND status = 'bestaetigt'", [db_jetzt(), nl_fassung(), $pid]);
+            return nl_person(nl_umziehen($pid, (string)$f['link']['neue_email']));
+        });
+    }
     $n = db_ausfuehren("UPDATE newsletter_abo SET status = 'bestaetigt', bestaetigt_am = ?, fassung = ? WHERE person_id = ? AND status = 'offen'", [db_jetzt(), nl_fassung(), $pid])->rowCount();
     link_loeschen('newsletter', $pid, 'bestaetigen');
     if ($n > 0) {
         audit_schreiben('newsletter', audit_text('person', $pid, $n . ' Liste(n) bestätigt (Double-Opt-In)'), null, ['person' => $pid]);
     }
     return $f['person'];
+}
+
+/* ---- Neue Adresse eines Kontos (E-103 (5), E-104) ------------------------- */
+
+/** Personen, deren Newsletter auf die Bestätigung dieser neuen Adresse wartet. */
+function nl_umzuege_an(string $email): array
+{
+    return db_zeilen("SELECT * FROM newsletter_person WHERE id IN (SELECT person_id FROM link WHERE art = 'newsletter' AND zweck = 'umzug' AND daten->>'$.neue_email' = ?)", [konto_email_normieren($email)]);
+}
+
+/**
+ * Der Newsletter zieht mit, wenn sich die Adresse eines Kontos ändert. Hat die
+ * Person die neue Adresse bestätigt, sofort. Sonst (durch das Team) bekommt die
+ * neue Adresse eine Bestätigungsmail, bis zum Klick geht er an die alte. Ein
+ * Umzug, der noch auf den Klick wartet, folgt der jeweils letzten Adresse.
+ */
+function nl_adresse_mitnehmen(string $alt, string $neu, bool $bestaetigt): void
+{
+    $neu = konto_email_normieren($neu);
+    foreach (array_filter([nl_person_per_email($alt), ...nl_umzuege_an($alt)]) as $p) {
+        $pid = (int)$p['id'];
+        link_loeschen('newsletter', $pid, 'umzug');
+        if ($p['email'] === $neu) {
+            continue; // zurück auf die Adresse, an die er schon geht
+        }
+        if ($bestaetigt) {
+            nl_umziehen($pid, $neu);
+        } elseif (($namen = nl_abo_namen($pid, 'bestaetigt')) !== []) {
+            mail_vorlage_einreihen($neu, 'newsletter_umzug', ['vorname' => $p['vorname'], 'listen' => implode(', ', $namen),
+                'link' => link_url('newsletter', nl_link_erzeugen($pid, 'umzug', null, ['neue_email' => $neu]), 'umzug'), 'einwilligung' => NL_EINWILLIGUNG]);
+        }
+    }
+}
+
+/**
+ * Eintrag auf eine andere Adresse umschreiben. Steht sie schon im Newsletter,
+ * werden beide zusammengeführt: Jede Liste, die an einer von beiden bestätigt
+ * war, bleibt bestätigt. Gibt die ID der Person an der neuen Adresse zurück.
+ */
+function nl_umziehen(int $personId, string $neu): int
+{
+    return db_transaktion(function () use ($personId, $neu): int {
+        $ziel = (int)(nl_person_per_email($neu)['id'] ?? $personId);
+        // Links aus Mails an die bisherige Adresse gelten weiter, nennen die neue aber nicht
+        db_ausfuehren("UPDATE link SET person_id = ?, daten = JSON_OBJECT('umgezogen', TRUE) WHERE art = 'newsletter' AND person_id = ? AND zweck <> 'umzug'", [$ziel, $personId]);
+        if ($ziel === $personId) {
+            db_ausfuehren('UPDATE newsletter_person SET email = ? WHERE id = ?', [konto_email_normieren($neu), $personId]);
+        } else {
+            nl_zusammenfuehren($personId, $ziel);
+        }
+        audit_schreiben('newsletter', audit_text('person', $ziel, 'neue Adresse des Kontos übernommen' . ($ziel !== $personId ? ', mit Eintrag ' . $personId . ' zusammengeführt' : '')), null, ['person' => $ziel]);
+        return $ziel;
+    });
+}
+
+/** Abos und wartende Newsletter-Mails von $von auf $ziel übertragen und $von löschen. */
+function nl_zusammenfuehren(int $von, int $ziel): void
+{
+    $da = array_column(db_zeilen('SELECT liste_id, status FROM newsletter_abo WHERE person_id = ?', [$ziel]), 'status', 'liste_id');
+    foreach (db_zeilen('SELECT * FROM newsletter_abo WHERE person_id = ?', [$von]) as $a) {
+        $beide = [$ziel, $a['liste_id']];
+        if (($da[$a['liste_id']] ?? '') === 'bestaetigt') {
+            if ($a['status'] === 'bestaetigt') {
+                db_ausfuehren('UPDATE newsletter_abo SET klinik = GREATEST(klinik, ?), praeklinik = GREATEST(praeklinik, ?) WHERE person_id = ? AND liste_id = ?', [$a['klinik'], $a['praeklinik'], ...$beide]);
+            }
+        } elseif ($a['status'] === 'bestaetigt' || !isset($da[$a['liste_id']])) {
+            db_ausfuehren('DELETE FROM newsletter_abo WHERE person_id = ? AND liste_id = ?', $beide);
+            db_ausfuehren('UPDATE newsletter_abo SET person_id = ? WHERE person_id = ? AND liste_id = ?', [$ziel, $von, $a['liste_id']]);
+        }
+    }
+    db_ausfuehren("UPDATE newsletter_person z JOIN newsletter_person v ON v.id = ? SET z.vorname = v.vorname WHERE z.id = ? AND z.vorname = ''", [$von, $ziel]);
+    // Dasselbe Mailing nicht zweimal: nur übernehmen, was dort noch nicht wartet oder gesendet ist
+    db_ausfuehren("UPDATE mail_ausgang m LEFT JOIN mail_ausgang z ON z.rundmail_id = m.rundmail_id AND z.nl_person_id = ? SET m.nl_person_id = ? WHERE m.nl_person_id = ? AND m.status = 'offen' AND z.id IS NULL", [$ziel, $ziel, $von]);
+    db_ausfuehren('DELETE FROM newsletter_person WHERE id = ?', [$von]);
 }
 
 /** Abos einer Person: [liste_id => status]. */

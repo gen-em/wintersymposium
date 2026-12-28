@@ -12,6 +12,13 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+// Während einer Auslieferung passen alte und neue Dateien nicht zusammen: nächste Minute wieder (AP-30)
+require_once dirname(__DIR__) . '/lib/auslieferung_lib.php';
+if (auslieferung_laeuft()) {
+    echo json_encode(['status' => 'auslieferung', 'jobs' => []]), "\n";
+    exit(0);
+}
+
 require dirname(__DIR__) . '/bootstrap.php';
 
 if (konfig_maengel() !== [] || !installiert()) {

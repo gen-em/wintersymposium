@@ -36,11 +36,12 @@ function ds_vor_monaten(int $monate, int $jetzt): string
 
 /**
  * Anmeldungen ohne Konto leeren, deren Veranstaltung mehr als 14 Monate
- * zurückliegt; vorher CME-Nachweise ablegen. Gibt ['geleert' => n, 'cme' => n] zurück.
+ * zurückliegt; vorher CME-Nachweise ablegen. Scheitert eine, geht es mit der
+ * nächsten weiter. Gibt ['geleert' => n, 'cme' => n, 'gescheitert' => [Nummern]] zurück.
  */
 function ds_anmeldungen_leeren(int $jetzt): array
 {
-    $erg = ['geleert' => 0, 'cme' => 0];
+    $erg = ['geleert' => 0, 'cme' => 0, 'gescheitert' => []];
     $grenze = ds_vor_monaten(DS_LEEREN_MONATE, $jetzt);
     foreach (db_zeilen('SELECT id FROM veranstaltung ORDER BY id') as $v) {
         $vid = (int)$v['id'];
@@ -49,9 +50,14 @@ function ds_anmeldungen_leeren(int $jetzt): array
             continue;
         }
         foreach (db_zeilen('SELECT * FROM anmeldung WHERE veranstaltung_id = ? AND konto_id IS NULL AND anonymisiert_am IS NULL', [$vid]) as $a) {
-            $erg['cme'] += ds_cme_ablegen($a, $jetzt) ? 1 : 0;
-            ds_anmeldung_leeren((int)$a['id'], $jetzt);
-            $erg['geleert']++;
+            try {
+                $erg['cme'] += ds_cme_ablegen($a, $jetzt) ? 1 : 0;
+                ds_anmeldung_leeren((int)$a['id'], $jetzt);
+                $erg['geleert']++;
+            } catch (Throwable $ex) {
+                $erg['gescheitert'][] = (int)$a['id'];
+                error_log('Anmeldung ' . (int)$a['id'] . ' nicht geleert: ' . $ex->getMessage());
+            }
         }
     }
     if ($erg['geleert'] > 0) {
@@ -70,7 +76,8 @@ function ds_anmeldung_leeren(int $anmId, int $jetzt): void
             ['geleert-' . $anmId . '@anonym.invalid', db_zeit($jetzt), db_zeit($jetzt), $anmId]
         );
         link_loeschen('anmeldung', $anmId);
-        db_ausfuehren('UPDATE rundmail_empfaenger SET name = ?, email = ? WHERE anmeldung_id = ?', ['–', '', $anmId]);
+        // Platzhalter je Person: Die Adresse gehört zum Schlüssel der Empfängerliste (M-10); rm_empfaenger_archiv() zeigt ihn nicht
+        db_ausfuehren('UPDATE rundmail_empfaenger SET name = ?, email = ? WHERE anmeldung_id = ?', ['–', 'geleert-' . $anmId, $anmId]);
     });
 }
 

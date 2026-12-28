@@ -293,7 +293,7 @@ foreach ($gruppen as $g):
             <form class="form" method="post" action="<?= e($ziel()) ?>" novalidate>
                 <?= csrf_feld() . versteckt_html(['aktion' => 'speichern', 'a' => (int)$a['id'], 'stand' => $eingabe['stand'] ?? team_anm_stand((int)$a['id'])]) ?>
                 <?= profil_felder_html($werte, $fehler, ['hinweise' => false, 'autocomplete' => false, 'email' => $adresseFest !== null ? 'fest' : 'frei',
-                    'email_hilfe' => $adresseFest ?? 'Vom Team geändert gilt die neue Adresse sofort' . ($a['konto_id'] !== null ? '; die bisherige Adresse bekommt einen Hinweis.' : ($unbestaetigt ? '; ein neuer Bestätigungslink geht an sie, der bisherige gilt nicht mehr.' : '.'))]) ?>
+                    'email_hilfe' => $adresseFest ?? 'Vom Team geändert gilt die neue Adresse sofort' . ($a['konto_id'] !== null ? '; die bisherige Adresse bekommt einen Hinweis. Ein Newsletter zieht erst nach einem Klick in der Mail an die neue Adresse um.' : ($unbestaetigt ? '; ein neuer Bestätigungslink geht an sie, der bisherige gilt nicht mehr.' : '.'))]) ?>
                 <?= feld('essen', 'Essen', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'wert' => wert($eingabe, $a, 'essen')]) ?>
                 <?php if ($sym === 'fest' && anm_workshops() !== []):
                     $wahl = $eingabe !== [] ? anm_wahl_lesen($eingabe) : anm_wahl_aus_plaetzen($plaetze);

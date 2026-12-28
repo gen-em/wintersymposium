@@ -31,7 +31,7 @@ echo seiten_kopfzeile('Deine Newsletter');
     <p class="text">Für diesen Link gibt es keine Newsletter mehr<?= $f === null ? ' oder er ist abgelaufen' : '' ?>.</p>
     <p><?= knopf_link('/newsletter', 'Newsletter bestellen', 'zweit') ?></p>
 <?php else: $abos = nl_abos((int)$p['id']); ?>
-    <p class="text">Für <?= e($p['email']) ?>. Häkchen setzen oder entfernen und speichern.</p>
+    <p class="text">Für <?= e(nl_link_adresse($f)) ?>. Häkchen setzen oder entfernen und speichern.</p>
     <form class="form" method="post" action="/newsletter/verwalten">
         <?= csrf_feld() ?><?= versteckt_html(['t' => $token]) ?>
         <fieldset class="feld nl-listen"><legend>Newsletter</legend>

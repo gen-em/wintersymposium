@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /*
  * Einziger Einstieg für alle Seiten (die .htaccess leitet alles, was keine
- * Datei ist, hierher). Reihenfolge der Prüfungen:
+ * Datei ist, hierher). Läuft gerade eine Auslieferung, kommt vor allem anderen
+ * die Wartungsseite. Reihenfolge der Prüfungen danach:
  *   1. Konfiguration vorhanden? Installiert? Sonst nur /install.
  *   2. Host erlaubt (E-27), HTTPS erzwingen.
  *   3. Ausstehende Migrationen nachziehen.
@@ -18,6 +19,10 @@ if (PHP_SAPI === 'cli-server') {
         return false;
     }
 }
+
+// Vor allen anderen Dateien: Während einer Auslieferung passen sie nicht zusammen (AP-30)
+require_once dirname(__DIR__) . '/lib/auslieferung_lib.php';
+auslieferung_tor();
 
 require dirname(__DIR__) . '/bootstrap.php';
 

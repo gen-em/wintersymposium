@@ -4,7 +4,8 @@ name: Auslieferung
 # Vor jedem Abgleich läuft die Prüfung. Übertragen wird der Inhalt von
 # server/ per FTPS; config.php und der Laufzeitordner var/ (Sitzungen,
 # install.lock, wartung.lock, Logs) stehen auf der Ausnahmeliste und
-# werden weder hochgeladen noch gelöscht.
+# werden weder hochgeladen noch gelöscht. Während des Abgleichs zeigen alle
+# Seiten „Wartung“ (auslieferung.lock, lib/auslieferung_lib.php, E-104).
 #
 # Secrets (Repo): FTP_SERVER, FTP_USER, FTP_PASSWORD.
 # Die Zielpfade gelten vom FTP-Login aus: der Zugang landet im Ordner
@@ -126,6 +127,27 @@ jobs:
           fi
           echo "Leere Zustandsdatei angelegt (erster Abgleich überträgt alles)."
 
+      - name: Wartungsseite einschalten
+        # Beim Abgleich liegen alte und neue Dateien nebeneinander; ohne die
+        # Wartungsseite kann eine Anfrage dabei mit einer Fehlerseite enden.
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set +e
+          set -uo pipefail
+          zugang() { printf 'user = "%s:%s"\n' "$FTP_USER" "$FTP_PASSWORD"; }
+          echo "Auslieferung läuft" > /tmp/auslieferung.lock
+          zugang | curl --config - --silent --ssl-reqd -T /tmp/auslieferung.lock "ftp://${FTP_SERVER}${ZIEL}auslieferung.lock" > /dev/null 2>&1
+          rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "Wartungsseite an."
+          else
+            echo "::warning::Wartungsseite nicht eingeschaltet (curl $rc). Der Abgleich läuft ohne sie."
+          fi
+          exit 0
+
       - name: server/ per FTPS abgleichen
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -142,3 +164,27 @@ jobs:
             config.php
             var/**
             var/
+
+      - name: Wartungsseite ausschalten
+        # Nur nach einem vollständigen Abgleich. Bricht er ab, bleibt sie
+        # stehen und endet nach fünf Minuten von selbst.
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set +e
+          set -uo pipefail
+          zugang() { printf 'user = "%s:%s"\n' "$FTP_USER" "$FTP_PASSWORD"; }
+          for versuch in 1 2 3; do
+            # DELE gilt vom FTP-Login aus wie ZIEL, deshalb ohne / am Anfang
+            zugang | curl --config - --silent --ssl-reqd --head --quote "DELE ${ZIEL#/}auslieferung.lock" "ftp://${FTP_SERVER}/" > /dev/null 2>&1
+            rc=$?
+            if [ "$rc" -eq 0 ]; then
+              echo "Wartungsseite aus."
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::warning::Wartungsseite nicht ausgeschaltet (curl $rc). Sie endet fünf Minuten nach dem Einschalten von selbst."
+          exit 0
