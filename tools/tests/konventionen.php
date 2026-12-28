@@ -299,6 +299,7 @@ const KONV_BAUSTEINE_ERLAUBT = [
     'rundmail_lib.php' => ['class="knopf' => 'wie inhalt_lib, für den Text eines Mailings'],
     'mail_html_lib.php' => ['<table' => 'Mails brauchen Tabellen als Gerüst'],
     'team_programm.php' => ['<table' => 'Eingaberaster der Termine (table.pg-termine), keine Anzeige-Tabelle'],
+    'team_komponenten.php' => ['<table' => 'Muster des Eingaberasters der Termine'],
 ];
 
 /**
