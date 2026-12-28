@@ -28,7 +28,7 @@ $eingabe = [];
 $frage = null;
 $modus = ($_GET['neu'] ?? '') === '1' ? 'neu' : ''; // 'neu' = Formular „Person anlegen“
 // Liste mit Gruppierung, Filter und Suche; $mehr ergänzt oder (mit null) entfernt Angaben
-$listeUrl = fn(array $mehr = []): string => '/team/personen?' . http_build_query(array_filter($mehr + ['g' => $gruppe !== 'status' ? $gruppe : null, 'f' => $filter !== 'alle' ? $filter : null, 'q' => $q !== '' ? $q : null], fn($w) => $w !== null && $w !== '' && $w !== 0));
+$listeUrl = fn(array $mehr = []): string => pfad_mit('/team/personen', $mehr + ['g' => $gruppe !== 'status' ? $gruppe : null, 'f' => $filter !== 'alle' ? $filter : null, 'q' => $q]);
 $ziel = fn(): string => $listeUrl(['a' => $aId ?: null, 'k' => $kId ?: null]);
 
 if (ist_post()) {
@@ -60,21 +60,10 @@ if (ist_post()) {
             }
             umleiten($ziel());
         case 'platz':
-            $r = team_platz_geben($aId, isset($_POST['t']) ? post_zahl('t') : -1, post_haken('bestaetigt'), $mail);
-            if (isset($r['ok'])) {
-                [$ton, $text] = team_platz_text($r, $mail);
-                fertig($ton, $text, $ziel());
-            }
-            if (isset($r['fehler'])) {
-                $fehler[] = $r['fehler'];
-            } else {
-                $frage = ['t' => post_zahl('t'), 'texte' => $r['frage'], 'mail' => $mail];
-            }
-            break;
         case 'angebot':
-            fertig_oder_fehler(team_angebot(post_zahl('platz')), 'Angebot ist unterwegs (mit Annahmefrist).', $ziel());
         case 'entfernen':
-            fertig_oder_fehler(team_platz_entfernen(post_zahl('platz'), $mail), 'Eintrag entfernt' . ($mail ? '.' : ' (ohne Mail).'), $ziel());
+            ['fehler' => $fehler, 'frage' => $frage] = team_platz_aktion(aktion(), $aId, isset($_POST['t']) ? post_zahl('t') : -1, $ziel());
+            break;
         case 'storno':
             anm_stornieren($aId, null, $mail);
             fertig('ok', 'Anmeldung storniert. Freie Plätze gehen an die Warteliste.', $listeUrl());
@@ -179,7 +168,9 @@ team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.j
     'felder' => feld('q', 'Suchen', ['typ' => 'search', 'id' => 'suche', 'sr' => true, 'ohne_rahmen' => true, 'wert' => $q, 'attr' => ['placeholder' => 'Name, Adresse, Institution']])
         . feld('g', 'Gruppieren nach', ['typ' => 'auswahl', 'id' => 'gruppe', 'sr' => true, 'ohne_rahmen' => true, 'optionen' => array_map(fn($t) => 'Gruppieren: ' . $t, TEAM_GRUPPIEREN), 'wert' => $gruppe, 'attr' => ['data-auto-senden' => '1']]),
     'nach_html' => knopf_link('/team/personen?neu=1', '+ Person anlegen', 'klein')]) ?>
-<p class="legende meta klein"><?php if ($filter !== 'alle'): ?><strong>Nur: <?= e(TEAM_FILTER[$filter]) ?></strong> (<?= count($zeigen) ?>) · <a href="<?= e($listeUrl(['f' => null])) ?>">alle zeigen</a> · <?php endif; ?><strong>Angemeldet</strong> = Mail bestätigt, Platz beim Symposium · <strong>Mail nicht bestätigt</strong> = Link noch nicht geklickt, Platz nur vorgemerkt · <strong>Warteliste</strong> = bestätigt, wartet auf einen Platz beim Symposium · Workshops: ohne Zusatz fester Platz, <strong>(W)</strong> Warteliste, <strong>(A)</strong> Angebot offen</p>
+<p class="legende meta klein"><?php if ($filter !== 'alle'): ?><strong>Nur: <?= e(TEAM_FILTER[$filter]) ?></strong> (<?= count($zeigen) ?>) · <a href="<?= e($listeUrl(['f' => null])) ?>">alle zeigen</a> · <?php endif; ?>
+    <strong>Angemeldet</strong> = Mail bestätigt, Platz beim Symposium · <strong>Mail nicht bestätigt</strong> = Link noch nicht geklickt, Platz nur vorgemerkt ·
+    <strong>Warteliste</strong> = bestätigt, wartet auf einen Platz beim Symposium · Workshops: ohne Zusatz fester Platz, <strong>(W)</strong> Warteliste, <strong>(A)</strong> Angebot offen</p>
 
 <?php if ($zeigen === []): ?>
     <?= leer_hinweis('Personen', $q !== '' || $filter !== 'alle') ?>
@@ -262,16 +253,7 @@ foreach ($gruppen as $g):
             <p class="meta klein"><?= e(implode(' · ', array_filter([$a['berufsgruppe'] ?? $k['berufsgruppe'] ?? '', $a['institution'] ?? $k['institution'] ?? '', ($a['efn'] ?? $k['efn'] ?? null) !== null ? 'EFN ' . efn_text($a['efn'] ?? $k['efn']) : '']))) ?> <?= chip($farbe, $st) ?><?= $auswahl['mailfehler'] ? ' ' . chip('wl', 'Mail nicht zugestellt') : '' ?></p>
             <p class="meta klein"><?= e($auswahl['email']) ?></p>
 
-<?php if ($frage !== null): ?>
-            <div class="tausch-bestaetigen" role="alert">
-                <p class="kicker">Bitte bestätigen</p>
-                <ul class="tausch"><?php foreach ($frage['texte'] as $t): ?><li><?= e($t) ?></li><?php endforeach; ?></ul>
-                <div class="aktionen">
-                    <?= aktion_knopf($ziel(), 'platz', ['a' => $aId, 't' => (int)$frage['t'], 'bestaetigt' => 1, 'ohne_mail' => $frage['mail'] ? null : 1], 'Ja, Platz geben', '') ?>
-                    <?= knopf_link($ziel(), 'Abbrechen', 'zweit') ?>
-                </div>
-            </div>
-<?php endif; ?>
+            <?= $frage !== null ? team_platz_frage_html($frage, $ziel()) : '' ?>
 
 <?php if ($a !== null):
     $plaetze = anm_plaetze((int)$a['id']);

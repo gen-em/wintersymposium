@@ -42,22 +42,13 @@ function audit_schreiben(string $art, string $text, ?int $durch = null, array $b
         throw new InvalidArgumentException('Unbekannte Objekt-Art im Protokoll: ' . $objektArt);
     }
     $objektId = $objektArt !== null && is_numeric($bezug[$objektArt]) ? (int)$bezug[$objektArt] : null;
-    if (function_exists('va_rechte_da') && va_rechte_da()) {
-        if ($vaId < 0) {
-            $vaId = in_array($art, AUDIT_ARTEN_VA, true) && va_tabellen_da() ? va_id() : 0;
-        }
-        $mitObjekt = db_spalte_da('audit', 'objekt_art');
-        $mitWer = db_spalte_da('audit', 'wer');
-        $wer = $mitWer && $durch !== null ? db_wert('SELECT name FROM konto WHERE id = ?', [$durch]) : null;
-        db_ausfuehren(
-            'INSERT INTO audit (zeit, konto_id, art, text, veranstaltung_id' . ($mitObjekt ? ', objekt_art, objekt_id' : '') . ($mitWer ? ', wer' : '') . ') VALUES (?, ?, ?, ?, ?' . ($mitObjekt ? ', ?, ?' : '') . ($mitWer ? ', ?' : '') . ')',
-            array_merge([db_jetzt(), $durch, mb_substr($art, 0, 64), $text, $vaId > 0 ? $vaId : null], $mitObjekt ? [$objektArt, $objektId] : [], $mitWer ? [$wer !== null ? mb_substr((string)$wer, 0, 120) : null] : [])
-        );
-        return;
+    if ($vaId < 0) {
+        $vaId = in_array($art, AUDIT_ARTEN_VA, true) ? va_id() : 0;
     }
+    $wer = $durch !== null ? db_wert('SELECT name FROM konto WHERE id = ?', [$durch]) : null;
     db_ausfuehren(
-        'INSERT INTO audit (zeit, konto_id, art, text) VALUES (?, ?, ?, ?)',
-        [db_jetzt(), $durch, mb_substr($art, 0, 64), $text]
+        'INSERT INTO audit (zeit, konto_id, art, text, veranstaltung_id, objekt_art, objekt_id, wer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [db_jetzt(), $durch, mb_substr($art, 0, 64), $text, $vaId > 0 ? $vaId : null, $objektArt, $objektId, $wer !== null ? mb_substr((string)$wer, 0, 120) : null]
     );
 }
 
@@ -91,22 +82,19 @@ function audit_sichtbar(array $konto): array
         return ['1 = 1', []];
     }
     $platz = implode(',', array_fill(0, count(AUDIT_ARTEN_ADMIN), '?'));
-    if (!va_rechte_da()) {
-        return ["a.ausgeblendet_am IS NULL AND (a.art IN ($platz) OR a.konto_id = ?)", array_merge(AUDIT_ARTEN_ADMIN, [(int)$konto['id']])];
-    }
     [$va, $vaP] = va_sql_erlaubt($konto, 'a.veranstaltung_id');
     return ["a.ausgeblendet_am IS NULL AND a.art IN ($platz) AND a.veranstaltung_id IS NOT NULL AND $va", array_merge(AUDIT_ARTEN_ADMIN, $vaP)];
 }
 
 /** Eintrag aus- oder einblenden (nur Betreiber; selbst protokolliert, nur für Betreiber sichtbar). */
-function audit_ausblenden(int $id, bool $aus, int $kontoId): bool
+function audit_ausblenden(int $id, bool $aus, int $durch): bool
 {
     $n = db_ausfuehren(
         'UPDATE audit SET ausgeblendet_von = ?, ausgeblendet_am = ? WHERE id = ? AND art <> ?',
-        [$aus ? $kontoId : null, $aus ? db_jetzt() : null, $id, 'protokoll']
+        [$aus ? $durch : null, $aus ? db_jetzt() : null, $id, 'protokoll']
     )->rowCount();
     if ($n === 1) {
-        audit_schreiben('protokoll', audit_text('audit', $id, $aus ? 'ausgeblendet' : 'wieder eingeblendet'), $kontoId, ['audit' => $id]);
+        audit_schreiben('protokoll', audit_text('audit', $id, $aus ? 'ausgeblendet' : 'wieder eingeblendet'), $durch, ['audit' => $id]);
     }
     return $n === 1;
 }
@@ -144,10 +132,10 @@ function audit_suchen(array $konto, string $vf, string $q, string $art, int $sei
     [$sicht, $sichtPar] = audit_sichtbar($konto);
     $wo = [$sicht];
     $par = $sichtPar;
-    if (va_rechte_da() && $vf === '') {
+    if ($vf === '') {
         $wo[] = 'a.veranstaltung_id = ?';
         $par[] = va_id();
-    } elseif (va_rechte_da() && $vf === 'ohne') {
+    } elseif ($vf === 'ohne') {
         $wo[] = 'a.veranstaltung_id IS NULL';
     }
     if ($objekt !== null) {

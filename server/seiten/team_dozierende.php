@@ -65,7 +65,7 @@ if (isset($_GET['id'])) {
 }
 $neu = isset($_GET['neu']) || ($eingabe !== null && empty($eingabe['id']));
 $w = fn(string $k) => wert($eingabe ?? [], $bearbeiten ?? [], $k);
-$listeUrl = fn(array $mehr = []): string => '/team/dozierende' . (($qs = http_build_query(array_filter($mehr + ['q' => $q, 'f' => $filter, 's' => $sort !== 'name' ? $sort : ''], fn($v) => $v !== null && $v !== ''))) !== '' ? '?' . $qs : '');
+$listeUrl = fn(array $mehr = []): string => pfad_mit('/team/dozierende', $mehr + ['q' => $q, 'f' => $filter, 's' => $sort !== 'name' ? $sort : null]);
 $zu = $listeUrl() . ($bearbeiten !== null ? '#doz-' . (int)$bearbeiten['id'] : '');
 $fotoHtml = fn(array $d): string => !empty($d['foto']) ? '<img class="foto" src="/bild/' . e($d['foto']) . '" alt="" width="40" height="40">' : '<span class="foto" aria-hidden="true">' . e(mb_substr($d['name'], 0, 1)) . '</span>';
 

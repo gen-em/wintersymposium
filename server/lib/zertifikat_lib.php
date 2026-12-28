@@ -69,7 +69,7 @@ function zertifikat_pdf_fuer(array $anm): string
  * Schickt je Person die Mail „Zertifikat verfügbar“ mit einem Link (außer $mail = false).
  * Gibt die Zahl der freigeschalteten Personen zurück.
  */
-function zertifikat_freischalten(?int $anmId, ?int $kontoId, bool $mail = true, ?int $jetzt = null): int
+function zertifikat_freischalten(?int $anmId, ?int $durch, bool $mail = true, ?int $jetzt = null): int
 {
     $jetzt ??= time();
     $ids = [];
@@ -81,7 +81,7 @@ function zertifikat_freischalten(?int $anmId, ?int $kontoId, bool $mail = true, 
     $n = count(array_filter($ids, fn(int $id): bool => zertifikat_freischalten_eine($id, $mail, $jetzt)));
     if ($n > 0) {
         audit_schreiben('teilnahme', $anmId === null ? 'Zertifikate freigeschaltet: ' . $n . ' Personen' . ($mail ? '' : ' (ohne Mail)')
-            : audit_text('anmeldung', $anmId, 'Zertifikat freigeschaltet' . ($mail ? '' : ' (ohne Mail)')), $kontoId, $anmId === null ? [] : ['anmeldung' => $anmId]);
+            : audit_text('anmeldung', $anmId, 'Zertifikat freigeschaltet' . ($mail ? '' : ' (ohne Mail)')), $durch, $anmId === null ? [] : ['anmeldung' => $anmId]);
     }
     return $n;
 }
@@ -99,11 +99,11 @@ function zertifikat_freischalten_eine(int $anmId, bool $mail, int $jetzt): bool
 }
 
 /** Freischaltung zurücknehmen (z. B. versehentlich); nur in der Veranstaltung des Kontexts. */
-function zertifikat_sperren(int $anmId, ?int $kontoId): ?string
+function zertifikat_sperren(int $anmId, ?int $durch): ?string
 {
     $n = db_ausfuehren('UPDATE anmeldung SET zertifikat_am = NULL WHERE id = ? AND veranstaltung_id = ? AND zertifikat_am IS NOT NULL', [$anmId, va_id()])->rowCount();
     if ($n === 1) {
-        audit_schreiben('teilnahme', audit_text('anmeldung', $anmId, 'Zertifikat gesperrt'), $kontoId, ['anmeldung' => $anmId]);
+        audit_schreiben('teilnahme', audit_text('anmeldung', $anmId, 'Zertifikat gesperrt'), $durch, ['anmeldung' => $anmId]);
     }
     return $n === 1 ? null : 'Nichts geändert: Das Zertifikat ist nicht freigeschaltet.';
 }
@@ -116,10 +116,8 @@ function zertifikat_mail(int $anmId, ?int $jetzt = null): void
         return;
     }
     $bis = ($jetzt ?? time()) + ZERTIFIKAT_LINK_TAGE * 86400;
-    $token = anm_link_erzeugen($anmId, 'zugang', $bis);
     // Sammelmail: hält Login-Codes und Einmal-Links nicht auf und zählt zum Tageslimit (E-99)
-    mail_vorlage_einreihen($a['email'], 'zertifikat', ['vorname' => $a['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text(db_zeit($bis)),
-        'name' => tn_name()], MAIL_PRIO_SAMMEL);
+    anm_link_senden($a, 'zugang', 'zertifikat', $bis, ['name' => tn_name()], MAIL_PRIO_SAMMEL);
 }
 
 /** Nummer der Bescheinigung: „WS27-0142“ (Jahr der Veranstaltung, Nummer der Anmeldung). */
@@ -205,10 +203,10 @@ function unterschrift_da(): bool
  * Bild der Unterschrift speichern: PNG oder JPG, höchstens UNTERSCHRIFT_BREITE
  * breit, als PNG neu geschrieben (Transparenz bleibt, Metadaten fallen weg).
  */
-function unterschrift_speichern(array $upload, ?int $kontoId): void
+function unterschrift_speichern(array $upload, ?int $durch): void
 {
     unterschrift_schreiben(bild_upload_lesen($upload, UNTERSCHRIFT_MAX_BYTES));
-    audit_schreiben('teilnahme', 'Unterschrift für das Zertifikat hochgeladen', $kontoId);
+    audit_schreiben('teilnahme', 'Unterschrift für das Zertifikat hochgeladen', $durch);
 }
 
 /** Bilddaten prüfen und als PNG ablegen (auch für Tests und Beispieldaten). */
@@ -219,16 +217,16 @@ function unterschrift_schreiben(string $daten): void
     bild_schreiben($b['bild'], unterschrift_pfad(), true, 9);
 }
 
-function unterschrift_entfernen(?int $kontoId): void
+function unterschrift_entfernen(?int $durch): void
 {
     if (unterschrift_da()) {
         @unlink(unterschrift_pfad());
-        audit_schreiben('teilnahme', 'Unterschrift für das Zertifikat entfernt', $kontoId);
+        audit_schreiben('teilnahme', 'Unterschrift für das Zertifikat entfernt', $durch);
     }
 }
 
 /** Text verkleinern, bis er in die Breite passt (Schrift wird gesetzt); gibt die Größe in Punkt zurück. */
-function zertifikat_passend(tFPDF $pdf, string $schrift, string $text, float $breite, float $groesse, float $mindestens): float
+function zertifikat_passend($pdf, string $schrift, string $text, float $breite, float $groesse, float $mindestens): float
 {
     $pdf->SetFont($schrift, '', $groesse);
     while ($pdf->GetStringWidth($text) > $breite && $groesse > $mindestens) {
@@ -247,7 +245,7 @@ const ZERTIFIKAT_ZETTEL_ENDE_VOLL = 234.0;
  * Name für den Zettel: eine Zeile, solange er groß genug bleibt, sonst zwei
  * oder drei. Gibt [Schriftgröße, Zeilen] zurück; die Schrift ist danach gesetzt.
  */
-function zertifikat_name_zeilen(tFPDF $pdf, string $name, float $breite): array
+function zertifikat_name_zeilen($pdf, string $name, float $breite): array
 {
     $teile = preg_split('/(?<=[\s-])/u', $name) ?: [$name];
     foreach ([1 => [34, 24], 2 => [26, 18], 3 => [20, 9]] as $max => [$von, $bis]) {
@@ -270,6 +268,10 @@ function zertifikat_name_zeilen(tFPDF $pdf, string $name, float $breite): array
     return [$groesse, $zeilen];
 }
 
+/** Linker Rand und Breite des Satzspiegels der Bescheinigung (mm). */
+const ZERTIFIKAT_LINKS = 17.0;
+const ZERTIFIKAT_BREITE = 176.0;
+
 /**
  * Teilnahmebescheinigung als PDF (Bytes). $d aus zertifikat_daten() oder
  * zertifikat_beispiel(). Langes Programm: Zeilen und Schrift des Zettels werden
@@ -280,14 +282,23 @@ function zertifikat_pdf(array $d): string
     $pdf = export_pdf_neu(false, 'Teilnahmebescheinigung ' . $d['name'], '');
     $pdf->seitenzahl = false;
     $pdf->SetAutoPageBreak(false);
-    $pdf->SetMargins(17, 14, 17);
+    $pdf->SetMargins(ZERTIFIKAT_LINKS, 14, 17);
     $pdf->AddPage();
     $f = array_map(farbe_rgb(...), PDF_FARBEN);
-    $links = 17.0;
-    $breite = 176.0;
-    $tag = va('veranstaltung_datum');
     $pdf->farbbalken(127.0, 10.6);
+    zertifikat_pdf_kopf($pdf, $f);
+    [$unten, $voll] = zertifikat_pdf_zettel($pdf, $f, $d);
+    zertifikat_pdf_stempel($pdf, $f, $unten, $voll);
+    zertifikat_pdf_fuss($pdf, $f);
+    zertifikat_pdf_fusszeile($pdf, $f, $d['nr']);
+    return $pdf->Output('S');
+}
 
+/** Aufkleber, Name der Veranstaltung, Titel und Einleitung. */
+function zertifikat_pdf_kopf(tFPDF $pdf, array $f): void
+{
+    [$links, $breite] = [ZERTIFIKAT_LINKS, ZERTIFIKAT_BREITE];
+    $tag = va('veranstaltung_datum');
     // Aufkleber „3. Auflage, 2027“ rechts, links daneben der Name der Veranstaltung
     $badge = implode(', ', array_filter([va('veranstaltung_auflage'), substr($tag, 0, 4)]));
     $pdf->SetFont('cairo-900', '', 15);
@@ -328,7 +339,12 @@ function zertifikat_pdf(array $d): string
     zertifikat_passend($pdf, 'cairo', $wo, $breite, 12.5, 9);
     $pdf->SetX($links);
     $pdf->Cell(0, 6.5, $wo, 0, 1);
+}
 
+/** Zettel mit Name und Programm. Gibt die Unterkante zurück und ob das Programm ihn ganz füllt. */
+function zertifikat_pdf_zettel(tFPDF $pdf, array $f, array $d): array
+{
+    [$links, $breite] = [ZERTIFIKAT_LINKS, ZERTIFIKAT_BREITE];
     // Zettel mit Name und Programm (leicht gedreht, Klebeband oben)
     $zeilen = [];
     if ($d['plenum'] !== null) {
@@ -410,9 +426,15 @@ function zertifikat_pdf(array $d): string
     $pdf->SetFillColor(...$f['aufkleber']);
     $pdf->Rect($links + 11.6, $zy - 4.5, 35.0, 9.0, 'F');
     $pdf->drehen_ende();
+    return [$zy + $zh, $voll];
+}
 
+/** Stempel „Teilnahme bestätigt“ auf der Unterkante des Zettels ($unten). */
+function zertifikat_pdf_stempel(tFPDF $pdf, array $f, float $unten, bool $voll): void
+{
+    [$links, $breite] = [ZERTIFIKAT_LINKS, ZERTIFIKAT_BREITE];
     // Stempel „Teilnahme bestätigt“ auf der unteren rechten Ecke des Zettels, bei vollem Programm auf dem unteren Rand in der Mitte
-    [$sx, $sy] = $voll ? [100.0, $zy + $zh + 9.0] : [$links + $breite - 25.5, $zy + $zh - 7.0];
+    [$sx, $sy] = $voll ? [100.0, $unten + 9.0] : [$links + $breite - 25.5, $unten - 7.0];
     $pdf->drehen(9, $sx, $sy);
     $pdf->SetDrawColor(...$f['text']);
     $pdf->SetLineWidth(0.8);
@@ -426,10 +448,14 @@ function zertifikat_pdf(array $d): string
     $pdf->SetFont('cairo-900', '', 15.5);
     $pdf->Cell(30, 6.6, 'bestätigt', 0, 2, 'C');
     $pdf->SetFont('cairo', '', 10.5);
-    $pdf->Cell(30, 4.8, datum_text($tag), 0, 2, 'C');
+    $pdf->Cell(30, 4.8, datum_text(va('veranstaltung_datum')), 0, 2, 'C');
     $pdf->drehen_ende();
+}
 
-    // Fuß: Punkte links, Unterschrift rechts
+/** Punkte links, Unterschrift rechts. */
+function zertifikat_pdf_fuss(tFPDF $pdf, array $f): void
+{
+    [$links, $breite] = [ZERTIFIKAT_LINKS, ZERTIFIKAT_BREITE];
     $punkte = va('cme_punkte');
     $kammer = va('cme_kammer');
     $linieY = 252.0;
@@ -465,8 +491,13 @@ function zertifikat_pdf(array $d): string
         zertifikat_passend($pdf, 'cairo', $text, $links + $breite - $ux, 12.5, 8);
         $pdf->Cell($links + $breite - $ux, 6.6, $text, 0, 2);
     }
+}
 
-    // Fußzeile unter einer Linie: Hinweis der Kammer, Nummer; rechts die Marke
+/** Fußzeile unter einer Linie: Hinweis der Kammer, Nummer; rechts die Marke. */
+function zertifikat_pdf_fusszeile(tFPDF $pdf, array $f, string $nr): void
+{
+    [$links, $breite] = [ZERTIFIKAT_LINKS, ZERTIFIKAT_BREITE];
+    $kammer = va('cme_kammer');
     $pdf->SetDrawColor(...$f['linie']);
     $pdf->SetLineWidth(0.26);
     $pdf->Line($links, 271.0, $links + $breite, 271.0);
@@ -477,13 +508,12 @@ function zertifikat_pdf(array $d): string
     $platz = $breite - $pdf->GetStringWidth($marke) - 6.0; // Platz links neben dem Namen der Marke
     $pdf->Cell($breite, 5.4, $marke, 0, 0, 'R');
     $pdf->SetXY($links, 274.0);
-    if ($punkte !== '' && $kammer !== '') {
+    if (va('cme_punkte') !== '' && $kammer !== '') {
         zertifikat_passend($pdf, 'cairo', '¹ anerkannt durch die ' . $kammer, $platz, 10.5, 7);
         $pdf->Cell($platz, 5.4, '¹ anerkannt durch die ' . $kammer, 0, 2);
         $pdf->SetFont('cairo', '', 10.5);
     }
-    $pdf->Cell($platz, 5.4, 'Teilnahme vom Team erfasst, Nr. ' . $d['nr'], 0, 2);
-    return $pdf->Output('S');
+    $pdf->Cell($platz, 5.4, 'Teilnahme vom Team erfasst, Nr. ' . $nr, 0, 2);
 }
 
 /** Module (Balkenbreiten) für einen Text in Code 128 B, mit Prüfzeichen; null bei Zeichen außerhalb von ASCII 32–126. */
@@ -513,7 +543,7 @@ function code128_module(string $text): ?array
 }
 
 /** Barcode zeichnen: x/y oben links, Modulbreite und Höhe in mm. Gibt die Breite zurück. */
-function code128_zeichnen(tFPDF $pdf, string $text, float $x, float $y, float $modul, float $hoehe): float
+function code128_zeichnen($pdf, string $text, float $x, float $y, float $modul, float $hoehe): float
 {
     $module = code128_module($text) ?? [];
     $pdf->SetFillColor(...farbe_rgb('schwarz'));
@@ -602,7 +632,7 @@ function unterschriftenliste_pdf(bool $nurAerzte, string $sortierung): string
 }
 
 /** Text auf eine Breite kürzen (mit …). */
-function zertifikat_kuerzen(tFPDF $pdf, string $text, float $breite): string
+function zertifikat_kuerzen($pdf, string $text, float $breite): string
 {
     if ($pdf->GetStringWidth($text) <= $breite) {
         return $text;

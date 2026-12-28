@@ -235,7 +235,7 @@ const KONV_PRAEFIXE = [
     'datenschutz_lib' => ['ds'],
     'db_lib' => ['db', 'einstellung'],
     'export_lib' => ['csv', 'export', 'xlsx'],
-    'format_lib' => ['bytes', 'datum', 'dauer', 'efn', 'hm', 'iso', 'jetzt', 'lokal', 'minuten', 'name', 'person', 'tag', 'zahl', 'zeit'],
+    'format_lib' => ['bytes', 'datum', 'dauer', 'efn', 'hm', 'iso', 'jetzt', 'lokal', 'minuten', 'name', 'person', 'pfad', 'tag', 'text', 'zahl', 'zeit'],
     'formular_lib' => ['aktion', 'attr', 'balken', 'bestaetigung', 'chip', 'feld', 'fertig', 'filter', 'ist', 'kachel', 'kasten', 'knopf', 'knopfzeile', 'leer', 'post', 'profil', 'seiten', 'tabelle', 'versteckt', 'wert'],
     'host_lib' => ['basis', 'host', 'url'],
     'html_lib' => ['e', 'fehler', 'icon', 'json', 'meldung', 'nicht', 'seite', 'seiten', 'team', 'umleiten'],
@@ -267,6 +267,9 @@ const KONV_PRAEFIXE = [
     'totp_lib' => ['totp'],
     'transaktion_lib' => ['db'],
     'veranstaltung_lib' => ['va'],
+    'veranstaltung_icon_lib' => ['va'],
+    'veranstaltung_rechte_lib' => ['va'],
+    'veranstaltung_reihen_lib' => ['va'],
     'vorschau_lib' => ['robots', 'sitemap', 'vorschau'],
     'wartung_lib' => ['wartung'],
     'wiederherstellung_lib' => ['wiederherstellung'],
@@ -279,6 +282,8 @@ const KONV_PRAEFIX_GETEILT = [
     'db' => 'db_lib (Zugriff) und transaktion_lib (db_transaktion)',
     'passwort' => 'konto_lib (Regeln, Setzen) und login_lib (passwort_bestaetigen im Team-Login)',
     'team' => 'team_lib (Team-Aktionen), login_lib (team_tor, team_sitzung) und html_lib (team_seite_kopf, team_reiter)',
+    'text' => 'bild_lib (Bilder der Texte) und format_lib (text_zeile)',
+    'va' => 'veranstaltung_lib (Kontext, Einstellungen) und ihre Teile für Icon, Reihen und Rechte',
     'seiten' => 'html_lib (seiten_name) und formular_lib (seiten_kopfzeile)',
     'mail' => 'mail_lib (Warteschlange, Versand) und mail_html_lib (HTML-Fassung) – ein Teilsystem in zwei Dateien',
 ];
@@ -653,6 +658,21 @@ function konventionen_pruefen(string $wurzel): void
         }
     }
     konv_melden($ohne, 'AP-30: wer in veranstaltung oder va_einstellung schreibt, ruft danach va_stand_weg() auf');
+
+    // K-b Akteur: wer eine Änderung auslöst, heißt als Parameter $durch, nicht $kontoId (das ist das Konto, um das es geht)
+    $akteur = [];
+    foreach (glob("$wurzel/server/lib/*.php") ?: [] as $p) {
+        if (basename($p) === 'programm_lib.php') {
+            continue; // folgt mit AP-30, 30f Teil 3 (E-105)
+        }
+        foreach (preg_split('/^(?=function )/m', (string)file_get_contents($p)) ?: [] as $teil) {
+            if (preg_match('/^function (\w+)\([^)]*\$kontoId\b/', $teil, $m) === 1
+                && preg_match('/audit_schreiben\(.*, \$kontoId(?:\)|, \[(?!\'konto\'))/', explode("\n}\n", $teil)[0]) === 1) {
+                $akteur[] = basename($p) . ': ' . $m[1];
+            }
+        }
+    }
+    konv_melden($akteur, 'K-b: der Akteur heißt $durch');
 
     // K-h Präfixe: jede Funktion liegt in der Lib ihres Präfixes
     $falsch = [];

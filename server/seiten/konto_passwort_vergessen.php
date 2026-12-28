@@ -12,12 +12,7 @@ if (ist_post()) {
     if ($email === null) {
         $fehler = 'Diese E-Mail-Adresse sieht nicht wie eine Adresse aus.';
     } else {
-        $ip = rate_merkmal_ip();
-        $ziel = rate_merkmal_kennung('link:' . $email);
-        $ok = spam_durch('passwort', trim(post_text('website')) !== '' ? 'honigtopf' : null, rate_erlaubt('link_ip', $ip) && rate_erlaubt('link_ziel', $ziel));
-        rate_misserfolg('link_ip', $ip);
-        rate_misserfolg('link_ziel', $ziel);
-        if ($ok) {
+        if (spam_durch('passwort', trim(post_text('website')) !== '' ? 'honigtopf' : null, rate_link_erlaubt('link:' . $email))) {
             tk_passwort_vergessen($email);
         }
         rate_gleiche_dauer($beginn, 0.6);

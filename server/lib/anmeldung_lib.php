@@ -307,7 +307,7 @@ function anm_grenze_ts(): int
 function anm_daten_pruefen(array $e): array
 {
     $f = [];
-    $s = fn(string $k) => is_string($e[$k] ?? null) ? trim(preg_replace('/\s+/u', ' ', $e[$k]) ?? '') : '';
+    $s = fn(string $k) => is_string($e[$k] ?? null) ? text_zeile($e[$k]) : '';
     $w = [
         'vorname' => $s('vorname'), 'nachname' => $s('nachname'), 'email' => mb_strtolower($s('email')),
         'berufsgruppe' => $s('berufsgruppe'), 'beruf_sonstige' => $s('beruf_sonstige'), 'institution' => $s('institution'),
@@ -600,6 +600,24 @@ function anm_link_erzeugen(int $anmId, string $zweck, int $bisTs, ?string $neueE
     return link_erzeugen('anmeldung', $anmId, $zweck, $bisTs - $jetzt, $neueEmail !== null ? ['neue_email' => $neueEmail] : [], $jetzt);
 }
 
+/**
+ * Einmal-Link anlegen und in einer Mail schicken. Die Vorlage bekommt Vorname,
+ * Link und Gültigkeit, $daten ergänzt den Rest.
+ */
+function anm_link_senden(array $a, string $zweck, string $vorlage, int $bisTs, array $daten = [], int $prio = MAIL_PRIO_SYSTEM): void
+{
+    mail_vorlage_einreihen($a['email'], $vorlage, [
+        'vorname' => $a['vorname'], 'link' => anm_link_url(anm_link_erzeugen((int)$a['id'], $zweck, $bisTs)), 'gueltig' => datum_zeit_text(db_zeit($bisTs)),
+    ] + $daten, $prio);
+}
+
+/** Mail mit Bestätigungslink und Übersicht; der Link gilt bis zur Frist der Anmeldung (Standard: die gespeicherte). */
+function anm_bestaetigung_senden(array $a, ?int $bisTs = null): void
+{
+    $bisTs ??= db_ts($a['bestaetigen_bis']);
+    anm_link_senden($a, 'bestaetigen', 'bestaetigen', $bisTs, ['uebersicht' => anm_uebersicht_text((int)$a['id'])]);
+}
+
 function anm_link_url(string $token): string
 {
     return link_url('anmeldung', $token);
@@ -628,8 +646,7 @@ function anm_uebernehmen_senden(int $alteAnmId, ?int $jetzt = null, ?array $zert
         return;
     }
     $bis = ($jetzt ?? time()) + ANM_LINK_GUELTIG_S;
-    $token = anm_link_erzeugen($alteAnmId, 'uebernehmen', $bis);
-    mail_vorlage_einreihen($a['email'], 'uebernehmen', ['vorname' => $a['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text(db_zeit($bis)), 'bescheinigung' => anm_bescheinigung_link($zert, $bis)]);
+    anm_link_senden($a, 'uebernehmen', 'uebernehmen', $bis, ['bescheinigung' => anm_bescheinigung_link($zert, $bis)]);
 }
 
 /** Wie lange die Vorlage „Daten übernehmen“ in der Sitzung gilt (Minuten, Review B-13). */
@@ -670,11 +687,7 @@ function anm_bestaetigung_erneut(int $anmId, ?int $durch = null, ?int $jetzt = n
     $bis = $jetzt + va_zahl('anmeldung_bestaetigung_h') * 3600;
     db_ausfuehren('UPDATE anmeldung SET bestaetigen_bis = ?, geaendert_am = ? WHERE id = ?', [db_zeit($bis), db_zeit($jetzt), $anmId]);
     link_loeschen('anmeldung', $anmId, 'bestaetigen');
-    $token = link_erzeugen('anmeldung', $anmId, 'bestaetigen', $bis - $jetzt, [], $jetzt);
-    mail_vorlage_einreihen($a['email'], 'bestaetigen', [
-        'vorname' => $a['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text(db_zeit($bis)),
-        'uebersicht' => anm_uebersicht_text($anmId),
-    ]);
+    anm_bestaetigung_senden($a, $bis);
     audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'Bestätigungs-Mail vom Team erneut geschickt'), $durch, ['anmeldung' => $anmId]);
     return null;
 }
@@ -726,8 +739,7 @@ function anm_zugang_senden(int $anmId, string $vorlage = 'zugang', ?int $jetzt =
         return;
     }
     $bis = ($jetzt ?? time()) + ANM_LINK_GUELTIG_S;
-    va_mit((int)$a['veranstaltung_id'], fn() => mail_vorlage_einreihen($a['email'], $vorlage, ['vorname' => $a['vorname'], 'link' => anm_link_url(anm_link_erzeugen($anmId, 'zugang', $bis)),
-        'gueltig' => datum_zeit_text(db_zeit($bis)), 'vorbei' => va_abgeschlossen(), 'bescheinigung' => anm_bescheinigung_link($frueher, $bis)]));
+    va_mit((int)$a['veranstaltung_id'], fn() => anm_link_senden($a, 'zugang', $vorlage, $bis, ['vorbei' => va_abgeschlossen(), 'bescheinigung' => anm_bescheinigung_link($frueher, $bis)]));
 }
 
 /** Name der Veranstaltung und Zugangslink zu einer früheren Bescheinigung für die Mails „zugang“ und „uebernehmen“. */
@@ -842,6 +854,13 @@ function anm_adresse_hindernis(array $a, string $neu): ?string
 
 /* ---- Anmelden ------------------------------------------------------------ */
 
+/** Geprüfte Angaben (anm_daten_pruefen) als Spalten der Tabelle anmeldung. */
+function anm_spalten(array $w): array
+{
+    return ['vorname' => $w['vorname'], 'nachname' => $w['nachname'], 'email' => $w['email'], 'berufsgruppe' => $w['berufsgruppe'], 'beruf_sonstige' => $w['beruf_sonstige'],
+        'institution' => $w['institution'], 'efn' => $w['efn'] !== '' ? $w['efn'] : null, 'essen' => $w['essen']];
+}
+
 /**
  * Neue Anmeldung anlegen. Gibt zurück:
  *   ['art' => 'neu', 'id' => …, 'warteliste' => bool]
@@ -875,13 +894,13 @@ function anm_anlegen(array $w, array $wahl, bool $newsletter, ?int $jetzt = null
         }
         $jetztDb = db_zeit($jetzt);
         $bis = $jetzt + va_zahl('anmeldung_bestaetigung_h') * 3600;
-        db_ausfuehren(
-            "INSERT INTO anmeldung (veranstaltung_id, konto_id, vorname, nachname, email, berufsgruppe, beruf_sonstige, institution, efn, essen, newsletter, nl_interessen, konto_wunsch, status, bestaetigen_bis, einwilligung_am, erstellt_am, bestaetigt_am, geaendert_am)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [va_id(), $vomKonto ? (int)$konto['id'] : null, $w['vorname'], $w['nachname'], $w['email'], $w['berufsgruppe'], $w['beruf_sonstige'], $w['institution'], $w['efn'] !== '' ? $w['efn'] : null,
-                $w['essen'], $newsletter ? 1 : 0, nl_interessen(explode(',', (string)($w['nl_interessen'] ?? ''))), $kontoWunsch && !$vomKonto ? 1 : 0, $vomKonto ? 'bestaetigt' : 'unbestaetigt', $vomKonto ? null : db_zeit($bis), $jetztDb, $jetztDb, $vomKonto ? $jetztDb : null, $jetztDb]
-        );
-        $id = (int)db()->lastInsertId();
+        $id = db_einfuegen('anmeldung', anm_spalten($w) + [
+            'veranstaltung_id' => va_id(), 'konto_id' => $vomKonto ? (int)$konto['id'] : null,
+            'newsletter' => $newsletter ? 1 : 0, 'nl_interessen' => nl_interessen(explode(',', (string)($w['nl_interessen'] ?? ''))),
+            'konto_wunsch' => $kontoWunsch && !$vomKonto ? 1 : 0,
+            'status' => $vomKonto ? 'bestaetigt' : 'unbestaetigt', 'bestaetigen_bis' => $vomKonto ? null : db_zeit($bis),
+            'einwilligung_am' => $jetztDb, 'erstellt_am' => $jetztDb, 'bestaetigt_am' => $vomKonto ? $jetztDb : null, 'geaendert_am' => $jetztDb,
+        ]);
         anm_platz_anlegen($id, 0, $warteliste ? 'warte' : 'fest', $jetzt);
         foreach ($wahl['fest'] as $tid) {
             anm_platz_anlegen($id, $tid, 'fest', $jetzt);
@@ -895,11 +914,7 @@ function anm_anlegen(array $w, array $wahl, bool $newsletter, ?int $jetzt = null
             anm_bestaetigt_senden(anm_laden($id));
             nl_aus_anmeldung($id);
         } else {
-            $token = anm_link_erzeugen($id, 'bestaetigen', $bis);
-            mail_vorlage_einreihen($w['email'], 'bestaetigen', [
-                'vorname' => $w['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text(db_zeit($bis)),
-                'uebersicht' => anm_uebersicht_text($id),
-            ]);
+            anm_bestaetigung_senden(['id' => $id] + $w, $bis);
         }
         audit_schreiben('anmeldung', audit_text('anmeldung', $id, 'angelegt' . ($warteliste ? ' (Warteliste)' : '')), null, ['anmeldung' => $id]);
         return ['art' => 'neu', 'id' => $id, 'warteliste' => $warteliste, 'bestaetigt' => $vomKonto];
@@ -1092,7 +1107,7 @@ function anm_stornieren(int $anmId, ?int $jetzt = null, bool $mail = true): bool
         if ($a === null) {
             return false;
         }
-        $frei = array_map('intval', array_column(db_zeilen("SELECT termin_id FROM platz WHERE anmeldung_id = ? AND status IN ('fest','angebot')", [$anmId]), 'termin_id'));
+        $frei = db_ids("SELECT termin_id FROM platz WHERE anmeldung_id = ? AND status IN ('fest','angebot')", [$anmId]);
         if ($mail && $a['status'] === 'bestaetigt') {
             mail_vorlage_einreihen($a['email'], 'storniert', ['vorname' => $a['vorname']]);
         }
@@ -1134,6 +1149,20 @@ function anm_tausch(int $anmId, array $angebot): array
 }
 
 /**
+ * Platz von der Warteliste anbieten: Frist setzen und Mail mit Link schicken.
+ * Nur unter anm_sperre(); ob ein Angebot erlaubt ist, prüft der Aufrufer.
+ */
+function anm_angebot_senden(array $platz, array $a, int $fristTs, int $jetzt): void
+{
+    db_ausfuehren("UPDATE platz SET status = 'angebot', angebot_bis = ? WHERE id = ?", [db_zeit($fristTs), $platz['id']]);
+    $weg = array_map(fn($x) => anm_termin_text((int)$x['termin_id']), anm_tausch((int)$a['id'], $platz));
+    anm_link_senden($a, 'zugang', 'angebot', max($fristTs, $jetzt + ANM_LINK_GUELTIG_S), [
+        'was' => anm_termin_text((int)$platz['termin_id']), 'frist' => datum_zeit_text(db_zeit($fristTs)),
+        'tausch' => $weg === [] ? '' : 'Nimmst du an, fällt dafür weg: ' . implode('; ', $weg) . '.',
+    ]);
+}
+
+/**
  * Freie Plätze eines Termins der Reihe nach anbieten (nur bestätigten
  * Anmeldungen; bei Workshops nur Personen mit Platz beim Symposium). Nach der
  * Grenze keine automatischen Angebote (E-19). Muss in anm_sperre() laufen.
@@ -1157,15 +1186,7 @@ function anm_nachruecken(int $terminId, ?int $jetzt = null): int
         if ($p === null) {
             break;
         }
-        db_ausfuehren("UPDATE platz SET status = 'angebot', angebot_bis = ? WHERE id = ?", [db_zeit($fristTs), $p['id']]);
-        $a = anm_laden((int)$p['anmeldung_id']);
-        $tausch = anm_tausch((int)$p['anmeldung_id'], $p);
-        $token = anm_link_erzeugen((int)$p['anmeldung_id'], 'zugang', max($fristTs, $jetzt + ANM_LINK_GUELTIG_S));
-        mail_vorlage_einreihen($a['email'], 'angebot', [
-            'vorname' => $a['vorname'], 'was' => anm_termin_text($terminId), 'frist' => datum_zeit_text(db_zeit($fristTs)),
-            'link' => anm_link_url($token),
-            'tausch' => $tausch === [] ? '' : 'Nimmst du an, fällt dafür weg: ' . implode('; ', array_map(fn($x) => anm_termin_text((int)$x['termin_id']), $tausch)) . '.',
-        ]);
+        anm_angebot_senden($p, anm_laden((int)$p['anmeldung_id']), $fristTs, $jetzt);
         audit_schreiben('nachruecken', audit_text('anmeldung', (int)$p['anmeldung_id'], 'Angebot für Termin ' . $terminId), null, ['anmeldung' => (int)$p['anmeldung_id']]);
         $n++;
     }

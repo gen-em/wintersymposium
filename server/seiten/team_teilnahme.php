@@ -10,11 +10,11 @@ declare(strict_types=1);
 
 $konto = team_tor();
 team_schreibschutz('/team/teilnahme'); // abgeschlossene Veranstaltung: nur lesen (E-58)
-$kid = (int)$konto['id'];
+$ich = (int)$konto['id'];
 $q = trim((string)($_GET['q'] ?? $_POST['q'] ?? ''));
 $filter = (string)($_GET['f'] ?? $_POST['f'] ?? 'alle');
 $filter = in_array($filter, ['alle', 'fehlt', 'offen'], true) ? $filter : 'alle';
-$zurueck = '/team/teilnahme' . (($qs = http_build_query(array_filter(['q' => $q, 'f' => $filter === 'alle' ? '' : $filter]))) !== '' ? '?' . $qs : '');
+$zurueck = pfad_mit('/team/teilnahme', ['q' => $q, 'f' => $filter === 'alle' ? null : $filter]);
 
 if (ist_post()) {
     $anker = '';
@@ -23,7 +23,7 @@ if (ist_post()) {
         case 'erschienen':
             $platz = post_zahl('platz');
             $anker = '#a' . anm_id_von_platz($platz);
-            if (!tn_setzen($platz, post_text('wert') === '1', $kid)) {
+            if (!tn_setzen($platz, post_text('wert') === '1', $ich)) {
                 flash_setzen('fehler', 'Diesen Platz gibt es nicht mehr.');
             }
             break;
@@ -32,20 +32,20 @@ if (ist_post()) {
             if (!zertifikat_frei_ab_heute()) {
                 fertig('fehler', 'Zertifikate gibt es erst ab dem Veranstaltungstag.', $zurueck . '#a' . $aId);
             }
-            $n = zertifikat_freischalten($aId, $kid, $mail);
+            $n = zertifikat_freischalten($aId, $ich, $mail);
             fertig($n === 1 ? 'ok' : 'fehler', $n === 1 ? 'Zertifikat freigeschaltet' . ($mail ? ', die Person bekommt eine Mail.' : ' (ohne Mail).') : 'Nicht freigeschaltet: Die Person ist als „nicht erschienen“ markiert oder schon freigeschaltet.', $zurueck . '#a' . $aId);
         case 'alle_freischalten':
             if (!zertifikat_frei_ab_heute()) {
                 fertig('fehler', 'Zertifikate gibt es erst ab dem Veranstaltungstag.', $zurueck);
             }
-            $n = zertifikat_freischalten(null, $kid, $mail);
+            $n = zertifikat_freischalten(null, $ich, $mail);
             fertig('ok', $n === 0 ? 'Es war niemand mehr offen.' : $n . ' ' . ($n === 1 ? 'Zertifikat' : 'Zertifikate') . ' freigeschaltet' . ($mail ? '; die Mails gehen nacheinander raus, über das Tageslimit hinaus am nächsten Tag.' : ' (ohne Mail).'), $zurueck);
         case 'sperren':
             $aId = post_zahl('a');
-            fertig_oder_fehler(zertifikat_sperren($aId, $kid), 'Freischaltung zurückgenommen. Die Person kann das Zertifikat nicht mehr herunterladen.', $zurueck . '#a' . $aId);
+            fertig_oder_fehler(zertifikat_sperren($aId, $ich), 'Freischaltung zurückgenommen. Die Person kann das Zertifikat nicht mehr herunterladen.', $zurueck . '#a' . $aId);
         case 'unterschrift':
             try {
-                unterschrift_speichern($_FILES['bild'] ?? [], $kid);
+                unterschrift_speichern($_FILES['bild'] ?? [], $ich);
                 flash_setzen('ok', 'Unterschrift gespeichert. Prüf sie in der Vorschau.');
             } catch (RuntimeException $f) {
                 flash_setzen('fehler', $f->getMessage());
@@ -53,7 +53,7 @@ if (ist_post()) {
             $anker = '#zertifikat';
             break;
         case 'unterschrift_weg':
-            unterschrift_entfernen($kid);
+            unterschrift_entfernen($ich);
             fertig('ok', 'Unterschrift entfernt.', $zurueck . '#zertifikat');
     }
     umleiten($zurueck . $anker);

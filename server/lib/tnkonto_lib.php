@@ -169,13 +169,20 @@ function tk_anlegen_aus_anmeldung(int $anmId): ?int
     return $id;
 }
 
-/** Link für ein Teilnehmenden-Konto (bestaetigen, passwort, email). Gibt die URL zurück. */
+/** Link für ein Teilnehmenden-Konto (bestaetigen, passwort, email): ['url' => …, 'gueltig' => …]. */
 function tk_link(int $kontoId, string $zweck, ?string $neueEmail = null, ?int $jetzt = null): array
 {
     $jetzt ??= time();
     // ersetzt nur ältere Links mit demselben Zweck
     $token = link_erzeugen('konto', $kontoId, $zweck, TK_LINK_GUELTIG_S, $neueEmail !== null ? ['neue_email' => $neueEmail] : [], $jetzt, 'zweck');
     return ['url' => link_url('konto', $token), 'gueltig' => datum_zeit_text(db_zeit($jetzt + TK_LINK_GUELTIG_S))];
+}
+
+/** Link zum Bestätigen oder zum Passwort (Vorlage konto_bestaetigen, konto_passwort) an die Adresse des Kontos schicken. */
+function tk_link_senden(array $k, string $zweck): void
+{
+    $l = tk_link((int)$k['id'], $zweck);
+    mail_vorlage_einreihen($k['email'], 'konto_' . $zweck, ['vorname' => tk_namen($k)['vorname'], 'link' => $l['url'], 'gueltig' => $l['gueltig']]);
 }
 
 /**
@@ -188,12 +195,10 @@ function tk_registrieren(string $name, string $email): void
     $k = konto_per_email($email);
     if ($k === null) {
         $id = konto_anlegen($name, $email, 'teilnehmend');
-        $l = tk_link($id, 'bestaetigen');
-        mail_vorlage_einreihen($email, 'konto_bestaetigen', ['vorname' => tk_namen(['name' => $name])['vorname'], 'link' => $l['url'], 'gueltig' => $l['gueltig']]);
+        tk_link_senden(['id' => $id, 'name' => $name, 'email' => $email], 'bestaetigen');
     } elseif ($k['rolle'] === 'teilnehmend') {
         if ($k['email_bestaetigt_am'] === null) {
-            $l = tk_link((int)$k['id'], 'bestaetigen');
-            mail_vorlage_einreihen($email, 'konto_bestaetigen', ['vorname' => tk_namen($k)['vorname'], 'link' => $l['url'], 'gueltig' => $l['gueltig']]);
+            tk_link_senden($k, 'bestaetigen');
         } else {
             mail_vorlage_einreihen($email, 'konto_vorhanden', ['vorname' => tk_namen($k)['vorname']]);
         }
@@ -227,13 +232,7 @@ function tk_passwort_vergessen(string $email): void
     if ($k['rolle'] !== 'teilnehmend') {
         return;
     }
-    if ($k['email_bestaetigt_am'] === null) {
-        $l = tk_link((int)$k['id'], 'bestaetigen');
-        mail_vorlage_einreihen($k['email'], 'konto_bestaetigen', ['vorname' => tk_namen($k)['vorname'], 'link' => $l['url'], 'gueltig' => $l['gueltig']]);
-        return;
-    }
-    $l = tk_link((int)$k['id'], 'passwort');
-    mail_vorlage_einreihen($k['email'], 'konto_passwort', ['vorname' => tk_namen($k)['vorname'], 'link' => $l['url'], 'gueltig' => $l['gueltig']]);
+    tk_link_senden($k, $k['email_bestaetigt_am'] === null ? 'bestaetigen' : 'passwort');
 }
 
 /**
@@ -313,6 +312,26 @@ function tk_login_pruefen(string $email, string $passwort): array
     }
     rate_erfolg($topf, $kennung);
     return ['konto' => $k];
+}
+
+/** Wohin nach dem Login: zur eigenen Anmeldung, sonst zum Konto. */
+function tk_startseite(int $kontoId): string
+{
+    return tk_anmeldung($kontoId) !== null ? '/deine-anmeldung' : '/konto';
+}
+
+/**
+ * Nach richtigem Passwort (tk_login_pruefen) weiter: Team-Konten zum zweiten
+ * Faktor, Teilnehmende sind direkt eingeloggt (eine Sitzung für alles, E-48, E-54).
+ */
+function tk_login_weiter(array $konto): never
+{
+    if (konto_ist_team($konto)) {
+        anmeldung_halb_setzen($konto);
+        umleiten('/einloggen');
+    }
+    tk_einloggen($konto);
+    umleiten(tk_startseite((int)$konto['id']));
 }
 
 /** Hinweis an die bisherige Adresse, bevor die neue gilt (E-101 (1)). */
