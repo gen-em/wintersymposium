@@ -16,12 +16,6 @@ function kopf_nonce(): string
     return $nonce;
 }
 
-/** Attribut für eingebettete Skripte: <script<?= kopf_nonce_attr() ?>> */
-function kopf_nonce_attr(): string
-{
-    return ' nonce="' . htmlspecialchars(kopf_nonce(), ENT_QUOTES, 'UTF-8') . '"';
-}
-
 function kopf_https(): bool
 {
     if (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') {

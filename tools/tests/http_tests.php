@@ -33,6 +33,7 @@ function http_anfrage(string $basis, string $methode, string $pfad, string $host
         curl_setopt($ch, CURLOPT_POSTFIELDS, $mitDatei ? $formular : http_build_query($formular));
     }
     $roh = (string)curl_exec($ch);
+    va_zwischenspeicher_leeren(); // die Anfrage kann Einstellungen geändert haben, der Testprozess liest sie neu
     $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $kopfLaenge = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
     curl_close($ch);

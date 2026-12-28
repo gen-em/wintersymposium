@@ -172,6 +172,7 @@ const KONV_TEST_ANLEGEN_ERLAUBT = [
     'lauf/20_reihen.php' => ['va_anlegen' => 'Reihe beim Anlegen und Kopieren, neue Veranstaltung einer Reihe (AP-19)', 'nl_person_anlegen' => 'Abonnierende einer Reihe, die mit ihr gelöscht werden (O-51)',
         'nl_liste_speichern' => 'Name einer Reihen-Liste bleibt bei der Reihe (AP-19)'],
     'lauf/18_vereinheitlichung.php' => ['INSERT anmeldung_link' => 'Altdaten für Migration 20', 'INSERT konto_link' => 'Altdaten für Migration 20', 'INSERT newsletter_link' => 'Altdaten für Migration 20', 'INSERT audit' => 'Altdaten für Migration 21'],
+    'lauf/34_abfragen.php' => ['va_anlegen' => 'eine neue Veranstaltung ist sofort zu lesen, nicht der gemerkte Stand', 'INSERT va_einstellung' => 'Wert, den eine andere Anfrage an einstellung_setzen() vorbei schreibt'],
 ];
 
 /** Aufrufe, die in Tests Daten anlegen, als ['datei' => ['aufruf' => Anzahl]]. */
@@ -636,6 +637,22 @@ function konventionen_pruefen(string $wurzel): void
         }
     }
     konv_melden($alt, 'V-50: Ausnahmeliste fürs Anlegen ohne veraltete Einträge');
+
+    // AP-30 (C-3): Veranstaltung und Einstellungen sind je Anfrage gemerkt; wer sie schreibt, vergisst den Stand
+    $ohne = [];
+    foreach (glob("$wurzel/server/lib/*.php") ?: [] as $p) {
+        if (basename($p) === 'migration_lib.php') {
+            continue; // leert danach alles (va_zwischenspeicher_leeren)
+        }
+        preg_match_all('~^function (\w+)\(.*?^}~ms', (string)file_get_contents($p), $m, PREG_SET_ORDER);
+        foreach ($m as [$koerper, $name]) {
+            $schreibt = preg_match_all('~(?:INSERT INTO|UPDATE|DELETE FROM) (?:veranstaltung|va_einstellung)\b~', $koerper, $x, PREG_OFFSET_CAPTURE);
+            if ($schreibt > 0 && preg_match("~va_stand_weg\(|'va_stand'|va_zwischenspeicher_leeren\(~", substr($koerper, end($x[0])[1])) !== 1) {
+                $ohne[] = basename($p) . ": $name()";
+            }
+        }
+    }
+    konv_melden($ohne, 'AP-30: wer in veranstaltung oder va_einstellung schreibt, ruft danach va_stand_weg() auf');
 
     // K-h Präfixe: jede Funktion liegt in der Lib ihres Präfixes
     $falsch = [];

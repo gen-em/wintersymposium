@@ -114,6 +114,7 @@ function jobs_einen_lauf(string $name, array $job, int $jetzt): array
          ON DUPLICATE KEY UPDATE letzter_lauf = VALUES(letzter_lauf), letzte_dauer_ms = 0, letzter_fehler = VALUES(letzter_fehler)',
         [$name, $jetztDb, JOB_ABGEBROCHEN]
     );
+    va_stand_weg(); // jeder Job liest die Einstellungen neu
     try {
         $ergebnis = ($job['fn'])($jetzt);
         $fehler = null;

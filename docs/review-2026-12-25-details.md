@@ -352,7 +352,7 @@ fertig_oder_fehler(rm_loeschen($id, $ich), 'Entwurf gelöscht.', '/team/mailings
 ```
 
 ### C-3 Einstellungen und Veranstaltung einmal je Anfrage lesen (getestet)
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.12.1 (30f Teil 1)
 - **Fundstellen:** `va_zeile` `veranstaltung_lib:168`, `va_icon_name` `:747`, `einstellung` `db_lib:127`. Jeder Aufruf fragt einzeln ab.
 - **Wirkung (gemessen, mit C-1):** Summe aller gemessenen Seiten 3611 → 1836 Abfragen, Startseite 386 → 56.
 - **Nutzen** hoch, **Aufwand** klein, **Risiko** gering bis mittel: Nach jedem Schreiben muss `va_stand_weg()` laufen (rund zehn Stellen). Nach einem Rollback oder in einem langen Job kann ein Wert kurz veraltet sein. **Zeilen** +27 (gezählt).
@@ -374,7 +374,7 @@ return va_stand(va_id())['werte'][$schluessel] ?? null; // einstellung()
 ```
 
 ### C-4 Zahlen je Termin, Programm und Texte gesammelt laden (getestet)
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.12.1 (30f Teil 1) bis auf `teil_programm.php` und `programm_veroeffentlicht()`; die folgen nach den visuellen Änderungen
 - **Fundstellen:** `team_termine` `team_lib:437`, `seiten/teil_programm.php`, `programm_veroeffentlicht` `programm_lib:124`, `inhalt` `inhalt_lib:25`.
 - **Vorschlag:** Eine Abfrage für alle Termine, dazu Programm und Texte je Anfrage merken.
 - **Wirkung (gemessen, mit C-3):** Startseite 56 → 16, `/team` 105 → 70, Statistik 59 → 42.
@@ -389,7 +389,7 @@ $z = $zahlen[$tid] ?? ['belegt' => 0, 'warte' => 0, 'angebote' => 0];
 ```
 
 ### C-5 Exporte ohne Abfrage je Person (getestet)
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.12.1 (30f Teil 1), auch „CME“
 - **Fundstellen:** `export_lib:482`, `:486`, `:507`, `:523`.
 - **Wirkung (gemessen, 249 Anmeldungen):** Export „Teilnehmende“ 359 → 18 Abfragen und 99 → 20 ms, Export „Essen“ 234 → 17. Die Zahl wächst nicht mehr mit den Anmeldungen. Die CSV-Dateien sind inhaltsgleich, xlsx habe ich nicht verglichen.
 - **Offen:** „CME“ bleibt bei 57 Abfragen (`tn_anwesend` je Person).
@@ -429,7 +429,7 @@ audit_schreiben('konto', 'Adresse bestätigt', $id, ['konto' => $id]);
 ```
 
 ### C-8 Toter Code und Reste
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.12.1 (30f Teil 1) bis auf Reste in `html_lib` und `programm_lib`
 - **Löschen (ohne Aufrufer in server, tools und Strings):** `audit_liste` `audit_lib:65`, `sitzung_wechseln` `sitzung_lib:101`, `kopf_nonce_attr` `kopfzeilen_lib:20`, `zertifikat_umbruch` `zertifikat_lib:428`, `START_ABSCHNITTE` `inhalt_lib:305`. Zusammen 42 Zeilen (gezählt).
 - **Sitzungsarten „team“ und „link“ sind gleich** (`sitzung_lib:18`): Der Parameter von `sitzung_starten` kann weg (4 weitere Aufrufer).
 - **Leere Überschriften:** sechs am Ende von `teilnahme_lib` (ab `:116`), „CSV“ `team_lib:549`, „Fotos der Dozierenden“ `programm_lib:868`.
@@ -477,7 +477,7 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - **Nutzen** mittel: Eine Sicherheitsregel steht nur noch einmal da. **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −10.
 
 ### C-12 `va_von()` über `va_mit()`
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.12.1 (30f Teil 1)
 - `veranstaltung_lib:188`–`201` wiederholt `va_mit()` (`:204`). Neu: `return va_mit($id, fn() => va($schluessel));`
 - **Nutzen** klein, **Aufwand** sehr klein, **Risiko** keins erkennbar, **Zeilen** −12.
 
@@ -508,7 +508,7 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −15.
 
 ### C-18 Weitere mehrfache Abfragen
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.12.1 (30f Teil 1); Rechte und Passkeys auf `/team/konten` bleiben frische Abfragen (Sicherheit vor Tempo)
 - `stat_daten` (`statistik_lib:20`): je Berufsgruppe eine Abfrage und mehrere Einzelzahlen; zwei Abfragen mit `GROUP BY` genügen.
 - `/team` ruft `team_termine` und `mail_stand` je zweimal auf. `/team/konten` bleibt bei 62 Abfragen (`va_alle` 7-mal, Passkey-Zahl 14-mal für 3 Konten).
 - **Nutzen** klein bis mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa 0.
