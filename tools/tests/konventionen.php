@@ -130,7 +130,6 @@ const KONV_CSS_OHNE_VORKOMMEN = [
     'dlg-info' => 'basis.js setzt dlg-<art>',
 ];
 const KONV_KLASSE_OHNE_CSS = [
-    'station' => 'Typ am Kürzel; alle Kürzel haben eine Farbe (E-102)',
     'haupt' => 'Art des wichtigsten Knopfs; sieht aus wie der gefüllte Knopf (E-102)',
     'hinweis' => 'Ton einer Meldung; das Grundaussehen von .meldung (E-102)',
     'dlg-nein' => 'Haken in basis.js',

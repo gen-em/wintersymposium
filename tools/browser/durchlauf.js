@@ -425,8 +425,13 @@ async function engines(engineInfo, STAND) {
         notiere(engine, breite, 'start', 'Fallbesprechung im Block sichtbar', w >= 760 ? await p.locator('.gb.vt').first().isVisible() : await p.locator('.ws-mobil li.im-block').first().isVisible());
         // Vortragsblock (E-94): Vorträge untereinander im Kasten, in jeder Breite, ohne Zeitraster
         const vb = await p.evaluate(() => { const l = document.querySelector('.vb-liste'); if (!l) return null; const r = [...l.children].map(c => c.getBoundingClientRect());
-          return { zahl: r.length, unter: r.length > 1 && r[1].top >= r[0].bottom - 1, zeit: l.closest('.pp').querySelector('.zeit').textContent }; });
-        notiere(engine, breite, 'start', 'Vortragsblock: Vorträge untereinander', !!vb && vb.zahl === 2 && vb.unter && vb.zeit === '22:30bis 23:00', JSON.stringify(vb));
+          return { zahl: r.length, unter: r.length > 1 && r[1].top >= r[0].bottom - 1, zeiten: l.parentElement.querySelectorAll(':scope > .zeit').length }; });
+        notiere(engine, breite, 'start', 'Vortragsblock: Vorträge untereinander', !!vb && vb.zahl === 2 && vb.unter && vb.zeiten === 0, JSON.stringify(vb));
+        // Kapitel (E-106): farbige Bänder in der Breite der Liste, Startzeit in jedem Workshop-Feld
+        const kap = await p.evaluate(() => { const liste = document.querySelector('.kapitel-liste').getBoundingClientRect();
+          return [...document.querySelectorAll('.kapitel-kopf')].map(k => ({ titel: k.querySelector('h3').textContent, farbe: getComputedStyle(k).backgroundColor, breit: Math.abs(k.getBoundingClientRect().width - liste.width) <= 1 })); });
+        notiere(engine, breite, 'start', 'Programm in Kapiteln mit farbigem Band', kap.length === 3 && kap.every(k => k.breit && k.farbe !== 'rgba(0, 0, 0, 0)') && kap[0].farbe === kap[2].farbe && kap[0].farbe !== kap[1].farbe, JSON.stringify(kap));
+        if (w >= 760) notiere(engine, breite, 'start', 'Workshop-Felder nennen die Startzeit', await p.evaluate(() => { const f = [...document.querySelectorAll('.gb.termin b')]; return f.length > 0 && f.every(b => /^\d\d:\d\d$/.test(b.textContent) && b.getBoundingClientRect().right <= b.parentElement.getBoundingClientRect().right); }));
         if (w >= 760) {
           const balken = await p.evaluate(() => [...document.querySelectorAll('.gb')].every(b => b.getBoundingClientRect().width > 8));
           notiere(engine, breite, 'start', 'Balken im Zeitraster gesetzt', balken);
@@ -1117,6 +1122,8 @@ async function engines(engineInfo, STAND) {
         // AP-25: Bearbeiten in der Schublade, darunter die Vorschau mit dem Code der Startseite
         const vorschauDa = await imRahmen(p, 'iframe[name="pg-vorschau"]', '.popup-statisch .titel', 'Atemweg');
         notiere(engine, breite, 'team-programm-workshop', 'Schublade mit Vorschau (Block und Popup)', await p.isVisible('.schublade.breit #pg-formular') && vorschauDa && await imRahmen(p, 'iframe[name="pg-vorschau"]', '.wsblock', 'Workshops und offene Stationen'));
+        const skala = await p.frameLocator('iframe[name="pg-vorschau"]').locator('.gantt-wrap').evaluate(g => ({ raster: g.getBoundingClientRect().height > 0, skala: g.querySelector('.skala span').getBoundingClientRect().height > 0 }));
+        notiere(engine, breite, 'team-programm-workshop', 'Vorschau: Uhrzeiten über dem Zeitraster', !skala.raster || skala.skala, JSON.stringify(skala));
         await pruefeSeite(p, fehler, engine, breite, 'team-programm-workshop', null);
         // AP-31: Knopfzeile bleibt beim Scrollen stehen; auf dem Handy steht Löschen am Ende des Formulars
         const zeileY = () => p.locator('.schublade > .knopfzeile').boundingBox();

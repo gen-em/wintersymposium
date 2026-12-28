@@ -117,7 +117,7 @@ async function foto(p, name, opt = {}) {
     let p = await ctx.newPage();
     await p.goto(basis + '/');
     await foto(p, 'startseite');
-    await foto(p, 'programm', { element: 'ol.programm' });
+    await foto(p, 'programm', { element: '.kapitel-liste' });
     await p.goto(basis + '/anmelden');
     await p.locator('#workshops').scrollIntoViewIfNeeded();
     await p.evaluate(() => window.scrollBy(0, -120));
