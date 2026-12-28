@@ -419,6 +419,28 @@ function bestaetigung_html(string $knopf, string $frage, string $jaText, array $
         . $mitte . knopf($jaText, $jaKlasse) . '</form></details>';
 }
 
+/**
+ * Feste Knopfzeile einer Schublade oder eines Popups (AP-31): Speichern, Abbrechen, „Noch nicht
+ * gespeichert“, rechts außen z. B. Löschen. Sie steht hinter dem Bereich, der scrollt (.rollt).
+ * basis.js vergleicht die Felder des Formulars mit dem Stand beim Laden: Mit Änderungen wird
+ * „Speichern“ hervorgehoben, und Schließen fragt nach.
+ * Das Formular braucht autocomplete="off": Sonst setzt Firefox beim Neuladen alte Eingaben ein,
+ * und die gälten dann als gespeichert.
+ *   $abbrechen HTML des zweiten Knopfs (Link oder Absende-Knopf)
+ *
+ * $opt:
+ *   text        Text des ersten Knopfs (Standard „Speichern“)
+ *   form        id des Formulars, wenn die Zeile außerhalb davon steht
+ *   rechts_html Knopf rechts außen; auf dem Handy ausgeblendet, damit die Zeile niedrig bleibt
+ *   offen       true = Eingaben sind schon ungespeichert (nach einem Fehler)
+ */
+function knopfzeile(string $abbrechen, array $opt = []): string
+{
+    return '<div' . attr_html(['class' => 'aktionen knopfzeile', 'data-ungespeichert' => !empty($opt['offen']) ? true : null]) . '>'
+        . knopf($opt['text'] ?? 'Speichern', '', ['attr' => ['form' => $opt['form'] ?? null]]) . $abbrechen
+        . '<span class="klein knopfzeile-stand" role="status"></span>' . ($opt['rechts_html'] ?? '') . '</div>';
+}
+
 /* ---- Bausteine ------------------------------------------------------------ */
 
 /** Kachel mit Zahl (V-22). $link: [href, text]; $zusatzHtml am Ende (z. B. ein Knopf, AP-24). */

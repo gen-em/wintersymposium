@@ -233,12 +233,13 @@ if ($st['offen']):
     $s = $bearbeiten !== null ? ($st['status'][$bearbeiten['id']] ?? 'veroeffentlicht') : 'neu';
     $zu = '/team/programm' . ($bearbeiten !== null ? '#pg-' . (int)$bearbeiten['id'] : ''); ?>
 <a class="schublade-grund" href="<?= e($zu) ?>" tabindex="-1" aria-hidden="true"></a>
-<?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'pg-form schublade breit', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => $zu]]) ?>
+<?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'schublade breit', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => $zu]]) ?>
+    <div class="rollt pg-form">
         <div class="schublade-kopf"><p class="kicker"><?= $bearbeiten !== null ? 'Programmpunkt' : 'Neu' ?></p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
         <?= meldung_html(flash_holen()) ?>
         <div class="stat-kopf"><h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e(trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel'])) . ' bearbeiten' : 'Neuer Programmpunkt' ?></h2><?= chip(...$statusText[$s]) ?></div>
         <?= $fehler !== [] ? meldung_html(NICHT_GESPEICHERT_TEXT, 'fehler') : '' ?>
-        <form method="post" action="/team/programm" class="pg-formular" id="pg-formular" data-vorschau="/team/programm/punkt-vorschau" data-vorschau-ziel="pg-vorschau" data-vorschlaege="<?= e(json_encode($vorschlaege, JSON_UNESCAPED_UNICODE)) ?>" novalidate>
+        <form method="post" action="/team/programm" class="pg-formular" id="pg-formular" data-vorschau="/team/programm/punkt-vorschau" data-vorschau-ziel="pg-vorschau" autocomplete="off" data-vorschlaege="<?= e(json_encode($vorschlaege, JSON_UNESCAPED_UNICODE)) ?>" novalidate>
             <?= csrf_feld() . versteckt_html(['aktion' => 'speichern', 'id' => $bearbeiten['id'] ?? null]) ?>
             <div class="paar">
                 <?php // von Hand: Auswahl mit Gruppen (optgroup) kann feld() nicht ?>
@@ -311,15 +312,12 @@ if ($st['offen']):
                 <p class="hilfe">Die leere Zeile unten ist für einen neuen Termin. „Duplizieren“ legt den nächsten Termin direkt im Anschluss an, mit gleicher Dauer, Plätzen und Dozierenden. Neue Zeilen nimmt „Entfernen“ sofort weg; gespeicherte Termine mit „entfernen“ anhaken, sie verschwinden beim Speichern.</p>
                 <button type="button" class="mini" id="pg-termin-neu">+ Termin</button>
             </div>
-            <div class="aktionen">
-                <?= knopf('Speichern') ?>
-                <?= knopf_link($zu, 'Abbrechen', 'zweit') ?>
-                <?php if ($bearbeiten !== null): ?><?= knopf('Programmpunkt löschen', 'gefahr', ['klasse' => 'rechts', 'typ' => 'button', 'attr' => ['id' => 'pg-loeschen', 'hidden' => true]]) ?><?php endif; ?>
-            </div>
         </form>
         <?php if ($bearbeiten !== null): ?>
+        <?php // Handy: Löschen steht am Ende des Formulars, damit die feste Knopfzeile niedrig bleibt ?>
+        <?= knopf('Programmpunkt löschen', 'gefahr', ['klasse' => 'nur-handy', 'typ' => 'button', 'attr' => ['id' => 'pg-loeschen-unten', 'hidden' => true]]) ?>
         <?= bestaetigung_html('Programmpunkt löschen', '„' . trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel']) . '“ wird gelöscht. Auf der Startseite bleibt er, bis du veröffentlichst.', 'Ja, löschen',
-            ['aktion' => 'loeschen', 'id' => $bearbeiten['id']], ['ziel' => '/team/programm', 'ausloeser' => 'pg-loeschen', 'klasse' => 'gefahrzone', 'knopfklasse' => 'gefahr']) ?>
+            ['aktion' => 'loeschen', 'id' => $bearbeiten['id']], ['ziel' => '/team/programm', 'ausloeser' => 'pg-loeschen pg-loeschen-unten', 'klasse' => 'gefahrzone', 'knopfklasse' => 'gefahr']) ?>
         <?php endif; ?>
         <?php // Vorschau mit dem Code der Startseite (AP-25, E-89); erscheint mit JavaScript (vorschau.js) ?>
         <div class="sb-vorschau" data-vorschau-box hidden>
@@ -327,6 +325,10 @@ if ($st['offen']):
             <p class="meta klein">Folgt dem Tippen, noch vor dem Speichern. Links ohne Wirkung.</p>
             <iframe name="pg-vorschau" class="sb-vorschau-frame" title="Vorschau des Programmpunkts" src="about:blank" tabindex="-1"></iframe>
         </div>
+    </div>
+    <?php // Speichern und Abbrechen bleiben beim Scrollen stehen (AP-31) ?>
+    <?= knopfzeile(knopf_link($zu, 'Abbrechen', 'zweit'), ['form' => 'pg-formular', 'offen' => $fehler !== [],
+        'rechts_html' => $bearbeiten !== null ? knopf('Programmpunkt löschen', 'gefahr', ['klasse' => 'rechts', 'typ' => 'button', 'attr' => ['id' => 'pg-loeschen', 'hidden' => true]]) : '']) ?>
 <?= kasten_zu('aside') ?>
 <?php endif; ?>
 <?php

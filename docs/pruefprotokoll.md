@@ -63,6 +63,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103, E-104) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; offen 30f | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459 | Admin: Rest zu T-427 |
+| AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c umgesetzt, lokal geprüft; offen 31d, 31e | T-480 bis T-482 | Staging T-483 (Claude nach dem Merge); Handy T-484 (Admin) |
 
 ## Wie geprüft wird
 
@@ -1542,3 +1543,28 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 1. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
 2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
+
+## AP-31 Team-Bereich übersichtlicher (E-107)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-480, ap: AP-31, was: "31a bis 31c: Seiten und Formulare", wie: "lauf.php mit Testdatenbank; neu: Knopfzeile am Formular des Programmpunkts, Icon-Kachel mit Popup, Fehler an einer anderen Kachel öffnet nur die bearbeitete und nennt die andere"}
+- {id: T-481, ap: AP-31, was: "31a bis 31c: Browser", wie: "Stufe 3 (gemeinsame Teile: basis.js, Knöpfe, Formulare). Neu im Durchlauf, je Breite: Popup im Fenster, Kacheln unverändert, Speichern mit und ohne Änderung, Rückfrage bei Escape, Schließen, Abbrechen und Klick daneben, Verwerfen, Fokus; Knopfzeile fest beim Scrollen, neuer Termin und Editor als Änderung"}
+- {id: T-482, ap: AP-31, was: "Fotos", wie: "Einstellungen, Popup und Programmpunkt auf vier Breiten ansehen"}
+- {id: T-483, ap: AP-31, was: "Staging", wie: "Mit dem Testkonto: Einstellung ändern, verwerfen, speichern; Programmpunkt ändern und schließen; Konsolenfehler"}
+- {id: T-484, ap: AP-31, was: "Echtes Handy", wie: "Admin: Popup und Programmpunkt mit eingeblendeter Tastatur; Speichern bleibt erreichbar"}
+```
+
+### Ergebnisse
+
+| ID | Datum | Prüfer | Ergebnis | Ausgabe | Bemerkung |
+|---|---|---|---|---|---|
+| T-480 | 2026-12-28 | claude-dev | bestanden | `lauf.php`: **1889 ok, 0 Fehler** (vorher 1888) | Installer nicht dabei, davon ist nichts geändert |
+| T-481 | 2026-12-28 | claude-dev | bestanden | **Stufe 3 (3 Engines × 4 Breiten): 10495 ok, 0 Fehler** (Chromium 3509, Firefox 3493, WebKit 3493) | Erster Lauf 10489 ok, 6 rot: Die Prüfung las die Farbe von „Speichern“, während der Farbwechsel noch lief. Prüfung wartet jetzt; danach alle drei Engines neu gefahren |
+| T-482 | 2026-12-28 | claude-dev | bestanden | Kacheln, Popup, Fehler im Popup, Knopfzeile mit und ohne Änderung in drei Browsern angesehen | Dabei geändert: bei 1024 px zwei statt drei Spalten, weil Titel und Werte in den schmalen Kacheln mitten im Wort umbrachen |
+
+### Noch zu prüfen
+
+1. T-483: Claude prüft nach dem Merge auf Staging.
+2. T-484: Admin öffnet auf dem eigenen Handy einen Programmpunkt und eine Einstellung, tippt in ein Feld weiter unten und sieht nach, ob „Speichern“ mit eingeblendeter Tastatur erreichbar bleibt. Die Tastatur lässt sich hier nicht nachstellen.

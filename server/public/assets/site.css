@@ -302,10 +302,21 @@ a.knopf { color: var(--auf-haupt); }
 .knopf:hover, a.knopf:hover { background: var(--haupt-ueber); border-color: var(--haupt-ueber); color: var(--auf-haupt); }
 .knopf.zweit, a.knopf.zweit { background: var(--bg); color: var(--akz); border-color: var(--akz); }
 .knopf.zweit:hover, a.knopf.zweit:hover { background: var(--ueber); color: var(--akz); border-color: var(--akz); }
+.knopf[hidden] { display: none; }
 .knopf.gefahr, a.knopf.gefahr { background: var(--bg); color: var(--fehler-text); border-color: var(--fehler); }
 .knopf.gefahr:hover, a.knopf.gefahr:hover { background: var(--fehler); border-color: var(--fehler); color: var(--auf-fehler); }
 .mini { font: 700 var(--g-klein)/1.2 var(--f-text); min-height: var(--h-knopf-klein); padding: 4px 12px; border: var(--rand-stark) solid var(--akz); border-radius: 0; background: var(--bg); color: var(--akz); cursor: pointer; justify-self: start; }
 .mini-haken { display: inline-flex; align-items: center; gap: 8px; font-size: var(--g-klein); }
+/* Feste Knopfzeile einer Schublade oder eines Popups (AP-31, knopfzeile()): steht unter dem Bereich, der scrollt (.rollt).
+   .ungespeichert setzt basis.js. Der Text steht hinter den Knöpfen und bricht um, damit sich nichts verschiebt. */
+.knopfzeile { flex: none; flex-wrap: nowrap; padding-top: 12px; padding-bottom: 12px; background: var(--bg); border-top: var(--rand-stark) solid var(--linie-stark); }
+.knopfzeile .knopf { flex: none; }
+.knopfzeile-stand { flex: 1 1 0; min-width: 0; line-height: 1.25; font-weight: 700; }
+.knopfzeile.ungespeichert .knopf:first-child { background: var(--titelflaeche); border-color: var(--titelflaeche); color: var(--auf-titelflaeche); }
+.knopfzeile.ungespeichert .knopf:first-child:hover { border-color: var(--auf-titelflaeche); }
+.rollt { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 759px) { .knopfzeile .rechts { display: none; } }
+@media (min-width: 760px) { .nur-handy { display: none; } }
 .knopf.klein { min-height: var(--h-knopf-klein); padding: 4px 14px; font-size: var(--g-klein); }
 .klein-link { font-size: var(--g-klein); align-self: center; color: var(--fg); }
 button.klein-link, summary.klein-link { background: none; border: 0; padding: 4px 0; min-height: 0; font: inherit; font-size: var(--g-klein); color: var(--akz); text-decoration: underline; cursor: pointer; }
@@ -743,6 +754,28 @@ body:has(.schublade) { overflow: hidden; }
 @media (max-width: 759px) { .schublade { border-left: 0; } }
 /* Breite Schublade (Programmpunkt mit Terminen und Vorschau der Startseite ab 760 px, AP-25) */
 .schublade.breit { width: min(920px, 100%); }
+/* Schublade mit fester Knopfzeile (AP-31): nur .rollt scrollt; die Abstände der Schublade gehen auf beide Teile über */
+.schublade:has(> .knopfzeile) { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.schublade > .rollt { padding: max(24px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 24px 20px; }
+.schublade > .knopfzeile { padding: 12px max(20px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) 20px; }
+@media (min-width: 760px) { .schublade > .rollt, .schublade > .knopfzeile { padding-left: 36px; padding-right: 36px; } }
+/* Popup mit Formular (Einstellungen, AP-31): Kopf und Knopfzeile fest, nur der Inhalt scrollt; Handy: ganzer Bildschirm */
+.popup-formular { max-width: min(760px, calc(100vw - 32px)); }
+.popup-formular[open] { margin: auto; }
+.popup-formular .popup-innen { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.popup-formular .popup-kopf { flex: none; align-items: center; padding: 12px 20px; background: var(--flaeche2); border-bottom: var(--rand) solid var(--linie-stark); }
+.popup-formular .popup-kopf .kasten-titel { margin: 0; outline: none; }
+.popup-formular .einst-form { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.popup-formular .rollt { padding: 20px; gap: 18px; }
+.popup-formular .rollt > *, .popup-formular .rollt p { margin-top: 0; margin-bottom: 0; }
+.popup-formular .knopfzeile { padding: 12px 20px max(12px, env(safe-area-inset-bottom, 0px)); }
+body:has(.popup-formular[open]) { overflow: hidden; }
+@media (min-width: 760px) { .popup-formular .popup-kopf, .popup-formular .rollt, .popup-formular .knopfzeile { padding-left: 32px; padding-right: 32px; } }
+@media (max-width: 759px) {
+  .popup-formular, .popup-formular[open] { margin: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; }
+  .popup-formular .popup-innen { height: 100%; max-height: none; border: 0; }
+  .popup-formular .popup-kopf { padding-top: max(12px, env(safe-area-inset-top, 0px)); }
+}
 /* Popup in der Vorschau beim Bearbeiten (AP-25): aufgeklappt im Fluss der Seite statt als Dialog */
 .popup.popup-statisch { position: static; display: block; margin: 8px 0 0; max-width: 620px; width: 100%; }
 .vorschau-popup-titel { margin-top: 18px; }
@@ -1206,28 +1239,30 @@ table.teilnahme tr.fehlt td:first-child a { text-decoration: line-through; }
 .st-vorschau.vorschau-gross { position: fixed; inset: 0; z-index: var(--ebene-vollbild); margin: 0; padding: 16px; overflow: auto; background: var(--bg); }
 .st-vorschau.vorschau-gross > summary { display: none; }
 .st-vorschau.vorschau-gross .vorschau-rahmen { height: calc(100vh - 190px); }
-/* Einstellungen als Übersicht (AP-18, E-70 (8), Variante B): Kacheln, die offene über zwei Spalten */
-.einst-raster { display: grid; gap: 40px 48px; grid-template-columns: minmax(0, 1fr); align-items: start; grid-auto-flow: row dense; }
-@media (min-width: 760px) { .einst-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); } .einst-kachel:has(> .einst-auf[open]) { grid-column: 1 / -1; } }
-@media (min-width: 1000px) { .einst-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); } .einst-kachel:has(> .einst-auf[open]) { grid-column: span 2; } }
-.einst-kachel { min-width: 0; }
+/* Einstellungen als Übersicht (AP-18, E-70 (8); Kacheln mit Rahmen und Popup AP-31): Kacheln einer Reihe gleich hoch,
+   Grunddaten über zwei Reihen. So viele Spalten, wie mit 325 px Platz haben: Darunter bricht „Fortbildungspunkte“ im Wort um. details.einst-auf nur ohne JavaScript, sonst macht basis.js daraus das Popup. */
+.einst-raster { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 325px), 1fr)); }
+@media (min-width: 760px) { .einst-raster > .einst-kachel:first-child { grid-row: span 2; } .einst-kachel:has(> .einst-auf[open]) { grid-column: 1 / -1; } }
+.einst-kachel { min-width: 0; padding: 0; border: var(--rand) solid var(--linie-stark); }
 .einst-icon { display: block; width: 96px; height: 96px; border: var(--rand) solid var(--linie); }
-.einst-kachel:has(> .einst-auf[open]), .einst-start { border-top-color: var(--menue-an); border-top-width: var(--rand-akzent); }
 .einst-kachel:has(> .einst-auf[open]) > .einst-zus { display: none; }
-.einst-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 10px; }
-.einst-kopf .kasten-titel { margin: 0; }
+.einst-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px 10px; padding: 10px 16px; min-height: 60px; box-sizing: border-box; background: var(--flaeche2); border-bottom: var(--rand) solid var(--linie-stark); }
+.einst-kopf .kasten-titel { margin: 0; min-width: 0; font-size: var(--g-programm); overflow-wrap: anywhere; }
+.einst-kopf .knopf { flex: none; }
 summary.einst-kopf { list-style: none; cursor: pointer; }
 summary.einst-kopf::-webkit-details-marker { display: none; }
 .einst-offen { display: none; }
 .einst-auf[open] .einst-zu { display: none; }
 .einst-auf[open] .einst-offen { display: inline; }
-.einst-zus { margin: 12px 0 0; }
-.liste-def.einst-zus > div { grid-template-columns: minmax(64px, 96px) minmax(0, 1fr); padding: 8px 0; }
-.einst-form { margin-top: 12px; }
+.einst-zus { padding: 14px 16px 16px; }
+.einst-zus > * { margin: 0; }
+.einst-zus .liste-def > div { grid-template-columns: minmax(0, 33%) minmax(0, 1fr); padding: 8px 0; }
+.einst-zus .liste-def > div:first-child { padding-top: 0; border-top: 0; }
+.einst-start > .meta { margin: 0; padding: 14px 16px 16px; }
+.einst-auf > .einst-form { padding: 16px 16px 4px; }
 .einst-form .felder { display: grid; gap: 14px; }
-@media (min-width: 760px) { .einst-form .felder { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.einst-knoepfe { flex-direction: row-reverse; justify-content: flex-start; }
-.einst-mini { margin: 14px 0 10px; padding: 16px 18px; background: var(--titelflaeche); color: var(--auf-titelflaeche); }
+@media (min-width: 760px) { .einst-form .felder { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; } }
+.einst-mini { margin: 0; padding: 16px 18px; background: var(--titelflaeche); color: var(--auf-titelflaeche); }
 .einst-mini p { margin: 0; }
 .einst-mini .titel { font-size: var(--g-abschnitt); color: inherit; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; }
 .einst-mini .titel em, .einst-mini .kicker, .einst-mini .meta { color: inherit; }
