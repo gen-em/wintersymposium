@@ -284,7 +284,7 @@ function programm_kapitel_art(array $g): string
  * aufeinander folgen, bilden eines (Pausen dazwischen gehören dazu), jeder
  * Workshop-Block ist eines, Workshops und Stationen ohne Block je eines. Pausen
  * davor und danach stehen ohne Band.
- * Gibt [['art', 'titel', 'zeile', 'beginn', 'ende', 'ort' => gemeinsamer Ort oder '', 'eintraege' => [g…]], …].
+ * Gibt [['art', 'titel', 'zeile', 'ort' => gemeinsamer Ort oder '', 'eintraege' => [g…]], …].
  */
 function programm_kapitel(array $gliederung): array
 {
@@ -318,9 +318,6 @@ function programm_kapitel(array $gliederung): array
         $ohnePause = array_values(array_filter($punkte, fn($p) => $p['typ'] !== 'pause'));
         $orte = array_unique(array_column($ohnePause, 'ort'));
         $ort = $k['art'] === 'vortrag' && !$k['eigen'] && count($ohnePause) > 1 && count($orte) === 1 ? (string)reset($orte) : '';
-        $zeiten = fn(string $feld): array => array_filter(array_map(fn($g) => $g['termin'][$feld] ?? $g['punkt'][$feld], $k['eintraege']), fn($z) => $z !== '');
-        $beginn = $zeiten('beginn');
-        $ende = $zeiten('ende');
         return [
             'art' => $k['art'],
             'titel' => $k['eigen'] ? $k['eintraege'][0]['punkt']['titel'] : ['vortrag' => 'Vorträge', 'workshop' => 'Workshops', 'station' => 'Offene Stationen'][$k['art']] ?? '',
@@ -330,8 +327,6 @@ function programm_kapitel(array $gliederung): array
                 'station' => $k['eigen'] ? 'Offene Stationen, ohne Anmeldung' : 'Ohne Anmeldung',
                 default => '',
             },
-            'beginn' => $beginn === [] ? '' : min($beginn),
-            'ende' => $ende === [] ? '' : max($ende),
             'ort' => $ort,
             'eintraege' => $k['eintraege'],
         ];

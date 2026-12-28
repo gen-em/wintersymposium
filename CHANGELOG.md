@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.13.3] – 2026-12-28
+
+Keine Datenbank-Migration.
+
+### Geändert
+
+- **Programm auf der Startseite:** Auch die Bänder der Workshops und offenen Stationen zeigen keine Zeit mehr. Dafür nennt jeder Balken einer Station im Zeitraster Beginn, Ende und Ort; bisher war der Beginn dort nicht zu erkennen. Ein Workshop-Block ohne Termine zeigt seine Zeit neben „Termine folgen“.
+
 ## [1.13.2] – 2026-12-28
 
 Aufgeräumter Code (Paket 6 aus dem Code-Review, zweiter Teil): Was es an Mails, Login, Plätzen und Sicherung doppelt gab, steht nur noch einmal da. Am Aussehen und an den Abläufen ändert sich nichts. Keine Datenbank-Migration.
