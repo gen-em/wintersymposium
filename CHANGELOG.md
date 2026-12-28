@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.12.0] – 2026-12-28
+
+Programm auf der Startseite visuell gegliedert. Keine Datenbank-Migration.
+
+### Geändert
+
+- **Programm in Kapiteln:** Farbige Bänder mit Zeit und Titel teilen den Abend: Blau für Vorträge, Orange für Workshops mit Anmeldung, Sand für offene Stationen. Die Kapitel entstehen aus dem vorhandenen Programm, einzutragen ist nichts. Pausen dazwischen gehören zum Kapitel, davor und danach stehen sie ohne Band.
+- **Vortragsblock:** Fläche in hellem Sand über die volle Breite; Linie und Abstand trennen zwei Blöcke hintereinander. Die Zeit des Blocks steht nicht mehr da, nur die der Vorträge.
+- **Workshop-Felder im Zeitraster** nennen jetzt die Startzeit, daneben den Stand („4 frei“, „voll, Warteliste“, „Dein Platz“).
+- **Weniger Wiederholung:** Die Spalte „Vortrag“ entfällt. Haben alle Vorträge eines Kapitels denselben Ort, steht er einmal im Band.
+- **Vorschau beim Bearbeiten** eines Workshops zeigt über dem Zeitraster wieder die Uhrzeiten.
+- **Reihenfolge bei gleichem Beginn:** zuerst, was früher endet, dann nach Titel; ebenso im Tagesplan des Team-Bereichs.
+
 ## [1.11.1] – 2026-12-28
 
 Nur Dokumentation: Ergebnisse der Prüfung von 1.11.0 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.
