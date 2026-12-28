@@ -25,7 +25,7 @@ if (ist_post()) {
     switch (aktion()) {
         case 'anlegen':
             $eingabe = $_POST;
-            $name = trim(preg_replace('/\s+/u', ' ', post_text('name')) ?? '');
+            $name = text_zeile(post_text('name'));
             $vorlage = post_zahl('vorlage');
             if ($name === '' || mb_strlen($name) > 80) {
                 $fehler['name'] = 'Bitte einen Namen angeben (höchstens 80 Zeichen).';

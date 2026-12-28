@@ -167,9 +167,6 @@ function team_tor(array $rollen = TEAM_ROLLEN): array
  */
 function team_ids_pruefen(array $konto): void
 {
-    if (!va_tabellen_da()) {
-        return;
-    }
     $nummern = function (string $k): array {
         $r = [];
         foreach ([$_GET[$k] ?? 0, $_POST[$k] ?? 0] as $w) {
@@ -207,9 +204,6 @@ function team_ids_pruefen(array $konto): void
  */
 function team_veranstaltung_waehlen(array $konto): void
 {
-    if (!va_tabellen_da()) {
-        return;
-    }
     if (isset($_GET['va']) && va_zeile((int)$_GET['va']) !== null) {
         if (!va_darf($konto, (int)$_GET['va'])) {
             seite_meldung(403, 'Kein Zugriff', 'Für diese Veranstaltung bist du nicht freigeschaltet.');

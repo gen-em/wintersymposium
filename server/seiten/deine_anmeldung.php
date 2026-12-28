@@ -35,13 +35,8 @@ if (ist_post()) {
     if ($aktion === 'einloggen') {
         // Gemeinsamer Login (E-48): Teilnehmende hier, Team weiter zum zweiten Faktor
         $r = tk_login_pruefen(trim(post_text('email')), post_text('passwort'));
-        if (isset($r['konto']) && konto_ist_team($r['konto'])) {
-            anmeldung_halb_setzen($r['konto']);
-            umleiten('/einloggen');
-        }
         if (isset($r['konto'])) {
-            tk_einloggen($r['konto']);
-            umleiten(tk_anmeldung((int)$r['konto']['id']) !== null ? '/deine-anmeldung' : '/konto');
+            tk_login_weiter($r['konto']);
         }
         $fehler['login'] = $r['fehler'];
     } elseif ($aktion === 'link') {
@@ -50,12 +45,7 @@ if (ist_post()) {
         if ($email === null) {
             $fehler['email'] = 'Diese E-Mail-Adresse sieht nicht wie eine Adresse aus.';
         } else {
-            $ip = rate_merkmal_ip();
-            $ziel = rate_merkmal_kennung('link:' . $email);
-            $ok = spam_durch('link', trim(post_text('website')) !== '' ? 'honigtopf' : null, rate_erlaubt('link_ip', $ip) && rate_erlaubt('link_ziel', $ziel));
-            rate_misserfolg('link_ip', $ip);
-            rate_misserfolg('link_ziel', $ziel);
-            if ($ok) {
+            if (spam_durch('link', trim(post_text('website')) !== '' ? 'honigtopf' : null, rate_link_erlaubt('link:' . $email))) {
                 anm_link_anfordern($email);
             }
             rate_gleiche_dauer($beginn, 0.6);
@@ -74,9 +64,7 @@ if (ist_post()) {
                     if (!anm_mail_zaehlen($id)) {
                         fertig('fehler', rate_text('anm_mail', 'Mails'), '/deine-anmeldung');
                     }
-                    $bis = strtotime($a['bestaetigen_bis'] . ' UTC');
-                    $token = anm_link_erzeugen($id, 'bestaetigen', $bis);
-                    mail_vorlage_einreihen($a['email'], 'bestaetigen', ['vorname' => $a['vorname'], 'link' => anm_link_url($token), 'gueltig' => datum_zeit_text($a['bestaetigen_bis']), 'uebersicht' => anm_uebersicht_text($id)]);
+                    anm_bestaetigung_senden($a);
                     fertig('ok', 'Die Bestätigungsmail ist noch einmal unterwegs.', '/deine-anmeldung');
                 }
                 umleiten('/deine-anmeldung');

@@ -18,7 +18,7 @@ if (ist_post()) {
     }
     $aus = aktion() === 'ausblenden';
     fertig('ok', audit_ausblenden(post_zahl('id'), $aus, (int)$konto['id']) ? ($aus ? 'Eintrag ausgeblendet – nur BetreiberInnen sehen ihn noch.' : 'Eintrag wieder eingeblendet.') : 'Nichts geändert.',
-        '/team/protokoll?' . http_build_query(array_filter(['art' => post_text('art'), 'q' => post_text('q'), 's' => post_text('s'), 'v' => post_text('v'), 'o' => post_text('o')])));
+        pfad_mit('/team/protokoll', ['art' => post_text('art'), 'q' => post_text('q'), 's' => post_text('s'), 'v' => post_text('v'), 'o' => post_text('o')]));
 }
 $art = (string)($_GET['art'] ?? '');
 // Veranstaltung: '' = die gewählte, 'alle' = alle sichtbaren, 'ohne' = ohne Veranstaltung (nur Betreiber)
@@ -30,7 +30,7 @@ $o = $objekt !== null ? $objekt[0] . '-' . $objekt[1] : '';
 $seite = max(1, (int)($_GET['s'] ?? 1));
 $proSeite = 50;
 ['zahlen' => $zahlen, 'gesamt' => $gesamt, 'zeilen' => $zeilen] = audit_suchen($konto, $vf, $q, $art, $seite, $proSeite, $objekt);
-$link = fn(array $neu) => '/team/protokoll?' . http_build_query(array_filter(array_merge(['art' => $art ?: null, 'q' => $q ?: null, 'v' => $vf ?: null, 'o' => $o ?: null], $neu)));
+$link = fn(array $neu) => pfad_mit('/team/protokoll', $neu + ['art' => $art, 'q' => $q, 'v' => $vf, 'o' => $o]);
 $vaNamen = array_column(va_alle(), 'kuerzel', 'id');
 $titel = fn(string $a) => AUDIT_ARTEN[$a] ?? $a;
 team_seite_kopf($konto, 'Protokoll', '/team/protokoll');
@@ -52,7 +52,12 @@ foreach (array_keys($zahlen + ($art !== '' ? [$art => 0] : [])) as $a) {
 <?php if ($zeilen === []): ?><?= leer_hinweis('Einträge') ?><?php else: ?>
 <?= tabelle_auf(['Zeit', 'Art', 'Veranstaltung', 'Was', 'Wer', $betreiber ? 'Sichtbar' : null]) ?>
     <?php foreach ($zeilen as $z): $weg = $z['ausgeblendet_am'] !== null; ?>
-        <tr<?= $weg ? ' class="ausgeblendet"' : '' ?>><td data-label="Zeit" class="mono klein"><?= e(datum_zeit_text($z['zeit'])) ?></td><td data-label="Art"><?= chip('offen', $titel($z['art'])) ?></td><td data-label="Veranstaltung" class="klein"><?= isset($z['veranstaltung_id']) ? e($vaNamen[(int)$z['veranstaltung_id']] ?? 'gelöscht') : '<span class="meta">–</span>' ?></td><td data-label="Was"><?= e($z['text']) ?></td><td data-label="Wer"><?= e(audit_wer_text($z) ?? 'System / Teilnehmende') ?></td>
+        <tr<?= $weg ? ' class="ausgeblendet"' : '' ?>>
+            <td data-label="Zeit" class="mono klein"><?= e(datum_zeit_text($z['zeit'])) ?></td>
+            <td data-label="Art"><?= chip('offen', $titel($z['art'])) ?></td>
+            <td data-label="Veranstaltung" class="klein"><?= isset($z['veranstaltung_id']) ? e($vaNamen[(int)$z['veranstaltung_id']] ?? 'gelöscht') : '<span class="meta">–</span>' ?></td>
+            <td data-label="Was"><?= e($z['text']) ?></td>
+            <td data-label="Wer"><?= e(audit_wer_text($z) ?? 'System / Teilnehmende') ?></td>
         <?php if ($betreiber): ?><td data-label="Sichtbar"><?php if ($z['art'] !== 'protokoll'): ?>
             <?= aktion_knopf('/team/protokoll', $weg ? 'einblenden' : 'ausblenden', ['id' => (int)$z['id'], 'art' => $art, 'q' => $q, 's' => $seite > 1 ? $seite : '', 'v' => $vf, 'o' => $o],
                 $weg ? 'Einblenden' : 'Ausblenden', 'zweit klein', ['form_klasse' => 'inline-form', 'vor_html' => $weg ? chip('gesperrt', 'nur BetreiberInnen') . ' ' : '']) ?>

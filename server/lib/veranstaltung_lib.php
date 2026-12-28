@@ -108,6 +108,7 @@ const VA_KEINE = 0;
 const VA_KUERZEL_VERBOTEN = ['team', 'konto', 'anmelden', 'link', 'deine-anmeldung', 'newsletter', 'impressum', 'datenschutz', 'einloggen', 'ausloggen',
     'einrichten', 'notzugang', 'install', 'jobs', 'health', 'passkey', 'bild', 'assets', 'favicon', 'apple-touch-icon', 'robots', 'well-known', 'veranstaltung'];
 
+/** Sind die Tabellen angelegt? Nur noch für die Kopfleiste vor der Installation (html_lib, vorschau_lib); sonst laufen die Migrationen immer vorher (AP-30, C-6). */
 function va_tabellen_da(): bool
 {
     if (empty(ctx('va_tab'))) {
@@ -120,7 +121,7 @@ function va_tabellen_da(): bool
 /** Nach Migrationen oder geleerter Datenbank neu nachsehen. */
 function va_zwischenspeicher_leeren(): void
 {
-    ctx_weg('va_tab', 'va_aktuell', 'va_stand', 'inhalt_cache', 'va_rechte', 'va_reihen_da');
+    ctx_weg('va_tab', 'va_aktuell', 'va_stand', 'inhalt_cache');
 }
 
 /**
@@ -156,28 +157,24 @@ function va_kontext(int $id): void
  * Veranstaltung des Kontexts (ohne gesetzten Kontext: die aktuelle). Gibt es
  * keine aktuelle, ist es 0 (VA_KEINE): kein Rückfall auf Veranstaltung 1,
  * die öffentlichen Seiten zeigen „Derzeit keine Veranstaltung“ (Review B-10).
- * Vor Migration 15 (ohne Tabelle veranstaltung) bleibt es 1.
  */
 function va_id(): int
 {
     if (ctx_da('va_id')) {
         return (int)ctx('va_id');
     }
-    return va_aktuell_id() ?? (va_tabellen_da() ? VA_KEINE : 1);
+    return va_aktuell_id() ?? VA_KEINE;
 }
 
 /** Gibt es im Kontext keine Veranstaltung (keine aktuelle, Review B-10)? */
 function va_keine(): bool
 {
-    return va_tabellen_da() && va_zeile() === null;
+    return va_zeile() === null;
 }
 
 /** Die aktuelle Veranstaltung (Startseite, Anmeldung) oder null. */
 function va_aktuell_id(): ?int
 {
-    if (!va_tabellen_da()) {
-        return null;
-    }
     if (!ctx_da('va_aktuell')) {
         ctx_setzen('va_aktuell', db_zahl("SELECT COALESCE(MIN(id), 0) FROM veranstaltung WHERE status = 'aktuell'")); // 0: keine
     }
@@ -187,15 +184,12 @@ function va_aktuell_id(): ?int
 /** Zeile einer Veranstaltung (Standard: Kontext) oder null. */
 function va_zeile(?int $id = null): ?array
 {
-    if (!va_tabellen_da()) {
-        return null;
-    }
     return va_stand($id ?? va_id())['zeile'];
 }
 
 function va_per_kuerzel(string $kuerzel): ?array
 {
-    return va_tabellen_da() ? db_zeile('SELECT * FROM veranstaltung WHERE kuerzel = ?', [mb_strtolower($kuerzel)]) : null;
+    return db_zeile('SELECT * FROM veranstaltung WHERE kuerzel = ?', [mb_strtolower($kuerzel)]);
 }
 
 /** Abgeschlossen = nur noch lesen (Daten bleiben, nichts mehr änderbar). */
@@ -229,9 +223,6 @@ function va_mit(int $id, callable $fn): mixed
 /** Alle Veranstaltungen, neueste zuerst (Datum aus den Einstellungen), mit 'name', 'datum', 'kurz'. */
 function va_alle(): array
 {
-    if (!va_tabellen_da()) {
-        return [];
-    }
     $liste = [];
     foreach (db_zeilen('SELECT * FROM veranstaltung ORDER BY id') as $v) {
         $v['id'] = (int)$v['id'];
@@ -259,7 +250,7 @@ function va_kuerzel_fehler(string $kuerzel, ?int $ausser = null): ?string
     return null;
 }
 
-function va_kuerzel_setzen(int $id, string $kuerzel, ?int $kontoId): ?string
+function va_kuerzel_setzen(int $id, string $kuerzel, ?int $durch): ?string
 {
     $kuerzel = mb_strtolower(trim($kuerzel));
     $f = va_kuerzel_fehler($kuerzel, $id);
@@ -270,7 +261,7 @@ function va_kuerzel_setzen(int $id, string $kuerzel, ?int $kontoId): ?string
     if ($alt !== $kuerzel) {
         db_ausfuehren('UPDATE veranstaltung SET kuerzel = ? WHERE id = ?', [$kuerzel, $id]);
         va_stand_weg();
-        audit_schreiben('einstellungen', audit_text('veranstaltung', $id, 'Kürzel ' . $alt . ' → ' . $kuerzel), $kontoId, ['veranstaltung' => $id]);
+        audit_schreiben('einstellungen', audit_text('veranstaltung', $id, 'Kürzel ' . $alt . ' → ' . $kuerzel), $durch, ['veranstaltung' => $id]);
     }
     return null;
 }
@@ -278,12 +269,10 @@ function va_kuerzel_setzen(int $id, string $kuerzel, ?int $kontoId): ?string
 /**
  * Neue Veranstaltung (Entwurf). $vorlage: Einstellungen und Programm einer
  * bestehenden kopieren (Programm als Arbeitsstand, noch nicht veröffentlicht).
- */
-/**
  * $reihe (E-71 (2)): null = wie die Vorlage (ohne Vorlage einzeln), 0 = einzeln,
  * sonst die Reihe; eine gewählte Reihe belegt den Kurznamen mit ihrem vor.
  */
-function va_anlegen(string $kuerzel, string $name, ?int $vorlage, ?int $kontoId, ?int $reihe = null): array
+function va_anlegen(string $kuerzel, string $name, ?int $vorlage, ?int $durch, ?int $reihe = null): array
 {
     $kuerzel = mb_strtolower(trim($kuerzel));
     if (($f = va_kuerzel_fehler($kuerzel)) !== null) {
@@ -310,24 +299,22 @@ function va_anlegen(string $kuerzel, string $name, ?int $vorlage, ?int $kontoId,
         }
         db_ausfuehren("INSERT INTO va_einstellung (veranstaltung_id, schluessel, wert, geaendert_am) VALUES (?, 'veranstaltung_name', ?, ?)
             ON DUPLICATE KEY UPDATE wert = VALUES(wert)", [$id, $name, db_jetzt()]);
-        if (va_reihen_da()) {
-            $rid = $reihe === null ? ($vorlage !== null ? db_wert('SELECT reihe_id FROM veranstaltung WHERE id = ?', [$vorlage]) : null) : ($reihe > 0 ? $reihe : null);
-            $r = $rid === null ? null : va_reihe((int)$rid);
-            db_ausfuehren('UPDATE veranstaltung SET reihe_id = ? WHERE id = ?', [$r['id'] ?? null, $id]);
-            if ($r !== null && $reihe !== null && $reihe > 0) {
-                db_ausfuehren("INSERT INTO va_einstellung (veranstaltung_id, schluessel, wert, geaendert_am) VALUES (?, 'veranstaltung_kurz', ?, ?)
-                    ON DUPLICATE KEY UPDATE wert = VALUES(wert)", [$id, $r['kurz'], db_jetzt()]);
-            }
+        $rid = $reihe === null ? ($vorlage !== null ? db_wert('SELECT reihe_id FROM veranstaltung WHERE id = ?', [$vorlage]) : null) : ($reihe > 0 ? $reihe : null);
+        $r = $rid === null ? null : va_reihe((int)$rid);
+        db_ausfuehren('UPDATE veranstaltung SET reihe_id = ? WHERE id = ?', [$r['id'] ?? null, $id]);
+        if ($r !== null && $reihe !== null && $reihe > 0) {
+            db_ausfuehren("INSERT INTO va_einstellung (veranstaltung_id, schluessel, wert, geaendert_am) VALUES (?, 'veranstaltung_kurz', ?, ?)
+                ON DUPLICATE KEY UPDATE wert = VALUES(wert)", [$id, $r['kurz'], db_jetzt()]);
         }
         return $id;
     });
     va_stand_weg();
-    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, 'angelegt: ' . $kuerzel . ($vorlage !== null ? ' (Kopie von ' . $vorlage . ')' : '')), $kontoId, ['veranstaltung' => $id]);
+    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, 'angelegt: ' . $kuerzel . ($vorlage !== null ? ' (Kopie von ' . $vorlage . ')' : '')), $durch, ['veranstaltung' => $id]);
     return ['id' => $id];
 }
 
 /** Zur aktuellen machen: nur, wenn keine andere aktuell ist (die vorige zuerst abschließen). */
-function va_aktuell_machen(int $id, ?int $kontoId): ?string
+function va_aktuell_machen(int $id, ?int $durch): ?string
 {
     $v = va_zeile($id);
     if ($v === null || $v['status'] !== 'entwurf') {
@@ -339,12 +326,12 @@ function va_aktuell_machen(int $id, ?int $kontoId): ?string
     }
     db_ausfuehren("UPDATE veranstaltung SET status = 'aktuell' WHERE id = ?", [$id]);
     ctx_weg('va_aktuell', 'va_stand');
-    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ' ist jetzt die aktuelle'), $kontoId, ['veranstaltung' => $id]);
+    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ' ist jetzt die aktuelle'), $durch, ['veranstaltung' => $id]);
     return null;
 }
 
 /** Abschließen: danach nur noch lesen; offene Wartelisten und Angebote bleiben als Stand stehen. */
-function va_abschliessen(int $id, ?int $kontoId): ?string
+function va_abschliessen(int $id, ?int $durch): ?string
 {
     $v = va_zeile($id);
     if ($v === null || $v['status'] === 'abgeschlossen') {
@@ -352,12 +339,12 @@ function va_abschliessen(int $id, ?int $kontoId): ?string
     }
     db_ausfuehren("UPDATE veranstaltung SET status = 'abgeschlossen', abgeschlossen_am = ? WHERE id = ?", [db_jetzt(), $id]);
     ctx_weg('va_aktuell', 'va_stand');
-    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ' abgeschlossen'), $kontoId, ['veranstaltung' => $id]);
+    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ' abgeschlossen'), $durch, ['veranstaltung' => $id]);
     return null;
 }
 
 /** Entwurf ohne Anmeldungen löschen (z. B. versehentlich angelegt). */
-function va_loeschen(int $id, ?int $kontoId, string $bestaetigung = ''): ?string
+function va_loeschen(int $id, ?int $durch, string $bestaetigung = ''): ?string
 {
     // Löschen (AP-12, E-60): nur Betreiber (prüft die Seite), jede Veranstaltung
     // außer der aktuellen; zur Bestätigung das Kürzel eintippen; vorher eine
@@ -376,12 +363,12 @@ function va_loeschen(int $id, ?int $kontoId, string $bestaetigung = ''): ?string
         return 'Zur Bestätigung bitte das Kürzel genau eintippen: ' . $v['kuerzel'];
     }
     try {
-        $sicherung = sicherung_anlegen('vor dem Löschen von ' . $v['kuerzel'], $kontoId);
+        $sicherung = sicherung_anlegen('vor dem Löschen von ' . $v['kuerzel'], $durch);
     } catch (SicherungFehler $ex) {
         return 'Nicht gelöscht. ' . $ex->getMessage();
     }
-    $anm = array_map('intval', array_column(db_zeilen('SELECT id FROM anmeldung WHERE veranstaltung_id = ?', [$id]), 'id'));
-    $rm = array_map('intval', array_column(db_zeilen('SELECT id FROM rundmail WHERE veranstaltung_id = ?', [$id]), 'id'));
+    $anm = db_ids('SELECT id FROM anmeldung WHERE veranstaltung_id = ?', [$id]);
+    $rm = db_ids('SELECT id FROM rundmail WHERE veranstaltung_id = ?', [$id]);
     db_transaktion(function () use ($id, $anm, $rm): void {
         $liste = fn(array $ids) => implode(',', $ids ?: [0]);
         // offene Mails dieser Veranstaltung nicht mehr verschicken
@@ -403,7 +390,7 @@ function va_loeschen(int $id, ?int $kontoId, string $bestaetigung = ''): ?string
     if ((ctx('va_id') ?? null) === $id) {
         ctx_weg('va_id');
     }
-    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ', ' . VA_STATUS[$v['status']] . ', gelöscht: ' . count($anm) . ' Anmeldungen; vorher gesichert: ' . $sicherung), $kontoId, ['veranstaltung' => $id], 0);
+    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ', ' . VA_STATUS[$v['status']] . ', gelöscht: ' . count($anm) . ' Anmeldungen; vorher gesichert: ' . $sicherung), $durch, ['veranstaltung' => $id], 0);
     return null;
 }
 
@@ -490,77 +477,87 @@ function va_pruefen(array $eingabe): array
     $werte = [];
     $fehler = [];
     foreach (VA_KATALOG as $k => $d) {
-        $roh = str_replace("\r", '', trim((string)($eingabe[$k] ?? '')));
-        $titel = $d['titel'];
-        if ($roh === '') {
-            if (!empty($d['pflicht'])) {
-                $fehler[$k] = "„{$titel}“ darf nicht leer sein.";
-            }
-            $werte[$k] = $d['typ'] === 'auswahl' ? (string)$d['start'] : '';
-            continue;
+        [$werte[$k], $f] = va_wert_pruefen($d, str_replace("\r", '', trim((string)($eingabe[$k] ?? ''))));
+        if ($f !== null) {
+            $fehler[$k] = $f;
         }
-        switch ($d['typ']) {
-            case 'datum':
-                $dt = DateTimeImmutable::createFromFormat('!Y-m-d', $roh);
-                if ($dt === false || $dt->format('Y-m-d') !== $roh) {
-                    $fehler[$k] = "„{$titel}“: bitte ein gültiges Datum angeben.";
-                }
-                break;
-            case 'zeit':
-                if (preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $roh) !== 1) {
-                    $fehler[$k] = "„{$titel}“: bitte eine Uhrzeit wie 18:00 angeben.";
-                }
-                break;
-            case 'zeitpunkt':
-                $roh = str_replace('T', ' ', $roh);
-                $utc = preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $roh) === 1 ? lokal_nach_utc($roh) : null;
-                if ($utc === null) {
-                    $fehler[$k] = "„{$titel}“: bitte Datum und Uhrzeit angeben.";
-                } else {
-                    $roh = $utc;
-                }
-                break;
-            case 'zahl':
-                if (preg_match('/^\d{1,6}$/', $roh) !== 1 || (int)$roh < $d['min'] || (int)$roh > $d['max']) {
-                    $fehler[$k] = "„{$titel}“: bitte eine ganze Zahl von {$d['min']} bis {$d['max']} angeben.";
-                } else {
-                    $roh = (string)(int)$roh;
-                }
-                break;
-            case 'betrag':
-                $b = str_replace(',', '.', $roh);
-                if (preg_match('/^\d{1,6}(\.\d{1,2})?$/', $b) !== 1 || (float)$b > $d['max']) {
-                    $fehler[$k] = "„{$titel}“: bitte einen Betrag wie 0 oder 12,50 angeben (höchstens {$d['max']}).";
-                } else {
-                    $roh = va_betrag_speicherform($b);
-                }
-                break;
-            case 'text':
-                $roh = preg_replace('/\s+/u', ' ', $roh) ?? '';
-                if (mb_strlen($roh) > $d['max']) {
-                    $fehler[$k] = "„{$titel}“: höchstens {$d['max']} Zeichen.";
-                }
-                break;
-            case 'auswahl':
-                if (!isset($d['optionen'][$roh])) {
-                    $fehler[$k] = "„{$titel}“: bitte eine der Möglichkeiten wählen.";
-                }
-                break;
-            case 'liste':
-                $zeilen = array_values(array_filter(array_map(fn($z) => trim(preg_replace('/\s+/u', ' ', $z) ?? ''), explode("\n", $roh)), fn($z) => $z !== ''));
-                if (count($zeilen) > $d['max_zeilen'] || array_filter($zeilen, fn($z) => mb_strlen($z) > 60) !== []) {
-                    $fehler[$k] = "„{$titel}“: höchstens {$d['max_zeilen']} Zeilen mit je bis zu 60 Zeichen.";
-                } elseif (count(array_unique(array_map('mb_strtolower', $zeilen))) !== count($zeilen)) {
-                    $fehler[$k] = "„{$titel}“: ein Eintrag steht doppelt.";
-                } elseif ($zeilen === []) {
-                    $fehler[$k] = "„{$titel}“ braucht mindestens einen Eintrag.";
-                }
-                $roh = implode("\n", $zeilen);
-                break;
-        }
-        $werte[$k] = $roh;
     }
-    // Zusammenhänge
+    return ['werte' => $werte, 'fehler' => va_zusammenhang_pruefen($werte, $fehler)];
+}
+
+/** Einen Wert nach seinem Eintrag im Katalog prüfen: [Wert in Speicherform, Fehlertext oder null]. */
+function va_wert_pruefen(array $d, string $roh): array
+{
+    $titel = $d['titel'];
+    if ($roh === '') {
+        return [$d['typ'] === 'auswahl' ? (string)$d['start'] : '', !empty($d['pflicht']) ? "„{$titel}“ darf nicht leer sein." : null];
+    }
+    $fehler = null;
+    switch ($d['typ']) {
+        case 'datum':
+            $dt = DateTimeImmutable::createFromFormat('!Y-m-d', $roh);
+            if ($dt === false || $dt->format('Y-m-d') !== $roh) {
+                $fehler = "„{$titel}“: bitte ein gültiges Datum angeben.";
+            }
+            break;
+        case 'zeit':
+            if (preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $roh) !== 1) {
+                $fehler = "„{$titel}“: bitte eine Uhrzeit wie 18:00 angeben.";
+            }
+            break;
+        case 'zeitpunkt':
+            $roh = str_replace('T', ' ', $roh);
+            $utc = preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $roh) === 1 ? lokal_nach_utc($roh) : null;
+            if ($utc === null) {
+                $fehler = "„{$titel}“: bitte Datum und Uhrzeit angeben.";
+            } else {
+                $roh = $utc;
+            }
+            break;
+        case 'zahl':
+            if (preg_match('/^\d{1,6}$/', $roh) !== 1 || (int)$roh < $d['min'] || (int)$roh > $d['max']) {
+                $fehler = "„{$titel}“: bitte eine ganze Zahl von {$d['min']} bis {$d['max']} angeben.";
+            } else {
+                $roh = (string)(int)$roh;
+            }
+            break;
+        case 'betrag':
+            $b = str_replace(',', '.', $roh);
+            if (preg_match('/^\d{1,6}(\.\d{1,2})?$/', $b) !== 1 || (float)$b > $d['max']) {
+                $fehler = "„{$titel}“: bitte einen Betrag wie 0 oder 12,50 angeben (höchstens {$d['max']}).";
+            } else {
+                $roh = va_betrag_speicherform($b);
+            }
+            break;
+        case 'text':
+            $roh = preg_replace('/\s+/u', ' ', $roh) ?? '';
+            if (mb_strlen($roh) > $d['max']) {
+                $fehler = "„{$titel}“: höchstens {$d['max']} Zeichen.";
+            }
+            break;
+        case 'auswahl':
+            if (!isset($d['optionen'][$roh])) {
+                $fehler = "„{$titel}“: bitte eine der Möglichkeiten wählen.";
+            }
+            break;
+        case 'liste':
+            $zeilen = array_values(array_filter(array_map(fn($z) => text_zeile($z), explode("\n", $roh)), fn($z) => $z !== ''));
+            if (count($zeilen) > $d['max_zeilen'] || array_filter($zeilen, fn($z) => mb_strlen($z) > 60) !== []) {
+                $fehler = "„{$titel}“: höchstens {$d['max_zeilen']} Zeilen mit je bis zu 60 Zeichen.";
+            } elseif (count(array_unique(array_map('mb_strtolower', $zeilen))) !== count($zeilen)) {
+                $fehler = "„{$titel}“: ein Eintrag steht doppelt.";
+            } elseif ($zeilen === []) {
+                $fehler = "„{$titel}“ braucht mindestens einen Eintrag.";
+            }
+            $roh = implode("\n", $zeilen);
+            break;
+    }
+    return [$roh, $fehler];
+}
+
+/** Werte, die zueinander passen müssen (Reihenfolge von Zeiten, Adresse, Stichtage). Gibt $fehler ergänzt zurück. */
+function va_zusammenhang_pruefen(array $werte, array $fehler): array
+{
     if (!isset($fehler['veranstaltung_beginn']) && !isset($fehler['veranstaltung_ende']) && $werte['veranstaltung_beginn'] !== '' && $werte['veranstaltung_ende'] !== ''
         && $werte['veranstaltung_ende'] <= $werte['veranstaltung_beginn']) {
         $fehler['veranstaltung_ende'] = '„Ende“ muss nach „Beginn“ liegen.';
@@ -589,7 +586,7 @@ function va_pruefen(array $eingabe): array
             }
         }
     }
-    return ['werte' => $werte, 'fehler' => $fehler];
+    return $fehler;
 }
 
 /**
@@ -620,7 +617,7 @@ function va_gruppe_pruefen(array $eingabe, ?string $gruppe): array
 }
 
 /** Geprüfte Werte speichern; gibt die Schlüssel der geänderten Einstellungen zurück. */
-function va_speichern(array $werte, ?int $kontoId): array
+function va_speichern(array $werte, ?int $durch): array
 {
     $geaendert = [];
     db_transaktion(function () use ($werte, &$geaendert): void {
@@ -637,7 +634,7 @@ function va_speichern(array $werte, ?int $kontoId): array
         }
     });
     if ($geaendert !== []) {
-        audit_schreiben('einstellungen', 'Geändert: ' . implode(', ', $geaendert), $kontoId);
+        audit_schreiben('einstellungen', 'Geändert: ' . implode(', ', $geaendert), $durch);
     }
     return $geaendert;
 }
@@ -738,493 +735,6 @@ function va_datum_kasten_html(string $unten = '', bool $route = true): string
 function va_datum_liste_html(array $zeilen): string
 {
     return $zeilen === [] ? '' : '<dl class="datum-liste">' . implode('', array_map(fn($z) => '<div><dt>' . e($z[0]) . '</dt><dd>' . e($z[1]) . '</dd></div>', $zeilen)) . '</dl>';
-}
-
-/* ---- Icon der Veranstaltung (AP-21, E-79) --------------------------------- */
-
-/*
- * Ein hochgeladenes Icon ersetzt auf den Seiten der Veranstaltung das Logo links
- * oben, ist ihr Favicon und App-Symbol und steht mittig im Vorschaubild geteilter
- * Links. Nur PNG (kein SVG: hochgeladene Dateien werden nie im Original
- * ausgeliefert, bild_lib). Der Upload wird neu geschrieben: Icon 512 px
- * (durchsichtig), App-Symbol 180 px und Vorschaubild 1200 × 630 (beide auf
- * hellem Orange). Gespeichert ist nur der Grundname (va_einstellung „icon“, nicht im
- * Katalog der Formulare); eine Kopie der Veranstaltung übernimmt das Icon.
- */
-const VA_ICON_MIN = 512;
-const VA_ICON_MAX_BYTES = 8 * 1024 * 1024;
-const VA_ICON_GRUND = 'orange-30'; // heller Grund hinter dem Icon (App-Symbol, Vorschaubild)
-/** Dateien je Art: Endung hinter dem Grundnamen. */
-const VA_ICON_ARTEN = ['icon' => '-512', 'touch' => '-180', 'vorschau' => '-vorschau'];
-
-/** Grundname des Icons der Veranstaltung im Kontext (oder $id) bzw. null. */
-function va_icon_name(?int $id = null): ?string
-{
-    if (!va_tabellen_da() || va_keine()) {
-        return null;
-    }
-    $w = va_stand($id ?? va_id())['werte']['icon'] ?? null;
-    return is_string($w) && preg_match('/^va-[0-9a-f]{16}$/', $w) === 1 ? $w : null;
-}
-
-/** Dateiname einer Art ('icon', 'touch', 'vorschau') unter /bild/ oder null ohne Icon. */
-function va_icon_datei(string $art): ?string
-{
-    $name = va_icon_name();
-    if ($name === null || !isset(VA_ICON_ARTEN[$art])) {
-        return null;
-    }
-    $datei = $name . VA_ICON_ARTEN[$art] . '.png';
-    return is_file(foto_ordner() . '/' . $datei) ? $datei : null;
-}
-
-/** Hochgeladenes Icon prüfen und für die Veranstaltung im Kontext ablegen; wirft RuntimeException mit Text für die Oberfläche. */
-function va_icon_speichern(array $upload, ?int $kontoId): void
-{
-    $name = va_icon_schreiben(bild_upload_lesen($upload, VA_ICON_MAX_BYTES, 'Icon'));
-    va_icon_setzen($name);
-    audit_schreiben('einstellungen', 'Icon der Veranstaltung hochgeladen', $kontoId);
-}
-
-/** Geschriebenes Icon (Grundname aus va_icon_schreiben) der Veranstaltung im Kontext zuordnen; das alte fällt weg, wenn niemand es mehr nutzt. */
-function va_icon_setzen(string $name): void
-{
-    $alt = va_icon_name();
-    db_ausfuehren("INSERT INTO va_einstellung (veranstaltung_id, schluessel, wert, geaendert_am) VALUES (?, 'icon', ?, ?)
-        ON DUPLICATE KEY UPDATE wert = VALUES(wert), geaendert_am = VALUES(geaendert_am)", [va_id(), $name, db_jetzt()]);
-    va_stand_weg();
-    if ($alt !== $name) {
-        va_icon_loeschen_wenn_frei($alt);
-    }
-}
-
-/**
- * Bilddaten prüfen (PNG, quadratisch, mindestens VA_ICON_MIN) und die drei
- * Dateien schreiben (auch für Tests und Beispieldaten). Gibt den Grundnamen zurück.
- */
-function va_icon_schreiben(string $daten): string
-{
-    $info = @getimagesizefromstring($daten);
-    if ($info === false || $info[2] !== IMAGETYPE_PNG) {
-        throw new RuntimeException('Bitte das Icon als PNG hochladen (SVG und JPG gehen nicht).');
-    }
-    [$w, $h] = [(int)$info[0], (int)$info[1]];
-    if (abs($w - $h) > max(2, intdiv(max($w, $h), 100))) {
-        throw new RuntimeException('Das Icon muss quadratisch sein (hochgeladen: ' . $w . ' × ' . $h . ' px).');
-    }
-    if (min($w, $h) < VA_ICON_MIN) {
-        throw new RuntimeException('Das Icon muss mindestens ' . VA_ICON_MIN . ' × ' . VA_ICON_MIN . ' px groß sein (hochgeladen: ' . $w . ' × ' . $h . ' px).');
-    }
-    $name = 'va-' . bin2hex(random_bytes(8));
-    $ordner = foto_ordner();
-    // Icon mit Transparenz (Kopf, Favicon)
-    $mitAlpha = imagecreatetruecolor(VA_ICON_MIN, VA_ICON_MIN);
-    imagealphablending($mitAlpha, false);
-    imagesavealpha($mitAlpha, true);
-    imagefill($mitAlpha, 0, 0, imagecolorallocatealpha($mitAlpha, 0, 0, 0, 127));
-    $quelle = @imagecreatefromstring($daten);
-    if ($quelle === false) {
-        throw new RuntimeException('Das Bild lässt sich nicht lesen.');
-    }
-    $seite = min($w, $h);
-    imagecopyresampled($mitAlpha, $quelle, 0, 0, intdiv($w - $seite, 2), intdiv($h - $seite, 2), VA_ICON_MIN, VA_ICON_MIN, $seite, $seite);
-    bild_schreiben($mitAlpha, $ordner . '/' . $name . VA_ICON_ARTEN['icon'] . '.png', true, 9);
-    // App-Symbol und Vorschaubild auf hellem Orange (iOS zeigt Transparenz schwarz)
-    $flaeche = function (int $b, int $h, int $kante) use ($mitAlpha): GdImage {
-        $z = imagecreatetruecolor($b, $h);
-        imagefill($z, 0, 0, imagecolorallocate($z, ...farbe_rgb(VA_ICON_GRUND)));
-        imagealphablending($z, true);
-        imagecopyresampled($z, $mitAlpha, intdiv($b - $kante, 2), intdiv($h - $kante, 2), 0, 0, $kante, $kante, VA_ICON_MIN, VA_ICON_MIN);
-        return $z;
-    };
-    bild_schreiben($flaeche(180, 180, 180), $ordner . '/' . $name . VA_ICON_ARTEN['touch'] . '.png', true, 9);
-    // Motiv 440 px mittig: im quadratischen Zuschnitt von WhatsApp ganz sichtbar (E-78)
-    bild_schreiben($flaeche(VORSCHAU_BREITE, VORSCHAU_HOEHE, 440), $ordner . '/' . $name . VA_ICON_ARTEN['vorschau'] . '.png', true, 9);
-    imagedestroy($quelle);
-    return $name;
-}
-
-/** Icon der Veranstaltung im Kontext entfernen (zurück zu Logo und Standardbildern). */
-function va_icon_entfernen(?int $kontoId): void
-{
-    $alt = va_icon_name();
-    if ($alt === null) {
-        return;
-    }
-    db_ausfuehren("DELETE FROM va_einstellung WHERE veranstaltung_id = ? AND schluessel = 'icon'", [va_id()]);
-    va_stand_weg();
-    va_icon_loeschen_wenn_frei($alt);
-    audit_schreiben('einstellungen', 'Icon der Veranstaltung entfernt', $kontoId);
-}
-
-/** Dateien eines Icons löschen, wenn keine Veranstaltung es mehr nutzt (Kopien teilen es). */
-function va_icon_loeschen_wenn_frei(?string $name): void
-{
-    if ($name === null || db_gibt_es("SELECT COUNT(*) FROM va_einstellung WHERE schluessel = 'icon' AND wert = ?", [$name])) {
-        return;
-    }
-    foreach (VA_ICON_ARTEN as $endung) {
-        @unlink(foto_ordner() . '/' . $name . $endung . '.png');
-    }
-}
-
-/* ---- Veranstaltungsreihen (AP-19, E-71) ---------------------------------- */
-
-/*
- * Dachmarke (Allgäu Akut, Einstellung reihe_name) → Reihe (z. B. Wintersymposium
- * über alle Jahre) → Veranstaltung (eine Ausgabe). Jede Reihe hat ihre
- * Newsletter-Liste (art 'reihe'), angelegt und benannt mit der Reihe; eine
- * Veranstaltung gehört zu einer Reihe oder ist einzeln.
- */
-
-function va_reihen_da(): bool
-{
-    if (!ctx_da('va_reihen_da')) {
-        ctx_setzen('va_reihen_da', db_tabelle_da('reihe'));
-    }
-    return (bool)ctx('va_reihen_da');
-}
-
-/** Alle Reihen (nach Name) mit Zahl der Veranstaltungen und bestätigten Abonnierenden. */
-function va_reihen(): array
-{
-    if (!va_reihen_da()) {
-        return [];
-    }
-    $z = db_zeilen("SELECT r.*, (SELECT COUNT(*) FROM veranstaltung v WHERE v.reihe_id = r.id) AS veranstaltungen,
-        (SELECT COUNT(*) FROM newsletter_abo a WHERE a.liste_id = r.liste_id AND a.status = 'bestaetigt') AS abonnierende
-        FROM reihe r ORDER BY r.name, r.id");
-    foreach ($z as &$r) {
-        $r['id'] = (int)$r['id'];
-        $r['liste_id'] = $r['liste_id'] === null ? null : (int)$r['liste_id'];
-        $r['veranstaltungen'] = (int)$r['veranstaltungen'];
-        $r['abonnierende'] = (int)$r['abonnierende'];
-    }
-    return $z;
-}
-
-function va_reihe(int $id): ?array
-{
-    foreach (va_reihen() as $r) {
-        if ($r['id'] === $id) {
-            return $r;
-        }
-    }
-    return null;
-}
-
-/** Reihe einer Veranstaltung oder null (einzeln). */
-function va_reihe_von(int $vaId): ?array
-{
-    if (!va_reihen_da()) {
-        return null;
-    }
-    $id = db_wert('SELECT reihe_id FROM veranstaltung WHERE id = ?', [$vaId]);
-    return $id === null ? null : va_reihe((int)$id);
-}
-
-/** Reihe zu einer Newsletter-Liste oder null. */
-function va_reihe_zur_liste(int $listeId): ?array
-{
-    foreach (va_reihen() as $r) {
-        if ($r['liste_id'] === $listeId) {
-            return $r;
-        }
-    }
-    return null;
-}
-
-/** Eingaben einer Reihe prüfen: ['werte' => …, 'fehler' => […]]. */
-function va_reihe_pruefen(array $e, ?int $id = null): array
-{
-    $t = fn(string $k, int $max) => mb_substr(trim(preg_replace('/\s+/u', ' ', (string)($e[$k] ?? '')) ?? ''), 0, $max);
-    $w = ['name' => $t('name', 80), 'kurz' => $t('kurz', 40), 'beschreibung' => html_bereinigen(mb_substr((string)($e['beschreibung'] ?? ''), 0, 900), 'inline')];
-    $f = [];
-    if ($w['name'] === '') {
-        $f['name'] = 'Bitte einen Namen angeben.';
-    } elseif (array_filter(va_reihen(), fn($r) => $r['id'] !== $id && mb_strtolower($r['name']) === mb_strtolower($w['name'])) !== []) {
-        $f['name'] = 'Eine Reihe mit diesem Namen gibt es schon.';
-    }
-    if ($w['kurz'] === '') {
-        $f['kurz'] = 'Bitte einen Kurznamen angeben.';
-    }
-    if (mb_strlen(editor_text($w['beschreibung'])) > 300) {
-        $f['beschreibung'] = 'Höchstens 300 Zeichen.';
-    }
-    return ['werte' => $w, 'fehler' => $f];
-}
-
-/**
- * Reihe anlegen oder ändern. Neu: mit eigener Newsletter-Liste (öffentlich
- * wählbar, Name der Reihe). Umbenennen zieht Name und Beschreibung der Liste mit.
- */
-function va_reihe_speichern(?int $id, array $w, ?int $kontoId): int
-{
-    db_transaktion(function () use (&$id, $w, $kontoId): void {
-        if ($id === null) {
-            $liste = nl_liste_speichern(null, ['name' => $w['name'], 'art' => 'reihe', 'beschreibung' => $w['beschreibung'], 'absender_name' => '', 'sichtbar' => 1], $kontoId);
-            db_ausfuehren('INSERT INTO reihe (name, kurz, beschreibung, liste_id, erstellt_am) VALUES (?, ?, ?, ?, ?)', [$w['name'], $w['kurz'], $w['beschreibung'], $liste, db_jetzt()]);
-            $id = (int)db()->lastInsertId();
-            return;
-        }
-        db_ausfuehren('UPDATE reihe SET name = ?, kurz = ?, beschreibung = ? WHERE id = ?', [$w['name'], $w['kurz'], $w['beschreibung'], $id]);
-        $lid = db_wert('SELECT liste_id FROM reihe WHERE id = ?', [$id]);
-        if ($lid !== null) {
-            db_ausfuehren('UPDATE newsletter_liste SET name = ?, beschreibung = ? WHERE id = ?', [$w['name'], $w['beschreibung'], (int)$lid]);
-        }
-    });
-    audit_schreiben('einstellungen', audit_text('reihe', (int)$id, 'gespeichert (' . $w['name'] . ')'), $kontoId, ['reihe' => (int)$id], 0);
-    return (int)$id;
-}
-
-/**
- * Reihe löschen (O-51): nur ohne Veranstaltungen; ihre Liste samt
- * Abonnierenden geht mit, vorher eine Sicherung. Gibt null oder den Fehler zurück.
- */
-function va_reihe_loeschen(int $id, ?int $kontoId): ?string
-{
-    $r = va_reihe($id);
-    if ($r === null) {
-        return 'Diese Reihe gibt es nicht.';
-    }
-    if ($r['veranstaltungen'] > 0) {
-        return 'Zur Reihe „' . $r['name'] . '“ gehören noch ' . $r['veranstaltungen'] . ' Veranstaltung(en). Erst zuordnen oder löschen.';
-    }
-    try {
-        sicherung_anlegen('vor dem Löschen der Reihe ' . $r['name'], $kontoId);
-    } catch (SicherungFehler $ex) {
-        return 'Nicht gelöscht. ' . $ex->getMessage();
-    }
-    db_transaktion(function () use ($r): void {
-        db_ausfuehren('DELETE FROM reihe WHERE id = ?', [$r['id']]); // Rechte per Fremdschlüssel
-        if ($r['liste_id'] !== null) {
-            db_ausfuehren('DELETE FROM newsletter_liste WHERE id = ?', [$r['liste_id']]); // Abos per Fremdschlüssel
-            db_ausfuehren('DELETE p FROM newsletter_person p LEFT JOIN newsletter_abo a ON a.person_id = p.id WHERE a.person_id IS NULL');
-        }
-    });
-    audit_schreiben('einstellungen', audit_text('reihe', $r['id'], 'gelöscht (' . $r['name'] . ', ' . $r['abonnierende'] . ' Abonnierende)'), $kontoId, ['reihe' => $r['id']], 0);
-    return null;
-}
-
-/** Reihe einer Veranstaltung setzen (null = einzeln). */
-function va_reihe_setzen(int $vaId, ?int $reiheId, ?int $kontoId): void
-{
-    if ($reiheId !== null && va_reihe($reiheId) === null) {
-        throw new InvalidArgumentException('Unbekannte Reihe: ' . $reiheId);
-    }
-    $alt = db_wert('SELECT reihe_id FROM veranstaltung WHERE id = ?', [$vaId]);
-    if (($alt === null ? null : (int)$alt) === $reiheId) {
-        return;
-    }
-    db_ausfuehren('UPDATE veranstaltung SET reihe_id = ? WHERE id = ?', [$reiheId, $vaId]);
-    va_stand_weg();
-    audit_schreiben('einstellungen', audit_text('veranstaltung', $vaId, 'Reihe: ' . ($reiheId === null ? 'einzeln' : va_reihe($reiheId)['name'])), $kontoId, ['veranstaltung' => $vaId]);
-}
-
-/* ---- Rechte je Veranstaltung (AP-12, E-60) -------------------------------- */
-
-/*
- * Betreiber sehen und bearbeiten alles. Admins sind für alle Veranstaltungen
- * (auch künftige) oder nur für ausgewählte freigeschaltet und sehen nur diese:
- * Seiten, Personen, Exporte, Mailings und Protokoll. Neue Veranstaltungen
- * legen nur Betreiber an.
- */
-
-/** Rechte-Spalten da? (vor Migration 17 gelten alle Team-Konten für alle Veranstaltungen) */
-function va_rechte_da(): bool
-{
-    if (empty(ctx('va_rechte'))) {
-        ctx_setzen('va_rechte', db_tabelle_da('konto_veranstaltung'));
-    }
-    return ctx('va_rechte');
-}
-
-/** IDs der Veranstaltungen, die dieses Team-Konto sehen darf; null = alle. */
-function va_erlaubte_ids(array $konto): ?array
-{
-    if (($konto['rolle'] ?? '') === 'betreiber' || !va_rechte_da()) {
-        return null;
-    }
-    $k = db_zeile('SELECT alle_veranstaltungen FROM konto WHERE id = ?', [(int)$konto['id']]);
-    if ($k === null || (int)$k['alle_veranstaltungen'] === 1) {
-        return null;
-    }
-    $ids = array_map('intval', array_column(db_zeilen('SELECT veranstaltung_id FROM konto_veranstaltung WHERE konto_id = ?', [(int)$konto['id']]), 'veranstaltung_id'));
-    if (va_reihen_da()) {
-        // Eine freigeschaltete Reihe umfasst alle ihre Veranstaltungen, auch künftige (E-71 (3))
-        $ids = array_merge($ids, array_map('intval', array_column(db_zeilen('SELECT v.id FROM veranstaltung v JOIN konto_reihe kr ON kr.reihe_id = v.reihe_id WHERE kr.konto_id = ?', [(int)$konto['id']]), 'id')));
-    }
-    return array_values(array_unique($ids));
-}
-
-/** Einzeln freigeschaltete Veranstaltungen (ohne die über Reihen) für das Formular unter Team-Konten. */
-function va_rechte_direkt(int $kontoId): array
-{
-    return va_rechte_da() ? array_map('intval', array_column(db_zeilen('SELECT veranstaltung_id FROM konto_veranstaltung WHERE konto_id = ?', [$kontoId]), 'veranstaltung_id')) : [];
-}
-
-/** Reihen, für die ein Team-Konto freigeschaltet ist; null = alle (BetreiberIn oder „alle Veranstaltungen“). */
-function va_erlaubte_reihen(array $konto): ?array
-{
-    if (($konto['rolle'] ?? '') === 'betreiber' || !va_rechte_da() || !va_reihen_da()) {
-        return null;
-    }
-    $k = db_zeile('SELECT alle_veranstaltungen FROM konto WHERE id = ?', [(int)$konto['id']]);
-    if ($k === null || (int)$k['alle_veranstaltungen'] === 1) {
-        return null;
-    }
-    return array_map('intval', array_column(db_zeilen('SELECT reihe_id FROM konto_reihe WHERE konto_id = ?', [(int)$konto['id']]), 'reihe_id'));
-}
-
-/** Darf dieses Team-Konto die Veranstaltung sehen und bearbeiten? */
-function va_darf(array $konto, int $vaId): bool
-{
-    $ids = va_erlaubte_ids($konto);
-    return $ids === null || in_array($vaId, $ids, true);
-}
-
-/** Veranstaltungen, die dieses Team-Konto sieht (neueste zuerst). */
-function va_alle_fuer(array $konto): array
-{
-    $ids = va_erlaubte_ids($konto);
-    return $ids === null ? va_alle() : array_values(array_filter(va_alle(), fn($v) => in_array($v['id'], $ids, true)));
-}
-
-/** SQL-Bedingung „Veranstaltung erlaubt“ für eine Spalte (mit Parametern). */
-function va_sql_erlaubt(array $konto, string $spalte): array
-{
-    $ids = va_erlaubte_ids($konto);
-    if ($ids === null) {
-        return ['1 = 1', []];
-    }
-    if ($ids === []) {
-        return ['1 = 0', []];
-    }
-    return [$spalte . ' IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids];
-}
-
-/** Rechte eines Admins setzen: alle (auch künftige) oder die Auswahl aus Reihen und Veranstaltungen (kombinierbar, E-71 (3)). */
-function va_rechte_setzen(int $kontoId, bool $alle, array $ids, ?int $durch, array $reihen = []): void
-{
-    $gueltig = array_column(va_alle(), 'id');
-    $ids = array_values(array_unique(array_filter(array_map('intval', $ids), fn($i) => in_array($i, $gueltig, true))));
-    $rGueltig = array_column(va_reihen(), 'id');
-    $reihen = array_values(array_unique(array_filter(array_map('intval', $reihen), fn($i) => in_array($i, $rGueltig, true))));
-    db_transaktion(function () use ($kontoId, $alle, $ids, $reihen): void {
-        db_ausfuehren('UPDATE konto SET alle_veranstaltungen = ? WHERE id = ?', [$alle ? 1 : 0, $kontoId]);
-        db_ausfuehren('DELETE FROM konto_veranstaltung WHERE konto_id = ?', [$kontoId]);
-        foreach ($alle ? [] : $ids as $id) {
-            db_ausfuehren('INSERT INTO konto_veranstaltung (konto_id, veranstaltung_id) VALUES (?, ?)', [$kontoId, $id]);
-        }
-        if (va_reihen_da()) {
-            db_ausfuehren('DELETE FROM konto_reihe WHERE konto_id = ?', [$kontoId]);
-            foreach ($alle ? [] : $reihen as $rid) {
-                db_ausfuehren('INSERT INTO konto_reihe (konto_id, reihe_id) VALUES (?, ?)', [$kontoId, $rid]);
-            }
-        }
-    });
-    $namen = $alle ? 'alle, auch künftige' : (implode(', ', array_merge(array_map(fn($i) => 'Reihe ' . (va_reihe($i)['name'] ?? $i), $reihen), array_map(fn($i) => va_zeile($i)['kuerzel'] ?? (string)$i, $ids))) ?: 'keine');
-    audit_schreiben('konto', audit_text('konto', $kontoId, 'Veranstaltungen: ' . $namen), $durch, ['konto' => $kontoId]);
-}
-
-/**
- * Auswahl für das Feld „Darf diese Veranstaltungen bearbeiten“ (Anlegen und Bearbeiten unter
- * Team-Konten): alle Reihen, auch ohne laufende Veranstaltung (eine Reihe schließt künftige und
- * ihren Newsletter ein), darunter ihre Veranstaltungen; dazu die Veranstaltungen ohne Reihe.
- * Abgeschlossene Veranstaltungen fehlen (Admin 2026-12-02).
- * Liefert ['reihen' => [['id', 'name', 'va' => [...]], …], 'ohne' => [...]].
- */
-function va_rechte_auswahl(): array
-{
-    $offen = array_values(array_filter(va_alle(), fn($v) => $v['status'] !== 'abgeschlossen'));
-    $reihen = [];
-    foreach (va_reihen() as $r) {
-        $reihen[] = ['id' => $r['id'], 'name' => $r['name'], 'va' => array_values(array_filter($offen, fn($v) => (int)($v['reihe_id'] ?? 0) === $r['id']))];
-    }
-    $mitReihe = array_column($reihen, 'id');
-    return ['reihen' => $reihen, 'ohne' => array_values(array_filter($offen, fn($v) => !in_array((int)($v['reihe_id'] ?? 0), $mitReihe, true)))];
-}
-
-/**
- * Eingabe des Felds „Darf diese Veranstaltungen bearbeiten“ prüfen (K-a). Pflicht ist die Wahl
- * „Alle“ oder mindestens eine Reihe oder Veranstaltung (nichts vorgewählt, Admin 2026-12-02).
- * Veranstaltungen einer gewählten Reihe fallen als Einzelrecht weg (die Reihe schließt sie ein).
- * Mit $kontoId bleiben Einzelrechte an abgeschlossenen Veranstaltungen erhalten: Sie stehen nicht
- * in der Liste und gingen sonst beim Speichern verloren.
- * Liefert ['werte' => ['alle' => bool, 'va' => int[], 'reihen' => int[]], 'fehler' => ['umfang' => text]].
- */
-function va_rechte_pruefen(array $eingabe, ?int $kontoId = null): array
-{
-    $umfang = (string)($eingabe['umfang'] ?? '');
-    $reihen = array_values(array_unique(array_map('intval', (array)($eingabe['reihe'] ?? []))));
-    $ids = array_values(array_unique(array_map('intval', (array)($eingabe['va'] ?? []))));
-    $alle = $umfang === 'alle';
-    if ($alle) {
-        return ['werte' => ['alle' => true, 'va' => [], 'reihen' => []], 'fehler' => []];
-    }
-    $gueltigR = array_column(va_reihen(), 'id');
-    $reihen = array_values(array_filter($reihen, fn($i) => in_array($i, $gueltigR, true)));
-    $vaReihe = [];
-    foreach (va_alle() as $v) {
-        $vaReihe[$v['id']] = ['reihe' => (int)($v['reihe_id'] ?? 0), 'status' => $v['status']];
-    }
-    $ids = array_values(array_filter($ids, fn($i) => isset($vaReihe[$i]) && !in_array($vaReihe[$i]['reihe'], $reihen, true)));
-    if ($umfang !== 'auswahl' || ($ids === [] && $reihen === [])) {
-        return ['werte' => ['alle' => false, 'va' => $ids, 'reihen' => $reihen], 'fehler' => ['umfang' => 'Bitte „Alle“ oder mindestens eine Reihe oder Veranstaltung wählen.']];
-    }
-    foreach ($kontoId !== null ? va_rechte_direkt($kontoId) : [] as $i) {
-        if (($vaReihe[$i]['status'] ?? '') === 'abgeschlossen' && !in_array($vaReihe[$i]['reihe'], $reihen, true) && !in_array($i, $ids, true)) {
-            $ids[] = $i;
-        }
-    }
-    return ['werte' => ['alle' => false, 'va' => $ids, 'reihen' => $reihen], 'fehler' => []];
-}
-
-/** Einzelrechte eines Kontos an abgeschlossenen Veranstaltungen (nicht in der Auswahl, bleiben beim Speichern erhalten). */
-function va_rechte_abgeschlossen(int $kontoId): array
-{
-    $direkt = va_rechte_direkt($kontoId);
-    return array_values(array_filter(va_alle(), fn($v) => $v['status'] === 'abgeschlossen' && in_array($v['id'], $direkt, true)));
-}
-
-/** Kurzbeschreibung der Rechte für Listen („alle“, „Kürzel, Kürzel“, „keine“). */
-function va_rechte_text(array $konto): string
-{
-    if ($konto['rolle'] === 'betreiber') {
-        return 'alle (BetreiberIn)';
-    }
-    $ids = va_erlaubte_ids($konto);
-    if ($ids === null) {
-        return 'alle, auch künftige';
-    }
-    $reihen = va_erlaubte_reihen($konto) ?? [];
-    $namen = array_map(fn($r) => 'Reihe ' . $r['name'], array_filter(va_reihen(), fn($r) => in_array($r['id'], $reihen, true)));
-    foreach (va_alle() as $v) {
-        if (in_array($v['id'], $ids, true) && !in_array((int)($v['reihe_id'] ?? 0), $reihen, true)) {
-            $namen[] = $v['kurz'] . ' (' . $v['kuerzel'] . ')';
-        }
-    }
-    return $namen === [] ? 'keine' : implode(', ', $namen);
-}
-
-/** Für „Mein Konto“: wofür ein Team-Konto zuständig ist, als Liste (AP-12, E-60). */
-function va_rechte_liste(array $konto): array
-{
-    if ($konto['rolle'] === 'betreiber') {
-        return ['alle Veranstaltungen', 'System (Veranstaltungen, Team-Konten, Newsletter, Texte)'];
-    }
-    $ids = va_erlaubte_ids($konto);
-    if ($ids === null) {
-        return ['alle Veranstaltungen, auch künftige'];
-    }
-    $reihen = va_erlaubte_reihen($konto) ?? [];
-    $namen = array_values(array_map(fn($r) => 'Reihe ' . $r['name'] . ' (alle Veranstaltungen, auch künftige; ihr Newsletter)', array_filter(va_reihen(), fn($r) => in_array($r['id'], $reihen, true))));
-    foreach (va_alle() as $v) {
-        if (in_array($v['id'], $ids, true) && !in_array((int)($v['reihe_id'] ?? 0), $reihen, true)) {
-            $namen[] = $v['name'] . ($v['datum'] !== '' ? ' (' . tag_text($v['datum']) . ')' : '');
-        }
-    }
-    return $namen === [] ? ['noch keine – eine BetreiberIn schaltet dich frei'] : $namen;
 }
 
 /** Bestätigte Anmeldungen je Veranstaltung in einer Abfrage: [id => anzahl] (Review V-14, statt einer Abfrage je Zeile). */

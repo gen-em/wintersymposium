@@ -345,6 +345,12 @@ function pk_ursprung(): ?array
     return ['ursprung' => $schema . '://' . $host . $port, 'rp_id' => $host];
 }
 
+/** Wie pk_ursprung(), wirft aber, wenn hier keine Passkeys gehen. */
+function pk_ursprung_oder_fehler(): array
+{
+    return pk_ursprung() ?? throw new PkFehler('Passkeys gehen unter dieser Adresse nicht');
+}
+
 /**
  * Herausforderung in der Sitzung ablegen. Je Zweck bis zu PK_OFFEN_MAX
  * zugleich (E-75): Adressfeld-Abfrage, Knopf und ein zweiter Tab machen sich
@@ -476,10 +482,7 @@ function pk_nutzer_kennung(int $kontoId): string
 /** Optionen für navigator.credentials.create() */
 function pk_anlage_optionen(array $konto): array
 {
-    $u = pk_ursprung();
-    if ($u === null) {
-        throw new PkFehler('Passkeys gehen unter dieser Adresse nicht');
-    }
+    $u = pk_ursprung_oder_fehler();
     return [
         'challenge' => pk_herausforderung('anlage', (int)$konto['id']),
         'rp' => ['id' => $u['rp_id'], 'name' => 'Wintersymposium'],
@@ -495,10 +498,7 @@ function pk_anlage_optionen(array $konto): array
 /** Optionen für navigator.credentials.get() (ohne Konto: der Browser bietet die passenden Passkeys an). */
 function pk_login_optionen(): array
 {
-    $u = pk_ursprung();
-    if ($u === null) {
-        throw new PkFehler('Passkeys gehen unter dieser Adresse nicht');
-    }
+    $u = pk_ursprung_oder_fehler();
     return ['challenge' => pk_herausforderung('login'), 'rpId' => $u['rp_id'], 'timeout' => PK_GUELTIG_S * 1000, 'userVerification' => 'required', 'allowCredentials' => []];
 }
 
@@ -508,10 +508,7 @@ function pk_login_optionen(): array
  */
 function pk_anlegen(int $kontoId, array $antwort, string $bezeichnung): int
 {
-    $u = pk_ursprung();
-    if ($u === null) {
-        throw new PkFehler('Passkeys gehen unter dieser Adresse nicht');
-    }
+    $u = pk_ursprung_oder_fehler();
     $client = pk_feld($antwort, 'clientDataJSON');
     $abl = pk_herausforderung_nehmen('anlage', pk_client_herausforderung($client));
     if ((int)($abl['konto'] ?? 0) !== $kontoId) {
@@ -543,11 +540,10 @@ function pk_anlegen(int $kontoId, array $antwort, string $bezeichnung): int
         throw new PkFehler('Diesen Passkey gibt es schon');
     }
     $bez = pk_bezeichnung($bezeichnung);
-    db_ausfuehren(
-        'INSERT INTO passkey (konto_id, rp_id, kennung, kennung_hash, oeffentlich, alg, zaehler, bezeichnung, erstellt_am) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        [$kontoId, $u['rp_id'], pk_b64u((string)$a['kennung']), $hash, $k['pem'], $k['alg'], $a['zaehler'], $bez, db_jetzt()]
-    );
-    $id = (int)db()->lastInsertId();
+    $id = db_einfuegen('passkey', [
+        'konto_id' => $kontoId, 'rp_id' => $u['rp_id'], 'kennung' => pk_b64u((string)$a['kennung']), 'kennung_hash' => $hash,
+        'oeffentlich' => $k['pem'], 'alg' => $k['alg'], 'zaehler' => $a['zaehler'], 'bezeichnung' => $bez, 'erstellt_am' => db_jetzt(),
+    ]);
     audit_schreiben('zweitfaktor', audit_text('konto', $kontoId, 'Passkey ' . $id . ' angelegt'), $kontoId, ['konto' => $kontoId]);
     return $id;
 }
@@ -555,10 +551,7 @@ function pk_anlegen(int $kontoId, array $antwort, string $bezeichnung): int
 /** Optionen für navigator.credentials.get() zum Bestätigen: nur Passkeys dieses Kontos (Review B-7). */
 function pk_bestaetigen_optionen(array $konto): array
 {
-    $u = pk_ursprung();
-    if ($u === null) {
-        throw new PkFehler('Passkeys gehen unter dieser Adresse nicht');
-    }
+    $u = pk_ursprung_oder_fehler();
     return [
         'challenge' => pk_herausforderung('bestaetigen', (int)$konto['id']), 'rpId' => $u['rp_id'], 'timeout' => PK_GUELTIG_S * 1000, 'userVerification' => 'required',
         'allowCredentials' => array_map(fn($k) => ['type' => 'public-key', 'id' => $k], pk_kennungen((int)$konto['id'], $u['rp_id'])),
@@ -585,10 +578,7 @@ function pk_bestaetigen(int $kontoId, array $antwort): void
 /** Antwort auf navigator.credentials.get() prüfen (Herausforderung je Zweck, bei $kontoId an das Konto gebunden). */
 function pk_signatur_pruefen(string $zweck, array $antwort, ?int $kontoId = null): int
 {
-    $u = pk_ursprung();
-    if ($u === null) {
-        throw new PkFehler('Passkeys gehen unter dieser Adresse nicht');
-    }
+    $u = pk_ursprung_oder_fehler();
     $client = pk_feld($antwort, 'clientDataJSON');
     $abl = pk_herausforderung_nehmen($zweck, pk_client_herausforderung($client));
     if ($kontoId !== null && (int)($abl['konto'] ?? 0) !== $kontoId) {
@@ -638,28 +628,21 @@ function pk_bezeichnung(string $roh): string
     return mb_substr($t, 0, PK_BEZEICHNUNG_MAX);
 }
 
-/** Gibt es die Tabelle schon (vor Migration 13 nicht)? Nur „ja“ wird gemerkt. */
-function pk_tabelle_da(): bool
-{
-    static $da = false;
-    return $da = $da || db_tabelle_da('passkey');
-}
-
 /** Passkeys eines Kontos (alle Hosts). */
 function pk_liste(int $kontoId): array
 {
-    return pk_tabelle_da() ? db_zeilen('SELECT id, rp_id, bezeichnung, erstellt_am, zuletzt_am FROM passkey WHERE konto_id = ? ORDER BY erstellt_am, id', [$kontoId]) : [];
+    return db_zeilen('SELECT id, rp_id, bezeichnung, erstellt_am, zuletzt_am FROM passkey WHERE konto_id = ? ORDER BY erstellt_am, id', [$kontoId]);
 }
 
 function pk_zahl(int $kontoId): int
 {
-    return pk_tabelle_da() ? db_zahl('SELECT COUNT(*) FROM passkey WHERE konto_id = ?', [$kontoId]) : 0;
+    return db_zahl('SELECT COUNT(*) FROM passkey WHERE konto_id = ?', [$kontoId]);
 }
 
 /** Kennungen (Base64url) für excludeCredentials. */
 function pk_kennungen(int $kontoId, string $rpId): array
 {
-    return array_column(db_zeilen('SELECT kennung FROM passkey WHERE konto_id = ? AND rp_id = ?', [$kontoId, $rpId]), 'kennung');
+    return db_spalte('SELECT kennung FROM passkey WHERE konto_id = ? AND rp_id = ?', [$kontoId, $rpId]);
 }
 
 function pk_umbenennen(int $kontoId, int $id, string $bezeichnung): bool

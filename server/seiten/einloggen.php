@@ -36,14 +36,8 @@ if (ist_post()) {
     if ($aktion === 'passwort') {
         $email = trim(post_text('email'));
         $r = tk_login_pruefen($email, post_text('passwort'));
-        if (isset($r['konto']) && konto_ist_team($r['konto'])) {
-            anmeldung_halb_setzen($r['konto']);
-            umleiten('/einloggen');
-        }
         if (isset($r['konto'])) {
-            // Teilnehmende: direkt eingeloggt (eine Sitzung für alles, E-54)
-            tk_einloggen($r['konto']);
-            umleiten(tk_anmeldung((int)$r['konto']['id']) !== null ? '/deine-anmeldung' : '/konto');
+            tk_login_weiter($r['konto']);
         }
         $fehler[] = $r['fehler'];
     } elseif ($aktion === 'abbrechen') {
@@ -123,10 +117,7 @@ if ($halb !== null && $zs['mail'] && ($_SESSION[SITZUNG_SCHLUESSEL_ZF_MAIL_HALB]
     $_SESSION[SITZUNG_SCHLUESSEL_ZF_MAIL_HALB] = $_SESSION[SITZUNG_SCHLUESSEL_HALB]['zeit'] ?? '';
 }
 if ($halb !== null && !$zs['eingerichtet'] && !$mailWahl) {
-    $roh = totp_zustand((int)$halb['id'])['angefangen'] ? totp_geheimnis((int)$halb['id']) : null;
-    $roh ??= totp_einrichtung_beginnen((int)$halb['id']);
-    $aussteller = 'Wintersymposium' . (umgebung() === 'produktion' ? '' : ' (' . umgebung() . ')');
-    $einrichtung = ['otpauth' => totp_otpauth($roh, (string)$halb['email'], $aussteller), 'text' => totp_base32_gruppen($roh)];
+    $einrichtung = totp_einrichtung($halb);
     $skripte = ['vendor/qrcode.js', 'qr.js'];
 }
 

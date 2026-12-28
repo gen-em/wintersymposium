@@ -823,7 +823,7 @@ function migration_anwenden(): array
     }
     try {
         migration_tabelle_anlegen();
-        $erledigt = array_map('intval', array_column(db_zeilen('SELECT nr FROM schema_migration'), 'nr'));
+        $erledigt = db_ids('SELECT nr FROM schema_migration');
         $neu = [];
         foreach (migration_katalog() as $nr => $schritt) {
             if (in_array($nr, $erledigt, true)) {

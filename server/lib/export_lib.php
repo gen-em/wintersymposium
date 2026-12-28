@@ -54,8 +54,7 @@ function export_knoepfe(array $param, string $vor = ''): string
         if (!export_format_moeglich($f) || ($f === 'pdf' && in_array($param['art'] ?? '', EXPORT_OHNE_PDF, true))) {
             continue;
         }
-        $q = http_build_query(array_filter($param + ['format' => $f === 'csv' ? null : $f], fn($v) => $v !== null && $v !== ''));
-        $h[] = knopf_link('/team/export?' . $q, $vor . $name, 'zweit klein', ['attr' => ['download' => true]]);
+        $h[] = knopf_link(pfad_mit('/team/export', $param + ['format' => $f === 'csv' ? null : $f]), $vor . $name, 'zweit klein', ['attr' => ['download' => true]]);
     }
     return '<span class="export-knoepfe">' . implode(' ', $h) . '</span>';
 }
@@ -495,120 +494,161 @@ function csv_text(array $kopf, array $zeilen): string
  */
 function export_erzeugen(string $art, string $bg = '', int $terminId = -1): ?array
 {
-    $paket = function (string $datei, string $titel, array $kopf, array $zeilen, ?array $pdf = []) use ($bg): array {
-        return ['datei' => $datei, 'text' => csv_text($kopf, $zeilen), 'basis' => preg_replace('/\.csv$/', '', $datei), 'titel' => $titel,
-            'kopf' => $kopf, 'zeilen' => $zeilen, 'bg' => $bg, 'pdf' => $pdf === null ? null : $pdf + ['gruppe' => null, 'ohne' => [], 'quer' => false, 'info' => []]];
+    $anm = function () use ($bg): array {
+        [$w, $p] = stat_filter($bg);
+        return db_zeilen("SELECT a.* FROM anmeldung a WHERE a.status = 'bestaetigt'" . $w . ' ORDER BY a.nachname, a.vorname', $p);
     };
-    [$w, $p] = stat_filter($bg);
-    $heute = gmdate('Ymd');
-    $anm = db_zeilen("SELECT a.* FROM anmeldung a WHERE a.status = 'bestaetigt'" . $w . ' ORDER BY a.nachname, a.vorname', $p);
-    $kurz = fn(string $s) => trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(strtr($s, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'Ä' => 'ae', 'Ö' => 'oe', 'Ü' => 'ue']))) ?? '', '-');
-    $datei = fn(string $n) => (va_zeile()['kuerzel'] ?? 'wintersymposium') . '-' . $n . ($bg !== '' ? '-' . $kurz($bg) : '') . '-' . $heute . '.csv';
-    switch ($art) {
-        case 'teilnehmende':
-            $z = [];
-            $plaetze = anm_plaetze_alle();
-            foreach ($anm as $a) {
-                $ws = [];
-                $sym = '';
-                foreach ($plaetze[(int)$a['id']] ?? [] as $pl) {
-                    if ((int)$pl['termin_id'] === 0) {
-                        $sym = $pl['status'] === 'fest' ? 'Platz' : 'Warteliste';
-                    } else {
-                        $r = anm_platz_zeile($pl);
-                        $ws[] = $r['text'] . ($pl['status'] === 'fest' ? '' : ' (' . $r['status'] . ')');
-                    }
-                }
-                $z[] = [$a['nachname'], $a['vorname'], $a['email'], $a['berufsgruppe'] . ($a['beruf_sonstige'] !== '' ? ' (' . $a['beruf_sonstige'] . ')' : ''), $a['institution'], $sym, implode(' | ', $ws), ANM_ESSEN[$a['essen']] ?? '', datum_zeit_text($a['bestaetigt_am'])];
-            }
-            return $paket($datei('teilnehmende'), 'Teilnehmende', ['Nachname', 'Vorname', 'E-Mail', 'Berufsgruppe', 'Institution', 'Symposium', 'Workshops', 'Essen', 'Bestätigt am'], $z, ['quer' => true, 'ohne' => [2, 8]]);
-        case 'termin':
-        case 'termine':
-        case 'wartelisten':
-            $z = [];
-            $info = [];
-            foreach (team_termine() as $t) {
-                if ($t['id'] === 0 || ($art === 'termin' && $t['id'] !== $terminId)) {
-                    continue;
-                }
-                // PDF: Kontrollliste für Dozierende (Admin 2026-10-30) – je Termin Ort, Leitung, Plätze
-                $info[$t['text']] = export_termin_info($t['id']);
-                $pers = team_termin_personen($t['id']);
-                $liste = $art === 'wartelisten' ? $pers['warte'] : $pers['fest'];
-                foreach ($liste as $i => $pl) {
-                    if ($bg !== '' && $pl['berufsgruppe'] !== $bg) {
-                        continue;
-                    }
-                    $z[] = [$t['text'], $art === 'wartelisten' ? $i + 1 : ($pl['status'] === 'fest' ? 'Platz' : 'Angebot offen'), $pl['nachname'], $pl['vorname'], $pl['berufsgruppe'], $pl['email']];
-                }
-            }
-            if ($art === 'termin' && anm_termin($terminId) === null) {
-                return null;
-            }
-            $name = $art === 'termin' ? 'termin-' . $kurz(anm_termin_text($terminId)) : $art;
-            $titel = $art === 'wartelisten' ? 'Wartelisten' : ($art === 'termin' ? 'Liste ' . anm_termin_text($terminId) : 'Listen je Workshop-Termin');
-            // PDF ohne E-Mail (Liste für Dozierende); je Termin eine Seite
-            return $paket($datei($name), $titel, ['Termin', $art === 'wartelisten' ? 'Platz auf der Liste' : 'Status', 'Nachname', 'Vorname', 'Berufsgruppe', 'E-Mail'], $z, ['gruppe' => 0, 'ohne' => [5], 'info' => $info, 'alle_gruppen' => array_keys($info)]);
-        case 'essen':
-            $z = [];
-            $plaetze = anm_plaetze_alle();
-            foreach ($anm as $a) {
-                $sym = array_column($plaetze[(int)$a['id']] ?? [], 'status', 'termin_id')[0] ?? null; // Termin 0 = Symposium
-                if ($sym === 'fest') {
-                    $z[] = [ANM_ESSEN[$a['essen']] ?? '', $a['nachname'], $a['vorname']];
-                }
-            }
-            usort($z, name_vergleich(...));
-            return $paket($datei('essen'), 'Essensliste', ['Essen', 'Nachname', 'Vorname'], $z, ['gruppe' => 0]);
-        case 'cme':
-            $erste = va_liste('berufsgruppen')[0] ?? '';
-            $z = [];
-            $da = tn_anwesende();
-            foreach ($anm as $a) {
-                if ($a['berufsgruppe'] === $erste && isset($da[$a['id']])) {
-                    $z[] = [$a['nachname'], $a['vorname'], $a['berufsgruppe'], $a['efn'] ?? ''];
-                }
-            }
-            return $paket($datei('cme'), 'CME-Liste', ['Nachname', 'Vorname', 'Berufsgruppe', 'EFN'], $z);
-        case 'cme_nachweise':
-            // Betreiber (System → Technik): abgelegte CME-Nachweise aller Veranstaltungen (AP-9)
-            $z = array_map(fn($n) => [$n['veranstaltung'], datum_text((string)$n['datum']), $n['nachname'], $n['vorname'], $n['efn'] ?? '', $n['vnr'], $n['punkte'], $n['kammer']], ds_cme_liste());
-            return $paket('cme-nachweise-' . $heute . '.csv', 'CME-Nachweise', ['Veranstaltung', 'Datum', 'Nachname', 'Vorname', 'EFN', 'VNR', 'Punkte', 'Kammer'], $z, ['quer' => true]);
-        case 'newsletter':
-            // AP-7: bestätigte Abonnierende (eine Liste über t=…, sonst alle)
-            $par = [];
-            $nur = '';
-            if ($terminId > 0) {
-                $nur = ' AND a.liste_id = ?';
-                $par[] = $terminId;
-            }
-            // Interessen nur beim Newsletter der Dachmarke (AP-19)
-            $zeilen = array_map(fn($r) => [$r['liste'], $r['email'], $r['vorname'], $r['art'] === 'dachmarke' ? nl_interessen_text(nl_interessen(array_keys(array_filter(['klinik' => (int)$r['klinik'], 'praeklinik' => (int)$r['praeklinik']])))) : '',
-                datum_zeit_text($r['bestaetigt_am']), $r['fassung'], $r['quelle']], db_zeilen(
-                "SELECT l.name AS liste, l.art, p.email, p.vorname, a.klinik, a.praeklinik, a.bestaetigt_am, a.fassung, a.quelle FROM newsletter_abo a JOIN newsletter_person p ON p.id = a.person_id JOIN newsletter_liste l ON l.id = a.liste_id
-                 WHERE a.status = 'bestaetigt'" . $nur . ' ORDER BY l.pos, p.email', $par));
-            return $paket('wintersymposium-newsletter-' . $heute . '.csv', 'Newsletter-Listen', ['Liste', 'E-Mail', 'Vorname', 'Interessen', 'Bestätigt am', 'Fassung der Einwilligung', 'Quelle'], $zeilen, null);
-        case 'statistik':
-            $d = stat_daten($bg);
-            $z = [['Angemeldet', $d['angemeldet']], ['Kapazität', $d['kapazitaet'] ?? 'unbegrenzt'], ['Mail nicht bestätigt', $d['unbestaetigt']], ['Warteliste Symposium', $d['warteliste']],
-                ['Wartelisten-Einträge Workshops', $d['wl_eintraege']], ['Personen auf Workshop-Wartelisten', $d['wl_personen']], ['ÄrztInnen', $d['aerzte']], ['davon mit EFN', $d['mit_efn']],
-                ['Anmeldungen mit Konto', $d['konten']], ['Newsletter-Wunsch', $d['newsletter']]];
-            foreach ($d['termine'] as $t) {
-                $z[] = ['Termin ' . $t['text'] . ' belegt', $t['belegt']];
-                $z[] = ['Termin ' . $t['text'] . ' Warteliste', $t['warte']];
-            }
-            foreach ($d['berufsgruppen'] as $g => $n) {
-                $z[] = ['Berufsgruppe ' . $g, $n];
-            }
-            foreach ($d['essen'] as $k => $n) {
-                $z[] = ['Essen ' . (ANM_ESSEN[$k] ?? $k), $n];
-            }
-            foreach ($d['verlauf'] as $v) {
-                $z[] = ['Bestätigt bis ' . $v['tag'], $v['summe']];
-            }
-            return $paket($datei('statistik'), 'Statistik', ['Kennzahl', 'Wert'], $z);
+    $d = match ($art) {
+        'teilnehmende' => export_teilnehmende($anm()),
+        'termin', 'termine', 'wartelisten' => export_termine($art, $bg, $terminId),
+        'essen' => export_essen($anm()),
+        'cme' => export_cme($anm()),
+        'cme_nachweise' => export_cme_nachweise(),
+        'newsletter' => export_newsletter($terminId),
+        'statistik' => export_statistik($bg),
+        default => null,
+    };
+    if ($d === null) {
+        return null;
     }
-    return null;
+    // 'name': Datei der Veranstaltung mit Kürzel und Berufsgruppe, 'datei': übergreifend mit festem Namen
+    $basis = ($d['datei'] ?? (va_zeile()['kuerzel'] ?? 'wintersymposium') . '-' . $d['name'] . ($bg !== '' ? '-' . export_kurz($bg) : '')) . '-' . gmdate('Ymd');
+    $pdf = array_key_exists('pdf', $d) ? $d['pdf'] : [];
+    return ['datei' => $basis . '.csv', 'text' => csv_text($d['kopf'], $d['zeilen']), 'basis' => $basis, 'titel' => $d['titel'], 'kopf' => $d['kopf'], 'zeilen' => $d['zeilen'], 'bg' => $bg,
+        'pdf' => $pdf === null ? null : $pdf + ['gruppe' => null, 'ohne' => [], 'quer' => false, 'info' => []]];
+}
+
+/** Text als Teil eines Dateinamens: klein, ohne Umlaute, sonst Bindestriche. */
+function export_kurz(string $s): string
+{
+    return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(strtr($s, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'Ä' => 'ae', 'Ö' => 'oe', 'Ü' => 'ue']))) ?? '', '-');
+}
+
+/*
+ * Je Art eine Funktion: ['name' | 'datei' => …, 'titel' => …, 'kopf' => […],
+ * 'zeilen' => [[…]], 'pdf' => Angaben für export_pdf() bzw. null (kein PDF)].
+ * $anm: bestätigte Anmeldungen nach Name, schon nach Berufsgruppe gefiltert.
+ */
+
+function export_teilnehmende(array $anm): array
+{
+    $z = [];
+    $plaetze = anm_plaetze_alle();
+    foreach ($anm as $a) {
+        $ws = [];
+        $sym = '';
+        foreach ($plaetze[(int)$a['id']] ?? [] as $pl) {
+            if ((int)$pl['termin_id'] === 0) {
+                $sym = $pl['status'] === 'fest' ? 'Platz' : 'Warteliste';
+            } else {
+                $r = anm_platz_zeile($pl);
+                $ws[] = $r['text'] . ($pl['status'] === 'fest' ? '' : ' (' . $r['status'] . ')');
+            }
+        }
+        $z[] = [$a['nachname'], $a['vorname'], $a['email'], $a['berufsgruppe'] . ($a['beruf_sonstige'] !== '' ? ' (' . $a['beruf_sonstige'] . ')' : ''), $a['institution'], $sym, implode(' | ', $ws), ANM_ESSEN[$a['essen']] ?? '', datum_zeit_text($a['bestaetigt_am'])];
+    }
+    return ['name' => 'teilnehmende', 'titel' => 'Teilnehmende', 'kopf' => ['Nachname', 'Vorname', 'E-Mail', 'Berufsgruppe', 'Institution', 'Symposium', 'Workshops', 'Essen', 'Bestätigt am'], 'zeilen' => $z, 'pdf' => ['quer' => true, 'ohne' => [2, 8]]];
+}
+
+function export_termine(string $art, string $bg, int $terminId): ?array
+{
+    $z = [];
+    $info = [];
+    foreach (team_termine() as $t) {
+        if ($t['id'] === 0 || ($art === 'termin' && $t['id'] !== $terminId)) {
+            continue;
+        }
+        // PDF: Kontrollliste für Dozierende (Admin 2026-10-30) – je Termin Ort, Leitung, Plätze
+        $info[$t['text']] = export_termin_info($t['id']);
+        $pers = team_termin_personen($t['id']);
+        $liste = $art === 'wartelisten' ? $pers['warte'] : $pers['fest'];
+        foreach ($liste as $i => $pl) {
+            if ($bg !== '' && $pl['berufsgruppe'] !== $bg) {
+                continue;
+            }
+            $z[] = [$t['text'], $art === 'wartelisten' ? $i + 1 : ($pl['status'] === 'fest' ? 'Platz' : 'Angebot offen'), $pl['nachname'], $pl['vorname'], $pl['berufsgruppe'], $pl['email']];
+        }
+    }
+    if ($art === 'termin' && anm_termin($terminId) === null) {
+        return null;
+    }
+    $name = $art === 'termin' ? 'termin-' . export_kurz(anm_termin_text($terminId)) : $art;
+    $titel = $art === 'wartelisten' ? 'Wartelisten' : ($art === 'termin' ? 'Liste ' . anm_termin_text($terminId) : 'Listen je Workshop-Termin');
+    // PDF ohne E-Mail (Liste für Dozierende); je Termin eine Seite
+    return ['name' => $name, 'titel' => $titel, 'kopf' => ['Termin', $art === 'wartelisten' ? 'Platz auf der Liste' : 'Status', 'Nachname', 'Vorname', 'Berufsgruppe', 'E-Mail'], 'zeilen' => $z, 'pdf' => ['gruppe' => 0, 'ohne' => [5], 'info' => $info, 'alle_gruppen' => array_keys($info)]];
+}
+
+function export_essen(array $anm): array
+{
+    $z = [];
+    $plaetze = anm_plaetze_alle();
+    foreach ($anm as $a) {
+        $sym = array_column($plaetze[(int)$a['id']] ?? [], 'status', 'termin_id')[0] ?? null; // Termin 0 = Symposium
+        if ($sym === 'fest') {
+            $z[] = [ANM_ESSEN[$a['essen']] ?? '', $a['nachname'], $a['vorname']];
+        }
+    }
+    usort($z, name_vergleich(...));
+    return ['name' => 'essen', 'titel' => 'Essensliste', 'kopf' => ['Essen', 'Nachname', 'Vorname'], 'zeilen' => $z, 'pdf' => ['gruppe' => 0]];
+}
+
+function export_cme(array $anm): array
+{
+    $erste = va_liste('berufsgruppen')[0] ?? '';
+    $z = [];
+    $da = tn_anwesende();
+    foreach ($anm as $a) {
+        if ($a['berufsgruppe'] === $erste && isset($da[$a['id']])) {
+            $z[] = [$a['nachname'], $a['vorname'], $a['berufsgruppe'], $a['efn'] ?? ''];
+        }
+    }
+    return ['name' => 'cme', 'titel' => 'CME-Liste', 'kopf' => ['Nachname', 'Vorname', 'Berufsgruppe', 'EFN'], 'zeilen' => $z];
+}
+
+function export_cme_nachweise(): array
+{
+    // Betreiber (System → Technik): abgelegte CME-Nachweise aller Veranstaltungen (AP-9)
+    $z = array_map(fn($n) => [$n['veranstaltung'], datum_text((string)$n['datum']), $n['nachname'], $n['vorname'], $n['efn'] ?? '', $n['vnr'], $n['punkte'], $n['kammer']], ds_cme_liste());
+    return ['datei' => 'cme-nachweise', 'titel' => 'CME-Nachweise', 'kopf' => ['Veranstaltung', 'Datum', 'Nachname', 'Vorname', 'EFN', 'VNR', 'Punkte', 'Kammer'], 'zeilen' => $z, 'pdf' => ['quer' => true]];
+}
+
+function export_newsletter(int $listeId): array
+{
+    // AP-7: bestätigte Abonnierende (eine Liste über t=…, sonst alle)
+    $par = [];
+    $nur = '';
+    if ($listeId > 0) {
+        $nur = ' AND a.liste_id = ?';
+        $par[] = $listeId;
+    }
+    // Interessen nur beim Newsletter der Dachmarke (AP-19)
+    $zeilen = array_map(fn($r) => [$r['liste'], $r['email'], $r['vorname'], $r['art'] === 'dachmarke' ? nl_interessen_text(nl_interessen(array_keys(array_filter(['klinik' => (int)$r['klinik'], 'praeklinik' => (int)$r['praeklinik']])))) : '',
+        datum_zeit_text($r['bestaetigt_am']), $r['fassung'], $r['quelle']], db_zeilen(
+        "SELECT l.name AS liste, l.art, p.email, p.vorname, a.klinik, a.praeklinik, a.bestaetigt_am, a.fassung, a.quelle FROM newsletter_abo a JOIN newsletter_person p ON p.id = a.person_id JOIN newsletter_liste l ON l.id = a.liste_id
+         WHERE a.status = 'bestaetigt'" . $nur . ' ORDER BY l.pos, p.email', $par));
+    return ['datei' => 'wintersymposium-newsletter', 'titel' => 'Newsletter-Listen', 'kopf' => ['Liste', 'E-Mail', 'Vorname', 'Interessen', 'Bestätigt am', 'Fassung der Einwilligung', 'Quelle'], 'zeilen' => $zeilen, 'pdf' => null];
+}
+
+function export_statistik(string $bg): array
+{
+    $d = stat_daten($bg);
+    $z = [['Angemeldet', $d['angemeldet']], ['Kapazität', $d['kapazitaet'] ?? 'unbegrenzt'], ['Mail nicht bestätigt', $d['unbestaetigt']], ['Warteliste Symposium', $d['warteliste']],
+        ['Wartelisten-Einträge Workshops', $d['wl_eintraege']], ['Personen auf Workshop-Wartelisten', $d['wl_personen']], ['ÄrztInnen', $d['aerzte']], ['davon mit EFN', $d['mit_efn']],
+        ['Anmeldungen mit Konto', $d['konten']], ['Newsletter-Wunsch', $d['newsletter']]];
+    foreach ($d['termine'] as $t) {
+        $z[] = ['Termin ' . $t['text'] . ' belegt', $t['belegt']];
+        $z[] = ['Termin ' . $t['text'] . ' Warteliste', $t['warte']];
+    }
+    foreach ($d['berufsgruppen'] as $g => $n) {
+        $z[] = ['Berufsgruppe ' . $g, $n];
+    }
+    foreach ($d['essen'] as $k => $n) {
+        $z[] = ['Essen ' . (ANM_ESSEN[$k] ?? $k), $n];
+    }
+    foreach ($d['verlauf'] as $v) {
+        $z[] = ['Bestätigt bis ' . $v['tag'], $v['summe']];
+    }
+    return ['name' => 'statistik', 'titel' => 'Statistik', 'kopf' => ['Kennzahl', 'Wert'], 'zeilen' => $z];
 }
 
 /** Zusatzzeile eines Termins für das PDF: Ort, Leitung (abweichend je Termin, E-53), Plätze. */

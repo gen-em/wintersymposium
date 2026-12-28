@@ -131,6 +131,13 @@ function link_url(string $art, string $token, string $zweck = '', bool $team = f
     return url($pfad . '?t=' . rawurlencode($token));
 }
 
+/** Seite „Link abgelaufen“ mit einem Knopf zum nächsten Schritt zeigen und beenden (nach seite_kopf()). */
+function link_abgelaufen_seite(string $kicker, string $ziel, string $knopf, string $grund = 'Er war schon benutzt oder ist abgelaufen.'): never
+{
+    echo seiten_kopfzeile('Link abgelaufen', $kicker, 'Dieser Link gilt nicht mehr: ' . $grund, true) . '<p>' . knopf_link($ziel, $knopf) . '</p></div>';
+    seite_ende();
+}
+
 /** Abgelaufene Links löschen (alle Arten oder eine). Gibt die Zahl zurück. */
 function link_aufraeumen(?int $jetzt = null, ?string $art = null): int
 {

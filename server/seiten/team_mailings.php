@@ -209,7 +209,13 @@ $jetztLokal = (new DateTimeImmutable('now', new DateTimeZone(ANZEIGE_ZEITZONE)))
             <label class="haken"><input type="radio" name="art" value="newsletter"<?= $nlAuswahl !== null ? ' checked' : '' ?>><span>Newsletter-Listen</span></label>
         </fieldset>
         <fieldset class="feld rm-listen" data-empfaenger="newsletter"><legend>Newsletter-Listen</legend>
-            <?php foreach (nl_zahlen() as $lid => $z): if ($nlErlaubt !== null && !in_array($lid, $nlErlaubt, true)) continue; ?><label class="haken"><input type="checkbox" name="listen[]" value="<?= $lid ?>"<?= in_array($lid, $nlAuswahl ?? [], true) ? ' checked' : '' ?><?= $z['liste']['art'] === 'dachmarke' ? ' data-dachmarke' : '' ?>><span><?= $z['liste']['art'] === 'dachmarke' ? '<strong>' . e($z['liste']['name']) . '</strong> ' . chip('rolle', 'alle Fortbildungen') : e($z['liste']['name']) ?> <span class="meta klein">(<?= $z['bestaetigt'] ?> bestätigt)</span></span></label><?php endforeach; ?>
+            <?php foreach (nl_zahlen() as $lid => $z):
+                if ($nlErlaubt !== null && !in_array($lid, $nlErlaubt, true)) {
+                    continue;
+                }
+                $dachmarke = $z['liste']['art'] === 'dachmarke'; ?>
+                <label class="haken"><input type="checkbox" name="listen[]" value="<?= $lid ?>"<?= in_array($lid, $nlAuswahl ?? [], true) ? ' checked' : '' ?><?= $dachmarke ? ' data-dachmarke' : '' ?>><span><?= $dachmarke ? '<strong>' . e($z['liste']['name']) . '</strong> ' . chip('rolle', 'alle Fortbildungen') : e($z['liste']['name']) ?> <span class="meta klein">(<?= $z['bestaetigt'] ?> bestätigt)</span></span></label>
+            <?php endforeach; ?>
             <?php if ($dm !== null && ($nlErlaubt === null || in_array((int)$dm['id'], $nlErlaubt, true))):
                 $zielOpt = ['beide' => 'alle (Klinik und Präklinik)', 'klinik' => 'nur Interesse Klinik', 'praeklinik' => 'nur Interesse Präklinik'];
                 foreach (va_alle() as $v) {
@@ -223,11 +229,23 @@ $jetztLokal = (new DateTimeImmutable('now', new DateTimeZone(ANZEIGE_ZEITZONE)))
         <?php endif; ?>
         <div class="paar" data-empfaenger="teilnehmende">
             <div class="feld"><label for="auswahl">An</label>
-                <select id="auswahl" name="auswahl"<?= isset($fehler['auswahl']) ? ' aria-invalid="true" aria-describedby="f-auswahl"' : '' ?>><?php foreach (rm_auswahl_gruppen() as $gruppe => $opt): ?><?= $gruppe !== '' ? '<optgroup label="' . e($gruppe) . '">' : '' ?><?php foreach ($opt as $k => $t): ?><option value="<?= e($k) ?>"<?= $w['auswahl'] === $k ? ' selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?><?= $gruppe !== '' ? '</optgroup>' : '' ?><?php endforeach; ?></select><?= isset($fehler['auswahl']) ? '<p class="feldfehler" id="f-auswahl">' . e($fehler['auswahl']) . '</p>' : '' ?></div>
+                <select id="auswahl" name="auswahl"<?= isset($fehler['auswahl']) ? ' aria-invalid="true" aria-describedby="f-auswahl"' : '' ?>>
+                <?php foreach (rm_auswahl_gruppen() as $gruppe => $opt): ?>
+                    <?= $gruppe !== '' ? '<optgroup label="' . e($gruppe) . '">' : '' ?>
+                    <?php foreach ($opt as $k => $t): ?>
+                        <option value="<?= e($k) ?>"<?= $w['auswahl'] === $k ? ' selected' : '' ?>><?= e($t) ?></option>
+                    <?php endforeach; ?>
+                    <?= $gruppe !== '' ? '</optgroup>' : '' ?>
+                <?php endforeach; ?>
+                </select><?= isset($fehler['auswahl']) ? '<p class="feldfehler" id="f-auswahl">' . e($fehler['auswahl']) . '</p>' : '' ?></div>
             <?= feld('berufsgruppe', 'Berufsgruppe', ['typ' => 'auswahl', 'liste' => va_liste('berufsgruppen'), 'leer' => 'Alle Berufsgruppen', 'wert' => $w['berufsgruppe'], 'fehler' => $fehler['berufsgruppe'] ?? null]) ?>
         </div>
         <div class="feld"><label for="postfach">Absender</label>
-            <select id="postfach" name="postfach"<?= isset($fehler['postfach']) ? ' aria-invalid="true" aria-describedby="f-postfach"' : '' ?>><?php foreach ($stand['postfaecher'] as $p => $pf): ?><option value="<?= e($p) ?>"<?= $w['postfach'] === $p ? ' selected' : '' ?><?= $pf['da'] ? '' : ' disabled' ?>><?= e($pf['titel']) ?><?= $pf['da'] ? '' : ' – nicht eingerichtet' ?></option><?php endforeach; ?></select><?= isset($fehler['postfach']) ? '<p class="feldfehler" id="f-postfach">' . e($fehler['postfach']) . '</p>' : '' ?>
+            <select id="postfach" name="postfach"<?= isset($fehler['postfach']) ? ' aria-invalid="true" aria-describedby="f-postfach"' : '' ?>>
+            <?php foreach ($stand['postfaecher'] as $p => $pf): ?>
+                <option value="<?= e($p) ?>"<?= $w['postfach'] === $p ? ' selected' : '' ?><?= $pf['da'] ? '' : ' disabled' ?>><?= e($pf['titel']) ?><?= $pf['da'] ? '' : ' – nicht eingerichtet' ?></option>
+            <?php endforeach; ?>
+            </select><?= isset($fehler['postfach']) ? '<p class="feldfehler" id="f-postfach">' . e($fehler['postfach']) . '</p>' : '' ?>
             <?php // Newsletter: newsletter@ vorausgewählt, wenn eingerichtet; sonst Hinweis (Rückmeldung nach AP-19, mailings.js) ?>
             <p class="meldung hinweis" id="rm-postfach-hinweis" data-newsletter-da="<?= $stand['postfaecher']['newsletter']['da'] ?? false ? '1' : '0' ?>" hidden>newsletter@ ist nicht eingerichtet – das Mailing geht über das System-Postfach. Einrichten unter „Technik“ → Absender.</p>
             <p class="hilfe"><?php foreach ($stand['postfaecher'] as $p => $pf): if ($pf['da']): ?><span class="umbruch"><?= e($pf['titel']) ?>: <?= e(mail_absender_name(mail_konfig($p)) . ' <' . $pf['absender'] . '>') ?></span><br><?php endif; endforeach; ?></p></div>

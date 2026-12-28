@@ -25,6 +25,22 @@ Seitenleiste im Team-Bereich (AP-31, zweiter Teil). Keine Datenbank-Migration.
 
 - Reiter mit Unterzeile, der Hinweis „Gilt für …“ und die Auswahl neben dem Seitentitel.
 
+## [1.13.2] – 2026-12-28
+
+Aufgeräumter Code (Paket 6 aus dem Code-Review, zweiter Teil): Was es an Mails, Login, Plätzen und Sicherung doppelt gab, steht nur noch einmal da. Am Aussehen und an den Abläufen ändert sich nichts. Keine Datenbank-Migration.
+
+### Geändert
+
+- **Mails mit Link** (Anmeldung bestätigen, Einmal-Link, Nachrück-Angebot, Passwort) entstehen je Art an einer Stelle, egal ob die Person, das Team oder das System sie auslöst.
+- **Bremse für angeforderte Links:** eine gemeinsame Regel für „Deine Anmeldung“, „Passwort vergessen“, „Konto anlegen“ und den Newsletter; die Grenzen bleiben gleich.
+- **Plätze vergeben und entfernen** in „Personen“ und „Workshops“ laufen über dieselbe Funktion.
+- Große Funktionen (Exporte, Bescheinigung, Prüfung der Einstellungen) und die Datei für Veranstaltungen sind geteilt.
+- Adressen im Team-Bereich enden ohne Filter nicht mehr auf „?“.
+
+### Entfernt
+
+- Prüfungen auf Tabellen und Spalten, die seit langem jede Installation hat. Jeder Seitenaufruf braucht dadurch einige Abfragen weniger.
+
 ## [1.13.1] – 2026-12-28
 
 Keine Datenbank-Migration.

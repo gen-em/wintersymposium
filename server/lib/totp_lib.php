@@ -207,6 +207,19 @@ function totp_geheimnis(int $kontoId): ?string
 }
 
 /**
+ * Einrichtung der App anzeigen: angefangenes Geheimnis weiterbenutzen, sonst
+ * ein neues beginnen. Gibt die Adresse für den QR-Code und den Schlüssel zum
+ * Abtippen zurück.
+ */
+function totp_einrichtung(array $konto): array
+{
+    $id = (int)$konto['id'];
+    $roh = (totp_zustand($id)['angefangen'] ? totp_geheimnis($id) : null) ?? totp_einrichtung_beginnen($id);
+    $aussteller = 'Wintersymposium' . (umgebung() === 'produktion' ? '' : ' (' . umgebung() . ')');
+    return ['otpauth' => totp_otpauth($roh, (string)$konto['email'], $aussteller), 'text' => totp_base32_gruppen($roh)];
+}
+
+/**
  * Festes Geheimnis setzen und gleich einschalten – nur für die Testkonten aus
  * der config.php auf Staging (testdaten_konten, Rückmeldung nach AP-19).
  */
@@ -309,9 +322,7 @@ function totp_zuruecksetzen(int $kontoId, string $wer, ?int $durch = null): void
     db_transaktion(function () use ($kontoId): void {
         db_ausfuehren('UPDATE konto SET totp_geheimnis = NULL, totp_seit = NULL, totp_schritt = NULL, zweitfaktor_mail = 0, mailcode_hash = NULL, mailcode_bis = NULL, sitzung_version = sitzung_version + 1 WHERE id = ?', [$kontoId]);
         db_ausfuehren('DELETE FROM konto_code WHERE konto_id = ?', [$kontoId]);
-        if (db_tabelle_da('passkey')) {
-            db_ausfuehren('DELETE FROM passkey WHERE konto_id = ?', [$kontoId]); // Passkeys gehören zum zweiten Faktor (E-55)
-        }
+        db_ausfuehren('DELETE FROM passkey WHERE konto_id = ?', [$kontoId]); // Passkeys gehören zum zweiten Faktor (E-55)
     });
     audit_schreiben('zweitfaktor', audit_text('konto', $kontoId, 'zweiter Faktor zurückgesetzt (' . $wer . ')'), $durch, ['konto' => $kontoId]);
 }
