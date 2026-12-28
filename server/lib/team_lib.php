@@ -62,7 +62,7 @@ function team_personen(?array $sicht = null): array
     $erlaubt = $sicht !== null ? va_erlaubte_ids($sicht) : null;
     if ($erlaubt !== null) {
         [$wo, $par] = va_sql_erlaubt($sicht, 'veranstaltung_id');
-        $mit = array_flip(array_map('intval', array_column(db_zeilen('SELECT DISTINCT konto_id FROM anmeldung WHERE konto_id IS NOT NULL AND ' . $wo, $par), 'konto_id')));
+        $mit = array_flip(db_ids('SELECT DISTINCT konto_id FROM anmeldung WHERE konto_id IS NOT NULL AND ' . $wo, $par));
         $konten = array_filter($konten, fn($k) => $k['rolle'] !== 'teilnehmend' || isset($mit[(int)$k['id']]), ARRAY_FILTER_USE_BOTH);
     }
     $liste = [];
@@ -255,7 +255,7 @@ function team_anm(int $anmId): ?array
  */
 function team_darf_konto(int $kontoId): bool
 {
-    $va = array_column(db_zeilen('SELECT DISTINCT veranstaltung_id AS id FROM anmeldung WHERE konto_id = ?', [$kontoId]), 'id');
+    $va = db_spalte('SELECT DISTINCT veranstaltung_id AS id FROM anmeldung WHERE konto_id = ?', [$kontoId]);
     return team_darf_alle($va, false);
 }
 
@@ -443,12 +443,10 @@ function team_anlegen(array $e, bool $ueberbuchen, bool $mail): array
         $jetzt = db_jetzt();
         $k = konto_per_email($w['email']);
         $kontoId = $k !== null && $k['rolle'] === 'teilnehmend' && $k['email_bestaetigt_am'] !== null && team_darf_konto((int)$k['id']) ? (int)$k['id'] : null;
-        db_ausfuehren(
-            "INSERT INTO anmeldung (veranstaltung_id, konto_id, vorname, nachname, email, berufsgruppe, beruf_sonstige, institution, efn, essen, newsletter, status, einwilligung_am, erstellt_am, bestaetigt_am, geaendert_am)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'bestaetigt', ?, ?, ?, ?)",
-            [va_id(), $kontoId, $w['vorname'], $w['nachname'], $w['email'], $w['berufsgruppe'], $w['beruf_sonstige'], $w['institution'], $w['efn'] !== '' ? $w['efn'] : null, $w['essen'], $jetzt, $jetzt, $jetzt, $jetzt]
-        );
-        $id = (int)db()->lastInsertId();
+        $id = db_einfuegen('anmeldung', anm_spalten($w) + [
+            'veranstaltung_id' => va_id(), 'konto_id' => $kontoId, 'newsletter' => 0, 'status' => 'bestaetigt',
+            'einwilligung_am' => $jetzt, 'erstellt_am' => $jetzt, 'bestaetigt_am' => $jetzt, 'geaendert_am' => $jetzt,
+        ]);
         $fest = $ueberbuchen || anm_frei_selbst(0) > 0;
         anm_platz_anlegen($id, 0, $fest ? 'fest' : 'warte', time());
         audit_schreiben('anmeldung', audit_text('anmeldung', $id, 'vom Team angelegt' . ($fest ? '' : ' (Warteliste)') . ($mail ? '' : ', ohne Mail')), anm_team_konto(), ['anmeldung' => $id]);
@@ -527,6 +525,40 @@ function team_platz_text(array $r, bool $mail): array
 }
 
 /**
+ * Plätze unter „Personen“ und „Workshops“ bearbeiten (Aktionen platz, angebot,
+ * entfernen). Leitet bei Erfolg weiter; zurück kommt nur, was die Seite noch
+ * zeigen muss: ['fehler' => [Text], 'frage' => null | Angaben für team_platz_frage_html()].
+ */
+function team_platz_aktion(string $aktion, int $anmId, int $terminId, string $ziel): array
+{
+    $mail = !post_haken('ohne_mail');
+    switch ($aktion) {
+        case 'platz':
+            $r = team_platz_geben($anmId, $terminId, post_haken('bestaetigt'), $mail);
+            if (isset($r['ok'])) {
+                [$ton, $text] = team_platz_text($r, $mail);
+                fertig($ton, $text, $ziel);
+            }
+            return isset($r['fehler']) ? ['fehler' => [$r['fehler']], 'frage' => null]
+                : ['fehler' => [], 'frage' => ['a' => $anmId, 't' => $terminId, 'texte' => $r['frage'], 'mail' => $mail]];
+        case 'angebot':
+            fertig_oder_fehler(team_angebot(post_zahl('platz')), 'Angebot ist unterwegs (mit Annahmefrist).', $ziel);
+        case 'entfernen':
+            fertig_oder_fehler(team_platz_entfernen(post_zahl('platz'), $mail), 'Eintrag entfernt' . ($mail ? '.' : ' (ohne Mail).'), $ziel);
+    }
+    throw new InvalidArgumentException('Unbekannte Platz-Aktion: ' . $aktion);
+}
+
+/** Rückfrage vor „Platz geben“, wenn überbucht oder ein anderer Platz storniert wird. */
+function team_platz_frage_html(array $frage, string $ziel): string
+{
+    return '<div class="tausch-bestaetigen" role="alert"><p class="kicker">Bitte bestätigen</p>'
+        . '<ul class="tausch">' . implode('', array_map(fn($t) => '<li>' . e($t) . '</li>', $frage['texte'])) . '</ul><div class="aktionen">'
+        . aktion_knopf($ziel, 'platz', ['a' => $frage['a'], 't' => $frage['t'], 'bestaetigt' => 1, 'ohne_mail' => $frage['mail'] ? null : 1], 'Ja, Platz geben', '')
+        . knopf_link($ziel, 'Abbrechen', 'zweit') . '</div></div>';
+}
+
+/**
  * Angebot von Hand schicken (wie beim Nachrücken, mit Annahmefrist), auch
  * nach der Grenze. Nur für einen Wartelisten-Eintrag und nur bei freiem Platz.
  * Die Frist endet spätestens mit dem Beginn, sonst bliebe der Platz bis nach
@@ -553,13 +585,7 @@ function team_angebot(int $platzId, ?int $jetzt = null): ?string
             return 'Für ein Angebot ist es zu spät, es hat schon begonnen. Mit „Platz geben“ geht es noch.';
         }
         $fristTs = min($jetzt + va_zahl('nachrueck_frist_h') * 3600, $beginn ?? PHP_INT_MAX);
-        db_ausfuehren("UPDATE platz SET status = 'angebot', angebot_bis = ? WHERE id = ?", [db_zeit($fristTs), $platzId]);
-        $tausch = anm_tausch((int)$a['id'], $p);
-        $token = anm_link_erzeugen((int)$a['id'], 'zugang', max($fristTs, $jetzt + ANM_LINK_GUELTIG_S));
-        mail_vorlage_einreihen($a['email'], 'angebot', [
-            'vorname' => $a['vorname'], 'was' => anm_termin_text($tid), 'frist' => datum_zeit_text(db_zeit($fristTs)), 'link' => anm_link_url($token),
-            'tausch' => $tausch === [] ? '' : 'Nimmst du an, fällt dafür weg: ' . implode('; ', array_map(fn($x) => anm_termin_text((int)$x['termin_id']), $tausch)) . '.',
-        ]);
+        anm_angebot_senden($p, $a, $fristTs, $jetzt);
         audit_schreiben('nachruecken', audit_text('anmeldung', (int)$a['id'], 'Angebot für Termin ' . $tid . ' vom Team'), anm_team_konto(), ['anmeldung' => (int)$a['id']]);
         return null;
     });
@@ -681,8 +707,7 @@ function team_passwort_link(int $kontoId): ?string
     if ($k['email_bestaetigt_am'] === null) {
         return 'Kein Link verschickt: Die Adresse ist noch nicht bestätigt. Über „Passwort vergessen“ beim Einloggen bekommt die Person einen neuen Bestätigungslink.';
     }
-    $l = tk_link($kontoId, 'passwort');
-    mail_vorlage_einreihen($k['email'], 'konto_passwort', ['vorname' => tk_namen($k)['vorname'], 'link' => $l['url'], 'gueltig' => $l['gueltig']]);
+    tk_link_senden($k, 'passwort');
     audit_schreiben('konto', audit_text('konto', $kontoId, 'Passwort-Link vom Team geschickt'), anm_team_konto(), ['konto' => $kontoId]);
     return null;
 }

@@ -116,6 +116,25 @@ function db_zahl(string $sql, array $param = []): int
     return (int)db_wert($sql, $param);
 }
 
+/** Zeile einfügen ([Spalte => Wert], Spaltennamen nur aus dem Code). Gibt die neue Nummer zurück. */
+function db_einfuegen(string $tabelle, array $werte): int
+{
+    db_ausfuehren('INSERT INTO ' . $tabelle . ' (' . implode(', ', array_keys($werte)) . ') VALUES (' . implode(', ', array_fill(0, count($werte), '?')) . ')', array_values($werte));
+    return (int)db()->lastInsertId();
+}
+
+/** Erste Spalte aller Zeilen als Liste. */
+function db_spalte(string $sql, array $param = []): array
+{
+    return db_ausfuehren($sql, $param)->fetchAll(PDO::FETCH_COLUMN);
+}
+
+/** Erste Spalte aller Zeilen als Liste von Nummern. */
+function db_ids(string $sql, array $param = []): array
+{
+    return array_map('intval', db_spalte($sql, $param));
+}
+
 /** Ob die Abfrage eine Zahl größer 0 liefert (SELECT COUNT(*) … oder SELECT 1 … LIMIT 1). */
 function db_gibt_es(string $sql, array $param = []): bool
 {
@@ -129,20 +148,6 @@ function db_tabelle_da(string $tabelle): bool
         'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?',
         [$tabelle]
     );
-}
-
-/** Ob eine Spalte existiert (für Code, der vor einer Migration laufen kann); nur „ja“ wird je Anfrage gemerkt. */
-function db_spalte_da(string $tabelle, string $spalte): bool
-{
-    static $da = [];
-    if (isset($da["$tabelle.$spalte"])) {
-        return true;
-    }
-    $ja = db_gibt_es('SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?', [$tabelle, $spalte]);
-    if ($ja) {
-        $da["$tabelle.$spalte"] = true;
-    }
-    return $ja;
 }
 
 /**
@@ -179,8 +184,8 @@ function einstellung_setzen(string $schluessel, ?string $wert): void
     );
 }
 
-/** Gehört die Einstellung zur Veranstaltung (und gibt es die Tabelle dafür schon)? */
+/** Gehört die Einstellung zur Veranstaltung? */
 function einstellung_je_veranstaltung(string $schluessel): bool
 {
-    return defined('VA_KATALOG') && isset(VA_KATALOG[$schluessel]) && va_tabellen_da();
+    return isset(VA_KATALOG[$schluessel]);
 }

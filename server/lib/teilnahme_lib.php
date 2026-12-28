@@ -82,7 +82,7 @@ function tn_anwesende(): array
 }
 
 /** „Nicht erschienen“ setzen oder zurücknehmen (fester Platz). Gibt false zurück, wenn es den Platz nicht gibt. */
-function tn_setzen(int $platzId, bool $erschienen, ?int $kontoId): bool
+function tn_setzen(int $platzId, bool $erschienen, ?int $durch): bool
 {
     $p = db_zeile("SELECT * FROM platz WHERE id = ? AND status = 'fest'", [$platzId]);
     if ($p === null) {
@@ -94,7 +94,7 @@ function tn_setzen(int $platzId, bool $erschienen, ?int $kontoId): bool
     db_ausfuehren('UPDATE platz SET nicht_erschienen = ? WHERE id = ?', [$erschienen ? 0 : 1, $platzId]);
     // Ohne Namen, wie die übrigen Einträge (R-02, Review S-11)
     audit_schreiben('teilnahme', audit_text('anmeldung', (int)$p['anmeldung_id'], anm_termin_text((int)$p['termin_id']) . ' – ' . ($erschienen ? 'doch erschienen' : 'nicht erschienen')),
-        $kontoId, ['anmeldung' => (int)$p['anmeldung_id']]);
+        $durch, ['anmeldung' => (int)$p['anmeldung_id']]);
     return true;
 }
 

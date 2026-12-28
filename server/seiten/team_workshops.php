@@ -16,25 +16,8 @@ $frage = null;
 $ziel = '/team/workshops' . ($tId >= 0 ? '?t=' . $tId : '');
 
 if (ist_post()) {
-    $mail = !post_haken('ohne_mail');
-    switch (aktion()) {
-        case 'platz':
-            $aId = post_zahl('a');
-            $r = team_platz_geben($aId, $tId, post_haken('bestaetigt'), $mail);
-            if (isset($r['ok'])) {
-                [$ton, $text] = team_platz_text($r, $mail);
-                fertig($ton, $text, $ziel);
-            }
-            if (isset($r['fehler'])) {
-                $fehler[] = $r['fehler'];
-            } else {
-                $frage = ['a' => $aId, 'texte' => $r['frage'], 'mail' => $mail];
-            }
-            break;
-        case 'angebot':
-            fertig_oder_fehler(team_angebot(post_zahl('platz')), 'Angebot ist unterwegs (mit Annahmefrist).', $ziel);
-        case 'entfernen':
-            fertig_oder_fehler(team_platz_entfernen(post_zahl('platz'), $mail), 'Eintrag entfernt' . ($mail ? '.' : ' (ohne Mail).'), $ziel);
+    if (in_array(aktion(), ['platz', 'angebot', 'entfernen'], true)) {
+        ['fehler' => $fehler, 'frage' => $frage] = team_platz_aktion(aktion(), post_zahl('a'), $tId, $ziel);
     }
 }
 
@@ -74,16 +57,7 @@ team_seite_kopf($konto, 'Workshops', '/team/workshops');
             <p class="kicker"><?= $tt !== null ? e($tt['workshop']['kuerzel']) . ' · ' . e($tt['workshop']['ort']) : 'Symposium' ?></p>
             <h2 class="zwischen"><?= e($auswahl['text']) ?></h2>
             <p class="mono"><?= $auswahl['belegt'] ?><?= $auswahl['kap'] !== null ? ' / ' . $auswahl['kap'] . ' Plätze' : ' Plätze (unbegrenzt)' ?> · <?= $auswahl['warte'] ?> auf der Warteliste</p>
-            <?php if ($frage !== null): ?>
-            <div class="tausch-bestaetigen" role="alert">
-                <p class="kicker">Bitte bestätigen</p>
-                <ul class="tausch"><?php foreach ($frage['texte'] as $x): ?><li><?= e($x) ?></li><?php endforeach; ?></ul>
-                <div class="aktionen">
-                    <?= aktion_knopf($ziel, 'platz', ['t' => $auswahl['id'], 'a' => (int)$frage['a'], 'bestaetigt' => 1, 'ohne_mail' => $frage['mail'] ? null : 1], 'Ja, Platz geben', '') ?>
-                    <?= knopf_link($ziel, 'Abbrechen', 'zweit') ?>
-                </div>
-            </div>
-            <?php endif; ?>
+            <?= $frage !== null ? team_platz_frage_html($frage, $ziel) : '' ?>
             <p class="unterkopf">Teilnehmende</p>
             <?php if ($pers['fest'] === []): ?><?= leer_hinweis('Noch niemand.') ?><?php else: ?>
             <ol class="team-liste">

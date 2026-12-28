@@ -18,8 +18,8 @@ $danke = false;
 
 if (ist_post()) {
     $eingabe = $_POST;
-    $vorname = trim(preg_replace('/\s+/u', ' ', post_text('vorname')) ?? '');
-    $nachname = trim(preg_replace('/\s+/u', ' ', post_text('nachname')) ?? '');
+    $vorname = text_zeile(post_text('vorname'));
+    $nachname = text_zeile(post_text('nachname'));
     $email = mail_adresse(post_text('email'));
     if ($vorname === '' || mb_strlen($vorname) > 80) {
         $fehler['vorname'] = 'Bitte gib deinen Vornamen an.';
@@ -38,12 +38,7 @@ if (ist_post()) {
         $fehler['einwilligung'] = 'Ohne dein Einverständnis können wir kein Konto anlegen.';
     }
     if ($fehler === []) {
-        $ip = rate_merkmal_ip();
-        $ziel = rate_merkmal_kennung('link:' . $email);
-        $mensch = spam_durch('konto', spam_grund($_POST), rate_erlaubt('anmelden', $ip) && rate_erlaubt('link_ziel', $ziel), $email);
-        rate_misserfolg('anmelden', $ip);
-        rate_misserfolg('link_ziel', $ziel);
-        if ($mensch) {
+        if (spam_durch('konto', spam_grund($_POST), rate_link_erlaubt('link:' . $email, 'anmelden'), $email)) {
             tk_registrieren($vorname . ' ' . $nachname, $email);
         }
         rate_gleiche_dauer($beginn, 0.6);

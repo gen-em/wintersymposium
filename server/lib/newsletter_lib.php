@@ -46,7 +46,7 @@ function nl_liste(int $id): ?array
 /** Eingaben einer Liste prüfen: ['werte' => …, 'fehler' => […]]. */
 function nl_liste_pruefen(array $e): array
 {
-    $t = fn(string $k, int $max) => mb_substr(trim(preg_replace('/\s+/u', ' ', (string)($e[$k] ?? '')) ?? ''), 0, $max);
+    $t = fn(string $k, int $max) => mb_substr(text_zeile((string)($e[$k] ?? '')), 0, $max);
     // Beschreibung mit dem Editor (eine Zeile: fett, kursiv, Link; E-54)
     $w = ['name' => $t('name', 80), 'beschreibung' => html_bereinigen(mb_substr((string)($e['beschreibung'] ?? ''), 0, 900), 'inline'), 'absender_name' => $t('absender_name', 80),
         'sichtbar' => empty($e['sichtbar']) ? 0 : 1];
@@ -65,15 +65,14 @@ function nl_liste_pruefen(array $e): array
  * Beschreibung einer Reihen-Liste kommen von der Reihe (va_reihe_speichern);
  * hier ändern sich bei ihr nur Absender und Sichtbarkeit.
  */
-function nl_liste_speichern(?int $id, array $w, ?int $kontoId): int
+function nl_liste_speichern(?int $id, array $w, ?int $durch): int
 {
     db_transaktion(function () use (&$id, $w): void {
         if ($id === null) {
-            db_ausfuehren(
-                'INSERT INTO newsletter_liste (name, art, beschreibung, absender_name, sichtbar, pos, erstellt_am) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                [$w['name'], isset(NL_ARTEN[$w['art'] ?? '']) ? $w['art'] : 'weitere', $w['beschreibung'], $w['absender_name'], $w['sichtbar'], db_zahl('SELECT COALESCE(MAX(pos), 0) + 1 FROM newsletter_liste'), db_jetzt()]
-            );
-            $id = (int)db()->lastInsertId();
+            $id = db_einfuegen('newsletter_liste', [
+                'name' => $w['name'], 'art' => isset(NL_ARTEN[$w['art'] ?? '']) ? $w['art'] : 'weitere', 'beschreibung' => $w['beschreibung'], 'absender_name' => $w['absender_name'],
+                'sichtbar' => $w['sichtbar'], 'pos' => db_zahl('SELECT COALESCE(MAX(pos), 0) + 1 FROM newsletter_liste'), 'erstellt_am' => db_jetzt(),
+            ]);
         } elseif ((nl_liste($id)['art'] ?? '') === 'reihe') {
             db_ausfuehren('UPDATE newsletter_liste SET absender_name = ?, sichtbar = ? WHERE id = ?', [$w['absender_name'], $w['sichtbar'], $id]);
         } else {
@@ -81,7 +80,7 @@ function nl_liste_speichern(?int $id, array $w, ?int $kontoId): int
                 [$w['name'], $w['beschreibung'], $w['absender_name'], $w['sichtbar'], $id]);
         }
     });
-    audit_schreiben('newsletter', audit_text('liste', (int)$id, 'gespeichert (' . $w['name'] . ')'), $kontoId, ['liste' => (int)$id]);
+    audit_schreiben('newsletter', audit_text('liste', (int)$id, 'gespeichert (' . $w['name'] . ')'), $durch, ['liste' => (int)$id]);
     return (int)$id;
 }
 
@@ -234,7 +233,7 @@ function nl_verwalten_url(int $personId): string
  * Bestätigungsmail. Ist schon alles bestätigt, kommt ein Link zum Verwalten.
  * Gleiche Antwort für jede Adresse (R-03) – der Aufrufer erfährt nichts.
  */
-function nl_anfragen(string $email, string $vorname, array $listeIds, string $quelle, ?int $kontoId = null, string $interessen = 'klinik,praeklinik'): void
+function nl_anfragen(string $email, string $vorname, array $listeIds, string $quelle, ?int $durch = null, string $interessen = 'klinik,praeklinik'): void
 {
     $dachmarke = (int)(nl_liste_dachmarke()['id'] ?? 0);
     $ik = str_contains($interessen, 'praeklinik') ? 1 : 0;
@@ -244,7 +243,7 @@ function nl_anfragen(string $email, string $vorname, array $listeIds, string $qu
     if ($email === '' || $ids === []) {
         return;
     }
-    $vorname = mb_substr(trim(preg_replace('/\s+/u', ' ', $vorname) ?? ''), 0, 80);
+    $vorname = mb_substr(text_zeile($vorname), 0, 80);
     $pid = nl_person_anlegen($email, $vorname);
     $neu = [];
     foreach ($ids as $lid) {
@@ -268,7 +267,7 @@ function nl_anfragen(string $email, string $vorname, array $listeIds, string $qu
     $namen = array_map(fn($l) => $l['name'] . ((int)$l['id'] === $dachmarke ? ' (' . nl_interessen_text($interessen) . ')' : ''), array_filter(nl_listen(), fn($l) => in_array((int)$l['id'], $neu, true)));
     mail_vorlage_einreihen($email, 'newsletter_bestaetigen', ['vorname' => $p['vorname'], 'listen' => implode(', ', $namen),
         'link' => link_url('newsletter', nl_link_erzeugen($pid, 'bestaetigen'), 'bestaetigen'), 'einwilligung' => NL_EINWILLIGUNG]);
-    audit_schreiben('newsletter', audit_text('person', $pid, 'Eintrag angefragt (' . $quelle . '): ' . implode(', ', $namen)), $kontoId, ['person' => $pid]);
+    audit_schreiben('newsletter', audit_text('person', $pid, 'Eintrag angefragt (' . $quelle . '): ' . implode(', ', $namen)), $durch, ['person' => $pid]);
 }
 
 /** Link aus einer Bestätigungsmail finden: neue Bestellung (bestaetigen) oder neue Adresse (umzug). */
@@ -401,7 +400,7 @@ function nl_abos(int $personId): array
  * Abmelden (alle Listen oder die genannten). Bestätigte Abmeldungen zählen in
  * der Statistik; ohne Abos wird die Person gelöscht.
  */
-function nl_abmelden(int $personId, ?array $listeIds = null, ?int $kontoId = null): int
+function nl_abmelden(int $personId, ?array $listeIds = null, ?int $durch = null): int
 {
     $n = 0;
     db_transaktion(function () use ($personId, $listeIds, &$n): void {
@@ -420,7 +419,7 @@ function nl_abmelden(int $personId, ?array $listeIds = null, ?int $kontoId = nul
         }
     });
     if ($n > 0) {
-        audit_schreiben('newsletter', audit_text('person', $personId, 'von ' . $n . ' Liste(n) abgemeldet'), $kontoId, ['person' => $personId]);
+        audit_schreiben('newsletter', audit_text('person', $personId, 'von ' . $n . ' Liste(n) abgemeldet'), $durch, ['person' => $personId]);
     }
     return $n;
 }
@@ -555,17 +554,14 @@ function nl_personen(string $q = '', int $listeId = 0): array
 }
 
 /** Person aus allen Listen löschen (Team). */
-function nl_person_loeschen(int $personId, int $kontoId): ?string
+function nl_person_loeschen(int $personId, int $durch): ?string
 {
-    return nl_abmelden($personId, null, $kontoId) > 0 ? null : 'Diese Person steht in keiner Liste mehr.';
+    return nl_abmelden($personId, null, $durch) > 0 ? null : 'Diese Person steht in keiner Liste mehr.';
 }
 
 /** Job: unbestätigte Einträge nach 7 Tagen, abgelaufene Links, Personen ohne Abo. */
 function nl_aufraeumen(int $jetzt): array
 {
-    if (!db_tabelle_da('newsletter_abo')) {
-        return [];
-    }
     $grenze = db_zeit($jetzt - NL_BESTAETIGEN_S);
     $offen = db_ausfuehren("DELETE FROM newsletter_abo WHERE status = 'offen' AND angefragt_am < ?", [$grenze])->rowCount();
     $links = link_aufraeumen($jetzt, 'newsletter');

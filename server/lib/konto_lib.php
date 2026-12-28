@@ -77,12 +77,13 @@ function konto_eingabe_fehler(string $name, string $email, string $rolle): array
 function konto_anlegen(string $name, string $email, string $rolle, ?string $passwort = null, ?int $durch = null): int
 {
     $jetzt = db_jetzt();
-    db_ausfuehren(
-        'INSERT INTO konto (email, email_bestaetigt_am, name, passwort_hash, rolle, aktiv, erstellt_am, geaendert_am) VALUES (?, ?, ?, ?, ?, 1, ?, ?)',
+    $id = db_einfuegen('konto', [
+        'email' => konto_email_normieren($email),
         // Team-Konten legt ein Betreiber an: Adresse gilt als bestätigt; Teilnehmende bestätigen per Mail (AP-4b)
-        [konto_email_normieren($email), $rolle === 'teilnehmend' ? null : $jetzt, trim($name), $passwort === null ? null : password_hash($passwort, PASSWORD_DEFAULT), $rolle, $jetzt, $jetzt]
-    );
-    $id = (int)db()->lastInsertId();
+        'email_bestaetigt_am' => $rolle === 'teilnehmend' ? null : $jetzt,
+        'name' => trim($name), 'passwort_hash' => $passwort === null ? null : password_hash($passwort, PASSWORD_DEFAULT),
+        'rolle' => $rolle, 'aktiv' => 1, 'erstellt_am' => $jetzt, 'geaendert_am' => $jetzt,
+    ]);
     audit_schreiben('konto', audit_text('konto', $id, 'angelegt (Rolle ' . $rolle . ')'), $durch, ['konto' => $id]);
     if ($rolle === 'betreiber') {
         konto_betreiber_melden($id, $durch);

@@ -29,9 +29,7 @@ $f = konto_link_finden($token);
 $gueltig = $f !== null && $f['konto']['rolle'] === 'teilnehmend' && in_array($f['link']['zweck'], ['bestaetigen', 'passwort', 'email'], true);
 seite_kopf('Weiter', ['nav' => false]);
 if (!$gueltig) {
-    echo seiten_kopfzeile('Link abgelaufen', 'Konto', 'Dieser Link gilt nicht mehr: Er war schon benutzt oder ist abgelaufen.', true)
-        . '<p>' . knopf_link('/konto/passwort-vergessen', 'Neuen Link anfordern') . '</p></div>';
-    seite_ende();
+    link_abgelaufen_seite('Konto', '/konto/passwort-vergessen', 'Neuen Link anfordern');
 }
 [$titel, $text, $knopf] = ['bestaetigen' => ['Adresse bestätigen', 'Ein Klick, dann legst du dein Passwort fest.', 'Bestätigen'],
     'passwort' => ['Neues Passwort', 'Weiter zum neuen Passwort. Der Link gilt nur einmal.', 'Weiter'],

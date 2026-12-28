@@ -164,11 +164,10 @@ function mail_einreihen(string $an, string $betreff, string $text, int $prio = M
         throw new InvalidArgumentException('Unbrauchbare Empfängeradresse.');
     }
     $jetzt = db_jetzt();
-    db_ausfuehren(
-        "INSERT INTO mail_ausgang (an, betreff, text, html, absender_name, prio, status, versuche, naechster_versuch, erstellt_am) VALUES (?, ?, ?, ?, ?, ?, 'offen', 0, ?, ?)",
-        [$adresse, $betreff, $text, $html, $absenderName, $prio, $jetzt, $jetzt]
-    );
-    $id = (int)db()->lastInsertId();
+    $id = db_einfuegen('mail_ausgang', [
+        'an' => $adresse, 'betreff' => $betreff, 'text' => $text, 'html' => $html, 'absender_name' => $absenderName, 'prio' => $prio,
+        'status' => 'offen', 'versuche' => 0, 'naechster_versuch' => $jetzt, 'erstellt_am' => $jetzt,
+    ]);
     mail_nach_antwort_vormerken();
     return $id;
 }
@@ -918,7 +917,7 @@ function mail_absender_setzen(string $postfach, string $adresse, string $name, s
 {
     $nl = $postfach === 'newsletter' ? '_newsletter' : '';
     $adr = trim($adresse);
-    $nam = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
+    $nam = text_zeile($name);
     if ($adr !== '' && mail_adresse($adr) === null) {
         return 'Die Absenderadresse ist keine gültige Adresse.';
     }
@@ -927,7 +926,7 @@ function mail_absender_setzen(string $postfach, string $adresse, string $name, s
         einstellung_setzen('mail_absender_name' . $nl, $nam === '' ? null : mb_substr($nam, 0, 80));
     } else {
         // System-Postfach: Dachmarke (E-67); der Absender der Mails zu einer Anmeldung ist die Veranstaltung
-        $reihe = trim(preg_replace('/\s+/u', ' ', $reihe) ?? '');
+        $reihe = text_zeile($reihe);
         einstellung_setzen('reihe_name', $reihe === '' ? null : mb_substr($reihe, 0, 60));
         einstellung_setzen('mail_absender_name', null);
     }

@@ -28,9 +28,9 @@ function wiederherstellung_offen(): bool
 }
 
 /** Vermerk schreiben, bevor die erste Tabelle wegfällt. false: nicht gespeichert, dann nichts löschen. */
-function wiederherstellung_vormerken(string $name, string $vorher, ?int $kontoId, int $versuche = 1): bool
+function wiederherstellung_vormerken(string $name, string $vorher, ?int $durch, int $versuche = 1): bool
 {
-    $t = json_encode(['name' => $name, 'vorher' => $vorher, 'konto' => $kontoId, 'versuche' => $versuche]);
+    $t = json_encode(['name' => $name, 'vorher' => $vorher, 'konto' => $durch, 'versuche' => $versuche]);
     $tmp = wiederherstellung_datei() . '.teil';
     return @file_put_contents($tmp, $t) === strlen($t) && @rename($tmp, wiederherstellung_datei());
 }
@@ -76,6 +76,15 @@ function wiederherstellung_sperren_frei(): void
     array_map(db_sperre_frei(...), ['migration', 'platz', 'jobs']);
 }
 
+/** Alle Tabellen löschen, nur unter wiederherstellung_sperren(). Fremdschlüssel bleiben danach ausgeschaltet, bis der Aufrufer fertig ist. */
+function wiederherstellung_tabellen_loeschen(): void
+{
+    db()->exec('SET FOREIGN_KEY_CHECKS = 0');
+    foreach (db_zeilen('SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE()') as $t) {
+        db()->exec('DROP TABLE `' . str_replace('`', '', (string)$t['t']) . '`');
+    }
+}
+
 /** Alle Tabellen durch den Inhalt der Sicherung ersetzen. Nur unter wiederherstellung_sperren() und mit Vermerk aufrufen. */
 function wiederherstellung_einspielen(string $name): void
 {
@@ -86,10 +95,7 @@ function wiederherstellung_einspielen(string $name): void
     }
     $h = sicherung_oeffnen((string)sicherung_pfad($name), 'r');
     try {
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-        foreach (db_zeilen('SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE()') as $t) {
-            $pdo->exec('DROP TABLE `' . str_replace('`', '', (string)$t['t']) . '`');
-        }
+        wiederherstellung_tabellen_loeschen();
         $spalten = [];
         while (($d = sicherung_zeile($h)) !== null) {
             switch ($d['art'] ?? '') {
@@ -125,14 +131,12 @@ function wiederherstellung_einspielen(string $name): void
  * Nach dem Einspielen, noch unter den Sperren (sonst startet ein Job dazwischen
  * ein Mailing): ältere Stände nachziehen, Zwischenspeicher leeren.
  */
-function wiederherstellung_abschluss(string $text, ?int $kontoId): void
+function wiederherstellung_abschluss(string $text, ?int $durch): void
 {
     va_zwischenspeicher_leeren();
     migration_bei_bedarf();
-    if (function_exists('anm_workshops')) {
-        anm_workshops(true);
-    }
-    audit_schreiben('sicherung', $text, $kontoId);
+    anm_workshops(true);
+    audit_schreiben('sicherung', $text, $durch);
     rm_nach_wiederherstellen(time());
 }
 
@@ -141,14 +145,14 @@ function wiederherstellung_abschluss(string $text, ?int $kontoId): void
  * an. Gibt null bei Erfolg zurück, sonst eine Fehlermeldung; scheitert das
  * Einspielen, ist dann der Stand davor wieder da.
  */
-function wiederherstellung_starten(string $name, ?int $kontoId): ?string
+function wiederherstellung_starten(string $name, ?int $durch): ?string
 {
     $fehler = sicherung_pruefen($name);
     if ($fehler !== null) {
         return $fehler;
     }
     try {
-        $vorher = sicherung_anlegen('vor dem Wiederherstellen von ' . $name, $kontoId);
+        $vorher = sicherung_anlegen('vor dem Wiederherstellen von ' . $name, $durch);
     } catch (SicherungFehler $ex) {
         return $ex->getMessage();
     }
@@ -157,7 +161,7 @@ function wiederherstellung_starten(string $name, ?int $kontoId): ?string
     }
     $gescheitert = false;
     try {
-        if (!wiederherstellung_vormerken($name, $vorher, $kontoId)) {
+        if (!wiederherstellung_vormerken($name, $vorher, $durch)) {
             return WIEDERHERSTELLUNG_VERMERK_FEHLT;
         }
         try {
@@ -166,12 +170,12 @@ function wiederherstellung_starten(string $name, ?int $kontoId): ?string
             error_log('Wiederherstellen von ' . $name . ' gescheitert: ' . $ex->getMessage());
             $gescheitert = true;
             // Scheitert auch das, bleibt der Vermerk, und der nächste Aufruf versucht es wieder
-            wiederherstellung_vormerken($vorher, $vorher, $kontoId);
+            wiederherstellung_vormerken($vorher, $vorher, $durch);
             wiederherstellung_einspielen($vorher);
         }
         wiederherstellung_vermerk_weg();
         wiederherstellung_abschluss($gescheitert ? 'Wiederherstellen von ' . $name . ' gescheitert, Stand davor wieder eingespielt (' . $vorher . ')'
-            : 'Wiederhergestellt: ' . $name . ' (Stand davor gesichert als ' . $vorher . ')', $kontoId);
+            : 'Wiederhergestellt: ' . $name . ' (Stand davor gesichert als ' . $vorher . ')', $durch);
     } finally {
         wiederherstellung_sperren_frei();
     }
