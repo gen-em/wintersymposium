@@ -822,31 +822,33 @@ async function engines(engineInfo, STAND) {
       for (const [breite, w, h] of BREITEN) {
         await p.setViewportSize({ width: w, height: h });
         await pruefeSeite(p, fehler, engine, breite, 'team', basis + '/team');
-        // Team-Navigation (E-85): ab 760 px Reiter und Unterzeile, auf dem Handy der Menü-Knopf mit zwei Gruppen
+        // Team-Navigation (AP-31, E-107): Seitenleiste, bei zu wenig Platz der Menü-Knopf mit zwei Gruppen
         const handyMenue = await p.isVisible('.team-menue > summary');
-        notiere(engine, breite, 'team', breite === 'handy' ? 'Handy: Menü-Knopf statt Reiter' : 'Reiter statt Menü-Knopf', handyMenue === (breite === 'handy') && await p.isVisible('.team-nav') === (breite !== 'handy'));
+        notiere(engine, breite, 'team', w < 1280 ? 'Menü-Knopf statt Seitenleiste' : 'Seitenleiste statt Menü-Knopf', handyMenue === (w < 1280) && await p.isVisible('.team-leiste') === (w >= 1280));
         if (handyMenue) {
           await p.click('.team-menue > summary');
           const gruppen = await p.locator('.team-menue-liste .team-gruppe').allTextContents();
-          notiere(engine, breite, 'team', 'Handy-Menü: Gruppe der Veranstaltung und „Alle Veranstaltungen“', gruppen.length === 2 && gruppen[1] === 'Alle Veranstaltungen' && await p.isVisible('.team-menue-liste a:has-text("Technik")'), gruppen.join(' | '));
+          notiere(engine, breite, 'team', 'Menü: Gruppe der Veranstaltung und „Alle Veranstaltungen“', gruppen.length === 2 && gruppen[1] === 'Alle Veranstaltungen' && await p.isVisible('.team-menue-liste a:has-text("Technik")'), gruppen.join(' | '));
           await p.click('.team-zweig > summary:has-text("Anmeldungen")');
           await p.click('.team-zweig > summary:has-text("Programm")');
-          notiere(engine, breite, 'team', 'Handy-Menü: immer nur ein Zweig offen', await p.locator('.team-zweig[open]').count() === 1 && await p.isVisible('.team-kinder a:has-text("Dozierende")') && !await p.isVisible('.team-kinder a:has-text("Workshops")'));
+          notiere(engine, breite, 'team', 'Menü: immer nur ein Zweig offen', await p.locator('.team-zweig[open]').count() === 1 && await p.isVisible('.team-kinder a:has-text("Dozierende")') && !await p.isVisible('.team-kinder a:has-text("Workshops")'));
           await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-team-menue-offen.png`), fullPage: true });
           await p.click('.team-menue > summary');
         } else {
-          await p.hover('.team-nav a:has-text("Programm")');
+          const kaesten = await p.evaluate(() => [...document.querySelectorAll('.team-leiste .team-block')].map(b => [...b.querySelectorAll('a')].map(a => a.textContent).join()));
+          notiere(engine, breite, 'team', 'Seitenleiste: zwei Kästen, Einzelseiten zuerst, aktive Seite markiert', kaesten.length === 2 && kaesten[0].startsWith('Übersicht,Mailings,Statistik,Personen') && kaesten[1].startsWith('Status,Veranstaltungen') && await p.locator('.team-leiste a[aria-current=page]').textContent() === 'Übersicht', kaesten.join(' | '));
+          await p.hover('.team-leiste a:has-text("Dozierende")');
           // Erst nach dem Übergang lesen (0,12 s) und die Deckkraft vergleichen: mitten im Übergang liefert Chromium
           // „oklab(0 0 0 / 0)“ – eine andere Schreibweise von durchsichtig, die als Unterschied durchging (T-365)
           await p.waitForTimeout(300);
           const linien = await p.evaluate(() => {
             const deckkraft = f => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = f; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[3]; };
-            return [document.querySelector('.team-nav a:hover'), document.querySelector('.team-nav a:not(:hover):not(.an)')].map(e => deckkraft(getComputedStyle(e).borderBottomColor));
+            return [document.querySelector('.team-leiste a:hover'), document.querySelector('.team-leiste a:not(:hover):not([aria-current])')].map(e => deckkraft(getComputedStyle(e).backgroundColor));
           });
-          notiere(engine, breite, 'team', 'Reiter: Hover zeigt die Linie darunter', linien[0] > 0 && linien[1] === 0, linien.join(' / '));
+          notiere(engine, breite, 'team', 'Seitenleiste: Überfahren hinterlegt die Zeile', linien[0] > 0 && linien[1] === 0, linien.join(' / '));
           await p.mouse.move(0, 0);
         }
-        // [Bereich, Unterseite oder null, Ziel, Name]: auf dem Handy über das Menü, sonst Reiter und Unterzeile
+        // [Bereich, Unterseite oder null, Ziel, Name]: über das Menü bzw. die Seitenleiste
         const teamGehe = async (bereich, seite, ziel) => {
           if (handyMenue) {
             await p.click('.team-menue > summary');
@@ -854,7 +856,7 @@ async function engines(engineInfo, STAND) {
             if (!await link.isVisible()) await p.click(`.team-zweig > summary:has-text("${bereich}")`);
             await link.click();
           } else {
-            await p.click(seite ? `.team-unter a:has-text("${seite}")` : `.team-nav a:has-text("${bereich}")`);
+            await p.click(`.team-leiste a[href="${ziel}"]`);
           }
           await p.waitForLoadState('load');
         };
@@ -870,7 +872,14 @@ async function engines(engineInfo, STAND) {
           await pruefeSeite(p, fehler, engine, breite, name, null);
         }
         if (!handyMenue) {
-          notiere(engine, breite, 'team-daten', 'Unterzeile: „Gilt für alle Veranstaltungen“ unter System', ((await p.textContent('.team-gilt')) || '') === 'Gilt für alle Veranstaltungen' && await p.isVisible('.team-gilt'));
+          // An der Grenze: Leiste neben dem Inhalt, nichts ragt seitlich hinaus (AP-31)
+          for (const [b2, ziel] of [[1280, '/team/programm'], [1280, '/team/personen'], [1280, '/team/startseite'], [1920, '/team/einstellungen']]) {
+            await p.setViewportSize({ width: b2, height: h });
+            await p.goto(basis + ziel);
+            const lage = await p.evaluate(() => { const l = document.querySelector('.team-leiste').getBoundingClientRect(), i = document.querySelector('.team-inhalt').getBoundingClientRect(), d = document.documentElement; return [l.width > 0 && l.right < i.left, d.scrollWidth - d.clientWidth]; });
+            notiere(engine, breite, 'team', `Seitenleiste bei ${b2} px neben dem Inhalt (${ziel})`, lage[0] && lage[1] <= 0, lage.join());
+          }
+          await p.setViewportSize({ width: w, height: h });
         }
         // AP-17 Unterpunkt 6: Komponentenblatt (Regressionstest für das CSS); seit der Rückmeldung nach AP-19 nur über die Adresse
         await pruefeSeite(p, fehler, engine, breite, 'team-komponenten', basis + '/team/komponenten');
@@ -1798,7 +1807,7 @@ async function engines(engineInfo, STAND) {
         }
         await pruefeSeite(p, fehler, engine, breite, 'admin-team', basis + '/team');
         await p.click('.va-wechsler > summary');
-        notiere(engine, breite, 'admin-team', 'Admin: nur der Fortbildungsabend, kein System', await p.locator('.va-menue .va-eintrag').count() === 1 && (await p.textContent('.va-menue')).includes('Fortbildungsabend') && await p.locator('.team-nav a:has-text("System")').count() === 0 && await p.locator('.team-menue-liste .team-gruppe.alle').count() === 0 && await p.locator('.va-aktionen').count() === 0);
+        notiere(engine, breite, 'admin-team', 'Admin: nur der Fortbildungsabend, kein Kasten „Alle Veranstaltungen“', await p.locator('.va-menue .va-eintrag').count() === 1 && (await p.textContent('.va-menue')).includes('Fortbildungsabend') && await p.locator('.team-block.alle').count() === 0 && await p.locator('.team-menue-liste .team-gruppe.alle').count() === 0 && await p.locator('.va-aktionen').count() === 0);
         await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-admin-wechsler-offen.png`) });
         await p.click('.va-wechsler > summary');
         await pruefeSeite(p, fehler, engine, breite, 'admin-konto', basis + '/konto');

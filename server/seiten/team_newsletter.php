@@ -92,10 +92,10 @@ team_seite_kopf($konto, 'Newsletter', '/team/newsletter');
         <?= kasten_zu() ?>
         <?= kasten_auf('', ['attr' => ['id' => 'liste']]) ?>
             <h2 class="zwischen"><?= $bearbeiten !== null ? 'Liste bearbeiten' : 'Neue Liste' ?></h2>
-            <?php if ($bearbeiten === null): ?><p class="meta klein">Für eine weitere Liste (z. B. intern). Die Listen der Reihen entstehen mit der Reihe unter <a href="/team/veranstaltungen#reihen">System → Veranstaltungen</a>.</p><?php endif; ?>
+            <?php if ($bearbeiten === null): ?><p class="meta klein">Für eine weitere Liste (z. B. intern). Die Listen der Reihen entstehen mit der Reihe unter <a href="/team/veranstaltungen#reihen">Veranstaltungen</a>.</p><?php endif; ?>
             <form class="form" method="post" action="/team/newsletter"><?= csrf_feld() ?><input type="hidden" name="aktion" value="liste"><?php if ($bearbeiten !== null): ?><input type="hidden" name="id" value="<?= (int)$bearbeiten['id'] ?>"><?php endif; ?>
                 <?php if ($bReihe !== null): // Name und Beschreibung kommen von der Reihe ?>
-                <p class="meta klein">Liste der Reihe „<?= e($bReihe['name']) ?>“: Name und Beschreibung änderst du bei der Reihe unter <a href="/team/veranstaltungen#reihen">System → Veranstaltungen</a>.</p>
+                <p class="meta klein">Liste der Reihe „<?= e($bReihe['name']) ?>“: Name und Beschreibung änderst du bei der Reihe unter <a href="/team/veranstaltungen#reihen">Veranstaltungen</a>.</p>
                 <?= versteckt_html(['name' => (string)$lf['name']]) ?>
                 <?php else: ?>
                 <?= feld('name', 'Name', ['id' => 'l-name', 'wert' => (string)$lf['name'], 'fehler' => $fehler['name'] ?? null, 'attr' => ['maxlength' => 80]]) ?>

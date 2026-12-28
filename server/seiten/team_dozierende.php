@@ -36,7 +36,7 @@ if (ist_post()) {
             } elseif (post_haken('foto_weg')) {
                 foto_entfernen($id);
             }
-            fertig('ok', 'Gespeichert. Auf der Startseite nach „Jetzt veröffentlichen“ im Reiter Programm.', '/team/dozierende?id=' . $id);
+            fertig('ok', 'Gespeichert. Auf der Startseite nach „Jetzt veröffentlichen“ unter Programm.', '/team/dozierende?id=' . $id);
         }
         $eingabe = $_POST;
     } elseif ($aktion === 'loeschen' && $id !== null) {

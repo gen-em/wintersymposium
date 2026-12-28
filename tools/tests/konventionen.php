@@ -278,7 +278,7 @@ const KONV_PRAEFIXE = [
 const KONV_PRAEFIX_GETEILT = [
     'db' => 'db_lib (Zugriff) und transaktion_lib (db_transaktion)',
     'passwort' => 'konto_lib (Regeln, Setzen) und login_lib (passwort_bestaetigen im Team-Login)',
-    'team' => 'team_lib (Team-Aktionen), login_lib (team_tor, team_sitzung) und html_lib (team_seite_kopf, team_reiter)',
+    'team' => 'team_lib (Team-Aktionen), login_lib (team_tor, team_sitzung) und html_lib (team_seite_kopf, team_navigation)',
     'seiten' => 'html_lib (seiten_name) und formular_lib (seiten_kopfzeile)',
     'mail' => 'mail_lib (Warteschlange, Versand) und mail_html_lib (HTML-Fassung) – ein Teilsystem in zwei Dateien',
 ];
@@ -437,7 +437,7 @@ const KONV_KONTRAST_PAARE = [
 /**
  * Prüft site.css ($css ohne Kommentare): Palette, Farben, Radien, Schatten,
  * Ebenen, Strichstärken und Dauern nur über Tokens, Umbruchpunkte nur 760 und
- * 1000, keine ungenutzten Tokens, Kontraste. Gibt [Regel => Funde] zurück.
+ * 1000 (Seitenleiste der Team-Seiten 1280, AP-31), keine ungenutzten Tokens, Kontraste. Gibt [Regel => Funde] zurück.
  */
 function konv_css(string $css, string $js = '', string $php = ''): array
 {
@@ -463,7 +463,7 @@ function konv_css(string $css, string $js = '', string $php = ''): array
         'Ebenen über --ebene-…' => $suche('/z-index:\s*-?\d+/'),
         'Strichstärken über --rand…' => $suche('/(?:border|outline)[a-z-]*:\s*\d+px\s+(?:solid|dashed|dotted)/'),
         'Dauern über --dauer…' => $suche('/(?:transition|animation)[a-z-]*:[^;}]*(?<![\w-])[\d.]+m?s\b[^;}]*/'),
-        'Umbruchpunkte nur 760 und 1000 px' => array_values(array_filter($suche('/\((?:min|max)-width:\s*[^)]*\)/'), fn($f) => preg_match('/min-width:\s*(?:760|1000)px|max-width:\s*(?:759|999)px/', $f) !== 1)),
+        'Umbruchpunkte nur 760 und 1000 px, Seitenleiste 1280 px' => array_values(array_filter($suche('/\((?:min|max)-width:\s*[^)]*\)/'), fn($f) => preg_match('/min-width:\s*(?:760|1000|1280)px|max-width:\s*(?:759|999)px/', $f) !== 1)),
         'keine ungenutzten Tokens' => array_values(array_filter(array_keys($tokens), fn($n) => !str_contains($css, "var(--$n)") && !str_contains($css, "var(--$n,"))),
         'nur vorhandene Tokens' => [],
         'keine festen Farben in JavaScript' => [],

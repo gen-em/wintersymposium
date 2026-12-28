@@ -7,7 +7,7 @@
  * das Branding-Repo Allgäu Akut. Mobil zuerst.
  *
  * Umbruchpunkte (AP-17, E-69 (6)): 760 px (Tablet) und 1000 px (Desktop);
- * schmaler als 760 px = Handy.
+ * schmaler als 760 px = Handy. Seitenleiste der Team-Seiten ab 1280 px (AP-31).
  *
  * Regel: Neue Regeln an die passende Stelle der Gliederung, nie ans Ende;
  * Farben und Maße nur über die Tokens in :root.
@@ -64,7 +64,7 @@
     --fg: var(--blau);
     --text: var(--blau);
     --flaeche: var(--weiss);
-    --flaeche2: var(--sand);            /* ruhige Fläche: Unterzeile der Team-Navigation, Kennzahlen */
+    --flaeche2: var(--sand);            /* ruhige Fläche: aktive Seite der Seitenleiste, Kennzahlen */
     --linie: var(--blau-linie);         /* zwischen Zeilen */
     --linie-stark: var(--blau);         /* über Abschnitten, um Felder */
     --meta: var(--blau-leise);
@@ -224,13 +224,22 @@ html.pg-zieht, html.pg-zieht * { cursor: grabbing !important; user-select: none;
 .start-zwei .zwischen, .start-zwei .kasten-titel { margin: 0 0 12px; }
 .aktionen { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 /* Zwischentitel direkt im Inhalt (Team-Seiten): Abstand zu Kästen und Tabellen */
-main > .innen > .zwischen, main > .innen > .abschnitt > .zwischen { margin: 40px 0 16px; padding-top: 18px; border-top: var(--rand-stark) solid var(--linie-stark); font-size: var(--g-abschnitt); font-weight: 700; line-height: 1.25; }
-main > .innen > .kasten > .zwischen { margin-bottom: 14px; font-size: var(--g-abschnitt); font-weight: 700; line-height: 1.25; }
-main > .innen > .zwischen:first-child { margin-top: 8px; }
+main > .innen > .zwischen, .team-inhalt > .zwischen, main > .innen > .abschnitt > .zwischen, .team-inhalt > .abschnitt > .zwischen { margin: 40px 0 16px; padding-top: 18px; border-top: var(--rand-stark) solid var(--linie-stark); font-size: var(--g-abschnitt); font-weight: 700; line-height: 1.25; }
+main > .innen > .kasten > .zwischen, .team-inhalt > .kasten > .zwischen { margin-bottom: 14px; font-size: var(--g-abschnitt); font-weight: 700; line-height: 1.25; }
+main > .innen > .zwischen:first-child, .team-inhalt > .titel + .zwischen { margin-top: 8px; }
 .schmal > * { max-width: 560px; }
+/* Team-Bereich (AP-31, E-107): links die Seitenleiste ab 1280 px, rechts der Inhalt; darunter Wechsler und Menü-Knopf über
+   dem Inhalt. Mit 1280 px bleibt neben der Leiste so viel Platz wie ohne sie bei 1000 px, darum gelten überall dieselben
+   Umbruchpunkte. */
+.team-seite { --breite: var(--breite-seite); }
+.team-rahmen { padding-top: 32px; }
+.team-spalten { display: grid; gap: 28px 40px; grid-template-columns: minmax(0, 1fr); }
+.team-inhalt { min-width: 0; }
+@media (min-width: 1280px) { .team-spalten { grid-template-columns: 248px minmax(0, 1fr); align-items: start; } }
 .abbrechen { margin-top: 18px; }
 .team-raster { display: grid; gap: 40px 56px; }
 @media (min-width: 1000px) { .team-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) { .team-raster { grid-template-columns: minmax(0, 1fr); } }
 .team-raster .zwischen { font-size: var(--g-abschnitt); font-weight: 700; line-height: 1.25; margin-bottom: 14px; padding-top: 18px; border-top: var(--rand-stark) solid var(--linie-stark); }
 .team-raster .kasten .zwischen { border-top: 0; padding-top: 0; }
 .zg-raster { display: grid; gap: 40px 48px; }
@@ -292,15 +301,13 @@ table.pg-termine td[data-titel]::before, table.t.karten td[data-label]::before, 
 .seitenkopf .text { margin: 18px 0 0; max-width: 36em; font: 500 var(--g-einleitung)/1.45 var(--f-einleitung); }
 .hinweis-leer { color: var(--meta); }
 .umbruch { word-break: break-all; }
-.team-kopf .titel { font-size: var(--g-titel-team); }
+.team-inhalt > .titel { margin-bottom: 24px; font-size: var(--g-titel-team); }
 .unterkopf .meta { font-weight: 400; }
 .legende { font-size: var(--g-klein); margin: 0 0 10px; color: var(--meta); }
 /* Überschrift im Kasten: kasten_titel() */
 .kasten-titel { font-size: var(--g-abschnitt); font-weight: 700; line-height: 1.25; margin: 0 0 14px; }
 /* Mehrere Veranstaltungen (E-58) */
 /* Wechsler rechts neben dem Seitentitel (AP-12, E-60) */
-.team-kopf { padding-top: 32px; padding-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
-.team-kopf > div:first-child { min-width: 0; }
 .icon { display: inline-block; vertical-align: middle; flex: none; }
 .gruppen-titel { margin: 0; font-size: var(--g-schritt); font-weight: 900; line-height: 1.12; color: var(--fg); }
 
@@ -647,45 +654,44 @@ table.t tr.ausgeblendet td { color: var(--meta); }
 .menue-punkt { display: block; width: 100%; padding: 11px 16px; border: 0; background: transparent; color: var(--fg); font: 600 var(--g-text)/1.4 var(--f-text); text-align: left; cursor: pointer; }
 .menue-punkt:hover, .menue-punkt:focus-visible { background: var(--ueber); }
 .menue-punkt.gefahr { color: var(--fehler-text); }
-/* Team-Navigation (E-85). Handy: ein Menü-Knopf mit der aktuellen Stelle, aufgeklappt alle Seiten in zwei Gruppen
-   (details, ohne JavaScript). Ab 760 px: Reiter zwischen zwei Linien, der aktive mit oranger Linie, darunter auf Sand
-   seine Unterseiten; „System“ (gilt für alle Veranstaltungen) rechts abgesetzt. */
-.team-navi { margin-bottom: 32px; }
-.team-nav, .team-unter { display: none; }
-.team-menue { border: var(--rand-stark) solid var(--linie-stark); }
-.team-menue > summary { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 14px; cursor: pointer; }
+/* Team-Navigation (AP-31, E-107): Seitenleiste mit zwei Kästen. Kopf des ersten ist der Wechsler in Blau, der zweite
+   („Alle Veranstaltungen“) hat eine Kopfzeile auf Sand; die Seiten stehen auf Weiß. Unter 1280 px
+   Fensterbreite stehen Wechsler und Menü-Knopf (details, ohne JavaScript) über dem Inhalt. */
+.team-navi { display: grid; gap: 12px; position: relative; z-index: var(--ebene-menue); }
+.team-leiste { display: none; }
+.team-block { display: grid; padding-bottom: 10px; border: var(--rand) solid var(--linie-stark); background: var(--flaeche); }
+.team-block.alle { margin-top: 24px; }
+.team-block-kopf { margin: 0 0 8px; padding: 12px 16px; background: var(--flaeche2); font-weight: 700; }
+.team-leiste a { display: flex; align-items: center; min-height: 40px; padding: 4px 16px 4px 12px; border-left: var(--rand-akzent) solid transparent; font-weight: 600; color: var(--fg); text-decoration: none; }
+.team-leiste a:hover { background: var(--ueber); }
+.team-leiste a[aria-current="page"], .team-leiste a[aria-current="page"]:hover { background: var(--flaeche2); border-left-color: var(--menue-an); font-weight: 700; }
+.team-menue { position: relative; }
+.team-menue > summary { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 14px; border: var(--rand-stark) solid var(--linie-stark); cursor: pointer; }
 .team-menue-wo { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .team-menue-wo .etikett { font-size: var(--g-klein); font-weight: 400; color: var(--fg); }
 .team-menue-wo strong { font-weight: 700; }
 .team-pfeil { flex: none; transition: transform var(--dauer); }
 .team-menue[open] > summary > .team-pfeil, .team-zweig[open] > summary > .team-pfeil { transform: rotate(180deg); }
-.team-menue-liste { padding: 4px 0 10px; border-top: var(--rand) solid var(--linie-stark); }
-.team-gruppe { margin: 0; padding: 12px 14px 4px; font-size: var(--g-klein); font-weight: 600; color: var(--betont); }
+.team-menue-liste { padding: 4px 0 10px; border: var(--rand-stark) solid var(--linie-stark); border-top: 0; background: var(--flaeche); }
+.team-gruppe { margin: 0; padding: 12px 16px 4px; font-size: var(--g-klein); font-weight: 600; color: var(--betont); }
 .team-gruppe.alle { margin-top: 8px; border-top: var(--rand) solid var(--linie); }
-.team-menue-liste a, .team-zweig > summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--h-knopf); padding: 0 14px; font-weight: 700; color: var(--fg); text-decoration: none; cursor: pointer; }
+.team-menue-liste a, .team-zweig > summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--h-knopf); padding: 0 16px; font-weight: 700; color: var(--fg); text-decoration: none; cursor: pointer; }
 .team-kinder { margin: 0 0 6px 22px; border-left: var(--rand-akzent) solid var(--flaeche2); }
 .team-kinder a { font-weight: 600; }
 .team-menue > summary:hover, .team-menue-liste a:hover, .team-zweig > summary:hover { background: var(--ueber); }
 .team-menue-liste a[aria-current="page"], .team-menue-liste a[aria-current="page"]:hover { background: var(--gewaehlt); color: var(--auf-gewaehlt); }
-.team-nav a { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: var(--h-knopf); padding: 4px 8px 0; border-bottom: var(--rand-akzent) solid transparent; font-size: var(--g-klein); font-weight: 600; color: var(--fg); text-decoration: none; }
-.team-nav a:hover { border-bottom-color: var(--linie); }
-.team-nav a.an, .team-nav a.an:hover { border-bottom-color: var(--menue-an); font-weight: 700; }
-.team-nav a.alle { margin-left: auto; }
-/* Pfeil = Bereich hat Unterseiten; unter 1000 px fehlt dafür der Platz (alle Reiter in einer Zeile) */
-.team-nav .team-pfeil { display: none; }
-.team-unter a { display: inline-flex; align-items: center; min-height: var(--h-knopf); padding: 4px 12px 0; border-bottom: var(--rand-akzent) solid transparent; font-size: var(--g-klein); font-weight: 600; color: var(--fg); text-decoration: none; }
-.team-unter a:hover { border-bottom-color: var(--linie-stark); }
-.team-unter a[aria-current="page"], .team-unter a[aria-current="page"]:hover { border-bottom-color: var(--menue-an); font-weight: 700; }
-.team-gilt { margin-left: auto; padding: 0 14px; font-size: var(--g-klein); }
 .team-navi a:focus-visible, .team-navi summary:focus-visible { outline-offset: -3px; }
 @media (min-width: 760px) {
-    .team-menue { display: none; }
-    .team-nav { display: flex; flex-wrap: wrap; border-top: var(--rand-stark) solid var(--linie-stark); border-bottom: var(--rand) solid var(--linie-stark); }
-    .team-unter { display: flex; flex-wrap: wrap; align-items: center; background: var(--flaeche2); }
+    .team-navi { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .team-navi > :only-child { grid-column: 1 / -1; }
+    .team-menue-liste { position: absolute; left: 0; right: 0; top: 100%; }
 }
-@media (min-width: 1000px) {
-    .team-nav a { padding: 4px 14px 0; font-size: var(--g-text); }
-    .team-nav .team-pfeil { display: block; }
+@media (min-width: 1280px) {
+    .team-navi { display: block; }
+    .team-menue { display: none; }
+    .team-leiste { display: block; }
+    .team-leiste a, .team-block-kopf { font-size: var(--g-text); }
+    .va-wechsler + .team-menue + .team-leiste > .team-block:first-child { border-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .team-pfeil { transition: none; } }
 /* Personen-Menü oben rechts (ein Konto für alles, E-54; Mockup Variante A) */
@@ -711,14 +717,17 @@ table.t tr.ausgeblendet td { color: var(--meta); }
 .person-flach-kopf { margin: 20px 0 0; display: grid; font-weight: 400; overflow-wrap: anywhere; }
 .person-flach-kopf span { font-size: var(--g-klein); }
 .va-wechsler { position: relative; max-width: 100%; }
-.va-wechsler > summary { display: flex; align-items: center; gap: 12px; min-height: 54px; max-width: 100%; box-sizing: border-box; padding: 4px 12px 4px 16px; border: var(--rand-stark) solid var(--linie-stark); cursor: pointer; line-height: 1.3; }
-.va-wechsler > summary:hover, .va-wechsler[open] > summary { background: var(--ueber); }
-.va-wahl { display: grid; min-width: 0; }
+.va-wechsler > summary { display: flex; align-items: center; gap: 12px; min-height: 54px; max-width: 100%; box-sizing: border-box; padding: 8px 12px 8px 16px; border: var(--rand-stark) solid var(--linie-stark); cursor: pointer; line-height: 1.3; }
+.va-wechsler > summary { background: var(--haupt); color: var(--auf-haupt); }
+.va-wechsler > summary:hover, .va-wechsler[open] > summary { background: var(--haupt-ueber); }
+.va-wahl { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.va-oben { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.va-oben .chip { background: var(--auf-haupt); color: var(--haupt); }
 .va-wahl .va-name { font-weight: 700; overflow-wrap: anywhere; }
-.va-label { margin: 0; font-size: var(--g-klein); font-weight: 400; color: var(--fg); }
+.va-label { margin: 0; font-size: var(--g-klein); font-weight: 400; }
 .va-pfeil { flex: none; transition: transform var(--dauer); }
 .va-wechsler[open] .va-pfeil { transform: rotate(180deg); }
-.va-menue { top: calc(100% + 8px); z-index: calc(var(--ebene-menue) + 5); width: 400px; }
+.va-menue { left: 0; right: auto; color: var(--fg); top: calc(100% + 8px); z-index: calc(var(--ebene-menue) + 5); width: 400px; }
 .va-menue > .va-label { padding: 10px 16px; font-weight: 600; }
 .va-eintrag { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: var(--rand) solid var(--linie); color: var(--fg); text-decoration: none; }
 .va-eintrag:hover, .va-eintrag:focus-visible { background: var(--ueber); color: var(--fg); }
@@ -731,7 +740,7 @@ table.t tr.ausgeblendet td { color: var(--meta); }
 .va-aktionen a { display: flex; align-items: center; gap: 12px; padding: 11px 16px; font-weight: 600; text-decoration: none; }
 .va-aktionen a.va-verwalten { border-top: var(--rand) solid var(--linie); }
 .va-aktionen a:hover { background: var(--ueber); color: var(--fg); }
-@media (max-width: 759px) { .va-wechsler, .va-wechsler > summary { width: 100%; } .va-menue { left: 0; right: auto; width: 100%; max-width: 100%; } }
+@media (max-width: 759px) { .va-menue { width: 100%; max-width: 100%; } }
 
 /* ==== 13. Dialoge und Popups ========================================== */
 /* Aufklapper ohne Dreieck (V-34): details.schlicht für neue Stellen */
@@ -1218,7 +1227,8 @@ table.t.pz-tabelle .chip { white-space: normal; overflow-wrap: normal; }
 /* Titel der Startseite (AP-18): markiertes Wort (Name der Reihe) hinterlegt, Trennstelle als oranger Strich */
 .schreibfeld-titel { font-size: var(--g-abschnitt); font-weight: 900; line-height: 1.2; }
 .schreibfeld-titel em, .schreibfeld-titel i { font-style: normal; background: var(--blatt-marke); }
-.schreibfeld .trennstelle { display: inline-block; width: 3px; height: 1.05em; margin: 0 1px; vertical-align: -2px; background: var(--blatt-trenn); }
+/* Klicks gehen am Strich vorbei: Safari nahm nach einem Klick genau darauf keine Eingaben mehr an */
+.schreibfeld .trennstelle { pointer-events: none; display: inline-block; width: 3px; height: 1.05em; margin: 0 1px; vertical-align: -2px; background: var(--blatt-trenn); }
 .schreibfeld ol { padding-left: 22px; }
 .schreibfeld ul { padding-left: 22px; }
 .text-bild[data-breite="50"] { width: 50%; }
@@ -1268,8 +1278,8 @@ table.teilnahme tr.fehlt td:first-child a { text-decoration: line-through; }
 .st-vorschau.vorschau-gross > summary { display: none; }
 .st-vorschau.vorschau-gross .vorschau-rahmen { height: calc(100vh - 190px); }
 /* Einstellungen als Übersicht (AP-18, E-70 (8); Kacheln mit Rahmen und Popup AP-31): Kacheln einer Reihe gleich hoch,
-   Grunddaten über zwei Reihen. So viele Spalten, wie mit 325 px Platz haben: Darunter bricht „Fortbildungspunkte“ im Wort um. details.einst-auf nur ohne JavaScript, sonst macht basis.js daraus das Popup. */
-.einst-raster { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 325px), 1fr)); }
+   Grunddaten über zwei Reihen. So viele Spalten, wie mit 327 px Platz haben: Darunter bricht „Fortbildungspunkte“ im Wort um. details.einst-auf nur ohne JavaScript, sonst macht basis.js daraus das Popup. */
+.einst-raster { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 327px), 1fr)); }
 @media (min-width: 760px) { .einst-raster > .einst-kachel:first-child { grid-row: span 2; } .einst-kachel:has(> .einst-auf[open]) { grid-column: 1 / -1; } }
 .einst-kachel { min-width: 0; padding: 0; border: var(--rand) solid var(--linie-stark); }
 .einst-icon { display: block; width: 96px; height: 96px; border: var(--rand) solid var(--linie); }
