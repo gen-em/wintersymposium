@@ -2,6 +2,29 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.14.0] – 2026-12-28
+
+Seitenleiste im Team-Bereich (AP-31, zweiter Teil). Keine Datenbank-Migration.
+
+### Neu
+
+- **Seitenleiste:** Alle Seiten des Team-Bereichs stehen links untereinander. Der obere Kasten gehört zur gewählten Veranstaltung, sein blauer Kopf ist die Auswahl. Der untere Kasten „Alle Veranstaltungen“ enthält Status, Veranstaltungen, Team-Konten, Newsletter, Texte und Technik (nur BetreiberInnen).
+- **Mehr Breite:** Der Team-Bereich nutzt bis zu 1440 px statt 1152 px.
+
+### Geändert
+
+- Übersicht, Mailings und Statistik stehen im Menü zuerst, danach Anmeldungen, Programm und Verwaltung.
+- Der Bereich „System“ heißt „Alle Veranstaltungen“.
+- In schmalen Fenstern (unter 1280 px) stehen Auswahl und Menü-Knopf über dem Titel; den Menü-Knopf gab es bisher nur auf dem Handy.
+
+### Behoben
+
+- Seite „Startseite“ in Safari: Nach einem Klick genau auf die Trennstelle im Titel ließ sich nichts mehr tippen.
+
+### Entfernt
+
+- Reiter mit Unterzeile, der Hinweis „Gilt für …“ und die Auswahl neben dem Seitentitel.
+
 ## [1.13.3] – 2026-12-28
 
 Keine Datenbank-Migration.
