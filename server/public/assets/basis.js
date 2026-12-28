@@ -8,9 +8,12 @@
  *     ws.melden(el, text)       Meldung in ein Element schreiben (leer = verbergen)
  *     ws.dialog({titel, inhalt, art, knoepfe})  einheitlicher Dialog (gefahr, bestaetigen, info)
  *     ws.oeffnen(dialogEl)      ein <dialog> modal öffnen; Klick daneben schließt
+ *     ws.geaendert(form)        ungespeicherte Änderungen? (Formulare mit knopfzeile(), AP-31)
+ *     ws.verwerfen(dann)        Rückfrage „Änderungen verwerfen?“, ruft bei „Verwerfen“ dann() auf
  *     ws.minuten("19:30"), ws.hm(1170)          Uhrzeiten (mit führender Null)
  *     ws.b64u(buffer), ws.bytes(text)           Base64url für WebAuthn
  *   die Bestätigungsdialoge (bisher dialog.js),
+ *   die Popups der Einstellungen und die Schublade (AP-31, AP-24),
  *   die stehende Kopfleiste (bisher kopf.js) und
  *   den Schutz vor doppeltem Absenden eines Formulars (AP-30).
  *
@@ -109,6 +112,7 @@
      *   art      "gefahr" (Standard), "bestaetigen" oder "info"
      *   knoepfe  Liste von Elementen (z. B. Absende-Knöpfe) für die Knopfzeile; „Abbrechen“
      *            (info: „Schließen“, ohne weitere Knöpfe „Verstanden“) kommt selbst dazu
+     *   nein     Text des Knopfs, der nur schließt (Standard wie oben)
      *   nach     Element, hinter dem der Dialog im Dokument steht (Standard: Ende von body)
      */
     ws.dialog = function (opt) {
@@ -134,7 +138,7 @@
         var nein = document.createElement("button");
         nein.type = "button";
         nein.className = "knopf zweit dlg-nein";
-        nein.textContent = art === "info" ? "Schließen" : "Abbrechen";
+        nein.textContent = opt.nein || (art === "info" ? "Schließen" : "Abbrechen");
         nein.addEventListener("click", function () { dlg.close(); });
         knoepfe.insertBefore(nein, knoepfe.firstChild);
         if (knoepfe.querySelectorAll(".dlg-ja").length === 0 && art === "info") {
@@ -158,7 +162,7 @@
     /* ---- Bestätigungen (bisher dialog.js) --------------------------------------
      * Ohne JavaScript bleibt jede Nachfrage ein aufklappbares <details class="bestaetigen">
      * mit Formular darin (bestaetigung_html). Mit JavaScript wird daraus ws.dialog:
-     *   data-art="bestaetigen|gefahr|info", data-titel="…", data-ausloeser="id" (anderer Knopf öffnet).
+     *   data-art="bestaetigen|gefahr|info", data-titel="…", data-ausloeser="id [id …]" (andere Knöpfe öffnen).
      * Die Knöpfe bleiben in ihrem Formular (Attribut form), Absenden funktioniert wie vorher.
      * Steht details schon offen (z. B. nach einem Fehler), öffnet sich der Dialog sofort. */
     function umbauen(det) {
@@ -187,9 +191,9 @@
         halter.childNodes.forEach(function (n) { inhalt.push(n); });
         var dlg = ws.dialog({ titel: titel, inhalt: inhalt, art: art, knoepfe: ja, nach: det });
 
-        var ausloeser = det.getAttribute("data-ausloeser") ? document.getElementById(det.getAttribute("data-ausloeser")) : null;
-        var knopf = ausloeser || document.createElement("button");
-        if (!ausloeser) {
+        var andere = (det.getAttribute("data-ausloeser") || "").split(" ").map(function (id) { return id && document.getElementById(id); }).filter(Boolean);
+        var knopf = andere[0] || document.createElement("button");
+        if (andere.length === 0) {
             knopf.type = "button";
             knopf.className = summary.className;
             knopf.innerHTML = summary.innerHTML;
@@ -200,9 +204,11 @@
             }
             det.parentNode.insertBefore(knopf, det);
         }
-        knopf.hidden = false;
-        knopf.setAttribute("aria-haspopup", "dialog");
-        knopf.addEventListener("click", function () { dlg.showModal(); });
+        (andere.length ? andere : [knopf]).forEach(function (k) {
+            k.hidden = false;
+            k.setAttribute("aria-haspopup", "dialog");
+            k.addEventListener("click", function () { knopf = k; dlg.showModal(); });
+        });
         var offen = det.hasAttribute("open");
         det.remove();
         dlg.addEventListener("close", function () { knopf.focus(); });
@@ -214,6 +220,145 @@
     }
     alleDialoge();
     window.wsDialoge = alleDialoge;
+
+    /* ---- Ungespeicherte Änderungen (AP-31) --------------------------------------
+     * Gilt für jedes Formular mit knopfzeile(). Verglichen wird der Inhalt der Felder mit dem Stand
+     * beim Laden: Ist alles wieder wie vorher, gilt nichts mehr als geändert. data-ungespeichert an
+     * der Zeile (nach einem Fehler) heißt: Die Eingaben sind schon beim Laden nicht gespeichert. */
+    var beobachtet = [];
+    function stand(form) {
+        var teile = [];
+        Array.prototype.forEach.call(form.elements, function (f) {
+            if (!f.name || f.type === "submit" || f.type === "button") { return; }
+            var wert = f.value;
+            if (f.type === "checkbox" || f.type === "radio") {
+                wert = f.checked ? f.value : null;
+            } else if (f.type === "file") {
+                wert = Array.prototype.map.call(f.files, function (d) { return d.name + ":" + d.size; }).join("|");
+            } else if (f.hidden && f.getAttribute("data-editor-fertig")) {
+                // Textfeld mit Editor: Das Schreibfeld zählt, der Editor formt den Text im Textfeld erst beim Tippen um
+                wert = document.getElementById(f.id + "-feld").innerHTML;
+            }
+            teile.push([f.name, wert]);
+        });
+        return JSON.stringify(teile);
+    }
+    function eintrag(form) { return beobachtet.filter(function (b) { return b.form === form; })[0]; }
+    ws.geaendert = function (form) {
+        var b = eintrag(form);
+        return !!b && (b.offen || stand(form) !== b.vorher);
+    };
+    function anzeigen() {
+        beobachtet.forEach(function (b) {
+            var an = ws.geaendert(b.form);
+            if (b.an === an) { return; }
+            b.an = an;
+            b.zeile.classList.toggle("ungespeichert", an);
+            b.zeile.querySelector(".knopfzeile-stand").textContent = an ? "Noch nicht gespeichert" : "";
+        });
+    }
+    ws.verwerfen = function (dann) {
+        var ja = document.createElement("button");
+        ja.type = "button";
+        ja.textContent = "Verwerfen";
+        var dlg = ws.dialog({ titel: "Änderungen verwerfen?", inhalt: "Deine Änderungen sind noch nicht gespeichert.", knoepfe: [ja], nein: "Weiter bearbeiten" });
+        ja.addEventListener("click", function () { dlg.close(); dann(); });
+        dlg.addEventListener("close", function () { dlg.remove(); });
+        dlg.showModal();
+    };
+    // Erst nach allen Skripten: Editor und Termine haben die Felder dann fertig aufgebaut
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".knopfzeile").forEach(function (zeile) {
+            var form = zeile.querySelector("button[type=submit]").form;
+            if (form) { beobachtet.push({ form: form, zeile: zeile, vorher: stand(form), offen: zeile.hasAttribute("data-ungespeichert"), an: false }); }
+        });
+        if (beobachtet.length === 0) { return; }
+        anzeigen();
+        // Knöpfe (Termin duplizieren, Liste im Editor) ändern Felder ohne eigenes Ereignis, darum auch nach Klicks
+        ["input", "change", "click"].forEach(function (art) {
+            document.addEventListener(art, function () { window.setTimeout(anzeigen, 0); });
+        });
+    });
+
+    /* ---- Popups der Einstellungen (AP-31) ---------------------------------------
+     * Ohne JavaScript klappt <details class="einst-auf"> in der Kachel auf. Mit JavaScript wird der Inhalt
+     * ein <dialog>: Kopf mit Titel und „Schließen“, scrollender Inhalt, feste Knopfzeile. Offen ausgeliefert
+     * (nach einem Fehler): öffnet sich gleich. */
+    function zumPopup(det) {
+        var summary = det.querySelector(":scope > summary");
+        var form = det.querySelector("form");
+        var titel = summary.querySelector(".kasten-titel");
+        nr += 1;
+        var dlg = document.createElement("dialog");
+        dlg.className = "popup popup-formular";
+        dlg.setAttribute("aria-labelledby", "popup-t-" + nr);
+        dlg.innerHTML = "<div class=\"popup-innen\"><div class=\"popup-kopf\"><h2 class=\"kasten-titel\" tabindex=\"-1\" id=\"popup-t-" + nr + "\"></h2>"
+            + "<button type=\"button\" class=\"knopf zweit klein\">Schließen</button></div></div>";
+        dlg.querySelector("h2").textContent = titel.textContent;
+        dlg.firstChild.appendChild(form);
+
+        var kopf = document.createElement("div");
+        kopf.className = "einst-kopf";
+        kopf.appendChild(titel);
+        var knopf = document.createElement("button");
+        knopf.type = "button";
+        knopf.className = "knopf zweit klein";
+        knopf.textContent = "Bearbeiten";
+        knopf.setAttribute("aria-label", "Bearbeiten: " + titel.textContent);
+        knopf.setAttribute("aria-haspopup", "dialog");
+        kopf.appendChild(knopf);
+        var offen = det.open;
+        det.parentNode.insertBefore(kopf, det);
+        det.parentNode.replaceChild(dlg, det);
+
+        var abbrechen = form.querySelector("button[value=abbrechen]");
+        var verwerfen = function () {
+            // Nach einem Fehler stehen die falschen Werte im Formular: den gespeicherten Stand neu laden
+            if (eintrag(form).offen) {
+                abbrechen.setAttribute("data-laden", "");
+                abbrechen.click();
+                return;
+            }
+            form.reset();
+            anzeigen();
+            dlg.close();
+        };
+        var schliessen = function () {
+            if (ws.geaendert(form)) { ws.verwerfen(verwerfen); } else { dlg.close(); }
+        };
+        var oeffnen = function () {
+            dlg.showModal();
+            (form.querySelector("[aria-invalid=true]") || dlg.querySelector("h2")).focus();
+        };
+        knopf.addEventListener("click", oeffnen);
+        dlg.querySelector(".popup-kopf .knopf").addEventListener("click", schliessen);
+        abbrechen.addEventListener("click", function (ev) {
+            if (abbrechen.hasAttribute("data-laden")) { return; }
+            ev.preventDefault();
+            schliessen();
+        });
+        // Klick daneben nur, wenn er dort auch begann (nicht beim Markieren von Text über den Rand hinaus)
+        var daneben = false;
+        dlg.addEventListener("mousedown", function (ev) { daneben = ev.target === dlg; });
+        dlg.addEventListener("click", function (ev) { if (daneben && ev.target === dlg) { schliessen(); } });
+        // Escape über die Taste abfangen (ein zweites „cancel“ lässt Chrome nicht aufhalten), „cancel“ für die Zurück-Geste
+        dlg.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape") { ev.preventDefault(); schliessen(); }
+        });
+        dlg.addEventListener("cancel", function (ev) {
+            if (ev.target === dlg) { ev.preventDefault(); schliessen(); }
+        });
+        dlg.addEventListener("close", function (ev) { if (ev.target === dlg) { knopf.focus(); } });
+        return offen ? oeffnen : null;
+    }
+    if (typeof HTMLDialogElement === "function") {
+        var offene = [];
+        document.querySelectorAll("details.einst-auf").forEach(function (det) {
+            var auf = zumPopup(det);
+            if (auf) { offene.push(auf); }
+        });
+        if (offene.length) { offene[0](); }
+    }
 
     // Aufklapp-Menüs schließen bei Klick daneben und mit Escape: Zeilen-Menüs (Team-Konten, AP-13, auch nach der
     // Wahl eines Punkts), Personen-Menü, Wechsler der Veranstaltung, Handy-Menüs (Rückmeldung 2026-12-02)
@@ -317,6 +462,14 @@
             sTitel.setAttribute("tabindex", "-1");
             sTitel.focus({ preventScroll: true });
         }
+        var sForm = function () { return beobachtet.map(function (b) { return b.form; }).filter(function (f) { return schublade.contains(f) && ws.geaendert(f); })[0]; };
+        // Jeder Link, der die Schublade verlässt (Schließen, Abbrechen, Klick daneben), fragt bei Änderungen nach (AP-31)
+        document.addEventListener("click", function (ev) {
+            var a = ev.target.closest(".schublade a[href], a.schublade-grund");
+            if (!a || a.target || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.shiftKey || !sForm()) { return; }
+            ev.preventDefault();
+            ws.verwerfen(function () { window.location.href = a.href; });
+        });
         // Schließt Escape gerade einen Dialog, feuert danach „cancel“; erst danach entscheiden
         var dialogZu = 0;
         document.addEventListener("cancel", function () { dialogZu = Date.now(); }, true);
@@ -324,9 +477,9 @@
         document.addEventListener("keydown", function (ev) {
             if (ev.key !== "Escape" || ev.defaultPrevented || document.querySelector("dialog[open]") || ev.target.closest("input, textarea, select, dialog")) { return; }
             window.setTimeout(function () {
-                if (Date.now() - dialogZu > 300 && !document.querySelector("dialog[open]")) {
-                    window.location.href = schublade.getAttribute("data-zu");
-                }
+                if (Date.now() - dialogZu <= 300 || document.querySelector("dialog[open]")) { return; }
+                var zu = function () { window.location.href = schublade.getAttribute("data-zu"); };
+                if (sForm()) { ws.verwerfen(zu); } else { zu(); }
             }, 50);
         });
     }

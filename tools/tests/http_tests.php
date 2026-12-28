@@ -570,7 +570,7 @@ function http_bereich_programm(array $u): void
     $r = http_anfrage($basis, 'GET', '/team/programm?neu=vortrag', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'value="VT 02"'), 'Kürzel-Vorschlag VT 02 (VT 01 gibt es schon)');
     // AP-25 (E-89): Liste über die volle Breite, Bearbeiten in der Schublade mit Vorschau
-    pruefe(str_contains($r['text'], 'class="kasten pg-form schublade breit"') && str_contains($r['text'], 'data-vorschau="/team/programm/punkt-vorschau"') && str_contains($r['text'], 'name="pg-vorschau"')
+    pruefe(str_contains($r['text'], 'class="kasten schublade breit"') && str_contains($r['text'], '<button class="knopf" type="submit" form="pg-formular">Speichern</button>') && str_contains($r['text'], 'data-vorschau="/team/programm/punkt-vorschau"') && str_contains($r['text'], 'name="pg-vorschau"')
         && str_contains($r['text'], 'class="pg-kopf"') && str_contains($r['text'], 'vorschau.js?v='), 'Programm: Kopfzeile der Liste, Neu in der Schublade mit Vorschau');
     $ws1 = (int)db_wert("SELECT id FROM programmpunkt WHERE kuerzel = 'WS 01' AND veranstaltung_id = ?", [va_aktuell_id()]);
     $r = http_anfrage($basis, 'GET', '/team/programm?id=' . $ws1, $h, [], null, $b);
@@ -1251,7 +1251,7 @@ function http_bereich_rueckmeldung(array $u): void
     pruefe(str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $gast)['text'], 'Link per Mail'), 'Nach dem Start: „Link per Mail“ wieder da');
     // Einstellungen als Übersicht (AP-18): alle Kacheln zu, „Bearbeiten“ statt Entsperren
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
-    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) && preg_match('#<details class="einst-auf"[^>]* open>#', $r['text']) !== 1 && !str_contains($r['text'], 'Entsperren'), 'Einstellungen: alle Kacheln zu, ohne Entsperren');
+    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) + 1 && !str_contains($r['text'], '<details class="einst-auf" open') && !str_contains($r['text'], 'Entsperren'), 'Einstellungen: alle Kacheln zu, ohne Entsperren');
     // Texte: Bild hochladen, öffentlich sichtbar
     $png = "$tmp/text.png";
     $g = imagecreatetruecolor(50, 30);
@@ -1312,7 +1312,7 @@ function http_bereich_rueckmeldung(array $u): void
     pruefe(str_contains($r['text'], '>Ausblenden<') && str_contains($r['text'], 'class="filter"'), 'Betreiber: Ausblenden und Filter-Knöpfe');
     // Programm: Löschen-Knopf neben Speichern, Dialog-Markierungen
     $r = http_anfrage($basis, 'GET', '/team/programm?id=' . $f['bd']['programm']['punkte'][1], $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'id="pg-loeschen" hidden') && str_contains($r['text'], 'data-ausloeser="pg-loeschen"'), 'Programmpunkt löschen neben Speichern (mit Dialog)');
+    pruefe(str_contains($r['text'], 'id="pg-loeschen" hidden') && str_contains($r['text'], 'data-ausloeser="pg-loeschen pg-loeschen-unten"'), 'Programmpunkt löschen neben Speichern (mit Dialog)');
     pruefe(!str_contains($r['text'], '+ neu') && !str_contains($r['text'], 'Markiert:'), 'Programm: ein Label, keine Legende');
 }
 
@@ -1814,7 +1814,7 @@ function http_bereich_ap18(array $u): void
     $r = http_anfrage($basis, 'POST', '/team/startseite', $h, [], ['csrf' => $c, 'start_sticker' => str_repeat('x', START_TEXT_MAX + 1), 'start_unter' => 'Nicht gespeichert'], $k);
     pruefe($r['status'] === 200 && str_contains($r['text'], 'Nicht gespeichert') && str_contains($r['text'], 'aria-invalid="true"') && inhalt('start_unter') !== 'Nicht gespeichert', 'Fehler: markiert, nichts gespeichert');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $k);
-    pruefe(!str_contains($r['text'], 'name="start_') && str_contains($r['text'], 'href="/team/startseite">Startseite bearbeiten</a>') && str_contains($r['text'], '<p class="titel">Neuer <em>Abend</em></p>'), 'Einstellungen ohne Startseiten-Felder, Kachel „Startseite“ mit Mini-Vorschau und Link');
+    pruefe(!str_contains($r['text'], 'name="start_') && str_contains($r['text'], 'href="/team/startseite" aria-label="Zur Seite Startseite">Zur Seite</a>') && str_contains($r['text'], '<p class="titel">Neuer <em>Abend</em></p>'), 'Einstellungen ohne Startseiten-Felder, Kachel „Startseite“ mit Mini-Vorschau und Link');
     $r = http_anfrage($basis, 'GET', '/team/startseite?va=' . $vorjahr, $h, [], null, $k);
     pruefe(substr_count($r['text'], '<fieldset class="st-gruppe stapel" disabled>') === 4 && !str_contains($r['text'], '>Speichern</button>') && !str_contains($r['text'], 'data-editor='), 'abgeschlossene Veranstaltung: nur lesen');
     $r = http_anfrage($basis, 'POST', '/team/startseite', $h, [], ['csrf' => $c, 'start_unter' => 'Darf nicht'], $k);
@@ -1848,7 +1848,7 @@ function http_bereich_ap18(array $u): void
 
     abschnitt('HTTP: Einstellungen als Übersicht (AP-18 Unterpunkt 7, T-315)');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $k);
-    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) && str_contains($r['text'], '<dt>Wo</dt><dd>Hörsaal Testklinik · Beispielweg 1, 12345 Musterstadt</dd>') && str_contains($r['text'], '<span class="chip ok">Essen</span>'), 'je Gruppe eine Kachel (zu) mit Zusammenfassung');
+    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) + 1 && str_contains($r['text'], '<dt>Wo</dt><dd>Hörsaal Testklinik · Beispielweg 1, 12345 Musterstadt</dd>') && str_contains($r['text'], '<span class="chip ok">Essen</span>'), 'je Gruppe und fürs Icon eine Kachel (zu) mit Zusammenfassung');
     $gruppe = fn(string $g) => array_map('va_formularwert', array_combine($ks = array_keys(array_filter(VA_KATALOG, fn($d) => $d['gruppe'] === $g)), $ks));
     $audit = (int)db_wert("SELECT COUNT(*) FROM audit WHERE art = 'einstellungen'");
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $c, 'gruppe' => 'nachruecken', 'nachrueck_frist_h' => '12', 'veranstaltung_ort' => 'Fremd'] + $gruppe('nachruecken'), $k);
@@ -1863,7 +1863,7 @@ function http_bereich_ap18(array $u): void
     $dom = new DOMDocument();
     @$dom->loadHTML('<?xml encoding="utf-8"?>' . $seite);
     $geaendert = [];
-    foreach ((new DOMXPath($dom))->query('//form[contains(@class, "einst-form")]') as $form) {
+    foreach ((new DOMXPath($dom))->query('//form[contains(@class, "einst-form")][.//input[@name="gruppe"]]') as $form) {
         $werte = [];
         foreach ((new DOMXPath($dom))->query('.//input|.//select|.//textarea', $form) as $el) {
             $n = $el->getAttribute('name');
@@ -1888,10 +1888,15 @@ function http_bereich_ap18(array $u): void
     }
     pruefe($geaendert === [] && va('mit_essen') === 'ja' && va('zielgruppe') === 'beide', 'jede Kachel unverändert abgeschickt: „Nichts geändert“, auch bei leer gespeicherter Auswahl (' . implode(', ', $geaendert) . ')');
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $c, 'gruppe' => 'veranstaltung', 'kuerzel' => va_zeile()['kuerzel'], 'veranstaltung_ende' => '17:00'] + $gruppe('veranstaltung'), $k);
-    pruefe($r['status'] === 200 && str_contains($r['text'], 'Nicht gespeichert') && preg_match('#id="veranstaltung"><details class="einst-auf" open>#', $r['text']) === 1 && preg_match_all('#<details class="einst-auf"[^>]* open>#', $r['text']) === 1
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Nicht gespeichert') && preg_match('#id="veranstaltung"><details class="einst-auf" open name="einstellungen">#', $r['text']) === 1 && substr_count($r['text'], '<details class="einst-auf" open') === 1
         && str_contains($r['text'], 'value="17:00"') && va('veranstaltung_ende') === '22:00', 'Fehler: nur diese Kachel offen, Eingabe bleibt, nichts gespeichert');
+    // AP-31: Fehler an einer anderen Kachel (Stichtag nach dem neuen Datum) – offen bleibt nur die bearbeitete und nennt sie
+    einstellung_setzen('stichtag_essen', va('veranstaltung_datum'));
+    va_zwischenspeicher_leeren();
+    $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $c, 'gruppe' => 'veranstaltung', 'kuerzel' => va_zeile()['kuerzel'], 'veranstaltung_datum' => (new DateTimeImmutable(va('veranstaltung_datum')))->modify('-1 day')->format('Y-m-d')] + $gruppe('veranstaltung'), $k);
+    pruefe($r['status'] === 200 && substr_count($r['text'], '<details class="einst-auf" open') === 1 && str_contains($r['text'], 'Passt nicht zur Kachel „Stichtage“') && str_contains($r['text'], 'data-ungespeichert'), 'Konflikt mit einer anderen Kachel: nur die bearbeitete offen, die andere wird genannt (AP-31)');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen?va=' . $vorjahr, $h, [], null, $k);
-    pruefe(!str_contains($r['text'], 'einst-auf') && str_contains($r['text'], 'class="kasten einst-kachel" id="veranstaltung"><h2'), 'abgeschlossene Veranstaltung: Kacheln ohne Bearbeiten');
+    pruefe(!str_contains($r['text'], 'einst-auf') && str_contains($r['text'], 'class="kasten einst-kachel" id="veranstaltung"><div class="einst-kopf"><h2') && !str_contains($r['text'], 'name="icon"'), 'abgeschlossene Veranstaltung: Kacheln ohne Bearbeiten');
     http_anfrage($basis, 'GET', '/team/einstellungen?va=' . $aktuell, $h, [], null, $k);
 
     abschnitt('HTTP: Ohne aktuelle Veranstaltung (AP-18 Unterpunkt 4, T-312)');
@@ -1944,7 +1949,7 @@ function http_bereich_ap19(array $u): void
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $c, 'gruppe' => 'anmeldung', 'aktion' => 'abbrechen', 'workshop_limit' => '9'], $b);
     pruefe($r['status'] === 303 && str_ends_with($r['kopf']['location'] ?? '', '/team/einstellungen#anmeldung') && va('workshop_limit') !== '9', 'Abbrechen: Umleitung ohne Speichern');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
-    pruefe(preg_match('#<div class="aktionen einst-knoepfe"><button class="knopf" type="submit">Speichern</button><button class="knopf zweit" type="submit" name="aktion" value="abbrechen">Abbrechen</button></div>#', $r['text']) === 1, 'Speichern zuerst im Markup (Enter speichert), Abbrechen als Knopf');
+    pruefe(preg_match('#<div class="aktionen knopfzeile"><button class="knopf" type="submit">Speichern</button><button class="knopf zweit" type="submit" name="aktion" value="abbrechen" formnovalidate>Abbrechen</button><span class="klein knopfzeile-stand" role="status"></span></div>#', $r['text']) === 1, 'Speichern zuerst im Markup (Enter speichert), Abbrechen als Knopf');
     pruefe(preg_match_all('#<summary\b[^>]*>(?:(?!</summary>).)*#s', $r['text'], $m) > 0 && !str_contains(implode('', $m[0]), '<button'), 'Aufklapp-Köpfe ohne eigenen Knopf darin (sonst klappt der Klick nicht auf)');
     $r = http_anfrage($basis, 'GET', '/team/startseite', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'name="start_cme_titel"') && str_contains($r['text'], 'data-zoom="0.75"') && str_contains($r['text'], 'id="st-gross"') && strpos($r['text'], 'st-knoepfe') < strpos($r['text'], 'id="st-vorschau"'), 'Seite Startseite: Überschrift Merke, Zoom, Groß ansehen, Knopfleiste in der Formularspalte (T-326, T-328)');

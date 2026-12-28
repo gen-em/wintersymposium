@@ -2,6 +2,21 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.13.0] – 2026-12-28
+
+Team-Bereich übersichtlicher, erster Teil (AP-31). Keine Datenbank-Migration.
+
+### Neu
+
+- **Einstellungen:** Die Kacheln haben einen Rahmen und eine Kopfzeile. „Bearbeiten“ öffnet ein Popup, auf dem Handy über den ganzen Bildschirm; die Seite dahinter bewegt sich nicht mehr. Auch das Icon wird dort hochgeladen und entfernt.
+- **Programmpunkt bearbeiten:** Speichern, Abbrechen und Löschen bleiben beim Scrollen am unteren Rand stehen. Auf dem Handy steht Löschen am Ende des Formulars.
+- **Ungespeicherte Änderungen:** Beim Programmpunkt und in den Einstellungen wird „Speichern“ orange, sobald etwas geändert ist, und daneben steht „Noch nicht gespeichert“. Beim Schließen fragt die Seite nach, bevor sie Änderungen verwirft.
+
+### Geändert
+
+- **Einstellungen, Fehler:** Passt eine Angabe nicht zu einer anderen Kachel, zum Beispiel ein neues Datum zu einem Stichtag, öffnet sich nur die bearbeitete Kachel und nennt die andere. Bisher klappten mehrere auf.
+- Der Knopf der Kachel „Startseite“ heißt „Zur Seite“.
+
 ## [1.12.1] – 2026-12-28
 
 Seiten und Exporte brauchen deutlich weniger Datenbankabfragen (Paket 6 aus dem Code-Review, erster Teil). Am Aussehen und an den Abläufen ändert sich nichts. Keine Datenbank-Migration.

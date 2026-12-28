@@ -63,6 +63,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 lokal geprüft, Teil 2 und 3 offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463 | Claude: T-462, T-463; Admin: Rest zu T-427 |
+| AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c umgesetzt (1.13.0), lokal geprüft; offen 31d, 31e | T-480 bis T-482 | Staging T-483 (Claude nach dem Merge); Handy T-484 (Admin) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0), lokal geprüft | lokal T-470, T-471; Browser Stufe 3 T-472 | Staging T-473, Produktion T-474 (Claude nach Merge bzw. Release) |
 
 ## Wie geprüft wird
@@ -1578,3 +1579,28 @@ Zu AP-26 bis AP-29 ist nichts offen.
 1. T-473: Claude nach dem Merge auf Staging.
 2. T-474: Claude nach dem Release auf Produktion.
 3. Echtes Handy: Startseite einmal ansehen (Admin, freiwillig).
+
+## AP-31 Team-Bereich übersichtlicher (E-107)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-480, ap: AP-31, was: "31a bis 31c: Seiten und Formulare", wie: "lauf.php mit Testdatenbank; neu: Knopfzeile am Formular des Programmpunkts, Icon-Kachel mit Popup, Fehler an einer anderen Kachel öffnet nur die bearbeitete und nennt die andere"}
+- {id: T-481, ap: AP-31, was: "31a bis 31c: Browser", wie: "Stufe 3 (gemeinsame Teile: basis.js, Knöpfe, Formulare). Neu im Durchlauf, je Breite: Popup im Fenster, Kacheln unverändert, Speichern mit und ohne Änderung, Rückfrage bei Escape, Schließen, Abbrechen und Klick daneben, Verwerfen, Fokus; Knopfzeile fest beim Scrollen, neuer Termin und Editor als Änderung"}
+- {id: T-482, ap: AP-31, was: "Fotos", wie: "Einstellungen, Popup und Programmpunkt auf vier Breiten ansehen"}
+- {id: T-483, ap: AP-31, was: "Staging", wie: "Mit dem Testkonto: Einstellung ändern, verwerfen, speichern; Programmpunkt ändern und schließen; Konsolenfehler"}
+- {id: T-484, ap: AP-31, was: "Echtes Handy", wie: "Admin: Popup und Programmpunkt mit eingeblendeter Tastatur; Speichern bleibt erreichbar"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-480 | 2026-12-28 | claude-dev | bestanden | `lauf.php`: **1889 ok, 0 Fehler** (vorher 1888); mit der Programmanzeige (AP-32) zusammen **1900 ok, 0 Fehler**; nach dem Hereinholen von 30f Teil 1 **1921 ok, 0 Fehler** | Installer nicht dabei, davon ist nichts geändert |
+| T-481 | 2026-12-28 | claude-dev | bestanden | **Stufe 3 (3 Engines × 4 Breiten), zusammen mit AP-32: 10528 ok, 0 Fehler** (Chromium 3520, Firefox 3504, WebKit 3504). Nach dem Hereinholen von 30f Teil 1 (nur Abfragen, nichts an der Oberfläche) **Stufe 2** für Einstellungen und Programm: 503 ok, 0 Fehler | Davor ohne AP-32: 10495 ok, 0 Fehler. Erster Lauf 10489 ok, 6 rot: Die Prüfung las die Farbe von „Speichern“, während der Farbwechsel noch lief. Prüfung wartet jetzt; danach alle drei Engines neu gefahren |
+| T-482 | 2026-12-28 | claude-dev | bestanden | Kacheln, Popup, Fehler im Popup, Knopfzeile mit und ohne Änderung in drei Browsern angesehen | Dabei geändert: bei 1024 px zwei statt drei Spalten, weil Titel und Werte in den schmalen Kacheln mitten im Wort umbrachen |
+
+### Noch zu prüfen
+
+1. T-483: Claude prüft nach dem Merge auf Staging.
+2. T-484: Admin öffnet auf dem eigenen Handy einen Programmpunkt und eine Einstellung, tippt in ein Feld weiter unten und sieht nach, ob „Speichern“ mit eingeblendeter Tastatur erreichbar bleibt. Die Tastatur lässt sich hier nicht nachstellen.

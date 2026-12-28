@@ -278,7 +278,8 @@ async function ziehen(p, griff, ziel, anteil, waehrend) {
 }
 
 /** Seite prüfen: Status, seitliches Scrollen, Fehler; Bildschirmfoto. */
-async function pruefeSeite(p, fehler, engine, breite, name, url) {
+/** bedienung = false: ein Popup ist offen, dahinter ist nichts bedienbar; dann nur die Auswahlfelder im Popup. */
+async function pruefeSeite(p, fehler, engine, breite, name, url, bedienung = true) {
   fehler.length = 0;
   zuletzt = `${breite} ${name}`;
   if (!seiteGewaehlt(name)) {
@@ -320,7 +321,7 @@ async function pruefeSeite(p, fehler, engine, breite, name, url) {
     return stark && !schlecht ? '' : (i.id || i.name || '?');
   }).filter(Boolean));
   notiere(engine, breite, name, 'Code-Felder für Passwortmanager erkennbar', otp.length === 0, otp.join(', '));
-  await pruefeBedienung(p, engine, breite, name);
+  await (bedienung ? pruefeBedienung(p, engine, breite, name) : pruefeAuswahl(p.locator('dialog[open]'), engine, breite, name));
   notiere(engine, breite, name, 'keine Konsolenfehler', fehler.length === 0, fehler.join(' | '));
   await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-${name}.png`), fullPage: true });
 }
@@ -1124,6 +1125,15 @@ async function engines(engineInfo, STAND) {
         const skala = await p.frameLocator('iframe[name="pg-vorschau"]').locator('.gantt-wrap').evaluate(g => ({ raster: g.getBoundingClientRect().height > 0, skala: g.querySelector('.skala span').getBoundingClientRect().height > 0 }));
         notiere(engine, breite, 'team-programm-workshop', 'Vorschau: Uhrzeiten über dem Zeitraster', !skala.raster || skala.skala, JSON.stringify(skala));
         await pruefeSeite(p, fehler, engine, breite, 'team-programm-workshop', null);
+        // AP-31: Knopfzeile bleibt beim Scrollen stehen; auf dem Handy steht Löschen am Ende des Formulars
+        const zeileY = () => p.locator('.schublade > .knopfzeile').boundingBox();
+        await p.locator('.schublade .rollt').evaluate(e => { e.scrollTop = 0; });
+        const oben = await zeileY();
+        await p.locator('.schublade .rollt').evaluate(e => { e.scrollTop = e.scrollHeight; });
+        const unten = await zeileY();
+        notiere(engine, breite, 'team-programm-workshop', 'Knopfzeile steht fest am unteren Rand', oben.y === unten.y && Math.abs(oben.y + oben.height - h) <= 1 && await p.isVisible('#pg-loeschen') === (w >= 760) && await p.isVisible('#pg-loeschen-unten') === (w < 760), JSON.stringify([oben, unten]));
+        const pgStand = () => p.textContent('.schublade .knopfzeile-stand');
+        const standVorher = await pgStand();
         const vorher = await p.locator('#pg-termine tr').count();
         await p.click('#pg-termin-neu');
         await p.locator('#pg-termine tr').first().locator('[data-duplizieren]').click();
@@ -1133,6 +1143,23 @@ async function engines(engineInfo, STAND) {
         // Neue Zeilen lassen sich entfernen; Dozierende je Termin (Rückmeldung 2026-10-30)
         await p.locator('#pg-termine tr').last().locator('[data-entfernen]').click();
         notiere(engine, breite, 'team-programm-workshop', 'Neue Termin-Zeile entfernen', await p.locator('#pg-termine tr').count() === nachher - 1);
+        // AP-31: neue Termin-Zeile zählt als Änderung, wieder entfernt nicht mehr; der Editor ebenso; Schließen fragt nach
+        const standMit = await pgStand();
+        await p.locator('#pg-termine tr').last().locator('[data-entfernen]').click();
+        await p.waitForTimeout(100);
+        const standOhne = await pgStand();
+        await p.locator('#pg-beschreibung-feld').click();
+        await p.keyboard.type('x');
+        await p.waitForTimeout(300);
+        const standEditor = await pgStand();
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-programmpunkt-ungespeichert.png`) });
+        notiere(engine, breite, 'team-programm-workshop', '„Noch nicht gespeichert“ bei neuem Termin und im Editor', standVorher === '' && standMit === 'Noch nicht gespeichert' && standOhne === '' && standEditor === 'Noch nicht gespeichert', JSON.stringify([standVorher, standMit, standOhne, standEditor]));
+        const adresse = p.url();
+        for (const weg of ['.schublade .knopfzeile a', '.schublade-kopf a']) {
+          await p.click(weg);
+          notiere(engine, breite, 'team-programm-workshop', 'Schließen mit Änderungen fragt nach: ' + weg, await p.isVisible('dialog.dlg[open]:has-text("Änderungen verwerfen?")') && p.url() === adresse);
+          await p.click('dialog.dlg[open] button:has-text("Weiter bearbeiten")');
+        }
         notiere(engine, breite, 'team-programm-workshop', 'Zweiter Termin mit abweichenden Dozierenden', ((await p.locator('#pg-termine tr').nth(1).locator('.t-doz summary').textContent()) || '').includes('Erika Muster')
           && ((await p.locator('#pg-termine tr').nth(0).locator('.t-doz summary').textContent()) || '').includes('wie Workshop'));
         await pruefeSeite(p, fehler, engine, breite, 'team-dozierende', basis + '/team/dozierende?id=1');
@@ -1150,7 +1177,7 @@ async function engines(engineInfo, STAND) {
       notiere(engine, 'desktop-breit', 'team-programm', 'Typwechsel blendet Felder aus', !await p.isVisible('#pg-kuerzel') && !await p.isVisible('#pg-bring'));
       await p.fill('#pg-titel', 'Pause ' + engine);
       notiere(engine, 'desktop-breit', 'team-programm', 'Vorschau folgt dem Tippen (neuer Punkt)', await imRahmen(p, 'iframe[name="pg-vorschau"]', '.pp', 'Pause ' + engine));
-      await p.click('#pg-formular button[type=submit]');
+      await p.click('.schublade .knopfzeile button[type=submit]');
       await p.waitForLoadState('load');
       // Nach dem Speichern bleibt die Schublade offen (wie bei Personen); zum Ziehen zurück zur Liste
       notiere(engine, 'desktop-breit', 'team-programm', 'Nach dem Speichern: Schublade mit dem neuen Punkt', await p.isVisible('.schublade #pg-formular') && (await p.inputValue('#pg-titel')) === 'Pause ' + engine);
@@ -1206,7 +1233,7 @@ async function engines(engineInfo, STAND) {
         await Promise.all([p.waitForNavigation(), p.click('.pg-link:has-text("Atemweg")')]);
         await p.locator('#pg-termine tr').nth(1).locator('[name="t_beginn[]"]').fill(beginn);
         await p.locator('#pg-termine tr').nth(1).locator('[name="t_ende[]"]').fill(ende);
-        await Promise.all([p.waitForNavigation(), p.click('#pg-formular button[type=submit]')]);
+        await Promise.all([p.waitForNavigation(), p.click('.schublade .knopfzeile button[type=submit]')]);
         await p.goto(basis + '/team/programm');
       };
       await verlegen('20:10', '20:55');
@@ -1285,7 +1312,7 @@ async function engines(engineInfo, STAND) {
       await p.goto(basis + '/team/programm?neu=vblock');
       notiere(engine, 'desktop-breit', 'team-programm', 'Vortragsblock: Zeit automatisch, keine Felder dafür', !await p.isVisible('#pg-beginn') && !await p.isVisible('#pg-ort') && await p.isVisible('#pg-untertitel'));
       await p.fill('#pg-titel', 'Block ' + engine);
-      await Promise.all([p.waitForNavigation(), p.click('#pg-formular button[type=submit]')]);
+      await Promise.all([p.waitForNavigation(), p.click('.schublade .knopfzeile button[type=submit]')]);
       await p.setViewportSize({ width: 1440, height: 1800 });
       await p.goto(basis + '/team/programm');
       const vbNeu = p.locator('.pg-zeile.vblock', { hasText: 'Block ' + engine });
@@ -1490,38 +1517,76 @@ async function engines(engineInfo, STAND) {
       await p.locator('.st-vorschau').scrollIntoViewIfNeeded();
       await p.screenshot({ path: path.join(AUS, `${engine}-handy-startseite-vorschau.png`) });
 
-      // Einstellungen als Übersicht (AP-18, Variante B): Kachel aufklappen, Fehler, Speichern je Kachel
-      await p.goto(basis + '/team/einstellungen');
-      notiere(engine, 'handy', 'team-einstellungen', 'Kacheln zu, Felder verborgen', !await p.isVisible('#veranstaltung_ende') && await p.locator('.einst-auf[open]').count() === 0);
-      await p.click('#veranstaltung summary');
-      await p.click('#bausteine summary');
-      notiere(engine, 'handy', 'team-einstellungen', 'eine Kachel zur Zeit offen', await p.locator('.einst-auf[open]').count() === 1 && await p.isVisible('#mit_essen'));
-      await p.click('#veranstaltung summary');
-      await pruefeSeite(p, fehler, engine, 'handy', 'team-einstellungen-offen', null);
-      // Die Bedienungsprüfung klappt jede Kachel einmal auf (eine zur Zeit): Grunddaten wieder öffnen
-      if (!await p.locator('#veranstaltung details').evaluate(d => d.open)) await p.click('#veranstaltung summary');
+      // Einstellungen als Übersicht (AP-18): Bearbeiten im Popup, Änderungen, Fehler, Speichern je Kachel (AP-31)
+      const popup = '#veranstaltung dialog[open]';
+      const bearbeiten = g => p.click(`#${g} .einst-kopf button`);
+      const stand = () => p.locator('dialog.popup-formular[open] .knopfzeile').evaluate(k => ({ text: k.querySelector('.knopfzeile-stand').textContent, farbe: getComputedStyle(k.querySelector('.knopf')).backgroundColor }));
+      for (const [breite, w, h] of BREITEN) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.goto(basis + '/team/einstellungen');
+        const seiteVorher = await p.evaluate(() => [...document.querySelectorAll('.einst-kachel')].map(k => Math.round(k.getBoundingClientRect().height)).join());
+        await bearbeiten('veranstaltung');
+        const kasten = await p.locator(popup + ' .popup-innen').boundingBox();
+        const zeile = await p.locator(popup + ' .knopfzeile').boundingBox();
+        notiere(engine, breite, 'team-einstellungen', 'Popup im Fenster, Knopfzeile ohne Scrollen sichtbar, Kacheln unverändert', kasten.y >= 0 && kasten.y + kasten.height <= h + 1 && zeile.y + zeile.height <= h + 1 && (w >= 760 || kasten.width >= w - 1)
+          && await p.evaluate(() => [...document.querySelectorAll('.einst-kachel')].map(k => Math.round(k.getBoundingClientRect().height)).join()) === seiteVorher, JSON.stringify([kasten, zeile]));
+        await pruefeSeite(p, fehler, engine, breite, 'team-einstellungen-popup', null, false);
+        // Ändern: Speichern hervorgehoben und Text; zurückgenommen: wieder wie vorher
+        const ort = await p.inputValue('#veranstaltung_ort');
+        await p.waitForTimeout(300); // Farbwechsel der Auswahlprüfung davor ausklingen lassen
+        const ohne = await stand();
+        await p.fill('#veranstaltung_ort', 'Anderer Ort');
+        await p.waitForTimeout(300);
+        const mit = await stand();
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-einstellungen-ungespeichert.png`) });
+        await p.fill('#veranstaltung_ort', ort);
+        await p.waitForTimeout(300);
+        const zurueck = await stand();
+        notiere(engine, breite, 'team-einstellungen', 'Änderung: Speichern hervorgehoben, zurückgenommen wieder wie vorher', ohne.text === '' && mit.text === 'Noch nicht gespeichert' && mit.farbe !== ohne.farbe && zurueck.text === '' && zurueck.farbe === ohne.farbe, JSON.stringify([ohne, mit, zurueck]));
+        // Schließen mit Änderungen fragt nach: Escape, Klick daneben, Schließen, Abbrechen
+        await p.fill('#veranstaltung_ort', 'Anderer Ort');
+        const wege = { Escape: () => p.keyboard.press('Escape'), Schließen: () => p.click(popup + ' .popup-kopf button'), Abbrechen: () => p.click(popup + ' button[value=abbrechen]') };
+        if (w >= 1000) wege['Klick daneben'] = () => p.mouse.click(5, h / 2);
+        for (const [weg, tun] of Object.entries(wege)) {
+          await tun();
+          await p.waitForTimeout(100);
+          const fragt = await p.isVisible('dialog.dlg[open]:has-text("Änderungen verwerfen?")');
+          if (fragt) await p.click('dialog.dlg[open] button:has-text("Weiter bearbeiten")');
+          notiere(engine, breite, 'team-einstellungen', `${weg} mit Änderungen: Rückfrage, „Weiter bearbeiten“ behält sie`, fragt && await p.isVisible(popup) && await p.inputValue('#veranstaltung_ort') === 'Anderer Ort');
+        }
+        await p.keyboard.press('Escape');
+        await p.click('dialog.dlg[open] button:has-text("Verwerfen")');
+        await p.waitForTimeout(100);
+        notiere(engine, breite, 'team-einstellungen', 'Verwerfen schließt, alter Wert wieder da, Fokus auf „Bearbeiten“', await p.locator('dialog[open]').count() === 0 && await p.inputValue('#veranstaltung_ort') === ort
+          && await p.evaluate(() => document.activeElement === document.querySelector('#veranstaltung .einst-kopf button')));
+      }
+      await p.setViewportSize({ width: 390, height: 844 });
+      await bearbeiten('icon');
+      notiere(engine, 'handy', 'team-einstellungen', 'Icon: Hochladen im Popup', await p.isVisible('#icon dialog[open] input[type=file]') && await p.isVisible('#icon dialog[open] button:has-text("Hochladen")'));
+      await p.keyboard.press('Escape');
+      await bearbeiten('veranstaltung');
       await p.fill('#veranstaltung_ende', '17:00');
       // Auf die neue Seite warten: waitForLoadState allein gilt schon für die alte (E-94, WebKit unter Last)
       await Promise.all([p.waitForNavigation(), p.click('#veranstaltung button[type=submit]')]);
-      notiere(engine, 'handy', 'team-einstellungen', 'Fehler markiert, Kachel offen, Eingabe bleibt', await p.isVisible('#veranstaltung_ende[aria-invalid="true"]') && await p.inputValue('#veranstaltung_ende') === '17:00');
-      await pruefeSeite(p, fehler, engine, 'handy', 'team-einstellungen-fehler', null);
-      await p.fill('#veranstaltung_ende', '22:00');
+      await p.waitForSelector(popup);
+      notiere(engine, 'handy', 'team-einstellungen', 'Fehler markiert, Popup offen, Eingabe bleibt', await p.isVisible('#veranstaltung_ende[aria-invalid="true"]') && await p.inputValue('#veranstaltung_ende') === '17:00'
+        && await p.isVisible(popup + ' .meldung.fehler') && (await stand()).text === 'Noch nicht gespeichert');
+      await pruefeSeite(p, fehler, engine, 'handy', 'team-einstellungen-fehler', null, false);
+      // Nach einem Fehler lädt „Verwerfen“ den gespeicherten Stand
+      await p.click(popup + ' button[value=abbrechen]');
+      await Promise.all([p.waitForNavigation(), p.click('dialog.dlg[open] button:has-text("Verwerfen")')]);
+      notiere(engine, 'handy', 'team-einstellungen', 'Nach einem Fehler verwerfen: gespeicherter Stand', await p.locator('dialog[open]').count() === 0 && await p.inputValue('#veranstaltung_ende') !== '17:00');
+      await bearbeiten('veranstaltung');
       await p.fill('#veranstaltung_ort', 'Ort ' + engine);
       await Promise.all([p.waitForNavigation(), p.click('#veranstaltung button[type=submit]')]);
       notiere(engine, 'handy', 'team-einstellungen', 'gespeichert, Zusammenfassung zeigt den Ort', (await p.textContent('body')).includes('Gespeichert') && (await p.textContent('#veranstaltung .einst-zus')).includes('Ort ' + engine));
-      await p.click('#anmeldung summary');
+      await bearbeiten('anmeldung');
       await p.selectOption('#workshop_pflicht', 'pflicht');
-      await p.click('#anmeldung button[type=submit]');
-      await p.waitForLoadState('load');
+      await Promise.all([p.waitForNavigation(), p.click('#anmeldung button[type=submit]')]);
       notiere(engine, 'handy', 'team-einstellungen', 'Kachel Anmeldung: Auswahl übernommen', (await p.textContent('#anmeldung .einst-zus')).includes('Pflicht'));
-      // Rückmeldung nach AP-19: Abbrechen schließt die Kachel, auch mit #anmeldung in der Adresse
-      await p.click('#anmeldung summary');
-      await p.fill('#workshop_limit', '7');
-      await Promise.all([p.waitForNavigation(), p.click('#anmeldung button[value=abbrechen]')]);
-      notiere(engine, 'handy', 'team-einstellungen', 'Abbrechen schließt die Kachel und verwirft', await p.locator('.einst-auf[open]').count() === 0 && !(await p.textContent('#anmeldung .einst-zus')).includes('höchstens 7'));
       // Rückmeldung Staging (nach AP-19): Reihe auf „einzeln“ und zurück zur Reihe
       for (const ziel of ['einzeln', 'Wintersymposium']) {
-        await p.click('#reihe summary');
+        await bearbeiten('reihe');
         await p.selectOption('#reihe_id', { label: ziel === 'einzeln' ? 'einzeln (keine Reihe)' : ziel });
         await Promise.all([p.waitForNavigation(), p.click('#reihe button[type=submit]')]);
         notiere(engine, 'handy', 'team-einstellungen', 'Reihe gespeichert: ' + ziel, (await p.textContent('#reihe .einst-zus')).includes(ziel) && (await p.textContent('body')).includes('Gespeichert'), (await p.textContent('.meldung')).trim());
