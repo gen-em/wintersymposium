@@ -118,15 +118,12 @@ if ($gliederung === []): ?>
 <div class="kapitel <?= e($kap['art']) ?><?= $block !== null ? ' wsblock' : '' ?>">
     <?php if ($kap['art'] !== 'pause' && ($block !== null || !isset($anzeige['nur']))): ?>
     <div class="kapitel-kopf">
-        <?php if ($kap['beginn'] !== '' && ($kap['art'] !== 'vortrag' || $block !== null)): // „Vorträge“ ohne Zeit, jede Zeile darunter hat ihre eigene ?>
-        <div class="zeit"><?= e($kap['beginn']) ?><small>bis <?= e($kap['ende']) ?></small></div>
-        <?php endif; ?>
-        <div><h3><?= e($kap['titel']) ?></h3><?php if ($kap['zeile'] !== ''): ?><p><?= e($kap['zeile']) ?></p><?php endif; ?></div>
+        <h3><?= e($kap['titel']) ?></h3><?php if ($kap['zeile'] !== ''): ?><p><?= e($kap['zeile']) ?></p><?php endif; ?>
     </div>
     <?php endif; ?>
     <?php if ($block !== null): $g = $block; $p = $g['punkt']; ?>
         <div class="ws-inhalt">
-            <?php if ($g['kinder'] === []): ?><p class="meta klein">Termine folgen.</p><?php else: ?>
+            <?php if ($g['kinder'] === []): ?><p class="meta klein"><?= $p['beginn'] !== '' ? e($p['beginn'] . ' bis ' . $p['ende']) . ' · ' : '' ?>Termine folgen.</p><?php else: ?>
             <ul class="ws-mobil">
             <?php foreach ($g['kinder'] as $k):
                 $kp = $k['punkt'];
@@ -159,7 +156,7 @@ if ($gliederung === []): ?>
                             if ($k['art'] === 'punkt' && $zp['typ'] !== 'station'): ?>
                             <button type="button" class="gb vt" aria-haspopup="dialog" data-dialog="pp-<?= $zp['id'] ?>" data-von="<?= minuten($zp['beginn']) ?>" data-bis="<?= minuten($zp['ende']) ?>" title="<?= e(trim($zp['kuerzel'] . ' ' . $zp['beginn'] . '–' . $zp['ende'])) ?>"><b><?= e($zp['beginn']) ?></b> <?= e($namen($zp) !== '' ? $namen($zp) : PROGRAMM_TYPEN[$zp['typ']]['name']) ?></button>
                             <?php elseif ($k['art'] === 'punkt'): ?>
-                            <span class="gb offen" data-von="<?= minuten($zp['beginn']) ?>" data-bis="<?= minuten($zp['ende']) ?>"><?= e(implode(' · ', array_filter([$kap['art'] === 'station' && $zp['ort'] !== '' ? '' : 'offen, ohne Anmeldung', $zp['ort']]))) ?></span>
+                            <span class="gb offen" data-von="<?= minuten($zp['beginn']) ?>" data-bis="<?= minuten($zp['ende']) ?>"><b><?= e($zp['beginn']) ?></b> <span class="gb-stand"><?= e(implode(' · ', array_filter(['bis ' . $zp['ende'], $kap['art'] === 'station' ? '' : 'offen, ohne Anmeldung', $zp['ort']]))) ?></span></span>
                             <?php else: $t = $k['termin']; $f = $frei($t); ?>
                             <?php $sch = $schild($t); ?>
                             <button type="button" class="gb termin<?= $f > 0 || va_abgeschlossen() ? '' : ' voll' ?><?= $sch !== '' ? ' meins' : '' ?>" aria-haspopup="dialog" data-dialog="pp-<?= $zp['id'] ?>" data-von="<?= minuten($t['beginn']) ?>" data-bis="<?= minuten($t['ende']) ?>" title="<?= e($zp['kuerzel'] . ' ' . $t['beginn'] . '–' . $t['ende']) ?>"><b><?= e($t['beginn']) ?></b> <?= $sch !== '' ? $sch : (va_abgeschlossen() ? '' : '<span class="gb-stand">' . ($f > 0 ? $f . ' frei' : 'voll, Warteliste') . '</span>') ?></button>
