@@ -544,7 +544,7 @@ function pk_anlegen(int $kontoId, array $antwort, string $bezeichnung): int
         'konto_id' => $kontoId, 'rp_id' => $u['rp_id'], 'kennung' => pk_b64u((string)$a['kennung']), 'kennung_hash' => $hash,
         'oeffentlich' => $k['pem'], 'alg' => $k['alg'], 'zaehler' => $a['zaehler'], 'bezeichnung' => $bez, 'erstellt_am' => db_jetzt(),
     ]);
-    audit_schreiben('zweitfaktor', audit_text('konto', $kontoId, 'Passkey ' . $id . ' angelegt'), $kontoId, ['konto' => $kontoId]);
+    audit_schreiben('zweitfaktor', 'Passkey ' . $id . ' angelegt', $kontoId, ['konto' => $kontoId]);
     return $id;
 }
 
@@ -614,7 +614,7 @@ function pk_signatur_pruefen(string $zweck, array $antwort, ?int $kontoId = null
     if ($neu === 0 && $alt === 0) {
         db_ausfuehren('UPDATE passkey SET zuletzt_am = ? WHERE id = ?', [db_jetzt(), (int)$pk['id']]);
     } elseif ($neu <= $alt || db_ausfuehren('UPDATE passkey SET zaehler = ?, zuletzt_am = ? WHERE id = ? AND zaehler = ?', [$neu, db_jetzt(), (int)$pk['id'], $alt])->rowCount() !== 1) {
-        audit_schreiben('zweitfaktor', audit_text('konto', (int)$pk['konto_id'], 'Passkey ' . (int)$pk['id'] . ': Zähler zurückgelaufen (' . $alt . ' → ' . $neu . '), Login abgelehnt – möglicherweise kopiert'), (int)$pk['konto_id'], ['konto' => (int)$pk['konto_id']]);
+        audit_schreiben('zweitfaktor', 'Passkey ' . (int)$pk['id'] . ': Zähler zurückgelaufen (' . $alt . ' → ' . $neu . '), Login abgelehnt – möglicherweise kopiert', (int)$pk['konto_id'], ['konto' => (int)$pk['konto_id']]);
         throw new PkFehler('Zähler zurückgelaufen');
     }
     return (int)$pk['konto_id'];
@@ -665,12 +665,12 @@ function pk_entfernen(int $kontoId, int $id): ?string
     if (db_ausfuehren('DELETE FROM passkey WHERE id = ? AND konto_id = ?', [$id, $kontoId])->rowCount() === 0) {
         return 'Diesen Passkey gibt es nicht mehr.';
     }
-    audit_schreiben('zweitfaktor', audit_text('konto', $kontoId, 'Passkey ' . $id . ' entfernt'), $kontoId, ['konto' => $kontoId]);
+    audit_schreiben('zweitfaktor', 'Passkey ' . $id . ' entfernt', $kontoId, ['konto' => $kontoId]);
     return null;
 }
 
 /** Gelungenen Login mit Passkey protokollieren. */
 function pk_login_protokollieren(int $kontoId): void
 {
-    audit_schreiben('login', audit_text('konto', $kontoId, 'Login mit Passkey'), $kontoId, ['konto' => $kontoId]);
+    audit_schreiben('login', 'Login mit Passkey', $kontoId, ['konto' => $kontoId]);
 }

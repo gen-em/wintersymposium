@@ -844,12 +844,13 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {nr: "30g, Teil 1", titel: "Restliche Fehler ohne Migration (Paket 5b): Meldungen, Konten, Workshop-Limit, Team-Bereich, Sicherung und Wiederherstellen, Sperren je Datenbank", frist: "etwa 2027-01-05", stand: "umgesetzt 2026-12-28 (E-103), auf Staging und Produktion geprüft (T-452, T-453)"}
     - {nr: "30g, Teil 2", titel: "Archiv der Mailings (M-15, mit Migration), Datenschutz-Job 2028 (M-10), Wartungsseite während einer Auslieferung, Newsletter zieht bei einer neuen Konto-Adresse mit (O-60)", frist: "vorgezogen (Admin 2026-12-28)", stand: "umgesetzt 2026-12-28 (E-104), auf Staging und Produktion geprüft (T-458, T-459)"}
     - {nr: "30f, Teil 1", titel: "Code verschlanken (Paket 6): weniger Datenbankabfragen, toter Code (C-3, C-4 ohne Programmanzeige, C-5, C-8, C-12, C-18)", frist: "vorgezogen (Admin 2026-12-28, E-105)", stand: "umgesetzt 2026-12-28, auf Staging und Produktion geprüft"}
-    - {nr: "30f, Teil 2", titel: "Doppelte Abläufe, Protokoll, Tabellenprüfungen, große Funktionen (C-6, C-10, C-11, C-13 bis C-17, C-19, C-21 bis C-24)", frist: "nach Teil 1", stand: "umgesetzt 2026-12-28, Staging und Produktion offen", umfang: "review-2026-12-25.md Abschnitt 7, Entscheidung 4 in Abschnitt 8"}
-    - {nr: "30f, Teil 3", titel: "Alles in den Dateien der visuellen Änderungen: Abfragen der Programmanzeige, C-7, C-20, Rest von C-21 (seite_kopf, programm_punkt_pruefen) und C-25 (Newsletter-Bestellung im Browserlauf), K-b in programm_lib, Reste", frist: "nach deren Merge", stand: offen}
+    - {nr: "30f, Teil 2", titel: "Doppelte Abläufe, Protokoll, Tabellenprüfungen, große Funktionen (C-6, C-10, C-11, C-13 bis C-17, C-19, C-21 bis C-24)", frist: "nach Teil 1", stand: "umgesetzt 2026-12-28, auf Staging und Produktion geprüft", umfang: "review-2026-12-25.md Abschnitt 7, Entscheidung 4 in Abschnitt 8"}
+    - {nr: "30f, Teil 3a", titel: "Abfragen der Programmanzeige (Rest von C-4), C-7, programm_punkt_pruefen (C-21), programm_name (C-14), K-b in programm_lib", frist: "nach AP-32", stand: "umgesetzt 2026-12-28, Staging und Produktion offen"}
+    - {nr: "30f, Teil 3b", titel: "Dateien des Team-Bereichs: C-20, seite_kopf (C-21), Newsletter-Bestellung im Browserlauf (C-25), va_tabellen_da in html_lib, programm_name in team_programm", frist: "nach 31d und 31e (AP-31)", stand: offen}
   abnahmekriterien:
     - "Jeder Fund des Reviews ist einem Teil zugeordnet und dort erledigt oder mit Grund entschieden"
     - "lauf.php und Browser Stufe 3 ohne Fehler; je Teil auf Staging geprüft"
-  status: "in Arbeit: 30a bis 30e und 30g auf Produktion; 30f Teil 1 und 2 umgesetzt, Teil 3 offen"
+  status: "in Arbeit: 30a bis 30e und 30g auf Produktion; 30f Teil 1, 2 und 3a umgesetzt, Teil 3b offen"
   ergebnis:
     - "30a: Bestellungen über /newsletter kommen an. Attribute und Absende-Zeile der Rechenaufgabe kommen für Anmeldung, Konto und Newsletter aus spam_form_attr() und spam_absenden() (spamschutz_lib); Grep-Test verlangt alle vier Teile; Browser-Durchlauf bestellt und bestätigt den Newsletter und legt ein Konto an, jeweils bis zur Mail"
     - "30b, Warteliste (E-98 (1)): anm_frei_selbst() rechnet freie Plätze ohne die, die Wartenden zustehen; daraus leben Anmeldung, Workshop-Wahl, „Person anlegen“, Startseite, Programm und „Meine Anmeldung“. anm_frei() bleibt für das Team und das Nachrücken"
@@ -886,6 +887,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - "30f Teil 1, Reste: audit_liste, sitzung_wechseln, kopf_nonce_attr und START_ABSCHNITTE entfernt (zertifikat_umbruch fiel schon mit AP-29 weg); sitzung_starten() ohne Art"
     - "30f Teil 2, doppelte Abläufe: anm_link_senden(), anm_bestaetigung_senden(), anm_angebot_senden(), tk_link_senden() für Link und Mail; rate_link_erlaubt() als Bremse; tk_login_weiter() nach dem Login; link_abgelaufen_seite(); team_platz_aktion() und team_platz_frage_html() für Personen und Workshops; wiederherstellung_tabellen_loeschen()"
     - "30f Teil 2, Aufbau: va_reihen_da, va_rechte_da, pk_tabelle_da und db_spalte_da entfernt; Helfer db_spalte(), db_ids(), db_einfuegen(), text_zeile(), pfad_mit(); export_erzeugen, zertifikat_pdf und va_pruefen geteilt; veranstaltung_lib in vier Dateien; Akteur überall $durch mit Grep-Test"
+    - "30f Teil 3a: teil_programm.php rechnet mit anm_termin_zahlen() (neu: warte_bereit); programm_veroeffentlicht() je Anfrage gemerkt, va_stand_weg() vergisst es mit; audit_schreiben() setzt den Vorsatz aus dem Bezug selbst, audit_text() entfällt; programm_termine_pruefen() und programm_dozenten_wahl() aus programm_punkt_pruefen()"
   probleme:
     - {problem: "Bestellungen über /newsletter wurden seit AP-7 still verworfen, auf Produktion seit 1.0.0: Dem Formular fehlten die Angaben für die Rechenaufgabe. Unbemerkt, weil der HTTP-Test die Aufgabe selbst löste und der Browser-Durchlauf die Seite nur ansah", loesung: "Angaben aus einer Stelle, Grep-Test und echte Bestellung in drei Browsern; alle drei Prüfungen waren ohne die Behebung rot. Regel für neue Formulare: im Browser-Durchlauf immer bis zur Mail absenden"}
     - {problem: "Die neue Testperson abonnierte zuerst „Allgäu Akut“ und verschob damit die Empfängerzahl einer Mailing-Prüfung", loesung: "Sie bestellt nur den Newsletter der Reihe"}
@@ -913,7 +915,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {problem: "30g Teil 2: Sieben neue Prüfungen zum Newsletter waren rot, weil auch Einträge auf ausgeblendeten Listen (Einladungen durch das Team) mit umziehen", loesung: "Gewollt, die Listen gehören zur Person. Die Prüfungen vergleichen jetzt alle Listen mit Namen"}
     - {problem: "30f Teil 1: Mit gemerkten Einstellungen kann eine vergessene Stelle nach dem Speichern den alten Wert zeigen", loesung: "Grep-Test: wer in veranstaltung oder va_einstellung schreibt, muss danach va_stand_weg() aufrufen; dazu je Schreibweg eine Prüfung. Gegenprobe: ohne das Vergessen werden sechs Prüfungen rot"}
     - {problem: "30f Teil 1: Der Bildvergleich lief neben der Testreihe und meldete drei Abweichungen (8 und 16 Pixel, ein Zeitstempel über eine Sekundengrenze)", loesung: "Die betroffenen Seiten allein wiederholt: 32 verglichen, keine Abweichung. Bildvergleich nicht neben anderen Läufen starten"}
-    - {problem: "30f Teil 2: C-7 (Protokoll-Vorsatz) ändert die Schnittstelle, die auch programm_lib nutzt; dort liefen die visuellen Änderungen", loesung: "C-7 nach Teil 3 verschoben, ebenso K-b in programm_lib; der Grep-Test nimmt die Datei bis dahin aus"}
+    - {problem: "30f Teil 2: C-7 (Protokoll-Vorsatz) ändert die Schnittstelle, die auch programm_lib nutzt; dort liefen die visuellen Änderungen", loesung: "C-7 nach Teil 3 verschoben, ebenso K-b in programm_lib; mit Teil 3a erledigt, der Grep-Test prüft jetzt alle Dateien"}
     - {problem: "30f Teil 2: Der erste Grep-Test zu K-b hätte einen umbenannten Akteur nicht bemerkt", loesung: "Gegenprobe gemacht, Muster geschärft; mit absichtlich falschem Namen jetzt rot"}
 
 - id: AP-33
@@ -1872,6 +1874,7 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-28 | 30f Teil 3 geteilt, 3a umgesetzt; 3b wartet auf den Umbau des Team-Bereichs (AP-31). |
 | 2026-12-28 | 33b umgesetzt (austauschbare Bilder); Präfix `bildplatz` in der Tabelle zu K-h. |
 | 2026-12-28 | E-108 und AP-33 neu (Mails mit Kopfbild, Bilder austauschbar); 33a umgesetzt. |
 | 2026-12-28 | 31d umgesetzt (Seitenleiste); Zeitpunkt von 31d und 31e entschieden: sobald fertig. |

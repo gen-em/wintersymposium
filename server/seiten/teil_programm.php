@@ -25,8 +25,10 @@ $anmeldungAb = va('anmeldung_start');
 $anmeldungHinweis = va_anmeldung_vor_start() ? 'Anmelden kannst du dich ab ' . datum_text($anmeldungAb) . '.' : '';
 
 $dauer = fn(string $von, string $bis) => minuten($bis) - minuten($von);
-$frei = fn(array $t) => anm_frei_selbst((int)$t['id'], null, max(0, $t['plaetze'] - termin_belegt((int)$t['id']))); // Wartende gehen vor (E-98 (1))
-$chipFrei = function (array $t) use ($frei): string {
+$zahlen = va_abgeschlossen() ? [] : anm_termin_zahlen(); // alle Termine in einer Abfrage (AP-30, C-4)
+$zahl = fn(array $t, string $was): int => (int)$t['id'] > 0 ? $zahlen[(int)$t['id']][$was] ?? 0 : 0; // neue Termine im Arbeitsstand haben noch keine Nummer
+$frei = fn(array $t): int => max(0, $t['plaetze'] - $zahl($t, 'belegt') - $zahl($t, 'warte_bereit')); // Wartende gehen vor (E-98 (1))
+$chipFrei = function (array $t) use ($frei, $zahl): string {
     if (va_abgeschlossen()) {
         return ''; // Rückblick (E-58): keine Plätze mehr
     }
@@ -34,7 +36,7 @@ $chipFrei = function (array $t) use ($frei): string {
     if ($f > 0) {
         return chip('ok', $f . ' frei');
     }
-    $w = anm_wartend((int)$t['id']);
+    $w = $zahl($t, 'warte');
     return chip('wl', 'voll, ' . ($w > 0 ? $w . ' warten' : 'Warteliste'));
 };
 // Blöcke und Pausen zeigen hier kein Kürzel, auch wenn eins eingetragen ist

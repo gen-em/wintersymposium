@@ -374,7 +374,7 @@ return va_stand(va_id())['werte'][$schluessel] ?? null; // einstellung()
 ```
 
 ### C-4 Zahlen je Termin, Programm und Texte gesammelt laden (getestet)
-- **Status:** umgesetzt in 1.12.1 (30f Teil 1) bis auf `teil_programm.php` und `programm_veroeffentlicht()`; die folgen nach den visuellen Änderungen
+- **Status:** umgesetzt in 1.12.1 (30f Teil 1), Programmanzeige in 1.16.1 (Teil 3a)
 - **Fundstellen:** `team_termine` `team_lib:437`, `seiten/teil_programm.php`, `programm_veroeffentlicht` `programm_lib:124`, `inhalt` `inhalt_lib:25`.
 - **Vorschlag:** Eine Abfrage für alle Termine, dazu Programm und Texte je Anfrage merken.
 - **Wirkung (gemessen, mit C-3):** Startseite 56 → 16, `/team` 105 → 70, Statistik 59 → 42.
@@ -402,7 +402,7 @@ if ($bg !== '' && $pl['berufsgruppe'] !== $bg) {
 ```
 
 ### C-6 „Gibt es die Tabelle schon?“ entfernen (mit stillgelegten Prüfungen getestet)
-- **Status:** umgesetzt in 1.13.2 (30f Teil 2); `va_tabellen_da()` bleibt bis Teil 3 für `html_lib` und `vorschau_lib`
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2); `va_tabellen_da()` bleibt bis Teil 3b für `html_lib` und `vorschau_lib`
 - **Fundstellen:** `va_tabellen_da` 21 Aufrufe (unter anderem `veranstaltung_lib:145`–`222`, `html_lib:109`/`285`/`311`, `inhalt_lib:21`/`31`/`42`), `va_reihen_da` 8, `va_rechte_da` 7, `db_tabelle_da`/`db_spalte_da` 12 Treffer, dazu `function_exists('anm_workshops')` `sicherung_lib:272`/`410` und `function_exists('va_rechte_da')` `audit_lib:45`.
 - **Beleg:** `index.php`, Jobs, Kommandozeile, Installer und Wiederherstellung wenden die Migrationen an, bevor sie die Tabellen nutzen. Mit allen fünf Prüffunktionen auf `return true` läuft der volle Testlauf durch (1493 ok).
 - **Behalten:** `installiert() && …` in `html_lib:396` und `vorschau_lib:70` für den Zustand vor der Installation. Ein Test nutzt `db_spalte_da` (`23_team_konten:22`).
@@ -417,7 +417,7 @@ db_ausfuehren('INSERT INTO audit (zeit, konto_id, art, text, veranstaltung_id, o
 ```
 
 ### C-7 Protokoll: Objekt und Nummer nur einmal angeben
-- **Status:** offen, 30f Teil 3 (braucht `programm_lib`)
+- **Status:** umgesetzt in 1.16.1 (30f Teil 3a)
 - **Fundstellen:** 76 der 106 Aufrufe von `audit_schreiben` nutzen `audit_text`, alle 76 geben auch `$bezug` an. Bei 75 stehen Objekt und Nummer doppelt, zum Beispiel `anmeldung_lib:569`, `konto_lib:84`, `programm_lib:551`, `rundmail_lib:632`, `team_lib:280`.
 - **Vorschlag:** `audit_schreiben` setzt den Vorsatz selbst, `audit_text` entfällt. Den einen abweichenden Aufruf einzeln prüfen.
 - **Nutzen** mittel, **Aufwand** klein (mechanisch), **Risiko** gering, die Texte bleiben gleich. **Zeilen** etwa −5, dafür 76 kürzere Zeilen.
@@ -488,7 +488,7 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −15.
 
 ### C-14 Kleine Text- und Pfadhelfer
-- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2), `programm_name()` in 1.16.1; in `team_programm` mit Teil 3b
 - `text_zeile()` für Leerraum zusammenfassen (17-mal), `programm_name($p)` für Kürzel und Titel (11-mal, zum Beispiel `programm_lib:467`, `team_programm:121`), `programm_format_html($p)` für das Format-Kürzel (3 Closures: `teil_programm:39`, `team_programm:180`, `team_dozierende:72`), `pfad_mit()` für `http_build_query(array_filter())` (6 Seiten).
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −25.
 
@@ -521,13 +521,13 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - **Nutzen** klein, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −20.
 
 ### C-20 JavaScript: Vorschau und Passkey
-- **Status:** offen, 30f Teil 3
+- **Status:** offen, 30f Teil 3b
 - `vorschau.js:18`–`54` und `startseite.js:78`–`97` samt `:167`–`173` enthalten dieselbe Vorschau mit derselben Firefox-Lösung. Vorschlag: `ws.vorschau(form, frame, nachher)`.
 - `passkey.js:77` und `zweitfaktor.js:58` packen die Antwort gleich ein, auch „abgebrochen“ wird doppelt erkannt. Vorschlag: `ws.pkAntwort(c)` und `ws.pkAbgebrochen(e)`.
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** mittel: gemeinsame Teile, also voller Browser-Lauf. **Zeilen** etwa −30.
 
 ### C-21 Große Funktionen: nur diese fünf teilen
-- **Status:** umgesetzt in 1.13.2 (30f Teil 2) für `export_erzeugen`, `zertifikat_pdf` und `va_pruefen`; `seite_kopf` und `programm_punkt_pruefen` in Teil 3
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2), `programm_punkt_pruefen` in 1.16.1 (Teil 3a); `seite_kopf` in Teil 3b
 | Funktion | Zeilen | Tiefe | Verzweigungen | Teilung |
 |---|---|---|---|---|
 | `programm_punkt_pruefen` `programm_lib:286` | 122 | 4 | 71 | Prüfung der Termine herausziehen |
@@ -544,7 +544,7 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - **Nutzen** klein bis mittel, **Aufwand** klein, **Risiko** sehr gering, **Zeilen** 0.
 
 ### C-23 Regel K-b passt nicht zum Code (Entscheidung nötig)
-- **Status:** umgesetzt in 1.13.2 (30f Teil 2): Regel angepasst, Name überall `$durch` mit Grep-Test; `programm_lib` in Teil 3
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2): Regel angepasst, Name überall `$durch` mit Grep-Test; `programm_lib` in 1.16.1
 - `konzept.md:271` schreibt `?int $durch` mit Standardwert `akteur()` vor. `akteur()` gibt es nicht. 45 Parameter heißen `$kontoId`, 18 `$durch`.
 - **Empfehlung:** Namen vereinheitlichen und per Grep prüfen, den Standardwert aus der Regel streichen. Ein ausdrücklich übergebener Akteur ist sicherer als ein stiller Standard, und die Seiten übergeben ihn meist schon.
 - **Nutzen** mittel, **Aufwand** klein bis mittel, **Risiko** gering, **Zeilen** 0.
@@ -555,7 +555,7 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - PHP 8.3: `match` und benannte Argumente helfen punktuell (C-21, `audit_suchen` und `link_erzeugen` mit je 7 Parametern). Für Enums, `readonly` oder Klassen habe ich keine Stelle gefunden, an der der Gewinn den Umbau trägt.
 
 ### C-25 Lücken in den Tests
-- **Status:** Newsletter und Konventionen teilweise in 30a und 30d, Bremse und Angebote in 30f Teil 2; offen: Newsletter-Bestellung im Browserlauf, 30f Teil 3
+- **Status:** Newsletter und Konventionen teilweise in 30a und 30d, Bremse und Angebote in 30f Teil 2; offen: Newsletter-Bestellung im Browserlauf, 30f Teil 3b
 - **Newsletter:** Der HTTP-Test (`http_tests.php` ab `:1484`) löst die Rechenaufgabe selbst, der Browser-Lauf öffnet `/newsletter` nur. Deshalb blieb F-1 unbemerkt. Nötig: im Browser-Lauf wirklich bestellen, dazu ein Grep-Test „wer `spam_felder()` nutzt, hat `data-pow` und `data-pow-zustand`“.
 - **Fehlerfälle:** Kein Test prüft den Meldungstext, wenn eine Aktion scheitert (F-2).
 - **Konventionen:** Der Grep-Test deckt K-a, K-b und K-e nicht ab.

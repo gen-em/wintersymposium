@@ -326,7 +326,7 @@ function team_anm_daten(int $anmId, array $e, bool $mail): array
     if ($neueAdresse && $kontoMit) {
         // Login-Adresse eines Kontos geändert: Hinweis an die alte Adresse, Protokoll ohne Adressen (R-02)
         mail_vorlage_einreihen($a['email'], 'adresse_vom_team', ['vorname' => $w['vorname']]);
-        audit_schreiben('konto', audit_text('konto', (int)$a['konto_id'], 'Adresse vom Team geändert'), anm_team_konto(), ['konto' => (int)$a['konto_id']]);
+        audit_schreiben('konto', 'Adresse vom Team geändert', anm_team_konto(), ['konto' => (int)$a['konto_id']]);
     }
     anm_geaendert_melden($anmId, 'deine Angaben sind aktualisiert.', $mail, true);
     return [];
@@ -449,7 +449,7 @@ function team_anlegen(array $e, bool $ueberbuchen, bool $mail): array
         ]);
         $fest = $ueberbuchen || anm_frei_selbst(0) > 0;
         anm_platz_anlegen($id, 0, $fest ? 'fest' : 'warte', time());
-        audit_schreiben('anmeldung', audit_text('anmeldung', $id, 'vom Team angelegt' . ($fest ? '' : ' (Warteliste)') . ($mail ? '' : ', ohne Mail')), anm_team_konto(), ['anmeldung' => $id]);
+        audit_schreiben('anmeldung', 'vom Team angelegt' . ($fest ? '' : ' (Warteliste)') . ($mail ? '' : ', ohne Mail'), anm_team_konto(), ['anmeldung' => $id]);
         if ($mail) {
             anm_bestaetigt_senden(anm_laden($id));
         }
@@ -507,7 +507,7 @@ function team_platz_geben(int $anmId, int $terminId, bool $bestaetigt, bool $mai
         foreach ($tausch as $x) {
             anm_nachruecken((int)$x['termin_id']);
         }
-        audit_schreiben('nachruecken', audit_text('anmeldung', $anmId, 'Platz für Termin ' . $terminId . ' vom Team vergeben' . ($frage !== [] ? ' (bestätigt: ' . implode(' ', $frage) . ')' : '')), anm_team_konto(), ['anmeldung' => $anmId]);
+        audit_schreiben('nachruecken', 'Platz für Termin ' . $terminId . ' vom Team vergeben' . ($frage !== [] ? ' (bestätigt: ' . implode(' ', $frage) . ')' : ''), anm_team_konto(), ['anmeldung' => $anmId]);
         if ($mail && $a['status'] === 'bestaetigt') {
             mail_vorlage_einreihen($a['email'], 'platz_erhalten', ['vorname' => $a['vorname'], 'was' => anm_termin_text($terminId), 'team' => true, 'uebersicht' => anm_uebersicht_text($anmId)]);
         }
@@ -586,7 +586,7 @@ function team_angebot(int $platzId, ?int $jetzt = null): ?string
         }
         $fristTs = min($jetzt + va_zahl('nachrueck_frist_h') * 3600, $beginn ?? PHP_INT_MAX);
         anm_angebot_senden($p, $a, $fristTs, $jetzt);
-        audit_schreiben('nachruecken', audit_text('anmeldung', (int)$a['id'], 'Angebot für Termin ' . $tid . ' vom Team'), anm_team_konto(), ['anmeldung' => (int)$a['id']]);
+        audit_schreiben('nachruecken', 'Angebot für Termin ' . $tid . ' vom Team', anm_team_konto(), ['anmeldung' => (int)$a['id']]);
         return null;
     });
 }
@@ -708,7 +708,7 @@ function team_passwort_link(int $kontoId): ?string
         return 'Kein Link verschickt: Die Adresse ist noch nicht bestätigt. Über „Passwort vergessen“ beim Einloggen bekommt die Person einen neuen Bestätigungslink.';
     }
     tk_link_senden($k, 'passwort');
-    audit_schreiben('konto', audit_text('konto', $kontoId, 'Passwort-Link vom Team geschickt'), anm_team_konto(), ['konto' => $kontoId]);
+    audit_schreiben('konto', 'Passwort-Link vom Team geschickt', anm_team_konto(), ['konto' => $kontoId]);
     return null;
 }
 
@@ -760,7 +760,7 @@ function team_essen_zahlen(string $bg = ''): array
 function team_link_senden(int $anmId, int $durch): void
 {
     anm_zugang_senden($anmId);
-    audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'Einmal-Link vom Team geschickt'), $durch, ['anmeldung' => $anmId]);
+    audit_schreiben('anmeldung', 'Einmal-Link vom Team geschickt', $durch, ['anmeldung' => $anmId]);
 }
 
 /** Link erzeugen und per Mail schicken oder (nur_anzeigen) einmal anzeigen. */

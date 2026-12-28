@@ -70,7 +70,7 @@ function mailcode_einschalten(int $kontoId, bool $an, ?int $durch = null): ?arra
             totp_codes_schreiben($kontoId, $codes);
         }
     });
-    audit_schreiben('zweitfaktor', audit_text('konto', $kontoId, 'Code per E-Mail ' . ($an ? 'eingeschaltet' : 'ausgeschaltet')), $durch ?? $kontoId, ['konto' => $kontoId]);
+    audit_schreiben('zweitfaktor', 'Code per E-Mail ' . ($an ? 'eingeschaltet' : 'ausgeschaltet'), $durch ?? $kontoId, ['konto' => $kontoId]);
     return $codes;
 }
 

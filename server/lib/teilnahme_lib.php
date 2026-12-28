@@ -93,7 +93,7 @@ function tn_setzen(int $platzId, bool $erschienen, ?int $durch): bool
     }
     db_ausfuehren('UPDATE platz SET nicht_erschienen = ? WHERE id = ?', [$erschienen ? 0 : 1, $platzId]);
     // Ohne Namen, wie die übrigen Einträge (R-02, Review S-11)
-    audit_schreiben('teilnahme', audit_text('anmeldung', (int)$p['anmeldung_id'], anm_termin_text((int)$p['termin_id']) . ' – ' . ($erschienen ? 'doch erschienen' : 'nicht erschienen')),
+    audit_schreiben('teilnahme', anm_termin_text((int)$p['termin_id']) . ' – ' . ($erschienen ? 'doch erschienen' : 'nicht erschienen'),
         $durch, ['anmeldung' => (int)$p['anmeldung_id']]);
     return true;
 }
