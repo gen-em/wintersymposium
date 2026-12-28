@@ -930,7 +930,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - "Jede Mail-Vorlage ohne seitliches Scrollen bei 320, 390 und 680 px"
     - "Kopfbild eingebettet, kein Zugriff auf fremde Server"
     - "Ein Bild lässt sich als Standard und je Veranstaltung tauschen und wieder entfernen"
-  status: "33a auf Staging geprüft; 33b umgesetzt, Prüfung auf Staging offen"
+  status: "33a und 33b auf Staging geprüft; Ansicht in echten Mailprogrammen (T-494) offen"
   ergebnis:
     - "33a: mail_rahmen() neu, dazu mail_html_fakten(), mail_html_termin(), mail_html_ersatzlink() und mail_kopfbild*() in mail_html_lib; Einbetten in mail_nachricht(); Prüfungen T-490 bis T-492"
     - "33b: neue bildplatz_lib (BILDPLAETZE, bildplatz_bild() bestimmt das geltende Bild); je Platz eine Kachel unter Einstellungen (Veranstaltung) und unter „Texte und Bilder“ (Standard, Menüpunkt umbenannt); kasten_einstellung_html() für Kacheln beider Seiten; Prüfungen T-495 bis T-497"
