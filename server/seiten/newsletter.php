@@ -30,12 +30,7 @@ if (ist_post()) {
         $fehler['einwilligung'] = 'Ohne deine Einwilligung können wir dir keinen Newsletter schicken.';
     }
     if ($fehler === []) {
-        $ip = rate_merkmal_ip();
-        $ziel = rate_merkmal_kennung('newsletter:' . $email);
-        $ok = spam_durch('newsletter', spam_grund($_POST), rate_erlaubt('link_ip', $ip) && rate_erlaubt('link_ziel', $ziel), $email);
-        rate_misserfolg('link_ip', $ip);
-        rate_misserfolg('link_ziel', $ziel);
-        if ($ok) {
+        if (spam_durch('newsletter', spam_grund($_POST), rate_link_erlaubt('newsletter:' . $email), $email)) {
             nl_anfragen($email, post_text('vorname'), $gewaehlt, 'formular', null, $interessen);
         }
         rate_gleiche_dauer($beginn, 0.6);

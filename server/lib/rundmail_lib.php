@@ -548,18 +548,17 @@ function rm_pruefen(array $e): array
 }
 
 /** Entwurf speichern (neu oder vorhanden). Gibt die ID zurück; null, wenn er kein Entwurf mehr ist. */
-function rm_speichern(?int $id, array $w, ?int $kontoId): ?int
+function rm_speichern(?int $id, array $w, ?int $durch): ?int
 {
     $jetzt = db_jetzt();
-    if ($kontoId !== null) {
-        $w['html'] = rm_bilder_erlaubt($w['html'], $kontoId);
+    if ($durch !== null) {
+        $w['html'] = rm_bilder_erlaubt($w['html'], $durch);
     }
     if ($id === null) {
-        db_ausfuehren(
-            "INSERT INTO rundmail (veranstaltung_id, betreff, html, auswahl, berufsgruppe, postfach, status, erstellt_von, erstellt_am, geaendert_am) VALUES (?, ?, ?, ?, ?, ?, 'entwurf', ?, ?, ?)",
-            [rm_nl_listen($w['auswahl']) !== null ? null : va_id(), $w['betreff'], $w['html'], $w['auswahl'], $w['berufsgruppe'], $w['postfach'], $kontoId, $jetzt, $jetzt]
-        );
-        return (int)db()->lastInsertId();
+        return db_einfuegen('rundmail', [
+            'veranstaltung_id' => rm_nl_listen($w['auswahl']) !== null ? null : va_id(), 'betreff' => $w['betreff'], 'html' => $w['html'], 'auswahl' => $w['auswahl'],
+            'berufsgruppe' => $w['berufsgruppe'], 'postfach' => $w['postfach'], 'status' => 'entwurf', 'erstellt_von' => $durch, 'erstellt_am' => $jetzt, 'geaendert_am' => $jetzt,
+        ]);
     }
     $n = db_ausfuehren(
         "UPDATE rundmail SET veranstaltung_id = ?, betreff = ?, html = ?, auswahl = ?, berufsgruppe = ?, postfach = ?, geaendert_am = ? WHERE id = ? AND status = 'entwurf'",
@@ -611,15 +610,15 @@ function rm_sendefehler(array $rm): array
  * Gibt die Zahl der Empfänger zurück oder null, wenn das Mailing nicht
  * (mehr) sendbar ist.
  */
-function rm_einreihen(int $id, ?int $kontoId, ?int $jetzt = null): ?int
+function rm_einreihen(int $id, ?int $durch, ?int $jetzt = null): ?int
 {
     // Empfänger aus der Veranstaltung des Mailings (auch aus dem Job ohne Kontext)
     $va = db_wert('SELECT veranstaltung_id FROM rundmail WHERE id = ?', [$id]);
     if ($va !== null && (int)$va !== va_id()) {
-        return va_mit((int)$va, fn() => rm_einreihen($id, $kontoId, $jetzt));
+        return va_mit((int)$va, fn() => rm_einreihen($id, $durch, $jetzt));
     }
     $jetzt ??= time();
-    $zahl = db_transaktion(function () use ($id, $kontoId, $jetzt): ?int {
+    $zahl = db_transaktion(function () use ($id, $durch, $jetzt): ?int {
         $rm = db_zeile('SELECT * FROM rundmail WHERE id = ? FOR UPDATE', [$id]);
         if ($rm === null || !in_array($rm['status'], ['entwurf', 'geplant'], true) || rm_sendefehler($rm) !== []) {
             return null;
@@ -642,23 +641,23 @@ function rm_einreihen(int $id, ?int $kontoId, ?int $jetzt = null): ?int
         }
         db_ausfuehren(
             "UPDATE rundmail SET status = 'versand', gesendet_am = ?, gesendet_von = ?, empfaenger_zahl = ?, gesendet_zahl = 0, fehler_zahl = 0, auswahl_text = ?, loeschen_ab = ?, geplant_fuer = NULL WHERE id = ?",
-            [$jetztDb, $kontoId ?? $rm['gesendet_von'], count($liste), mb_substr(rm_auswahl_text($rm['auswahl'], $rm['berufsgruppe']), 0, 200), $loeschen, $id]
+            [$jetztDb, $durch ?? $rm['gesendet_von'], count($liste), mb_substr(rm_auswahl_text($rm['auswahl'], $rm['berufsgruppe']), 0, 200), $loeschen, $id]
         );
         return count($liste);
     });
     if ($zahl !== null) {
-        audit_schreiben('mailing', audit_text('rundmail', $id, 'an ' . $zahl . ' Empfänger in die Warteschlange gestellt'), $kontoId, ['rundmail' => $id], rm_va((int)$id));
+        audit_schreiben('mailing', audit_text('rundmail', $id, 'an ' . $zahl . ' Empfänger in die Warteschlange gestellt'), $durch, ['rundmail' => $id], rm_va((int)$id));
         mail_nach_antwort_vormerken();
     }
     return $zahl;
 }
 
 /** Planen: Zeitpunkt (UTC, in der Zukunft). */
-function rm_planen(int $id, string $utc, int $kontoId): ?string
+function rm_planen(int $id, string $utc, int $durch): ?string
 {
-    $n = db_ausfuehren("UPDATE rundmail SET status = 'geplant', geplant_fuer = ?, gesendet_von = ?, geaendert_am = ? WHERE id = ? AND status IN ('entwurf','geplant')", [$utc, $kontoId, db_jetzt(), $id])->rowCount();
+    $n = db_ausfuehren("UPDATE rundmail SET status = 'geplant', geplant_fuer = ?, gesendet_von = ?, geaendert_am = ? WHERE id = ? AND status IN ('entwurf','geplant')", [$utc, $durch, db_jetzt(), $id])->rowCount();
     if ($n === 1) {
-        audit_schreiben('mailing', audit_text('rundmail', $id, 'geplant für ' . datum_zeit_text($utc)), $kontoId, ['rundmail' => $id], rm_va((int)$id));
+        audit_schreiben('mailing', audit_text('rundmail', $id, 'geplant für ' . datum_zeit_text($utc)), $durch, ['rundmail' => $id], rm_va((int)$id));
     }
     return $n === 1 ? null : 'Nicht geplant: Dieses Mailing ist inzwischen unterwegs oder gelöscht.';
 }
@@ -667,7 +666,7 @@ function rm_planen(int $id, string $utc, int $kontoId): ?string
  * Abbrechen: geplant → wieder Entwurf; im Versand → noch nicht gesendete
  * Mails entfernen. Gibt einen Text für die Oberfläche zurück oder null.
  */
-function rm_abbrechen(int $id, int $kontoId): ?string
+function rm_abbrechen(int $id, int $durch): ?string
 {
     $rm = rm_laden($id);
     if ($rm === null) {
@@ -675,13 +674,13 @@ function rm_abbrechen(int $id, int $kontoId): ?string
     }
     if ($rm['status'] === 'geplant') {
         db_ausfuehren("UPDATE rundmail SET status = 'entwurf', geplant_fuer = NULL, geaendert_am = ? WHERE id = ?", [db_jetzt(), $id]);
-        audit_schreiben('mailing', audit_text('rundmail', $id, 'Planung aufgehoben'), $kontoId, ['rundmail' => $id], rm_va((int)$id));
+        audit_schreiben('mailing', audit_text('rundmail', $id, 'Planung aufgehoben'), $durch, ['rundmail' => $id], rm_va((int)$id));
         return 'Planung aufgehoben – das Mailing ist wieder ein Entwurf.';
     }
     if ($rm['status'] === 'versand') {
         // Wer die Mail nicht mehr bekommt, steht auch nicht in der Empfängerliste (Nachweis, Review B-12)
         [$weg, $raus] = db_transaktion(function () use ($id): array {
-            $offen = array_column(db_zeilen("SELECT an FROM mail_ausgang WHERE rundmail_id = ? AND status = 'offen' FOR UPDATE", [$id]), 'an');
+            $offen = db_spalte("SELECT an FROM mail_ausgang WHERE rundmail_id = ? AND status = 'offen' FOR UPDATE", [$id]);
             $weg = db_ausfuehren("DELETE FROM mail_ausgang WHERE rundmail_id = ? AND status = 'offen'", [$id])->rowCount();
             foreach ($offen as $an) {
                 db_ausfuehren('DELETE FROM rundmail_empfaenger WHERE rundmail_id = ? AND email = ?', [$id, $an]);
@@ -690,7 +689,7 @@ function rm_abbrechen(int $id, int $kontoId): ?string
             db_ausfuehren("UPDATE rundmail SET status = 'abgebrochen', empfaenger_zahl = ? WHERE id = ?", [$raus, $id]);
             return [$weg, $raus];
         });
-        audit_schreiben('mailing', audit_text('rundmail', $id, 'Versand abgebrochen: ' . $raus . ' gesendet, ' . $weg . ' nicht'), $kontoId, ['rundmail' => $id], rm_va((int)$id));
+        audit_schreiben('mailing', audit_text('rundmail', $id, 'Versand abgebrochen: ' . $raus . ' gesendet, ' . $weg . ' nicht'), $durch, ['rundmail' => $id], rm_va((int)$id));
         return 'Versand abgebrochen: ' . $weg . ' Mails gehen nicht mehr raus.';
     }
     return null;
@@ -764,22 +763,22 @@ function rm_nach_wiederherstellen(int $jetzt): void
 }
 
 /** Als neuen Entwurf kopieren. */
-function rm_kopieren(int $id, int $kontoId): ?int
+function rm_kopieren(int $id, int $durch): ?int
 {
     $rm = rm_laden($id);
     if ($rm === null) {
         return null;
     }
     $w = ['betreff' => $rm['betreff'], 'html' => $rm['html'], 'auswahl' => rm_auswahl_gueltig($rm['auswahl']) ? $rm['auswahl'] : 'angemeldet', 'berufsgruppe' => $rm['berufsgruppe'], 'postfach' => $rm['postfach']];
-    return rm_speichern(null, $w, $kontoId);
+    return rm_speichern(null, $w, $durch);
 }
 
-function rm_loeschen(int $id, int $kontoId): ?string
+function rm_loeschen(int $id, int $durch): ?string
 {
     $va = rm_va($id);
     $n = db_ausfuehren("DELETE FROM rundmail WHERE id = ? AND status = 'entwurf'", [$id])->rowCount();
     if ($n === 1) {
-        audit_schreiben('mailing', audit_text('rundmail', $id, 'Entwurf gelöscht'), $kontoId, ['rundmail' => $id], $va);
+        audit_schreiben('mailing', audit_text('rundmail', $id, 'Entwurf gelöscht'), $durch, ['rundmail' => $id], $va);
     }
     return $n === 1 ? null : 'Nicht gelöscht: Dieses Mailing ist kein Entwurf mehr.';
 }
@@ -869,16 +868,16 @@ function rm_bilder_erlaubt(string $html, int $kontoId): string
  * schreiben (JPEG; PNG bleibt PNG wegen Transparenz). Gibt die Zeile zurück
  * oder wirft eine RuntimeException mit einem Text für die Oberfläche.
  */
-function rm_bild_speichern(array $upload, int $kontoId): array
+function rm_bild_speichern(array $upload, int $durch): array
 {
-    return rm_bild_aus_daten(bild_upload_lesen($upload), $kontoId);
+    return rm_bild_aus_daten(bild_upload_lesen($upload), $durch);
 }
 
 /** Bilddaten verarbeiten (auch für Tests und Testdaten). */
-function rm_bild_aus_daten(string $daten, ?int $kontoId): array
+function rm_bild_aus_daten(string $daten, ?int $durch): array
 {
     $b = bild_verkleinert_speichern($daten, 'mail');
-    db_ausfuehren('INSERT INTO rundmail_bild (datei, typ, breite, hoehe, erstellt_von, erstellt_am) VALUES (?, ?, ?, ?, ?, ?)', [$b['datei'], $b['typ'], $b['breite'], $b['hoehe'], $kontoId, db_jetzt()]);
+    db_ausfuehren('INSERT INTO rundmail_bild (datei, typ, breite, hoehe, erstellt_von, erstellt_am) VALUES (?, ?, ?, ?, ?, ?)', [$b['datei'], $b['typ'], $b['breite'], $b['hoehe'], $durch, db_jetzt()]);
     return rm_bild((int)db()->lastInsertId());
 }
 

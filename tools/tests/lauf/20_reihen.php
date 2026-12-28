@@ -24,7 +24,6 @@ function test_reihen(): void
     $sql = migration_katalog()[23]['sql'];
     db()->exec($sql[2]);
     db()->exec($sql[3]);
-    ctx_weg('va_reihen_da');
     $m = array_column(va_reihen(), null, 'kurz');
     pruefe(array_keys($m) === ['Fortbildungsabend', 'Wintersymposium'] && $m['Wintersymposium']['veranstaltungen'] === 2 && $m['Fortbildungsabend']['veranstaltungen'] === 1
         && (int)va_reihe_von($vVor)['id'] === $m['Wintersymposium']['id'], 'Migration: je Kurzname eine Reihe, zwei Wintersymposien und ein Abend zugeordnet');

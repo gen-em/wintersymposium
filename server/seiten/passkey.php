@@ -61,7 +61,7 @@ try {
                 json_antwort(200, ['ok' => true, 'ziel' => '/team']);
             }
             tk_einloggen($k);
-            json_antwort(200, ['ok' => true, 'ziel' => tk_anmeldung($kontoId) !== null ? '/deine-anmeldung' : '/konto']);
+            json_antwort(200, ['ok' => true, 'ziel' => tk_startseite($kontoId)]);
         case 'anlage_optionen':
             $z = $anlageKonto();
             if ($z['konto'] === null) {

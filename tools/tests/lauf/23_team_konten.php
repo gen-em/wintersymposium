@@ -19,7 +19,7 @@ function test_team_konten(): void
     abschnitt('Protokoll: Name der handelnden Person (E-82)');
     $f = test_frisch();
     $bea = konto_laden($f['betreiber']);
-    pruefe(db_spalte_da('audit', 'wer'), 'Migration 26: Spalte wer');
+    pruefe(db_gibt_es("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'audit' AND column_name = 'wer'"), 'Migration 26: Spalte wer');
     audit_schreiben('konto', 'Test mit Konto', $f['admin']);
     $id = (int)db_wert('SELECT MAX(id) FROM audit');
     pruefe(db_wert('SELECT wer FROM audit WHERE id = ?', [$id]) === 'Anna Admin', 'Name wird beim Schreiben gespeichert');

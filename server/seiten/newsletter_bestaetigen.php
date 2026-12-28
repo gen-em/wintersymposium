@@ -22,9 +22,7 @@ if (ist_post()) {
 $f = nl_bestaetigung_finden($token);
 seite_kopf('Newsletter bestätigen', ['nav' => false]);
 if ($f === null) {
-    echo seiten_kopfzeile('Link abgelaufen', 'Newsletter', 'Dieser Link gilt nicht mehr: Er war schon benutzt oder ist älter als ' . dauer_text(NL_BESTAETIGEN_S) . '.', true)
-        . '<p>' . knopf_link('/newsletter', 'Noch einmal eintragen') . '</p></div>';
-    seite_ende();
+    link_abgelaufen_seite('Newsletter', '/newsletter', 'Noch einmal eintragen', 'Er war schon benutzt oder ist älter als ' . dauer_text(NL_BESTAETIGEN_S) . '.');
 }
 $namen = nl_abo_namen((int)$f['person']['id'], $f['link']['zweck'] === 'umzug' ? 'bestaetigt' : 'offen');
 echo seiten_kopfzeile('Newsletter bestätigen', 'Newsletter', 'Für ' . nl_link_adresse($f) . ': ' . ($namen !== [] ? implode(', ', $namen) : 'die gewählten Newsletter') . '.', true)

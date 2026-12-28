@@ -18,39 +18,29 @@ declare(strict_types=1);
 /** Texte der Startseite (start_…) gehören zur Veranstaltung (E-58); Impressum und Datenschutz sind gemeinsam (0). */
 function inhalt_va(string $schluessel): int
 {
-    return str_starts_with($schluessel, 'start_') && va_tabellen_da() ? va_id() : 0;
+    return str_starts_with($schluessel, 'start_') ? va_id() : 0;
 }
 
-/** Text eines Schlüssels oder '' (fehlt die Tabelle noch, ebenfalls ''). */
+/** Text eines Schlüssels oder ''. */
 function inhalt(string $schluessel): string
 {
     $va = inhalt_va($schluessel);
     $cache = ctx('inhalt_cache') ?? [];
     if (!isset($cache[$va])) {
         // Alle Texte der Veranstaltung auf einmal (AP-30, C-4)
-        $cache[$va] = array_column(va_tabellen_da()
-            ? db_zeilen('SELECT schluessel, text FROM inhalt WHERE veranstaltung_id = ?', [$va])
-            : db_zeilen('SELECT schluessel, text FROM inhalt'), 'text', 'schluessel');
+        $cache[$va] = array_column(db_zeilen('SELECT schluessel, text FROM inhalt WHERE veranstaltung_id = ?', [$va]), 'text', 'schluessel');
         ctx_setzen('inhalt_cache', $cache);
     }
     return (string)($cache[$va][$schluessel] ?? '');
 }
 
-function inhalt_setzen(string $schluessel, string $text, ?int $kontoId = null): void
+function inhalt_setzen(string $schluessel, string $text, ?int $durch = null): void
 {
     $va = inhalt_va($schluessel);
-    if (!va_tabellen_da()) {
-        db_ausfuehren(
-            'INSERT INTO inhalt (schluessel, text, geaendert_am, geaendert_von) VALUES (?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE text = VALUES(text), geaendert_am = VALUES(geaendert_am), geaendert_von = VALUES(geaendert_von)',
-            [$schluessel, $text, db_jetzt(), $kontoId]
-        );
-        return;
-    }
     db_ausfuehren(
         'INSERT INTO inhalt (veranstaltung_id, schluessel, text, geaendert_am, geaendert_von) VALUES (?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE text = VALUES(text), geaendert_am = VALUES(geaendert_am), geaendert_von = VALUES(geaendert_von)',
-        [$va, $schluessel, $text, db_jetzt(), $kontoId]
+        [$va, $schluessel, $text, db_jetzt(), $durch]
     );
     ctx_weg('inhalt_cache');
 }
@@ -351,7 +341,7 @@ function start_text_bereinigen(string $schluessel, string $roh): ?string
     if (mb_strlen($roh) > EDITOR_MAX || ($art === 'text' && mb_strlen($roh) > START_TEXT_MAX)) {
         return null;
     }
-    return $art === 'text' ? trim(preg_replace('/\s+/u', ' ', $roh) ?? '') : html_bereinigen($roh, $art, $art === 'block');
+    return $art === 'text' ? text_zeile($roh) : html_bereinigen($roh, $art, $art === 'block');
 }
 
 /**
@@ -368,7 +358,7 @@ function start_werte(?array $eingabe = null): array
 }
 
 /** Startseiten-Texte aus dem Formular speichern. Gibt [geänderte Schlüssel, Fehler je Schlüssel] zurück. */
-function start_texte_speichern(array $eingabe, ?int $kontoId): array
+function start_texte_speichern(array $eingabe, ?int $durch): array
 {
     $neu = [];
     $fehler = [];
@@ -389,13 +379,13 @@ function start_texte_speichern(array $eingabe, ?int $kontoId): array
     $geaendert = [];
     foreach ($neu as $k => $wert) {
         if ($wert !== inhalt($k)) {
-            inhalt_setzen($k, $wert, $kontoId);
+            inhalt_setzen($k, $wert, $durch);
             $geaendert[] = $k;
         }
     }
     // Die Kacheln sind jetzt gespeichert: das frühere Feld „Infokästen“ wird nicht mehr gebraucht
     if (isset($eingabe['start_kachel_1_titel']) && inhalt('start_infos') !== '') {
-        inhalt_setzen('start_infos', '', $kontoId);
+        inhalt_setzen('start_infos', '', $durch);
     }
     return [$geaendert, []];
 }
@@ -411,7 +401,7 @@ function start_titel_html(string $titel): string
     $h = trim(html_bereinigen($titel, 'titel'));
     if ($h === '') {
         $name = va_keine() ? reihe_name() : (va('veranstaltung_name') !== '' ? va('veranstaltung_name') : va_kurz());
-        $h = e(trim(preg_replace('/\s+/u', ' ', $name) ?? ''));
+        $h = e(text_zeile($name));
     }
     if (str_contains($h, '<em>')) {
         return $h;

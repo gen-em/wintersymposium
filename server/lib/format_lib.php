@@ -231,3 +231,16 @@ function efn_text(?string $efn): string
 {
     return $efn === null || $efn === '' ? '' : trim(chunk_split($efn, 5, ' '));
 }
+
+/** Text auf eine Zeile bringen: Leerraum und Umbrüche zu einzelnen Leerzeichen, Rand weg. */
+function text_zeile(string $text): string
+{
+    return trim(preg_replace('/\s+/u', ' ', $text) ?? '');
+}
+
+/** Adresse mit Angaben: leere (null, '') fallen weg. */
+function pfad_mit(string $pfad, array $angaben): string
+{
+    $q = http_build_query(array_filter($angaben, fn($w) => $w !== null && $w !== ''));
+    return $pfad . ($q !== '' ? '?' . $q : '');
+}

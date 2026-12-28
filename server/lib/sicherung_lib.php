@@ -91,7 +91,7 @@ function sicherung_dateiname_ok(string $ordner, string $name): bool
  * Namen geschrieben, dann ganz gelesen und geprüft und erst dann zur Sicherung;
  * fehlt etwas, ist sie wieder weg und es gibt SicherungFehler (AP-30).
  */
-function sicherung_anlegen(string $anlass, ?int $kontoId = null): string
+function sicherung_anlegen(string $anlass, ?int $durch = null): string
 {
     $name = 'sicherung-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.jsonl' . (sicherung_gz() ? '.gz' : '');
     $pfad = sicherung_ordner() . '/' . $name;
@@ -109,7 +109,7 @@ function sicherung_anlegen(string $anlass, ?int $kontoId = null): string
     }
     if ($anlass !== DS_SICHERUNG_AUTOMATISCH) {
         // Die automatischen (8× täglich) stehen nicht einzeln im Protokoll
-        audit_schreiben('sicherung', 'Sicherung angelegt: ' . $name . ' (' . $anlass . ')', $kontoId);
+        audit_schreiben('sicherung', 'Sicherung angelegt: ' . $name . ' (' . $anlass . ')', $durch);
     }
     return $name;
 }
@@ -142,7 +142,7 @@ function sicherung_schreiben(string $ziel, string $anlass): array
     foreach (db_zeilen('SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = \'BASE TABLE\' ORDER BY table_name') as $t) {
         $tab = (string)$t['t'];
         $ddl = (string)(db_zeile('SHOW CREATE TABLE `' . str_replace('`', '', $tab) . '`')['Create Table'] ?? '');
-        $spalten = array_column(db_zeilen('SELECT column_name AS c FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position', [$tab]), 'c');
+        $spalten = db_spalte('SELECT column_name AS c FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position', [$tab]);
         $schreib(['art' => 'tabelle', 'name' => $tab, 'ddl' => $ddl, 'spalten' => $spalten]);
         $tabellen++;
         if (in_array($tab, SICHERUNG_OHNE_INHALT, true)) {
@@ -205,14 +205,14 @@ function sicherung_liste(): array
     return $liste;
 }
 
-function sicherung_loeschen(string $name, ?int $kontoId, bool $protokoll = true): bool
+function sicherung_loeschen(string $name, ?int $durch, bool $protokoll = true): bool
 {
     $p = sicherung_pfad($name);
     if ($p === null || !@unlink($p)) {
         return false;
     }
     if ($protokoll) {
-        audit_schreiben('sicherung', 'Sicherung gelöscht: ' . $name, $kontoId);
+        audit_schreiben('sicherung', 'Sicherung gelöscht: ' . $name, $durch);
     }
     return true;
 }
@@ -282,13 +282,13 @@ function testdaten_moeglich(): bool
  * Test-Beispieldatensatz ersetzen. Team-Konten bleiben. Vorher eine Sicherung.
  * Gibt den Namen der Sicherung zurück.
  */
-function testdaten_laden(?int $kontoId): string
+function testdaten_laden(?int $durch): string
 {
     if (!testdaten_moeglich()) {
         throw new RuntimeException('Testdaten nur auf Staging.');
     }
     require_once dirname(__DIR__) . '/testdaten/beispieldaten.php';
-    $sicherung = sicherung_anlegen('vor dem Laden der Testdaten', $kontoId);
+    $sicherung = sicherung_anlegen('vor dem Laden der Testdaten', $durch);
     db_transaktion(function (): void {
         db_ausfuehren('DELETE FROM anmeldung');
         db_ausfuehren('DELETE FROM programmpunkt');
@@ -307,8 +307,8 @@ function testdaten_laden(?int $kontoId): string
     ctx_weg('va_id');
     anm_workshops(true);
     beispieldaten_laden();
-    testdaten_konten($kontoId);
-    audit_schreiben('sicherung', 'Testdaten geladen (Sicherung davor: ' . $sicherung . ')', $kontoId);
+    testdaten_konten($durch);
+    audit_schreiben('sicherung', 'Testdaten geladen (Sicherung davor: ' . $sicherung . ')', $durch);
     return $sicherung;
 }
 
@@ -327,12 +327,12 @@ function testdaten_laden(?int $kontoId): string
  * festen Testkonten aus der config.php neu an. Gibt den Namen der Sicherung
  * zurück.
  */
-function testdaten_zuruecksetzen(?int $kontoId, bool $testkonten = false): string
+function testdaten_zuruecksetzen(?int $durch, bool $testkonten = false): string
 {
     if (!testdaten_moeglich()) {
         throw new RuntimeException('Zurücksetzen nur auf Staging.');
     }
-    $sicherung = sicherung_anlegen('vor dem Zurücksetzen von Staging', $kontoId);
+    $sicherung = sicherung_anlegen('vor dem Zurücksetzen von Staging', $durch);
     $test = array_filter(array_map(fn($d) => mail_adresse((string)(((array)$d)['email'] ?? '')), (array)konfig('testkonten', [])));
     $konten = array_values(array_filter(
         db_zeilen("SELECT * FROM konto WHERE rolle IN ('admin', 'betreiber')"),
@@ -351,7 +351,7 @@ function testdaten_zuruecksetzen(?int $kontoId, bool $testkonten = false): strin
         'host' => db_zeilen('SELECT * FROM host'),
         'inhalt' => db_zeilen('SELECT * FROM inhalt WHERE veranstaltung_id = 0'),
     ];
-    $reihenRechte = va_reihen_da() && $ids !== []
+    $reihenRechte = $ids !== []
         ? db_zeilen('SELECT kr.konto_id, r.name FROM konto_reihe kr JOIN reihe r ON r.id = kr.reihe_id WHERE kr.konto_id IN (' . implode(',', $ids) . ')') : [];
 
     $pdo = db();
@@ -360,13 +360,10 @@ function testdaten_zuruecksetzen(?int $kontoId, bool $testkonten = false): strin
     }
     try {
         // Bricht das Zurücksetzen ab, holt der nächste Aufruf den Stand davor zurück
-        if (!wiederherstellung_vormerken($sicherung, $sicherung, $kontoId)) {
+        if (!wiederherstellung_vormerken($sicherung, $sicherung, $durch)) {
             throw new RuntimeException(WIEDERHERSTELLUNG_VERMERK_FEHLT);
         }
-        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-        foreach (db_zeilen('SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE()') as $t) {
-            $pdo->exec('DROP TABLE `' . str_replace('`', '', (string)$t['t']) . '`');
-        }
+        wiederherstellung_tabellen_loeschen();
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
         db_sperre_frei('migration');
         migration_anwenden();
@@ -379,7 +376,7 @@ function testdaten_zuruecksetzen(?int $kontoId, bool $testkonten = false): strin
             }
         }
         db_ausfuehren('ALTER TABLE konto AUTO_INCREMENT = ' . $naechste);
-        $reihen = array_column(va_reihen_da() ? db_zeilen('SELECT id, name FROM reihe') : [], 'id', 'name');
+        $reihen = array_column(db_zeilen('SELECT id, name FROM reihe'), 'id', 'name');
         foreach ($reihenRechte as $rr) {
             if (isset($reihen[$rr['name']])) {
                 db_ausfuehren('INSERT IGNORE INTO konto_reihe (konto_id, reihe_id) VALUES (?, ?)', [(int)$rr['konto_id'], (int)$reihen[$rr['name']]]);
@@ -402,13 +399,11 @@ function testdaten_zuruecksetzen(?int $kontoId, bool $testkonten = false): strin
     }
     va_zwischenspeicher_leeren();
     ctx_weg('va_id');
-    if (function_exists('anm_workshops')) {
-        anm_workshops(true);
-    }
+    anm_workshops(true);
     if ($testkonten) {
-        testdaten_konten($kontoId);
+        testdaten_konten($durch);
     }
-    audit_schreiben('sicherung', 'Staging zurückgesetzt (Sicherung davor: ' . $sicherung . ')' . ($testkonten ? ', Testkonten neu angelegt' : ''), $kontoId);
+    audit_schreiben('sicherung', 'Staging zurückgesetzt (Sicherung davor: ' . $sicherung . ')' . ($testkonten ? ', Testkonten neu angelegt' : ''), $durch);
     return $sicherung;
 }
 

@@ -402,7 +402,7 @@ if ($bg !== '' && $pl['berufsgruppe'] !== $bg) {
 ```
 
 ### C-6 „Gibt es die Tabelle schon?“ entfernen (mit stillgelegten Prüfungen getestet)
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2); `va_tabellen_da()` bleibt bis Teil 3 für `html_lib` und `vorschau_lib`
 - **Fundstellen:** `va_tabellen_da` 21 Aufrufe (unter anderem `veranstaltung_lib:145`–`222`, `html_lib:109`/`285`/`311`, `inhalt_lib:21`/`31`/`42`), `va_reihen_da` 8, `va_rechte_da` 7, `db_tabelle_da`/`db_spalte_da` 12 Treffer, dazu `function_exists('anm_workshops')` `sicherung_lib:272`/`410` und `function_exists('va_rechte_da')` `audit_lib:45`.
 - **Beleg:** `index.php`, Jobs, Kommandozeile, Installer und Wiederherstellung wenden die Migrationen an, bevor sie die Tabellen nutzen. Mit allen fünf Prüffunktionen auf `return true` läuft der volle Testlauf durch (1493 ok).
 - **Behalten:** `installiert() && …` in `html_lib:396` und `vorschau_lib:70` für den Zustand vor der Installation. Ein Test nutzt `db_spalte_da` (`23_team_konten:22`).
@@ -417,7 +417,7 @@ db_ausfuehren('INSERT INTO audit (zeit, konto_id, art, text, veranstaltung_id, o
 ```
 
 ### C-7 Protokoll: Objekt und Nummer nur einmal angeben
-- **Status:** offen, 30f
+- **Status:** offen, 30f Teil 3 (braucht `programm_lib`)
 - **Fundstellen:** 76 der 106 Aufrufe von `audit_schreiben` nutzen `audit_text`, alle 76 geben auch `$bezug` an. Bei 75 stehen Objekt und Nummer doppelt, zum Beispiel `anmeldung_lib:569`, `konto_lib:84`, `programm_lib:551`, `rundmail_lib:632`, `team_lib:280`.
 - **Vorschlag:** `audit_schreiben` setzt den Vorsatz selbst, `audit_text` entfällt. Den einen abweichenden Aufruf einzeln prüfen.
 - **Nutzen** mittel, **Aufwand** klein (mechanisch), **Risiko** gering, die Texte bleiben gleich. **Zeilen** etwa −5, dafür 76 kürzere Zeilen.
@@ -458,7 +458,7 @@ if (isset($stand[$k]) && test_stand_laden($stand[$k]['tabellen'])) {
 ```
 
 ### C-10 „Link erzeugen und Mail einreihen“ an einer Stelle
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
 - **Fundstellen:** `anm_link_erzeugen` mit Mail `anmeldung_lib:522`/`581`/`711`/`840`/`950`, `team_lib:402`, `zertifikat_lib:95`, `seiten/deine_anmeldung.php:78`. `tk_link` mit Mail `team_lib:525`, `tnkonto_lib:184`/`188`/`224`/`228`/`365`. `anm_uebernehmen_senden` (`:515`) und `anm_zugang_senden` (`:574`) sind fast gleich.
 - **Vorschlag:** `anm_link_senden()` und `tk_link_senden()`. Die Seite `deine_anmeldung` baut dann keine Mail mehr selbst.
 - **Nutzen** mittel, **Aufwand** mittel, **Risiko** gering bis mittel (Gültigkeit und Zweck je Aufruf erhalten), **Zeilen** etwa −25.
@@ -471,7 +471,7 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 ```
 
 ### C-11 Bremse für „Link anfordern“ und Weiterleitung nach dem Login
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
 - **Fundstellen:** Bremse `deine_anmeldung:51`–`65`, `konto_passwort_vergessen:13`–`23`, ähnlich `konto_neu:45`, `newsletter:32`–`40`. Login-Block wortgleich in `deine_anmeldung:37`–`45` und `einloggen:38`–`47`, das Ziel noch einmal in `passkey.php:64`.
 - **Vorschlag:** `rate_link_erlaubt($email)` (prüft und zählt) und `login_weiter($konto): never`.
 - **Nutzen** mittel: Eine Sicherheitsregel steht nur noch einmal da. **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −10.
@@ -482,28 +482,28 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - **Nutzen** klein, **Aufwand** sehr klein, **Risiko** keins erkennbar, **Zeilen** −12.
 
 ### C-13 Zwei bis drei kleine DB-Helfer
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
 - `db_ids()` für `array_map('intval', array_column(…))` (15-mal, zum Beispiel `veranstaltung_lib:1049`, `rundmail_lib:128`) und `db_spalte()` für `array_column(db_zeilen(…))` (17-mal).
 - `db_einfuegen($tabelle, $werte): int` für INSERT mit `lastInsertId` (rund 16 Stellen). Es lohnt sich vor allem bei langen Platzhalterlisten: `programm_lib:515`/`750`/`792`, `anmeldung_lib:692`, `team_lib:306`.
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −15.
 
 ### C-14 Kleine Text- und Pfadhelfer
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
 - `text_zeile()` für Leerraum zusammenfassen (17-mal), `programm_name($p)` für Kürzel und Titel (11-mal, zum Beispiel `programm_lib:467`, `team_programm:121`), `programm_format_html($p)` für das Format-Kürzel (3 Closures: `teil_programm:39`, `team_programm:180`, `team_dozierende:72`), `pfad_mit()` für `http_build_query(array_filter())` (6 Seiten).
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −25.
 
 ### C-15 Sicherung: gemeinsamer Block
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
 - `sicherung_lib:227`–`236` und `365`–`374` sind wortgleich (Sperren holen, Tabellen löschen). Vorschlag: `db_sperren()` und `db_tabellen_loeschen()`. Das behebt auch, dass schon geholte Sperren hängen bleiben, wenn eine spätere scheitert.
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** mittel (heikler Ablauf, Test vorhanden), **Zeilen** etwa −12.
 
 ### C-16 Nachrück-Angebot
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
 - `anm_nachruecken` `anmeldung_lib:946`–`956` und `team_angebot` `team_lib:397`–`405` schicken dasselbe Angebot. Vorschlag: `anm_angebot_senden($platz, $jetzt)`. Die Prüfungen davor bleiben getrennt.
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −8.
 
 ### C-17 Platz-Aktionen in „Personen“ und „Workshops“
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
 - `team_personen:69`–`83` und `team_workshops:21`–`36`, dazu der Kasten „Bitte bestätigen“ (`:260` und `:78`). Vorschlag: eine Funktion für beide Seiten.
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −15.
 
@@ -514,20 +514,20 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - **Nutzen** klein bis mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa 0.
 
 ### C-19 Kleinere Dubletten
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
 - App-Einrichtung mit QR-Code: `einloggen:128` und `konto_zweitfaktor:56`.
 - `pk_ursprung()` mit Null-Prüfung 5-mal (`passkey_lib:479`/`498`/`511`/`558`/`588`): eine Variante, die den Fehler selbst wirft.
 - Seite „Link abgelaufen“ 3-mal: `link:42`, `konto_link:29`, `newsletter_bestaetigen:25`.
 - **Nutzen** klein, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −20.
 
 ### C-20 JavaScript: Vorschau und Passkey
-- **Status:** offen, 30f
+- **Status:** offen, 30f Teil 3
 - `vorschau.js:18`–`54` und `startseite.js:78`–`97` samt `:167`–`173` enthalten dieselbe Vorschau mit derselben Firefox-Lösung. Vorschlag: `ws.vorschau(form, frame, nachher)`.
 - `passkey.js:77` und `zweitfaktor.js:58` packen die Antwort gleich ein, auch „abgebrochen“ wird doppelt erkannt. Vorschlag: `ws.pkAntwort(c)` und `ws.pkAbgebrochen(e)`.
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** mittel: gemeinsame Teile, also voller Browser-Lauf. **Zeilen** etwa −30.
 
 ### C-21 Große Funktionen: nur diese fünf teilen
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2) für `export_erzeugen`, `zertifikat_pdf` und `va_pruefen`; `seite_kopf` und `programm_punkt_pruefen` in Teil 3
 | Funktion | Zeilen | Tiefe | Verzweigungen | Teilung |
 |---|---|---|---|---|
 | `programm_punkt_pruefen` `programm_lib:286` | 122 | 4 | 71 | Prüfung der Termine herausziehen |
@@ -539,23 +539,23 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - **Nutzen** mittel, **Aufwand** mittel, **Risiko** gering bis mittel, **Zeilen** etwa +20.
 
 ### C-22 `veranstaltung_lib` (1248 Zeilen) teilen
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
 - Rechte (rund 290 Zeilen) und Reihen (rund 170) in eigene Dateien, das Icon (rund 130) wahlweise dazu. Bei `inhalt_lib` ließe sich der Startseiten-Teil (rund 300) abtrennen. `anmeldung_lib` und `rundmail_lib` sind groß, aber in sich geschlossen.
 - **Nutzen** klein bis mittel, **Aufwand** klein, **Risiko** sehr gering, **Zeilen** 0.
 
 ### C-23 Regel K-b passt nicht zum Code (Entscheidung nötig)
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2): Regel angepasst, Name überall `$durch` mit Grep-Test; `programm_lib` in Teil 3
 - `konzept.md:271` schreibt `?int $durch` mit Standardwert `akteur()` vor. `akteur()` gibt es nicht. 45 Parameter heißen `$kontoId`, 18 `$durch`.
 - **Empfehlung:** Namen vereinheitlichen und per Grep prüfen, den Standardwert aus der Regel streichen. Ein ausdrücklich übergebener Akteur ist sicherer als ein stiller Standard, und die Seiten übergeben ihn meist schon.
 - **Nutzen** mittel, **Aufwand** klein bis mittel, **Risiko** gering, **Zeilen** 0.
 
 ### C-24 Überlange Zeilen
-- **Status:** offen, 30f
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2)
 - 471 Zeilen sind länger als 200 Zeichen, 109 länger als 300. Sinnvoll sind `team_mailings:201`/`215`, `team_personen:179`, `team_protokoll:55`, jeweils beim nächsten Anfassen. Das Komponentenblatt (32 davon) kann so bleiben.
 - PHP 8.3: `match` und benannte Argumente helfen punktuell (C-21, `audit_suchen` und `link_erzeugen` mit je 7 Parametern). Für Enums, `readonly` oder Klassen habe ich keine Stelle gefunden, an der der Gewinn den Umbau trägt.
 
 ### C-25 Lücken in den Tests
-- **Status:** Newsletter und Konventionen teilweise in 30a und 30d, Rest offen, 30f
+- **Status:** Newsletter und Konventionen teilweise in 30a und 30d, Bremse und Angebote in 30f Teil 2; offen: Newsletter-Bestellung im Browserlauf, 30f Teil 3
 - **Newsletter:** Der HTTP-Test (`http_tests.php` ab `:1484`) löst die Rechenaufgabe selbst, der Browser-Lauf öffnet `/newsletter` nur. Deshalb blieb F-1 unbemerkt. Nötig: im Browser-Lauf wirklich bestellen, dazu ein Grep-Test „wer `spam_felder()` nutzt, hat `data-pow` und `data-pow-zustand`“.
 - **Fehlerfälle:** Kein Test prüft den Meldungstext, wenn eine Aktion scheitert (F-2).
 - **Konventionen:** Der Grep-Test deckt K-a, K-b und K-e nicht ab.

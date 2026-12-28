@@ -51,10 +51,7 @@ if (ist_post()) {
 
 $zf = totp_zustand($id);
 if (!empty($_SESSION[SITZUNG_SCHLUESSEL_APP_EINRICHTEN]) && !$zf['an']) {
-    $roh = $zf['angefangen'] ? totp_geheimnis($id) : null;
-    $roh ??= totp_einrichtung_beginnen($id);
-    $aussteller = 'Wintersymposium' . (umgebung() === 'produktion' ? '' : ' (' . umgebung() . ')');
-    $appEinrichtung = ['otpauth' => totp_otpauth($roh, (string)$konto['email'], $aussteller), 'text' => totp_base32_gruppen($roh)];
+    $appEinrichtung = totp_einrichtung($konto);
 }
 $pwFeld = fn(string $id) => feld('pw', 'Bestätigen mit deinem Passwort', ['typ' => 'passwort', 'id' => 'pw-' . $id, 'pflicht' => true, 'ohne_rahmen' => true, 'attr' => ['autocomplete' => 'current-password']]);
 seite_kopf('Zwei-Faktor', ['aktiv' => '/konto', 'konto' => $konto] + ($appEinrichtung !== null ? ['skripte' => ['vendor/qrcode.js', 'qr.js']] : []));

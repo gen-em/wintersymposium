@@ -132,6 +132,21 @@ function rate_misserfolg(string $topf, string $merkmal, ?int $jetzt = null): boo
     return !rate_erlaubt($topf, $merkmal, $jetzt);
 }
 
+/**
+ * Bremse für Formulare, die eine Mail an eine eingegebene Adresse schicken: je
+ * Herkunft ($topfIp) und je Ziel ($kennung wie 'link:<adresse>'). Jede
+ * Absendung zählt, auch eine abgewiesene. false, wenn eine Grenze erreicht war.
+ */
+function rate_link_erlaubt(string $kennung, string $topfIp = 'link_ip'): bool
+{
+    $ip = rate_merkmal_ip();
+    $ziel = rate_merkmal_kennung($kennung);
+    $ok = rate_erlaubt($topfIp, $ip) && rate_erlaubt('link_ziel', $ziel);
+    rate_misserfolg($topfIp, $ip);
+    rate_misserfolg('link_ziel', $ziel);
+    return $ok;
+}
+
 /** Erfolg: Zähler für dieses Merkmal zurücksetzen. */
 function rate_erfolg(string $topf, string $merkmal): void
 {

@@ -46,12 +46,9 @@ function foto_entfernen(int $dozentId): void
 /** Fotos löschen, die weder im Arbeitsstand noch im veröffentlichten Stand vorkommen (Job 'aufraeumen'). */
 function foto_aufraeumen(): int
 {
-    if (!db_tabelle_da('dozent')) {
-        return 0;
-    }
     // Genutzt: Dozierende und alle veröffentlichten Stände aller Veranstaltungen, auch
     // die Dozierenden an Terminen – Archivseiten zeigen sie weiter (Review B-8)
-    $genutzt = array_filter(array_column(db_zeilen('SELECT foto FROM dozent'), 'foto'));
+    $genutzt = array_filter(db_spalte('SELECT foto FROM dozent'));
     $sammeln = function (mixed $knoten) use (&$sammeln, &$genutzt): void {
         if (!is_array($knoten)) {
             return;
@@ -74,7 +71,7 @@ function foto_aufraeumen(): int
         }
     }
     // Icons gelöschter Veranstaltungen (AP-21, E-79): Grundname in keiner va_einstellung mehr
-    $icons = va_tabellen_da() ? array_column(db_zeilen("SELECT wert FROM va_einstellung WHERE schluessel = 'icon'"), 'wert') : [];
+    $icons = db_spalte("SELECT wert FROM va_einstellung WHERE schluessel = 'icon'");
     foreach (glob(foto_ordner() . '/va-*.png') ?: [] as $datei) {
         if (preg_match('/^(va-[0-9a-f]{16})-/', basename($datei), $m) === 1 && !in_array($m[1], $icons, true)
             && filemtime($datei) < time() - 3600 && @unlink($datei)) {
@@ -242,10 +239,10 @@ function bild_verkleinert_speichern(string $daten, string $praefix): array
 }
 
 /** Bild für einen Text der Webseite hochladen. Gibt den öffentlichen Pfad zurück. */
-function text_bild_speichern(array $upload, int $kontoId): string
+function text_bild_speichern(array $upload, int $durch): string
 {
     $b = bild_verkleinert_speichern(bild_upload_lesen($upload), 'text');
-    audit_schreiben('texte', 'Bild hochgeladen: ' . $b['datei'], $kontoId);
+    audit_schreiben('texte', 'Bild hochgeladen: ' . $b['datei'], $durch);
     return '/bild/' . $b['datei'];
 }
 
@@ -258,9 +255,7 @@ function text_bilder_aufraeumen(int $jetzt): int
     $quellen = ['inhalt' => 'text', 'programmpunkt' => 'beschreibung', 'dozent' => 'kurzbio', 'programm_stand' => 'daten'];
     $alle = '';
     foreach ($quellen as $tabelle => $spalte) {
-        if (db_tabelle_da($tabelle)) {
-            $alle .= str_replace('\\/', '/', implode("\n", array_column(db_zeilen("SELECT $spalte AS t FROM $tabelle WHERE $spalte LIKE '%text-%'"), 't'))) . "\n";
-        }
+        $alle .= str_replace('\\/', '/', implode("\n", db_spalte("SELECT $spalte AS t FROM $tabelle WHERE $spalte LIKE '%text-%'"))) . "\n";
     }
     $n = 0;
     foreach (array_merge(glob(foto_ordner() . '/text-*.jpg') ?: [], glob(foto_ordner() . '/text-*.png') ?: []) as $d) {

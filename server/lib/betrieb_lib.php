@@ -325,7 +325,7 @@ function betrieb_fehlerlog_ende(int $anzahl = BETRIEB_LOG_ZEILEN): array
 }
 
 /** Fehlerprotokoll auf 0 Byte kürzen, Zeitpunkt merken, protokollieren. */
-function betrieb_fehlerlog_leeren(?int $kontoId): bool
+function betrieb_fehlerlog_leeren(?int $durch): bool
 {
     $datei = betrieb_fehlerlog_datei();
     if (is_file($datei)) {
@@ -336,7 +336,7 @@ function betrieb_fehlerlog_leeren(?int $kontoId): bool
         fclose($h);
     }
     einstellung_setzen('betrieb_fehlerlog_geleert', db_jetzt());
-    audit_schreiben('betrieb', 'Fehlerprotokoll geleert', $kontoId);
+    audit_schreiben('betrieb', 'Fehlerprotokoll geleert', $durch);
     return true;
 }
 
@@ -451,9 +451,9 @@ function betrieb_cron_anleitung(bool $mitToken = false): array
 }
 
 /** Anzeigen der Cron-URL mit Token protokollieren. */
-function betrieb_token_angezeigt(?int $kontoId): void
+function betrieb_token_angezeigt(?int $durch): void
 {
-    audit_schreiben('betrieb', 'Cron-URL mit Token angezeigt', $kontoId);
+    audit_schreiben('betrieb', 'Cron-URL mit Token angezeigt', $durch);
 }
 
 /* ---- Suchmaschinen (Release 1.0) ------------------------------------------ */

@@ -110,7 +110,7 @@ function host_tor(): string
 }
 
 /** Haupt-Host wechseln oder einen weiteren Host abschalten (System → Technik, AP-5). */
-function host_aendern(string $name, string $was, ?int $kontoId): ?string
+function host_aendern(string $name, string $was, ?int $durch): ?string
 {
     $h = db_zeile('SELECT * FROM host WHERE name = ? AND aktiv = 1', [$name]);
     if ($h === null) {
@@ -127,7 +127,7 @@ function host_aendern(string $name, string $was, ?int $kontoId): ?string
         return 'Der Haupt-Host lässt sich nicht abschalten. Mach zuerst einen anderen Hostnamen zum Haupt-Host.';
     }
     host_liste(true);
-    audit_schreiben('host', 'Host ' . $name . ($was === 'haupt' ? ' ist Haupt-Host' : ' abgeschaltet'), $kontoId);
+    audit_schreiben('host', 'Host ' . $name . ($was === 'haupt' ? ' ist Haupt-Host' : ' abgeschaltet'), $durch);
     return null;
 }
 
