@@ -850,11 +850,11 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {nr: "30f, Teil 1", titel: "Code verschlanken (Paket 6): weniger Datenbankabfragen, toter Code (C-3, C-4 ohne Programmanzeige, C-5, C-8, C-12, C-18)", frist: "vorgezogen (Admin 2026-12-28, E-105)", stand: "umgesetzt 2026-12-28, auf Staging und Produktion geprüft"}
     - {nr: "30f, Teil 2", titel: "Doppelte Abläufe, Protokoll, Tabellenprüfungen, große Funktionen (C-6, C-10, C-11, C-13 bis C-17, C-19, C-21 bis C-24)", frist: "nach Teil 1", stand: "umgesetzt 2026-12-28, auf Staging und Produktion geprüft", umfang: "review-2026-12-25.md Abschnitt 7, Entscheidung 4 in Abschnitt 8"}
     - {nr: "30f, Teil 3a", titel: "Abfragen der Programmanzeige (Rest von C-4), C-7, programm_punkt_pruefen (C-21), programm_name (C-14), K-b in programm_lib", frist: "nach AP-32", stand: "umgesetzt 2026-12-28, auf Staging und Produktion geprüft"}
-    - {nr: "30f, Teil 3b", titel: "Dateien des Team-Bereichs: C-20, seite_kopf (C-21), Newsletter-Bestellung im Browserlauf (C-25), va_tabellen_da in html_lib, programm_name in team_programm", frist: "nach 31d und 31e (AP-31)", stand: "umgesetzt 2026-12-29, Staging und Produktion offen"}
+    - {nr: "30f, Teil 3b", titel: "Dateien des Team-Bereichs: C-20, seite_kopf (C-21), Newsletter-Bestellung im Browserlauf (C-25), va_tabellen_da in html_lib, programm_name in team_programm", frist: "nach 31d und 31e (AP-31)", stand: "umgesetzt 2026-12-29, auf Staging und Produktion geprüft"}
   abnahmekriterien:
     - "Jeder Fund des Reviews ist einem Teil zugeordnet und dort erledigt oder mit Grund entschieden"
     - "lauf.php und Browser Stufe 3 ohne Fehler; je Teil auf Staging geprüft"
-  status: "in Arbeit: 30a bis 30e und 30g auf Produktion; 30f umgesetzt, Teil 3b auf Staging und Produktion noch zu prüfen"
+  status: "fertig, auf Staging und Produktion geprüft; offen beim Admin: T-427 (Bescheinigungen am Veranstaltungstag) und einmal mit Passkey einloggen (T-501)"
   ergebnis:
     - "30a: Bestellungen über /newsletter kommen an. Attribute und Absende-Zeile der Rechenaufgabe kommen für Anmeldung, Konto und Newsletter aus spam_form_attr() und spam_absenden() (spamschutz_lib); Grep-Test verlangt alle vier Teile; Browser-Durchlauf bestellt und bestätigt den Newsletter und legt ein Konto an, jeweils bis zur Mail"
     - "30b, Warteliste (E-98 (1)): anm_frei_selbst() rechnet freie Plätze ohne die, die Wartenden zustehen; daraus leben Anmeldung, Workshop-Wahl, „Person anlegen“, Startseite, Programm und „Meine Anmeldung“. anm_frei() bleibt für das Team und das Nachrücken"
@@ -1881,7 +1881,7 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
-| 2026-12-29 | 30f Teil 3b umgesetzt, damit ist der Code-Review (AP-30) abgearbeitet; offen sind die Prüfungen auf Staging und Produktion. |
+| 2026-12-29 | 30f Teil 3b umgesetzt, auf Staging und Produktion geprüft; der Code-Review (AP-30) ist damit abgearbeitet. |
 | 2026-12-29 | 31e umgesetzt (Maske für den Programmpunkt); E-107 (5) ausgeführt, AP-31 fertig. |
 | 2026-12-28 | 30f Teil 3 geteilt, 3a umgesetzt; 3b wartet auf den Umbau des Team-Bereichs (AP-31). |
 | 2026-12-28 | 33b umgesetzt (austauschbare Bilder); Präfix `bildplatz` in der Tabelle zu K-h. |
