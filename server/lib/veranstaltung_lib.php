@@ -108,20 +108,10 @@ const VA_KEINE = 0;
 const VA_KUERZEL_VERBOTEN = ['team', 'konto', 'anmelden', 'link', 'deine-anmeldung', 'newsletter', 'impressum', 'datenschutz', 'einloggen', 'ausloggen',
     'einrichten', 'notzugang', 'install', 'jobs', 'health', 'passkey', 'bild', 'assets', 'favicon', 'apple-touch-icon', 'robots', 'well-known', 'veranstaltung'];
 
-/** Sind die Tabellen angelegt? Nur noch für die Kopfleiste vor der Installation (html_lib, vorschau_lib); sonst laufen die Migrationen immer vorher (AP-30, C-6). */
-function va_tabellen_da(): bool
-{
-    if (empty(ctx('va_tab'))) {
-        ctx_setzen('va_tab', db_tabelle_da('veranstaltung') && db_tabelle_da('va_einstellung') && db_tabelle_da('inhalt')
-            && db_gibt_es("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'inhalt' AND column_name = 'veranstaltung_id'"));
-    }
-    return ctx('va_tab');
-}
-
 /** Nach Migrationen oder geleerter Datenbank neu nachsehen. */
 function va_zwischenspeicher_leeren(): void
 {
-    ctx_weg('va_tab', 'va_aktuell', 'va_stand', 'programm_stand', 'inhalt_cache');
+    ctx_weg('va_aktuell', 'va_stand', 'programm_stand', 'inhalt_cache');
 }
 
 /**

@@ -75,25 +75,17 @@
         window.setTimeout(zeigen, 80);
     }
 
-    // Firefox verwirft eine Formular-Navigation, wenn die vorige ins selbe iframe noch lädt:
-    // dann nicht neu absenden, sondern nach dem Laden mit dem neuesten Stand (Browser-Lauf nach AP-19)
-    var laedt = 0; // Zeitpunkt des laufenden Ladens, 0 = keins
-    var nochmal = false;
-    function laden() {
-        if (laedt && Date.now() - laedt < 8000) {
-            nochmal = true;
-            return;
+    var laden = ws.vorschau(form, frame, {
+        vorher: function () {
+            var doc = frame.contentDocument;
+            scrollY = doc && doc.defaultView ? doc.defaultView.scrollY : 0;
+        },
+        nachher: function () {
+            var doc = frame.contentDocument;
+            if (doc && doc.defaultView && scrollY) { doc.defaultView.scrollTo(0, scrollY); }
+            zeigen();
         }
-        laedt = Date.now();
-        var doc = frame.contentDocument;
-        scrollY = doc && doc.defaultView ? doc.defaultView.scrollY : 0;
-        var aktion = form.getAttribute("action");
-        form.setAttribute("action", form.getAttribute("data-vorschau"));
-        form.setAttribute("target", frame.name);
-        HTMLFormElement.prototype.submit.call(form);
-        form.setAttribute("action", aktion);
-        form.removeAttribute("target");
-    }
+    });
 
     /* Wo bricht der Titel um? {trenn: an einer Trennstelle, notfall: mitten im Wort ohne Trennstelle} */
     function messen(doc) {
@@ -164,17 +156,6 @@
         }
     }
 
-    frame.addEventListener("load", function () {
-        laedt = 0;
-        if (nochmal) {
-            nochmal = false;
-            laden();
-            return;
-        }
-        var doc = frame.contentDocument;
-        if (doc && doc.defaultView && scrollY) { doc.defaultView.scrollTo(0, scrollY); }
-        zeigen();
-    });
     knoepfe.forEach(function (b) {
         b.addEventListener("click", function () { waehlen(b.getAttribute("data-geraet")); });
     });

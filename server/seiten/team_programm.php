@@ -132,8 +132,8 @@ team_seite_kopf($konto, 'Programm', '/team/programm', ['skripte' => ['programm-t
 echo meldung_html($pubFehler, 'fehler', ['text_html' => '<strong>Nicht veröffentlicht.</strong> Vorher zu klären:<ul>' . implode('', array_map(fn($pf) => '<li>' . e($pf) . '</li>', $pubFehler)) . '</ul>']);
 if ($st['offen']):
     $geaendert = array_filter($arbeit, fn($p) => $st['status'][$p['id']] !== 'veroeffentlicht');
-    $namen = array_map(fn($p) => trim($p['kuerzel'] . ' ' . $p['titel']), $geaendert);
-    $weg = array_map(fn($p) => trim($p['kuerzel'] . ' ' . $p['titel']) . ' (gelöscht)', $st['geloescht']);
+    $namen = array_map(programm_name(...), $geaendert);
+    $weg = array_map(fn($p) => programm_name($p) . ' (gelöscht)', $st['geloescht']);
     $zeiten = programm_neue_zeiten($arbeit);
     $doppelt = array_filter($zeiten['personen'], fn($p) => $p['ueberschneidung'] !== []);
     $nBetroffen = count($zeiten['personen']); ?>
@@ -270,7 +270,7 @@ if ($st['offen']):
     <div class="schublade-kopf fest">
         <div class="pg-wer">
             <p class="kicker"><?= $bearbeiten === null ? 'Neu · ' : '' ?><span id="pg-art"><?= e($arten[$typ][0] ?? '') ?></span><?= $bearbeiten !== null ? ' ' . chip(...$statusText[$s]) : '' ?></p>
-            <h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e(trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel'])) : 'Neuer Programmpunkt' ?></h2>
+            <h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e(programm_name($bearbeiten)) : 'Neuer Programmpunkt' ?></h2>
         </div>
         <?php // Umschalter zur Vorschau mit dem Code der Startseite (AP-25, AP-31); erscheint mit JavaScript (vorschau.js) ?>
         <div class="geraet-wahl" role="group" aria-label="Ansicht" data-vorschau-wahl="pg-vorschau" hidden>
@@ -356,7 +356,7 @@ if ($st['offen']):
         <?php if ($bearbeiten !== null): ?>
         <?php // Handy: Löschen steht am Ende des Formulars, damit die feste Knopfzeile niedrig bleibt ?>
         <?= knopf('Programmpunkt löschen', 'gefahr', ['klasse' => 'nur-handy', 'typ' => 'button', 'attr' => ['id' => 'pg-loeschen-unten', 'hidden' => true]]) ?>
-        <?= bestaetigung_html('Programmpunkt löschen', '„' . trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel']) . '“ wird gelöscht. Auf der Startseite bleibt er, bis du veröffentlichst.', 'Ja, löschen',
+        <?= bestaetigung_html('Programmpunkt löschen', '„' . programm_name($bearbeiten) . '“ wird gelöscht. Auf der Startseite bleibt er, bis du veröffentlichst.', 'Ja, löschen',
             ['aktion' => 'loeschen', 'id' => $bearbeiten['id']], ['ziel' => '/team/programm', 'ausloeser' => 'pg-loeschen pg-loeschen-unten', 'klasse' => 'gefahrzone', 'knopfklasse' => 'gefahr']) ?>
         <?php endif; ?>
         </div>

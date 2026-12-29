@@ -18,7 +18,7 @@
         w.querySelectorAll("[data-zf-passkey]").forEach(function (b) { b.hidden = !webauthn; });
     });
 
-    var b64u = ws.b64u, bytes = ws.bytes;
+    var bytes = ws.bytes;
     function melden(knopf, text) {
         var feld = knopf.closest("[data-zf-wege]");
         ws.melden(feld && feld.nextElementSibling && feld.nextElementSibling.hasAttribute("data-zf-meldung") ? feld.nextElementSibling : null, text);
@@ -54,17 +54,13 @@
                 allowCredentials: o.allowCredentials.map(function (x) { return { type: "public-key", id: bytes(x.id) }; })
             } });
         }).then(function (c) {
-            return passkeyFrage({ aktion: "bestaetigen", antwort: JSON.stringify({
-                rawId: b64u(c.rawId), clientDataJSON: b64u(c.response.clientDataJSON),
-                authenticatorData: b64u(c.response.authenticatorData), signature: b64u(c.response.signature)
-            }) }, csrf ? csrf.value : "");
+            return passkeyFrage({ aktion: "bestaetigen", antwort: ws.pkAntwort(c) }, csrf ? csrf.value : "");
         }).then(function (d) {
             if (!d.ok) { throw new Error(d.fehler); }
             melden(knopf, "Bestätigt. Einen Moment …");
             form.submit(); // ohne Code: die Bestätigung liegt in der Sitzung
         }).catch(function (e) {
-            var abgebrochen = e && (e.name === "NotAllowedError" || e.name === "AbortError");
-            melden(knopf, abgebrochen ? "Abgebrochen. Du kannst es noch einmal versuchen oder einen Code eingeben." : (e.message || "Das hat nicht geklappt."));
+            melden(knopf, ws.pkAbgebrochen(e) ? "Abgebrochen. Du kannst es noch einmal versuchen oder einen Code eingeben." : (e.message || "Das hat nicht geklappt."));
             knopf.disabled = false;
         });
     });

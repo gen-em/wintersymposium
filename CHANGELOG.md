@@ -2,6 +2,20 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.17.1] – 2026-12-29
+
+Aufräumen im Code (Paket 6 aus dem Code-Review, letzter Teil). Am Aussehen und an den Abläufen ändert sich nichts. Keine Datenbank-Migration.
+
+### Geändert
+
+- **Vorschau:** Startseite, Programmpunkte und Dozierende nutzen dieselbe Vorschau statt zweier Fassungen.
+- **Passkeys:** Einloggen, Anlegen und Bestätigen schicken die Antwort über dieselbe Stelle.
+- Der Kopf jeder Seite ist in Angaben, Navigation und Personen-Menü geteilt.
+
+### Entfernt
+
+- Die letzten Prüfungen, ob es die Tabellen der Veranstaltungen schon gibt.
+
 ## [1.17.0] – 2026-12-29
 
 Neue Maske für Programmpunkte (AP-31, dritter Teil). Keine Datenbank-Migration.

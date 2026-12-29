@@ -12,6 +12,8 @@
  *     ws.verwerfen(dann)        Rückfrage „Änderungen verwerfen?“, ruft bei „Verwerfen“ dann() auf
  *     ws.minuten("19:30"), ws.hm(1170)          Uhrzeiten (mit führender Null)
  *     ws.b64u(buffer), ws.bytes(text)           Base64url für WebAuthn
+ *     ws.pkAntwort(c), ws.pkAbgebrochen(e)      Passkey: Antwort für den Server, Abbruch durch die Person
+ *     ws.vorschau(form, frame, opt)             Formularstand im iframe zeigen, liefert laden()
  *   die Bestätigungsdialoge (bisher dialog.js),
  *   die Popups der Einstellungen und die Schublade (AP-31, AP-24),
  *   die stehende Kopfleiste (bisher kopf.js) und
@@ -85,6 +87,65 @@
         var b = new Uint8Array(s.length);
         for (var i = 0; i < s.length; i++) { b[i] = s.charCodeAt(i); }
         return b.buffer;
+    };
+
+    /** Antwort des Passkeys als JSON für /passkey, beim Bestätigen (Signatur) und beim Anlegen (attestationObject). */
+    ws.pkAntwort = function (c) {
+        var r = c.response, a = { rawId: ws.b64u(c.rawId), clientDataJSON: ws.b64u(r.clientDataJSON) };
+        if (r.attestationObject) {
+            a.attestationObject = ws.b64u(r.attestationObject);
+        } else {
+            a.authenticatorData = ws.b64u(r.authenticatorData);
+            a.signature = ws.b64u(r.signature);
+        }
+        return JSON.stringify(a);
+    };
+    /** Hat die Person die Passkey-Abfrage abgebrochen (oder ist sie abgelaufen)? */
+    ws.pkAbgebrochen = function (e) {
+        return !!e && (e.name === "NotAllowedError" || e.name === "AbortError");
+    };
+
+    /**
+     * Vorschau (AP-25, E-89): schickt den Stand des Formulars per POST an data-vorschau und zeigt die Antwort
+     * im iframe, ohne zu speichern. Dateifelder gehen nicht mit. Liefert die Funktion zum Laden.
+     *   opt.vorher   direkt vor dem Absenden, zum Beispiel um die Scrollstelle zu merken
+     *   opt.nachher  wenn die Vorschau mit dem neuesten Stand geladen ist
+     * Firefox verwirft eine Formular-Navigation, wenn die vorige ins selbe iframe noch lädt: dann nicht neu
+     * absenden, sondern nach dem Laden mit dem neuesten Stand nachholen (Browser-Lauf nach AP-19).
+     */
+    ws.vorschau = function (form, frame, opt) {
+        var laedt = 0; // Zeitpunkt des laufenden Ladens, 0 = keins
+        var nochmal = false;
+        function laden() {
+            if (laedt && Date.now() - laedt < 8000) {
+                nochmal = true;
+                return;
+            }
+            laedt = Date.now();
+            if (opt.vorher) { opt.vorher(); }
+            var aktion = form.getAttribute("action");
+            var enctype = form.getAttribute("enctype");
+            var dateien = form.querySelectorAll("input[type=file]:not([disabled])");
+            dateien.forEach(function (d) { d.disabled = true; });
+            form.setAttribute("action", form.getAttribute("data-vorschau"));
+            form.setAttribute("target", frame.name);
+            form.removeAttribute("enctype");
+            HTMLFormElement.prototype.submit.call(form);
+            form.setAttribute("action", aktion);
+            form.removeAttribute("target");
+            if (enctype) { form.setAttribute("enctype", enctype); }
+            dateien.forEach(function (d) { d.disabled = false; });
+        }
+        frame.addEventListener("load", function () {
+            laedt = 0;
+            if (nochmal) {
+                nochmal = false;
+                laden();
+                return;
+            }
+            opt.nachher();
+        });
+        return laden;
     };
 
     /** <dialog> modal öffnen; Klick auf den Hintergrund schließt (Escape schließt der Browser). */

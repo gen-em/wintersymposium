@@ -63,11 +63,11 @@ function vorschau_marke(): string
     }
 }
 
-/** Gibt es eine Veranstaltung im Kontext (installiert, Tabellen da, nicht „keine“)? */
+/** Gibt es eine Veranstaltung im Kontext (installiert, nicht „keine“)? */
 function vorschau_va_da(): bool
 {
     try {
-        return installiert() && va_tabellen_da() && !va_keine();
+        return installiert() && !va_keine();
     } catch (Throwable) {
         return false;
     }
