@@ -62,11 +62,11 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
-| AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | fertig, alle Teile auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467, Teil 3a: T-468, T-469, Teil 3b: T-499 bis T-501 | Admin: Rest zu T-427 und T-501 |
-| AP-31 | Team-Bereich übersichtlicher (E-107) | umgesetzt (1.13.0, 1.14.0, 1.17.0), auf Staging geprüft | T-480 bis T-483, T-485 bis T-489 | Handy T-484 (Admin) |
+| AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | fertig, alle Teile auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467, Teil 3a: T-468, T-469, Teil 3b: T-499 bis T-501 | Admin: Rest zu T-427 |
+| AP-31 | Team-Bereich übersichtlicher (E-107) | umgesetzt (1.13.0, 1.14.0, 1.17.0), auf Staging geprüft; Auswahl in Gruppen (1.17.3) lokal geprüft | T-480 bis T-489, T-508 | Staging T-509 (Claude nach dem Merge) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
-| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft | T-490 bis T-493, T-495 bis T-498 | Mailprogramme T-494 (Admin) |
-| AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt, lokal geprüft | T-502 bis T-505 | Staging T-506 (Claude nach dem Merge), Produktion T-507 |
+| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft, öffentliche Seiten auf Produktion | T-490 bis T-498 | – |
+| AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt (1.17.2), auf Staging und Produktion geprüft | T-502 bis T-507 | – |
 
 ## Wie geprüft wird
 
@@ -1571,13 +1571,12 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-469 | 2026-12-29 | claude-dev | bestanden (Produktion) | 1.16.1 auf Produktion, ohne Anmeldung: acht öffentliche Seiten in WebKit auf Handy-Breite ohne Konsolenfehler; 16 Fotos vor und nach dem Release **pixelgleich**; Bild der Linkvorschau, `robots.txt` und `sitemap.xml` erreichbar; Startseite antwortet in 0,6 bis 0,7 s | Den Team-Bereich sieht auf Produktion nur der Admin |
 | T-499 | 2026-12-29 | claude-dev | bestanden | Auf dem Stand von 1.17.0: `lauf.php` **1982 ok, 0 Fehler**; Bildvergleich gegen den Stand davor 286 Bilder und 50 Dateien ohne Abweichung; **Stufe 3 11137 ok, 0 Fehler** (Chromium 3723, Firefox 3707, WebKit 3707), darunter Passkey anlegen, einloggen und bestätigen mit simuliertem Gerät. Vorschau von Programmpunkt und Startseite auf Fotos angesehen | WebKit war im ersten Lauf sofort abgestürzt, auch mit `main`: alter Shader-Cache der Sandbox. Danach als Teilwiederholung gelaufen, der Code war derselbe |
 | T-500 | 2026-12-29 | claude-dev | bestanden | 1.17.1 auf Staging: 56 Prüfungen ohne Fehler (Logins mit allen drei Testkonten, alle Team-Seiten, 20 Exporte). Vorschau der Startseite folgt dem Tippen und speichert nichts, Vorschau des Programmpunkts, Personen-Menü und Handy-Menü als BetreiberIn (1440 und 390 px) und Admin (390 px); Programmpunkt geändert, veröffentlicht und zurückgesetzt. Keine neuen Einträge im Fehlerprotokoll, keine Konsolenfehler | Passkeys auf Staging nicht benutzt, nur der Knopf ist zu sehen |
-| T-501 | 2026-12-29 | claude-dev | bestanden (ohne Passkey) | 1.17.1 auf Produktion, ohne Anmeldung: acht öffentliche Seiten in WebKit auf Handy-Breite ohne Konsolenfehler; 16 Fotos vor und nach dem Release **pixelgleich**; Passkey-Knopf sichtbar; Bild der Linkvorschau, `robots.txt` und `sitemap.xml` erreichbar; Startseite antwortet in 0,6 bis 0,7 s | Einloggen mit einem echten Passkey prüft der Admin |
+| T-501 | 2026-12-29 | claude-dev | bestanden | 1.17.1 auf Produktion, ohne Anmeldung: acht öffentliche Seiten in WebKit auf Handy-Breite ohne Konsolenfehler; 16 Fotos vor und nach dem Release **pixelgleich**; Passkey-Knopf sichtbar; Bild der Linkvorschau, `robots.txt` und `sitemap.xml` erreichbar; Startseite antwortet in 0,6 bis 0,7 s | Einloggen mit einem echten Passkey: vom Admin am 2026-12-29 geprüft, geht |
 
 ### Noch zu prüfen
 
 1. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
 2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
-3. T-501, Rest: Admin loggt sich auf Produktion einmal mit einem Passkey ein, falls einer angelegt ist.
 
 ## AP-32 Programm der Startseite in Kapiteln (E-106)
 
@@ -1628,6 +1627,8 @@ Zu AP-26 bis AP-29 ist nichts offen.
 - {id: T-487, ap: AP-31, was: "31d auf Staging", wie: "Mit den Testkonten (BetreiberIn, Admin): Leiste, Auswahl, Seiten auf Desktop und Handybreite, Konsolenfehler"}
 - {id: T-488, ap: AP-31, was: "31e Maske für den Programmpunkt", wie: "lauf.php (Wahl der Art, Weitere Angaben zu und bei Fehler offen, kein „entfernen“ bei vergebenen Plätzen); Browser Stufe 3: sieben Arten, Umschalter zur Vorschau in voller Höhe, Termin hinzufügen, duplizieren, entfernen, rückgängig, speichern, Zusammenfassung; auf 1440, 768 und 390 px ansehen"}
 - {id: T-489, ap: AP-31, was: "31e auf Staging", wie: "Mit dem Admin-Testkonto: Workshop öffnen, Termin hinzufügen und entfernen ohne zu speichern, Vorschau, Neu mit Wahl der Art; Desktop und Handybreite, Konsolenfehler"}
+- {id: T-508, ap: AP-31, was: "Wahl der Art in Gruppen (E-107 (6))", wie: "lauf.php: Blöcke oben, zugehörige Arten darunter, alle Arten wählbar; Browser Stufe 2, WS_SEITEN=team-programm,team-komponenten; bei 1440 und 390 px ansehen"}
+- {id: T-509, ap: AP-31, was: "Wahl der Art auf Staging", wie: "Mit dem Admin-Testkonto: Auswahl ansehen, jede Art öffnet die passende Maske; Desktop und Handybreite, Konsolenfehler"}
 ```
 
 ### Ergebnisse
@@ -1646,10 +1647,12 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-488 | 2026-12-28 | claude-dev | bestanden | **Stufe 3** (Stylesheet, Schublade und `vorschau.js` sind gemeinsame Teile): **11041 ok, 0 Fehler** (3 Engines × 4 Breiten). Danach 1.13.3 hereingeholt: `lauf.php` **1937 ok, 0 Fehler**; Stufe 2 (Startseite, Programm, Dozierende, Komponentenblatt) **672 ok, 0 Fehler** | Vorschau unten abgeschnitten, weil Schriften nach dem Messen kamen; behoben |
 | T-488 | 2026-12-29 | claude-dev | bestanden | Nach dem Hereinholen von 1.16.1: `lauf.php` **1982 ok, 0 Fehler**; Stufe 3 erneut (Ende des Arbeitspakets): **11137 ok, 0 Fehler** (3 Engines × 4 Breiten) | Erster Anlauf brach in Firefox und WebKit ab, weil das Komponentenblatt auf dem Handy höher als 32767 px ist; `durchlauf.js` fotografiert so hohe Seiten jetzt in Teilen. Danach Teilwiederholung (E-73) der beiden Engines, Chromium übernommen |
 | T-489 | 2026-12-29 | claude-staging | bestanden | 1.17.0 mit dem Admin-Testkonto, Chromium 1440 und 390 px: Workshop öffnen, „Weitere Angaben“ zugeklappt mit Zusammenfassung, Termin hinzufügen und entfernen ohne Speichern, Vorschau in voller Höhe, Neu mit sieben Arten; eine Pause angelegt und wieder gelöscht, Plan wie vorher; keine Konsolenfehler: **15 ok, 0 rot** | Erster Anlauf des Prüfskripts öffnete eine Pause statt eines Workshops; Skript korrigiert, kein Fehler der App |
+| T-484 | 2026-12-29 | Admin | bestanden | Rückmeldung „Passt“ auf die Frage, ob „Speichern“ im Programmpunkt auf dem eigenen Handy über der eingeblendeten Tastatur sichtbar bleibt | – |
+| T-508 | 2026-12-29 | claude-dev | bestanden | `lauf.php` **2017 ok, 0 Fehler**; Stufe 2 (nur diese Auswahl und das Komponentenblatt betroffen) **525 ok, 0 Fehler** (Chromium, Handy und breiter Desktop); Fotos angesehen | – |
 
 ### Noch zu prüfen
 
-1. T-484: Admin öffnet auf dem eigenen Handy einen Programmpunkt und eine Einstellung, tippt in ein Feld weiter unten und sieht nach, ob „Speichern“ mit eingeblendeter Tastatur erreichbar bleibt. Die Tastatur lässt sich hier nicht nachstellen.
+1. T-509: Claude prüft nach dem Merge auf Staging.
 
 ## AP-33 Mails mit Kopfbild (E-108)
 
@@ -1675,6 +1678,7 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-491 | 2026-12-28 | claude-dev | bestanden | Alle 30 Vorlagen und 2 Mailings bei 320, 390 und 680 px ohne seitliches Scrollen | Davor zu breit: „Teilnahmebescheinigung“ bei 320 px und das Mailing mit eigenem Bild; behoben |
 | T-492 | 2026-12-28 | claude-dev | bestanden | Stufe 2, `WS_SEITEN=team-mailing`: 428 ok, 0 Fehler (Chromium, Handy und breiter Desktop). Mit 1.14.0 zusammen Stufe 3: 10.864 ok, 0 Fehler (3 Engines × 4 Breiten) | Voller Lauf, weil ein Release auf Produktion folgt |
 | T-493 | 2026-12-28 | claude-staging | bestanden | 1.15.0: Vorschau von zwei Mailings mit Kopfbild bei 390 und 680 px, kein seitliches Scrollen, keine Konsolenfehler; Mail „Neues Passwort“ ausgelöst, Warteschlange leer, nichts fehlgeschlagen | Wie die Mail im Postfach aussieht: T-494 |
+| T-494 | 2026-12-29 | Admin | bestanden | Rückmeldung „Sieht gut aus. Erledigt.“ zur echten Mail (Bild, Knopf, Ränder) | Welche Mailprogramme, ist nicht gemeldet |
 | T-495 | 2026-12-28 | claude-dev | bestanden | `lauf.php` ganz, Bereiche und HTTP: drei rote Prüfungen erwarteten die alte Zahl der Kacheln und den alten Menünamen; angepasst, danach ohne Fehler | |
 | T-496 | 2026-12-28 | claude-dev | bestanden | HTTP-Bereich `vorschau` ohne Fehler | |
 | T-497 | 2026-12-28 | claude-dev | bestanden | Stufe 2 mit `team-einstellungen,team-texte,start,team-komponenten`: 608 ok, 0 Fehler; danach Stufe 3 (Menü und CSS geändert): 10.960 ok, 0 Fehler (3 Engines × 4 Breiten); Fotos angesehen | |
@@ -1682,7 +1686,7 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 ### Noch zu prüfen
 
-1. T-494: Admin in Outlook, Gmail und der Mail-App am Handy.
+Zu AP-33 ist nichts offen.
 
 ## AP-34 Härtetest vor dem Anmeldestart (E-109)
 
@@ -1705,8 +1709,9 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-503 | 2026-12-29 | claude-dev | bestanden | Kein Platz doppelt vergeben (100 von 100, Rest Warteliste), je Adresse eine Anmeldung, jede Liste und jedes PDF unter 0,1 s | |
 | T-504 | 2026-12-29 | claude-dev | bestanden | `lauf.php` ganz: 2014 ok, 0 Fehler. 66 Anmeldungen aus einem Netz: 66 angelegt (vorher 60, sechs still verloren) | Eine alte Prüfung angepasst: ohne CSRF-Token zeigt `/anmelden` jetzt das Formular (200) statt 403, angelegt wird weiter nichts |
 | T-505 | 2026-12-29 | claude-dev | bestanden | Stufe 3: Chromium 3733, Firefox 3717, WebKit 3717 Prüfungen, 0 Fehler; Fotos der neuen Zustände angesehen | |
+| T-506 | 2026-12-29 | claude-dev | bestanden | 1.17.2 auf Staging: abgelaufenes Anmeldeformular zeigt die Eingaben wieder, Newsletter sofort abgeschickt kommt an, Liste „Symposium“ als CSV, Excel und PDF für BetreiberIn und Admin, alle Team-Seiten erreichbar, nichts Neues im Fehlerprotokoll | |
+| T-507 | 2026-12-29 | claude-dev | bestanden | 1.17.2 auf Produktion, ohne Anmeldung: neun öffentliche Seiten in Chromium, Firefox und WebKit auf Handy-Breite ohne Konsolenfehler und ohne Überbreite; abgelaufenes Formular zeigt die Eingaben wieder (nichts angelegt); Bild der Linkvorschau, `robots.txt` und `sitemap.xml` erreichbar | |
 
 ### Noch zu prüfen
 
-1. T-506: Claude auf Staging nach dem Merge.
-2. T-507: Claude auf Produktion nach dem Release.
+Nichts offen.

@@ -577,6 +577,8 @@ function http_bereich_programm(array $u): void
     foreach (['neu', 'neu=quatsch', 'neu[]=x'] as $abfrage) {
         $r = http_anfrage($basis, 'GET', '/team/programm?' . $abfrage, $h, [], null, $b);
         pruefe($r['status'] === 200 && substr_count($r['text'], 'href="/team/programm?neu=') === count(PROGRAMM_TYPEN) && !str_contains($r['text'], 'id="pg-formular"'), "Neuer Programmpunkt (?$abfrage): zuerst die Art wählen, alle Arten zur Wahl");
+        preg_match_all('/href="\/team\/programm\?neu=(\w+)"|(<ul>)|(<\/ul>)/', substr($r['text'], (int)strpos($r['text'], 'class="pg-arten"')), $m);
+        pruefe(str_starts_with(implode(' ', array_map(fn($a, $auf, $zu) => $a . ($auf !== '' ? '(' : '') . ($zu !== '' ? ')' : ''), $m[1], $m[2], $m[3])), 'vblock ( vortrag fall ) block ( workshop station ) pause )'), "Neuer Programmpunkt (?$abfrage): Blöcke oben, zugehörige Arten darunter");
     }
     $ws1 = (int)db_wert("SELECT id FROM programmpunkt WHERE kuerzel = 'WS 01' AND veranstaltung_id = ?", [va_aktuell_id()]);
     $r = http_anfrage($basis, 'GET', '/team/programm?id=' . $ws1, $h, [], null, $b);

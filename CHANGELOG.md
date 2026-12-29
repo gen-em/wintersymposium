@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.17.3] – 2026-12-29
+
+Auswahl beim Anlegen eines Programmpunkts sortiert (AP-31). Keine Datenbank-Migration.
+
+### Geändert
+
+- **Neuer Programmpunkt:** Die Auswahl zeigt oben den Block und darunter eingerückt, was hineinkommt: Vortragsblock mit Vortrag und Fallbesprechung, Workshop-Block mit Workshop und Offener Station. Pause / Info steht für sich. Das Feld „Art“ hat dieselbe Reihenfolge.
+
 ## [1.17.2] – 2026-12-29
 
 Härtetest vor dem Anmeldestart: Fehler bei Anmeldung, Formularen und Listen behoben. Keine Datenbank-Migration.
