@@ -1670,18 +1670,22 @@ Zu AP-31 ist nichts offen.
 - {id: T-522, ap: AP-37, was: "Einsetzen der Dateien", wie: "lauf.php ohne Datenbank: Liste vollständig, fehlende Datei, falsche Maße, falsches Format, Platzhalter statt echter Datei; bei jedem Fehler wird nichts kopiert"}
 - {id: T-523, ap: AP-37, was: "Zugang zum Branding-Repo", wie: "GitHub-Prüfung des PRs, Auftrag „branding“: Token gültig, alle Dateien eingesetzt"}
 - {id: T-524, ap: AP-37, was: "Auslieferung auf Staging", wie: "Claude nach dem Merge: Lauf grün; jede Datei der Liste auf Staging per Prüfsumme gleich wie im Branding-Repo; Kliniklogo, Titelbild und Favicon auf Handy und Desktop ansehen"}
+- {id: T-525, ap: AP-37, was: "Browser", wie: "Stufe 3, weil ein Arbeitspaket endet und ein Release folgt; Bilder der README ansehen"}
+- {id: T-526, ap: AP-37, was: "Produktion", wie: "Claude nach dem Release ohne Anmeldung: Prüfsummen der zehn Dateien, Startseite auf Handy und Desktop, Linkvorschau"}
 ```
 
 ### Ergebnisse
 
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
-| T-522 | 2026-12-30 | claude-dev | bestanden | `lauf.php` ganz: **2048 ok, 0 Fehler**; zusätzlich mit den echten Dateien aus dem Branding-Repo eingesetzt, alle zehn gleich | Browser für den Platzhalter im Kopf: Stufe 2 (Startseite), siehe PR |
+| T-522 | 2026-12-30 | claude-dev | bestanden | `lauf.php` ganz: **2048 ok, 0 Fehler**; zusätzlich die echten Dateien aus dem Branding-Repo eingesetzt | Alle zehn waren gleich wie bisher in der App bzw. im Branch mit dem Kliniklogo |
+| T-523 | 2026-12-30 | claude-dev | bestanden | Auftrag „branding“ am PR grün: „10 geschützte Dateien eingesetzt.“ | Logs ohne Inhalte des privaten Repos |
+| T-525 | 2026-12-30 | claude-dev | bestanden | Stufe 3, zugleich für 1.19.0 vor dem Release: **11509 ok, 0 Fehler** (Chromium 3847, Firefox 3831, WebKit 3831); neue Bilder der README angesehen | Mit Platzhaltern; mit den echten Bildern auf Staging (T-524) |
 
 ### Noch zu prüfen
 
-1. T-523: Ergebnis steht am PR.
-2. T-524: Claude nach dem Merge auf Staging.
+1. T-524: Claude nach dem Merge auf Staging.
+2. T-526: Claude nach dem Release auf Produktion.
 
 ## AP-36 Kliniklogo im Farbbalken (E-112)
 

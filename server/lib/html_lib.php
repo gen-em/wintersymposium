@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 /*
- * HTML-Hilfen und Seitenrahmen im Erscheinungsbild Allgäu Akut
- * (Variante A „Plakat“, freigegebene Mockups in docs/mockups/).
+ * HTML-Hilfen und Seitenrahmen im Erscheinungsbild Allgäu Akut (E-102).
  * Keine externen Ressourcen: Schriften, Logo und CSS kommen von der
  * eigenen Domain (E-06).
  */

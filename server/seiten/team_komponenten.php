@@ -6,7 +6,7 @@ declare(strict_types=1);
  * in jeder Umgebung): das Komponentenblatt. Zeigt jeden Helfer aus
  * formular_lib/html_lib und jede Komponente aus site.css einmal mit ihren
  * Varianten und Tönen, darunter den Aufruf als Text. Es ist die Vorlage für
- * neue Seiten (statt der Mockups in docs/mockups/, die Archiv sind) und der
+ * neue Seiten und der
  * Regressionstest für das CSS im Browser-Durchlauf.
  *
  * Alle Formulare hier sind Beispiele: Ein Absenden ändert nichts.
