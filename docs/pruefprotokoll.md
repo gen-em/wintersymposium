@@ -67,7 +67,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
 | AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft, öffentliche Seiten auf Produktion | T-490 bis T-498 | – |
 | AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt (1.17.2), auf Staging und Produktion geprüft | T-502 bis T-507 | – |
-| AP-35 | Infoplakette bei Dozierenden (E-110) | umgesetzt (1.18.0), Staging offen | lokal T-510 bis T-512 | T-513, T-514 (Claude nach Merge bzw. Release) |
+| AP-35 | Infoplakette bei Dozierenden (E-110) | umgesetzt (1.18.0), auf Staging geprüft | T-510 bis T-513 | T-514 (Claude nach dem Release) |
 
 ## Wie geprüft wird
 
@@ -1743,8 +1743,8 @@ Nichts offen.
 | T-510 | 2026-12-29 | claude-dev | bestanden | `lauf.php` ganz, mit 1.17.4 zusammen: **2036 ok, 0 Fehler** | Zwei ältere Prüfungen der Vorschau angepasst: Titel anderer Punkte stehen jetzt auch in der Plakette |
 | T-511 | 2026-12-29 | claude-dev | bestanden | Stufe 3, mit 1.17.4 zusammen: **11485 ok, 0 Fehler** (Chromium 3839, Firefox 3823, WebKit 3823) | Gilt auch als Stufe 3 für 1.17.4, dort lief nur Stufe 2 |
 | T-512 | 2026-12-29 | claude-dev | bestanden | Fotos der Plakette angesehen (390, 768, 1024, 1440 px, im Popup), wie der Entwurf; dazu einzeln mit Foto, langem Namen und 1000 Zeichen Kurzbio: bleibt im Fenster, der Rest scrollt | Funde vor dem PR behoben, siehe AP-35 `probleme` |
+| T-513 | 2026-12-29 | claude-staging | bestanden | 1.18.0, Chromium 1440 und 390 px: Plakette beim Überfahren bzw. per Tipp, im Fenster, Escape schließt, keine Überbreite; mit dem Admin-Testkonto Vorschau und „Dozierende“; keine Konsolenfehler: **13 ok, 0 rot** | Foto und lange Kurzbio nicht auf Staging angelegt, das ist lokal geprüft (T-512) |
 
 ### Noch zu prüfen
 
-1. T-513: Claude nach dem Merge auf Staging.
-2. T-514: Claude nach dem Release auf Produktion.
+1. T-514: Claude nach dem Release auf Produktion.

@@ -966,8 +966,8 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   unterpunkte:
     - {nr: 35a, titel: "Entwurf für Computer und Handy", stand: "freigegeben 2026-12-29"}
     - {nr: 35b, titel: "Umsetzung mit Tests, Komponentenblatt und Doku", stand: "umgesetzt 2026-12-29"}
-    - {nr: 35c, titel: "Staging und Produktion", stand: "offen (T-513, T-514)"}
-  status: "umgesetzt 2026-12-29, Staging offen"
+    - {nr: 35c, titel: "Staging und Produktion", stand: "Staging geprüft 2026-12-29 (T-513), Produktion offen (T-514)"}
+  status: "umgesetzt und auf Staging geprüft 2026-12-29, Produktion offen"
   ergebnis:
     - "programm_person_html() und programm_foto_html() in programm_lib; dozent_auftritte() auch für den veröffentlichten Stand und mit den selbst geleiteten Zeiten; teil_programm.php; programm.js (ein <dialog>: am Namen offen ohne Fokuswechsel, auf dem Handy modal); site.css Abschnitt 13; Prüfungen T-510 bis T-514"
   probleme:
