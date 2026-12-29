@@ -402,7 +402,7 @@ if ($bg !== '' && $pl['berufsgruppe'] !== $bg) {
 ```
 
 ### C-6 „Gibt es die Tabelle schon?“ entfernen (mit stillgelegten Prüfungen getestet)
-- **Status:** umgesetzt in 1.13.2 (30f Teil 2); `va_tabellen_da()` bleibt bis Teil 3b für `html_lib` und `vorschau_lib`
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2); `va_tabellen_da()` ganz entfernt in 1.17.1
 - **Fundstellen:** `va_tabellen_da` 21 Aufrufe (unter anderem `veranstaltung_lib:145`–`222`, `html_lib:109`/`285`/`311`, `inhalt_lib:21`/`31`/`42`), `va_reihen_da` 8, `va_rechte_da` 7, `db_tabelle_da`/`db_spalte_da` 12 Treffer, dazu `function_exists('anm_workshops')` `sicherung_lib:272`/`410` und `function_exists('va_rechte_da')` `audit_lib:45`.
 - **Beleg:** `index.php`, Jobs, Kommandozeile, Installer und Wiederherstellung wenden die Migrationen an, bevor sie die Tabellen nutzen. Mit allen fünf Prüffunktionen auf `return true` läuft der volle Testlauf durch (1493 ok).
 - **Behalten:** `installiert() && …` in `html_lib:396` und `vorschau_lib:70` für den Zustand vor der Installation. Ein Test nutzt `db_spalte_da` (`23_team_konten:22`).
@@ -488,7 +488,7 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −15.
 
 ### C-14 Kleine Text- und Pfadhelfer
-- **Status:** umgesetzt in 1.13.2 (30f Teil 2), `programm_name()` in 1.16.1; in `team_programm` mit Teil 3b
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2), `programm_name()` in 1.16.1; in `team_programm` mit 1.17.1
 - `text_zeile()` für Leerraum zusammenfassen (17-mal), `programm_name($p)` für Kürzel und Titel (11-mal, zum Beispiel `programm_lib:467`, `team_programm:121`), `programm_format_html($p)` für das Format-Kürzel (3 Closures: `teil_programm:39`, `team_programm:180`, `team_dozierende:72`), `pfad_mit()` für `http_build_query(array_filter())` (6 Seiten).
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −25.
 
@@ -521,13 +521,13 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - **Nutzen** klein, **Aufwand** klein, **Risiko** gering, **Zeilen** etwa −20.
 
 ### C-20 JavaScript: Vorschau und Passkey
-- **Status:** offen, 30f Teil 3b
+- **Status:** umgesetzt in 1.17.1 (30f Teil 3b)
 - `vorschau.js:18`–`54` und `startseite.js:78`–`97` samt `:167`–`173` enthalten dieselbe Vorschau mit derselben Firefox-Lösung. Vorschlag: `ws.vorschau(form, frame, nachher)`.
 - `passkey.js:77` und `zweitfaktor.js:58` packen die Antwort gleich ein, auch „abgebrochen“ wird doppelt erkannt. Vorschlag: `ws.pkAntwort(c)` und `ws.pkAbgebrochen(e)`.
 - **Nutzen** mittel, **Aufwand** klein, **Risiko** mittel: gemeinsame Teile, also voller Browser-Lauf. **Zeilen** etwa −30.
 
 ### C-21 Große Funktionen: nur diese fünf teilen
-- **Status:** umgesetzt in 1.13.2 (30f Teil 2), `programm_punkt_pruefen` in 1.16.1 (Teil 3a); `seite_kopf` in Teil 3b
+- **Status:** umgesetzt in 1.13.2 (30f Teil 2), `programm_punkt_pruefen` in 1.16.1 (Teil 3a), `seite_kopf` in 1.17.1 (Teil 3b)
 | Funktion | Zeilen | Tiefe | Verzweigungen | Teilung |
 |---|---|---|---|---|
 | `programm_punkt_pruefen` `programm_lib:286` | 122 | 4 | 71 | Prüfung der Termine herausziehen |
@@ -555,7 +555,7 @@ tk_link_senden($k, 'passwort', 'konto_passwort');
 - PHP 8.3: `match` und benannte Argumente helfen punktuell (C-21, `audit_suchen` und `link_erzeugen` mit je 7 Parametern). Für Enums, `readonly` oder Klassen habe ich keine Stelle gefunden, an der der Gewinn den Umbau trägt.
 
 ### C-25 Lücken in den Tests
-- **Status:** Newsletter und Konventionen teilweise in 30a und 30d, Bremse und Angebote in 30f Teil 2; offen: Newsletter-Bestellung im Browserlauf, 30f Teil 3b
+- **Status:** Newsletter und Konventionen teilweise in 30a und 30d, Bremse und Angebote in 30f Teil 2; Newsletter-Bestellung im Browserlauf seit 30a
 - **Newsletter:** Der HTTP-Test (`http_tests.php` ab `:1484`) löst die Rechenaufgabe selbst, der Browser-Lauf öffnet `/newsletter` nur. Deshalb blieb F-1 unbemerkt. Nötig: im Browser-Lauf wirklich bestellen, dazu ein Grep-Test „wer `spam_felder()` nutzt, hat `data-pow` und `data-pow-zustand`“.
 - **Fehlerfälle:** Kein Test prüft den Meldungstext, wenn eine Aktion scheitert (F-2).
 - **Konventionen:** Der Grep-Test deckt K-a, K-b und K-e nicht ab.

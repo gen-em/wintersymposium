@@ -48,15 +48,12 @@
     if (!ws.csrf()) {
         return;
     }
-    var b64u = ws.b64u, bytes = ws.bytes;
+    var bytes = ws.bytes;
     function senden(felder) {
         return ws.post("/passkey", felder);
     }
     function melden(bereich, text) {
         ws.melden(bereich.querySelector("[data-passkey-meldung]"), text);
-    }
-    function abgebrochen(e) {
-        return e && (e.name === "NotAllowedError" || e.name === "AbortError");
     }
 
     // ---- Einloggen ----
@@ -73,10 +70,7 @@
     }
     /** Antwort an den Server; bei Erfolg Merker setzen und weiter. Fehler des Servers kommen als Error mit .server. */
     function anmelden(c) {
-        return senden({ aktion: "login", antwort: JSON.stringify({
-            rawId: b64u(c.rawId), clientDataJSON: b64u(c.response.clientDataJSON),
-            authenticatorData: b64u(c.response.authenticatorData), signature: b64u(c.response.signature)
-        }) }).then(function (d) {
+        return senden({ aktion: "login", antwort: ws.pkAntwort(c) }).then(function (d) {
             if (!d.ok) {
                 var f = new Error(d.fehler || "Das hat nicht geklappt.");
                 f.server = true;
@@ -131,7 +125,7 @@
                 // Nur nach einer Wahl im Adressfeld melden und neu beginnen; sonst still (abgebrochen, nicht unterstützt)
                 if (s.gewaehlt) {
                     knopf.disabled = false;
-                    melden(bereich, abgebrochen(e) ? "Abgebrochen. Du kannst es noch einmal versuchen oder das Passwort nehmen." : (e.message || "Das hat nicht geklappt."));
+                    melden(bereich, ws.pkAbgebrochen(e) ? "Abgebrochen. Du kannst es noch einmal versuchen oder das Passwort nehmen." : (e.message || "Das hat nicht geklappt."));
                     stillStarten();
                 }
             });
@@ -155,7 +149,7 @@
                 knopf.disabled = false;
                 if (e && e.name === "NotAllowedError" && start && Date.now() - start < BLOCKIERT_MS) {
                     hervorheben();
-                } else if (abgebrochen(e)) {
+                } else if (ws.pkAbgebrochen(e)) {
                     merker(false);
                 } else {
                     if (e && e.server) { merker(false); } // Passkey dieses Geräts nicht (mehr) angenommen
@@ -171,7 +165,7 @@
             stillStoppen().then(optionen).then(function (o) {
                 return abfragen(o);
             }).then(anmelden).catch(function (e) {
-                melden(bereich, abgebrochen(e) ? "Abgebrochen. Du kannst es noch einmal versuchen oder das Passwort nehmen." : (e.message || "Das hat nicht geklappt."));
+                melden(bereich, ws.pkAbgebrochen(e) ? "Abgebrochen. Du kannst es noch einmal versuchen oder das Passwort nehmen." : (e.message || "Das hat nicht geklappt."));
                 knopf.disabled = false;
                 stillStarten();
             });
@@ -205,14 +199,12 @@
                     excludeCredentials: o.excludeCredentials.map(function (x) { return { type: "public-key", id: bytes(x.id) }; })
                 } });
             }).then(function (c) {
-                return senden({ aktion: "anlegen", bezeichnung: bez ? bez.value : "", antwort: JSON.stringify({
-                    rawId: b64u(c.rawId), clientDataJSON: b64u(c.response.clientDataJSON), attestationObject: b64u(c.response.attestationObject)
-                }) });
+                return senden({ aktion: "anlegen", bezeichnung: bez ? bez.value : "", antwort: ws.pkAntwort(c) });
             }).then(function (d) {
                 if (!d.ok) { throw new Error(d.fehler); }
                 window.location.href = d.ziel;
             }).catch(function (e) {
-                melden(bereich, abgebrochen(e) ? "Abgebrochen oder auf diesem Gerät schon ein Passkey für dieses Konto." : (e.message || "Das hat nicht geklappt."));
+                melden(bereich, ws.pkAbgebrochen(e) ? "Abgebrochen oder auf diesem Gerät schon ein Passkey für dieses Konto." : (e.message || "Das hat nicht geklappt."));
                 knopf.disabled = false;
             });
         });
