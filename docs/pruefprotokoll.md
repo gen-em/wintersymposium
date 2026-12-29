@@ -1654,11 +1654,11 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-508 | 2026-12-29 | claude-dev | bestanden | `lauf.php` **2017 ok, 0 Fehler**; Stufe 2 (nur diese Auswahl und das Komponentenblatt betroffen) **525 ok, 0 Fehler** (Chromium, Handy und breiter Desktop); Fotos angesehen | – |
 | T-515 | 2026-12-29 | claude-dev | bestanden | `lauf.php` **2028 ok, 0 Fehler** (vorher 2017), in vier Teilen gleichzeitig gelaufen | Neue Ausnahme in V-50: Der Test ändert Angaben zu Dozierenden, das ist sein Gegenstand |
 | T-516 | 2026-12-29 | claude-dev | bestanden | Stufe 2 (nur diese zwei Seiten betroffen): **549 ok, 0 Fehler** (Chromium, Handy und breiter Desktop); Fotos von Band und Rückfrage angesehen | – |
+| T-517 | 2026-12-29 | claude-staging | bestanden | 1.17.4 mit dem Admin-Testkonto, Chromium 1440 und 390 px: Funktion einer Person geändert, Band mit ihrem Namen auf „Dozierende“ und „Programm“, Rückfrage beim Verwerfen nennt sie, Funktion von Hand zurückgesetzt, danach kein Band; keine Konsolenfehler: **16 ok, 0 rot** | Auf Staging nicht veröffentlicht und nicht verworfen, das ist lokal geprüft (T-515, T-516) |
 
 ### Noch zu prüfen
 
 1. T-509: Claude prüft nach dem Merge auf Staging.
-2. T-517: Claude prüft nach dem Merge auf Staging.
 
 ## AP-33 Mails mit Kopfbild (E-108)
 
