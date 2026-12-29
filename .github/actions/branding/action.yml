@@ -1,0 +1,49 @@
+name: Geschützte Dateien einsetzen
+description: >-
+  Holt den Ordner „6 Webseite“ aus dem privaten Branding-Repo und setzt die Dateien
+  über die gleichnamigen in server/public/ (E-113, AP-37). Klappt etwas nicht, endet
+  der Lauf mit einer Meldung. Die Logs sind öffentlich: Sie nennen nur Dateinamen der
+  Liste und die Commit-Kennung.
+
+inputs:
+  token:
+    description: Token mit Leserecht nur auf das Branding-Repo (Secret BRANDING_TOKEN)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Zugang prüfen
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.token }}
+      run: |
+        if [ -z "$TOKEN" ]; then
+          echo "::error::Secret BRANDING_TOKEN fehlt (Anleitung: docs/betrieb.md, Abschnitt 3)."
+          exit 1
+        fi
+
+    - name: Branding-Repo holen
+      id: holen
+      continue-on-error: true
+      uses: actions/checkout@v4
+      with:
+        repository: chodid/allgaeu-akut_branding
+        token: ${{ inputs.token }}
+        path: .branding
+        sparse-checkout: |
+          6 Webseite
+        persist-credentials: false
+
+    - name: Dateien prüfen und einsetzen
+      shell: bash
+      env:
+        GEHOLT: ${{ steps.holen.outcome }}
+      run: |
+        set -euo pipefail
+        if [ "$GEHOLT" != "success" ]; then
+          echo "::error::Branding-Repo nicht lesbar. Meist ist das Token in BRANDING_TOKEN ungültig oder widerrufen (docs/betrieb.md, Abschnitt 3)."
+          exit 1
+        fi
+        echo "Stand des Branding-Repos: $(git -C .branding rev-parse --short HEAD)"
+        php tools/auslieferung/branding.php ".branding/6 Webseite" server/public

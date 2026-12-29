@@ -7,7 +7,8 @@ name: Auslieferung
 # werden weder hochgeladen noch gelöscht. Während des Abgleichs zeigen alle
 # Seiten „Wartung“ (auslieferung.lock, lib/auslieferung_lib.php, E-104).
 #
-# Secrets (Repo): FTP_SERVER, FTP_USER, FTP_PASSWORD.
+# Secrets (Repo): FTP_SERVER, FTP_USER, FTP_PASSWORD, BRANDING_TOKEN (nur
+# Leserecht auf das private Branding-Repo, E-113).
 # Die Zielpfade gelten vom FTP-Login aus: der Zugang landet im Ordner
 # wintersymposium des Webspace und sieht dort staging/ und produktiv/.
 
@@ -81,6 +82,14 @@ jobs:
 
       - name: VERSION in server/ legen
         run: cp VERSION server/VERSION
+
+      # Geschützte Bilder, Logos und App-Symbole (E-113): Die echten Dateien
+      # liegen im privaten Branding-Repo. Klappt hier etwas nicht, endet der Lauf,
+      # bevor sich auf dem Server etwas ändert.
+      - name: Geschützte Dateien einsetzen
+        uses: ./.github/actions/branding
+        with:
+          token: ${{ secrets.BRANDING_TOKEN }}
 
       - name: Zustandsdatei auf dem Server sicherstellen
         # Fehlt die Zustandsdatei, bricht die Deploy-Action bei diesem Hoster

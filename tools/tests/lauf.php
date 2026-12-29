@@ -187,6 +187,10 @@ abschnitt('Code-Konventionen (Konzept 5a, AP-17)');
 require __DIR__ . '/konventionen.php';
 konventionen_pruefen($wurzel);
 
+abschnitt('Geschützte Dateien aus dem Branding-Repo (AP-37)');
+require __DIR__ . '/branding.php';
+branding_pruefen($wurzel, $tmp);
+
 /* ---- Mit Datenbank --------------------------------------------------------- */
 
 if (!$mitDb) {

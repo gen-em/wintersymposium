@@ -341,6 +341,11 @@ function http_installer(array $u): void
     pruefe(preg_match('~class="kopf-name"[^>]*>(?:<span>)?Wintersymposium~', $html) === 1 && !str_contains($html, 'Logo_'), 'Kopf: Name als Text, kein Logo (E-102)');
     pruefe(str_contains($html, '<h1 class="titel titel-l">Allgäuer <em>Winter-Notfallsymposium</em></h1>') && str_contains($html, '<p class="kicker">Allgäu Akut · Wintersymposium</p>'), 'Titel und Zeile aus der Veranstaltung (erstes Wort leicht, Rest betont; Größenstufe L nach „Notfallsymposium“)');
     pruefe(str_contains($html, 'Für wen') && str_contains($html, 'id="programm"'), 'Infokästen und Programmabschnitt vorhanden');
+    // Kliniklogo im Farbbalken (E-112): mit Alternativtext, nur weiß, ohne Skript
+    $logo = http_anfrage($basis, 'GET', '/assets/' . KLINIK_LOGO, $h);
+    pruefe(substr_count($html, 'src="' . e(seite_asset(KLINIK_LOGO)) . '" alt="' . e(KLINIK_NAME) . '"') === 1 && !str_contains($html, 'class="farbbalken" aria-hidden'), 'Kliniklogo einmal im Kopf, für Screenreader benannt');
+    preg_match_all('/fill:(#[0-9a-f]{6})/i', $logo['text'], $m);
+    pruefe($logo['status'] === 200 && array_unique($m[1]) === ['#ffffff'] && !str_contains($logo['text'], '<script'), 'Kliniklogo wird ausgeliefert, einfarbig weiß');
     pruefe(str_contains($html, '<dl class="eckdaten">') && str_contains($html, '240 von 240') && str_contains($html, 'title="Mi 20.01.2027">20.01.</time>') && str_contains($html, 'Mittwoch, '), 'Eckdaten aus den Einstellungen (Startwerte)');
     pruefe(str_contains($html, 'Das Programm erscheint hier, sobald es veröffentlicht ist') && !str_contains($html, 'Tigerente'), 'ohne veröffentlichtes Programm: Hinweis, kein Beispielprogramm');
     pruefe(str_contains($html, 'href="/impressum"') && str_contains($html, 'href="/datenschutz"') && str_contains($html, 'Quelltext (AGPL)'), 'Fußzeile mit Impressum, Datenschutz, Quelltext');

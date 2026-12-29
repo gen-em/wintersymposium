@@ -1,4 +1,4 @@
-Alles in diesem Ordner ist von der AGPL-3.0 ausgenommen.
+Die Fotos in diesem Ordner sind von der AGPL-3.0 ausgenommen.
 
 Die Bilder (gipfel-quer.jpg, notaufnahme.jpg, notaufnahme-klein.jpg,
 vorschau.jpg, mail-kopf.jpg) dürfen nur für die Veranstaltungen von Allgäu Akut verwendet
@@ -6,4 +6,11 @@ werden. Kopieren, Verändern und Weitergeben sind nicht erlaubt, auch nicht
 zusammen mit dem Code. Wer die Software selbst einsetzt, ersetzt sie durch
 eigene Bilder mit denselben Dateinamen.
 
-Neue Bilder mit denselben Einschränkungen gehören ebenfalls in diesen Ordner.
+kliniklogo-weiss.svg ist nur ein Platzhalter und wie der Code unter der
+AGPL-3.0 frei nutzbar. Auf der Webseite steht dort das Logo des Klinikverbunds
+Allgäu; es gehört dem Klinikverbund und kommt beim Ausliefern aus einem
+privaten Repo. Wer die Software selbst einsetzt, nimmt ein eigenes Logo
+(KLINIK_NAME und KLINIK_LOGO in server/lib/gestaltung_lib.php).
+
+Neue Bilder mit solchen Einschränkungen gehören ins private Branding-Repo,
+hierher nur ein Platzhalter (docs/betrieb.md, Abschnitt 3).

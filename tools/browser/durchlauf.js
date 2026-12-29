@@ -417,6 +417,20 @@ async function engines(engineInfo, STAND) {
         await pruefeSeite(p, fehler, engine, breite, 'archiv-abend', basis + '/fortbildungsabend-notfallmedizin');
         notiere(engine, breite, 'archiv-abend', 'Abend: Rückblick mit Vorträgen', (await p.textContent('body')).includes('Hyperkaliämie') && (await p.textContent('body')).includes('Diese Veranstaltung ist vorbei'));
         await pruefeSeite(p, fehler, engine, breite, 'start', basis + '/');
+        // Kliniklogo im dunklen Teil des Farbbalkens (E-112): geladen, unverzerrt, rundum ein Viertel der Höhe frei; der Balken scrollt ganz weg
+        const kl = await p.evaluate(async () => {
+          const b = document.querySelector('.farbbalken img'), r = b.getBoundingClientRect(), f = b.parentElement.getBoundingClientRect();
+          const frei = Math.min(r.top - f.top, f.bottom - r.bottom, r.left - f.left, f.right - r.right);
+          window.scrollTo(0, 60);
+          await new Promise(x => requestAnimationFrame(() => requestAnimationFrame(x)));
+          const rest = document.querySelector('.farbbalken').getBoundingClientRect().bottom;
+          window.scrollTo(0, 0);
+          await new Promise(x => requestAnimationFrame(() => requestAnimationFrame(x)));
+          return { geladen: b.complete && b.naturalWidth > 0, hoehe: r.height, seiten: r.width / r.height, frei, rest };
+        });
+        notiere(engine, breite, 'start', 'Kliniklogo im Farbbalken lesbar und mit Schutzzone', kl.geladen && kl.hoehe >= (w < 760 ? 26 : 42) && Math.abs(kl.seiten - 425 / 131) < .05 && kl.frei >= kl.hoehe / 4, JSON.stringify(kl));
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-kopf-kliniklogo.png`) });
+        notiere(engine, breite, 'start', 'Farbbalken scrollt weg, die Kopfleiste bleibt', w < 760 ? kl.rest <= 1 : Math.abs(kl.rest - 4) <= 1, JSON.stringify(kl));
         if (breite === 'desktop-breit') {
           // Großer Bildschirm (Admin 2026-12-26): Balken, Titelfläche, Bild und Kacheln enden bei 1440 px, der Text steht in einer Linie
           await p.setViewportSize({ width: 2000, height: 1100 });

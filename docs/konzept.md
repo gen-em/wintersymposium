@@ -221,6 +221,8 @@ mail:
 | E-60 | Team-Navigation und Rechte je Veranstaltung (AP-12) | Antworten und Freigaben des Admins 2026-10-31 (Entwürfe 1–7 im Canvas „Team-Kopf und Personen-Menü“): **(1)** Statt der Leiste ein **Wechsler** rechts neben dem Seitentitel; aufgeklappt die Veranstaltungen mit Status, für BetreiberInnen „Neue Veranstaltung“ und „Alle verwalten“. **(2)** **Neue Veranstaltungen legen nur BetreiberInnen an**; bearbeiten dürfen dafür freigeschaltete Team-Mitglieder. **(3)** **Team-Konten auf Veranstaltungen begrenzbar:** je Admin „Alle, auch künftige“ oder „Nur ausgewählte“; BetreiberInnen sehen alles. Admins sehen auch bei Personen und Konten nur Anmeldungen ihrer Veranstaltungen. **(4)** **Protokoll** nach Veranstaltung filterbar; Admins sehen nur, was ihre Veranstaltungen betrifft und ihre Rolle erlaubt; Einträge ohne Veranstaltung (Konten, Newsletter, Logins) nur BetreiberInnen. **(5)** Neuer Reiter **Betrieb** (nur BetreiberInnen, alles Veranstaltungsübergreifende): Veranstaltungen, Team-Konten, Newsletter, Texte (Impressum, Datenschutz), Betrieb; „Kommunikation“ entfällt, oben steht **Mailings**; **Mailings an Newsletter-Listen nur BetreiberInnen**; die **Startseiten-Texte** bleiben bei der Veranstaltung (Verwaltung → Startseite). **(6)** **Veranstaltungen löschen** (nur BetreiberInnen, auch abgeschlossene, nicht die aktuelle): Dialog und eingetipptes Kürzel, **vorher automatische Sicherung**; CME-Nachweise bleiben. **(7)** **Personen-Menü** nach Entwurf A: ohne Team-Bereich (steht in der Leiste), Knopf mit Fläche, Ring beim Hover und Pfeil, Kopf zum Lesen abgesetzt, Punkte mit Icons aus einem fertigen Set – **Phosphor** (nach Vergleich mit Lucide und Tabler). **(8)** **Knopf-Standard** zuerst Variante B (getönte Fläche), **geändert auf Variante A** (Ring 2 px innen, Hover leicht gefüllt; Admin 2026-10-31, nach AP-13), nur ganze Pixel, Haupt/Zweit/Anmelden/Gefahr, 44 bzw. 36 px. **(9)** **Mein Konto** nach Entwurf 7: Profil zuerst (bei Team-Konten Rolle mit den Veranstaltungen untereinander), Deine Veranstaltungen (Anmeldung und Rückblick zusammen), Newsletter; „Einloggen und Sicherheit“ in einer Kachel mit verständlichen Bezeichnungen („Zweiter Schritt beim Einloggen“, „Notfall-Codes“, „Einloggen ohne Passwort“) und kräftigem Hinweis für Team-Konten. **(10)** **Kopfleiste bleibt stehen**; auf dem Handy beim Scrollen nach unten nur ein kleiner „Menü“-Knopf. **(11)** **Team-Bereich grün** in der Leiste. **(12)** Die Rolle heißt überall **BetreiberIn**. **(13)** Es gibt noch keine Admins; keine Übergangsregel nötig. **Status:** umgesetzt 2026-10-31, Staging offen (T-264 bis T-272) | Admin 2026-10-31 |
 | E-109 | Härtetest vor dem Anmeldestart (AP-34) | Admin 2026-12-29: auf Staging alle Abläufe durchspielen und gezielt Fehler provozieren, „damit wir das fixen können bevor die Anmeldung morgen freigeschaltet wird“. Die Grenze von 450 Mails am Tag bleibt („450 passt“, Admin 2026-12-29). Festgelegt bei der Umsetzung, vom Admin noch nicht eigens bestätigt: **(1) Netz mit vielen Personen:** Grenzen je Herkunft 150 Anmeldungen und 60 Links je Stunde (vorher 60 und 10); ist sie erreicht, sagt die Seite es offen, denn das verrät nichts über eine Adresse. Je Adresse bleibt es bei 3, still (E-46). Neue Adresse einer Anmeldung: eigener Topf, weiter 10. **(2) Abgelaufene Sitzung:** Öffentliche Formulare zeigen die Eingaben noch einmal, gespeichert wird erst beim zweiten Absenden. **(3) Schreiben hält die Sitzung offen**, höchstens eine Anfrage in 5 Minuten; die 30 Minuten ohne Aktivität bleiben. **(4) Mindestdauer** von 4 s wartet die Seite selbst ab. **(5) Liste „Symposium“** unter Workshops als CSV, Excel und PDF; unbestätigte Personen gekennzeichnet. **(6) Texte.** **(7) Leeres Konto-Profil** übernimmt die Angaben der Anmeldung. **(8) Nach dem Veranstaltungstag** kein Hinweis zum Absagen mehr. | Admin 2026-12-29 |
 | E-111 | Nicht veröffentlichte Angaben zu Dozierenden (AP-31) | Admin 2026-12-29: „Änderungen an Texten/Positionen von Dozierenden führen dazu, dass der Programmpunkt als geändert aber nicht veröffentlicht dasteht. Macht das Sinn?“ Entscheidung am selben Tag: „1. aber dann auch Anzeige bei den Dozierenden oben“. **(1)** Angaben zu Dozierenden gehen weiter erst mit „Jetzt veröffentlichen“ online (E-39, E-45 bleiben), und zwar zusammen mit allen anderen Änderungen am Programm. Verworfen: sofort beim Speichern online, weil dann jeder Tippfehler gleich öffentlich ist. **(2)** Das Band nennt den Grund getrennt: geänderte Programmpunkte und Personen mit neuen Angaben samt ihren Punkten. **(3)** Dasselbe Band mit denselben Knöpfen steht oben auf „Dozierende“, nicht bei abgeschlossenen Veranstaltungen. **(4)** „Verwerfen“ nennt vorher, wessen Angaben zurückgesetzt werden. |
+| E-112 | Kliniklogo im Farbbalken (AP-36) | Admin 2026-12-29: Mockup mit dem Kliniklogo „rechts oben in dem dunklen Teil der Balken“, dazu weitere dezente Ideen. Fünf Varianten auf einem privaten Canvas (A1 Balken wie bisher, A2 Balken höher, B weißes Feld am Titelbild, C Zeile unter der Titelfläche, D im Fuß), gewählt **A2** („A2 umsetzen bitte“). **(1)** Logo des Klinikverbunds Allgäu, einfarbig weiß, mittig im vierten Feld; unverzerrt, rundum mindestens ein Viertel der Logohöhe frei. **(2)** Balken 64 px hoch mit 42 px Logo, unter 760 px Breite 40 px mit 26 px; in der alten Höhe wäre der Schriftzug nicht lesbar gewesen. **(3)** Auf jeder Seite mit Kopf, damit der Kopf beim Wechseln nicht springt (festgelegt bei der Umsetzung). **(4)** Ohne Link; für Screenreader mit Namen. E-102 (3) bleibt: Die Veranstaltung selbst trägt kein Logo. Mails, PDFs und die Bilder der README zeigen das Kliniklogo nicht. |
+| E-113 | Geschützte Dateien aus dem privaten Branding-Repo (AP-37) | Admin 2026-12-29: „Gibt es eine Möglichkeit alle proprietären Elemente entweder aus dem Repo herauszuhalten oder zumindest in einem eigenen Ordner im Repo abzulegen?“ Gewählt: **Privates Branding-Repo**; Konzept freigegeben mit „Freigeben, alles umsetzen“ (2026-12-30). **(1)** Fotos, Kliniklogo, Favicon und App-Symbole liegen dort im Ordner `6 Webseite`; die Auslieferung setzt sie ein, bevor sie auf dem Server etwas ändert, und bricht sonst ab. **(2)** Im öffentlichen Repo stehen unter denselben Namen und Maßen neutrale Platzhalter. **(3)** Altes Design und Mockups ziehen ins Branding-Repo um (ändert E-95 (1): Archiv nicht mehr in diesem Repo). **(4)** Name „Allgäu Akut“ und Farben bleiben hier; sie sind auf der Webseite ohnehin sichtbar, und die Tests sollen mit den echten Farben laufen. **(5)** Die Git-Historie bleibt; bereits Veröffentlichtes ist dort weiter abrufbar. **(6)** Zugang über ein Token mit Leserecht nur auf dieses Repo, ohne Ablaufdatum. Verworfen: eigener Ordner im öffentlichen Repo, weil die Dateien dort öffentlich blieben |
 
 ### E-18: Bausteine aus NAdoku (`gen-em/einsatzdoku-luftrettung`, Ordner `server/`)
 
@@ -957,6 +959,37 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {problem: "Drei große Bilder in einem Formular überschreiten leicht die Upload-Grenze des Servers", loesung: "Je Bild eine Kachel mit eigenem Formular; darüber hinaus nennt die Meldung die Grenze (vorher „Sitzung abgelaufen“)"}
     - {problem: "Mails in der Warteschlange verweisen auf ein inzwischen ersetztes Kopfbild", loesung: "Der Job aufraeumen löscht die Datei erst, wenn keine wartende Mail sie mehr nutzt"}
 
+- id: AP-37
+  titel: "Geschützte Dateien aus dem Branding-Repo"
+  quelle: "Admin 2026-12-29"
+  ziel: "Neue Fassungen von Fotos, Logos und App-Symbolen stehen nicht mehr im öffentlichen Repo; die Webseite sieht aus wie vorher"
+  abhaengig_von: [AP-36]
+  entscheidungen: [E-113]
+  unterpunkte:
+    - {nr: 37a, titel: "Ordner „6 Webseite“ im Branding-Repo", stand: "umgesetzt und gemergt 2026-12-30"}
+    - {nr: 37b, titel: "Auslieferung holt die Dateien; Kliniklogo hier nur als Platzhalter, die übrigen Dateien liegen noch auch hier", stand: "umgesetzt 2026-12-30, Prüfung auf Staging nach dem Merge"}
+    - {nr: 37c, titel: "Platzhalter einsetzen, Prüfung gegen versehentliches Zurücklegen, Lizenztexte", stand: "offen, nach bestandener Prüfung von 37b auf Staging"}
+    - {nr: 37d, titel: "Altes Design und Mockups ins Branding-Repo, README-Bilder neu, Verweise anpassen", stand: "offen"}
+  status: "in Arbeit"
+  ergebnis:
+    - "37b: tools/auslieferung/branding.php mit der Liste geschuetzte_dateien.txt (Maße, Prüfsumme des Platzhalters); gemeinsamer Schritt .github/actions/branding, in der Auslieferung vor dem ersten Zugriff auf den Server und zur Probe in jedem PR; Test in tools/tests/branding.php"
+  probleme:
+    - {problem: "Das Kliniklogo lag im Branch von PR 119 schon öffentlich", loesung: "PR 119 ungemergt geschlossen, Inhalt mit Platzhalter neu auf main aufgesetzt; ganz entfernen lässt sich die alte Fassung auf GitHub nur über den Support"}
+    - {problem: "Mit falschem Token meldet GitHub nur, dass es das Repo nicht findet", loesung: "Der Lauf fängt das ab und nennt das Token als wahrscheinliche Ursache"}
+
+- id: AP-36
+  titel: "Kliniklogo im Farbbalken"
+  quelle: "Admin 2026-12-29"
+  ziel: "Der Klinikverbund Allgäu ist auf der Website dezent sichtbar"
+  abhaengig_von: [AP-29]
+  entscheidungen: [E-112]
+  status: "umgesetzt 2026-12-29, mit AP-37 in einem PR, damit die Logodatei nicht in die öffentliche Historie von main kommt (Admin 2026-12-30); Prüfung auf Staging nach dem Merge"
+  ergebnis:
+    - "Name und Datei des Logos in gestaltung_lib (KLINIK_NAME, KLINIK_LOGO), Ausgabe in seite_kopf(); Höhen als Tokens --h-balken und --h-kliniklogo, die stehende Kopfleiste und das Handy-Menü rechnen damit"
+    - "readme_bilder.js entfernt das Logo aus den neutralen Bildern; LIZENZ.txt nennt den Klinikverbund als Inhaber; im Repo liegt nur ein Platzhalter (AP-37)"
+  probleme:
+    - {problem: "In der bisherigen Balkenhöhe blieben mit Schutzzone höchstens 24 px (Handy 14 px) für das Logo, der Schriftzug war nicht lesbar", loesung: "Balken höher (Variante A2)"}
+
 - id: AP-35
   titel: "Infoplakette bei Dozierenden"
   quelle: "Admin 2026-12-29"
@@ -966,8 +999,8 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   unterpunkte:
     - {nr: 35a, titel: "Entwurf für Computer und Handy", stand: "freigegeben 2026-12-29"}
     - {nr: 35b, titel: "Umsetzung mit Tests, Komponentenblatt und Doku", stand: "umgesetzt 2026-12-29"}
-    - {nr: 35c, titel: "Staging und Produktion", stand: "offen (T-513, T-514)"}
-  status: "umgesetzt 2026-12-29, Staging offen"
+    - {nr: 35c, titel: "Staging und Produktion", stand: "Staging geprüft 2026-12-29 (T-513), Produktion offen (T-514)"}
+  status: "umgesetzt und auf Staging geprüft 2026-12-29, Produktion offen"
   ergebnis:
     - "programm_person_html() und programm_foto_html() in programm_lib; dozent_auftritte() auch für den veröffentlichten Stand und mit den selbst geleiteten Zeiten; teil_programm.php; programm.js (ein <dialog>: am Namen offen ohne Fokuswechsel, auf dem Handy modal); site.css Abschnitt 13; Prüfungen T-510 bis T-514"
   probleme:
@@ -1924,6 +1957,8 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-30 | E-113 und AP-37 neu (geschützte Dateien aus dem Branding-Repo), 37a und 37b umgesetzt. |
+| 2026-12-29 | E-112 und AP-36 neu (Kliniklogo im Farbbalken), umgesetzt. |
 | 2026-12-29 | E-110 und AP-35 neu (Infoplakette bei Dozierenden), umgesetzt. |
 | 2026-12-29 | E-111 neu: nicht veröffentlichte Angaben zu Dozierenden werden benannt, Band auch auf „Dozierende“. |
 | 2026-12-29 | E-107 (6) neu: Wahl der Art beim Anlegen eines Programmpunkts nach Block und zugehörigen Arten. |
