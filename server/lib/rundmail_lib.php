@@ -26,7 +26,7 @@ const RM_BILD_MAX_BYTES = 10 * 1024 * 1024;
 /** Empfängerliste im Archiv: so lange wie Anmeldungen ohne Konto (E-24: 14 Monate nach dem Symposium). */
 const RM_ARCHIV_MONATE = 14;
 /** Mailbreite in Pixeln (Inhalt ohne Rand). */
-const RM_INHALT_BREITE = 544;
+const RM_INHALT_BREITE = 520;
 
 /* ---- Empfänger ----------------------------------------------------------- */
 
@@ -330,7 +330,7 @@ function rm_knoten(DOMNode $n, string $modus, array $k): string
             }
             $px = (int)min($b['breite'], round(RM_INHALT_BREITE * $breite / 100));
             $src = ($k['bild'])($id, $b);
-            return $src === null ? '' : '<img src="' . e($src) . '" alt="' . e($alt) . '" width="' . $px . '" style="display:block;width:' . $px . 'px;max-width:100%;height:auto;border:0;margin:0 0 16px;">';
+            return $src === null ? '' : '<img src="' . e($src) . '" alt="' . e($alt) . '" width="' . $px . '" style="display:block;width:100%;max-width:' . $px . 'px;height:auto;border:0;margin:0 0 16px;">';
         default:
             // Unbekannte Elemente (span, font, table …): nur der Inhalt bleibt
             return $innen;
@@ -404,7 +404,7 @@ function rm_zusammensetzen(array $rm, array $werte, string $bildArt, string $dom
     $text .= "\n\n-- \n" . $fuss . ($nl !== null ? "\nAbmelden oder Listen ändern: " . $nl['url'] : '') . "\nImpressum: " . url('/impressum') . "\nDatenschutz: " . url('/datenschutz') . "\n";
     // Rahmen wie alle Mails (E-102); Fuß mit Grund, Abmelden, Impressum und Datenschutz
     $fussHtml = mail_fuss_html(e($fuss) . ($nl !== null ? '<br><a href="' . e($nl['url']) . '" style="' . mail_stil('fuss-link') . '">Abmelden oder Listen ändern</a>' : ''));
-    $html = mail_rahmen($betreff, $nl === null ? mail_kicker() : mail_kicker('newsletter'), $betreff, $inhalt, $fussHtml);
+    $html = mail_rahmen($betreff, $nl === null ? mail_kicker() : mail_kicker('newsletter'), $betreff, $inhalt, $fussHtml, $nl !== null);
     return ['betreff' => $betreff, 'html' => $html, 'text' => $text, 'bilder' => $bilder];
 }
 
@@ -646,7 +646,7 @@ function rm_einreihen(int $id, ?int $durch, ?int $jetzt = null): ?int
         return count($liste);
     });
     if ($zahl !== null) {
-        audit_schreiben('mailing', audit_text('rundmail', $id, 'an ' . $zahl . ' Empfänger in die Warteschlange gestellt'), $durch, ['rundmail' => $id], rm_va((int)$id));
+        audit_schreiben('mailing', 'an ' . $zahl . ' Empfänger in die Warteschlange gestellt', $durch, ['rundmail' => $id], rm_va((int)$id));
         mail_nach_antwort_vormerken();
     }
     return $zahl;
@@ -657,7 +657,7 @@ function rm_planen(int $id, string $utc, int $durch): ?string
 {
     $n = db_ausfuehren("UPDATE rundmail SET status = 'geplant', geplant_fuer = ?, gesendet_von = ?, geaendert_am = ? WHERE id = ? AND status IN ('entwurf','geplant')", [$utc, $durch, db_jetzt(), $id])->rowCount();
     if ($n === 1) {
-        audit_schreiben('mailing', audit_text('rundmail', $id, 'geplant für ' . datum_zeit_text($utc)), $durch, ['rundmail' => $id], rm_va((int)$id));
+        audit_schreiben('mailing', 'geplant für ' . datum_zeit_text($utc), $durch, ['rundmail' => $id], rm_va((int)$id));
     }
     return $n === 1 ? null : 'Nicht geplant: Dieses Mailing ist inzwischen unterwegs oder gelöscht.';
 }
@@ -674,7 +674,7 @@ function rm_abbrechen(int $id, int $durch): ?string
     }
     if ($rm['status'] === 'geplant') {
         db_ausfuehren("UPDATE rundmail SET status = 'entwurf', geplant_fuer = NULL, geaendert_am = ? WHERE id = ?", [db_jetzt(), $id]);
-        audit_schreiben('mailing', audit_text('rundmail', $id, 'Planung aufgehoben'), $durch, ['rundmail' => $id], rm_va((int)$id));
+        audit_schreiben('mailing', 'Planung aufgehoben', $durch, ['rundmail' => $id], rm_va((int)$id));
         return 'Planung aufgehoben – das Mailing ist wieder ein Entwurf.';
     }
     if ($rm['status'] === 'versand') {
@@ -689,7 +689,7 @@ function rm_abbrechen(int $id, int $durch): ?string
             db_ausfuehren("UPDATE rundmail SET status = 'abgebrochen', empfaenger_zahl = ? WHERE id = ?", [$raus, $id]);
             return [$weg, $raus];
         });
-        audit_schreiben('mailing', audit_text('rundmail', $id, 'Versand abgebrochen: ' . $raus . ' gesendet, ' . $weg . ' nicht'), $durch, ['rundmail' => $id], rm_va((int)$id));
+        audit_schreiben('mailing', 'Versand abgebrochen: ' . $raus . ' gesendet, ' . $weg . ' nicht', $durch, ['rundmail' => $id], rm_va((int)$id));
         return 'Versand abgebrochen: ' . $weg . ' Mails gehen nicht mehr raus.';
     }
     return null;
@@ -758,7 +758,7 @@ function rm_nach_wiederherstellen(int $jetzt): void
     foreach (db_zeilen("SELECT id, status FROM rundmail WHERE status = 'versand' OR (status = 'geplant' AND geplant_fuer <= ?)", [db_zeit($jetzt)]) as $r) {
         [$status, $text] = $was[$r['status']];
         db_ausfuehren('UPDATE rundmail SET status = ?, geplant_fuer = NULL WHERE id = ?', [$status, $r['id']]);
-        audit_schreiben('mailing', audit_text('rundmail', (int)$r['id'], $text), null, ['rundmail' => (int)$r['id']], rm_va((int)$r['id']));
+        audit_schreiben('mailing', $text, null, ['rundmail' => (int)$r['id']], rm_va((int)$r['id']));
     }
 }
 
@@ -778,7 +778,7 @@ function rm_loeschen(int $id, int $durch): ?string
     $va = rm_va($id);
     $n = db_ausfuehren("DELETE FROM rundmail WHERE id = ? AND status = 'entwurf'", [$id])->rowCount();
     if ($n === 1) {
-        audit_schreiben('mailing', audit_text('rundmail', $id, 'Entwurf gelöscht'), $durch, ['rundmail' => $id], $va);
+        audit_schreiben('mailing', 'Entwurf gelöscht', $durch, ['rundmail' => $id], $va);
     }
     return $n === 1 ? null : 'Nicht gelöscht: Dieses Mailing ist kein Entwurf mehr.';
 }
@@ -808,7 +808,7 @@ function rm_job(int $jetzt): array
         } else {
             // Nicht mehr sendbar (z. B. keine Empfänger): zurück zum Entwurf, im Protokoll vermerkt
             db_ausfuehren("UPDATE rundmail SET status = 'entwurf', geplant_fuer = NULL WHERE id = ? AND status = 'geplant'", [$r['id']]);
-            audit_schreiben('mailing', audit_text('rundmail', (int)$r['id'], 'geplant, aber nicht gesendet (keine Empfänger oder unvollständig) – wieder Entwurf'), null, ['rundmail' => (int)$r['id']], rm_va((int)$r['id']));
+            audit_schreiben('mailing', 'geplant, aber nicht gesendet (keine Empfänger oder unvollständig) – wieder Entwurf', null, ['rundmail' => (int)$r['id']], rm_va((int)$r['id']));
         }
     }
     $erg['fertig'] = db_ausfuehren(

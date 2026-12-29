@@ -135,8 +135,9 @@ function vorschau_text(GdImage $bild, float $pt, int $x, int $y, int $farbe, str
 
 /**
  * Vorschaubild zeichnen (E-102): links die Titelfläche mit Zeile, Titel und
- * Unterzeile, rechts das Gipfelbild, darunter Datum und Zeit (ohne Datum nur das
- * Bild). $t: 'zeile', 'titel' (weiche Trennzeichen erlaubt), 'unten', 'datum', 'wann'.
+ * Unterzeile, rechts das Titelbild, darunter Datum und Zeit (ohne Datum nur das
+ * Bild). $t: 'zeile', 'titel' (weiche Trennzeichen erlaubt), 'unten', 'datum', 'wann',
+ * 'bild' (Pfad des Titelbilds).
  */
 function vorschau_karte_zeichnen(array $t): GdImage
 {
@@ -145,11 +146,11 @@ function vorschau_karte_zeichnen(array $t): GdImage
     $farbe = fn(string $name): int => (int)imagecolorallocate($bild, ...farbe_rgb($name));
     $breit = fn(string $text, string $schnitt, float $pt): int => ($k = imagettfbbox($pt, 0, $schrift($schnitt), vorschau_zeichen($text))) === false ? 0 : $k[2] - $k[0];
     imagefilledrectangle($bild, 0, 0, 719, VORSCHAU_HOEHE, $farbe('orange'));
-    // Gipfelbild auf die Fläche rechts zuschneiden
+    // Titelbild auf die Fläche rechts zuschneiden
     $hoehe = $t['datum'] !== '' ? 380 : VORSCHAU_HOEHE;
-    $quelle = imagecreatefromjpeg(dirname(__DIR__) . '/public/assets/bilder/gipfel-quer.jpg');
+    $quelle = @imagecreatefromjpeg($t['bild']);
     if ($quelle === false) {
-        throw new RuntimeException('Vorschaubild: Gipfelbild fehlt.');
+        throw new RuntimeException('Vorschaubild: Titelbild fehlt.');
     }
     $faktor = max(480 / imagesx($quelle), $hoehe / imagesy($quelle));
     [$qb, $qh] = [(int)(480 / $faktor), (int)($hoehe / $faktor)];
@@ -194,7 +195,7 @@ function vorschau_karte_zeichnen(array $t): GdImage
 
 /**
  * Datei des Vorschaubilds der Veranstaltung im Kontext (unter /bild/) oder null.
- * Der Name enthält eine Prüfsumme der Texte: Ändern sich Titel oder Datum,
+ * Der Name enthält eine Prüfsumme der Texte und des Titelbilds: Ändern sie sich,
  * entsteht beim nächsten Aufruf ein neues Bild und das alte fällt weg.
  */
 function vorschau_karte_datei(): ?string
@@ -209,11 +210,12 @@ function vorschau_karte_datei(): ?string
             'datum' => $tag !== '' ? substr($tag, 8, 2) . '.' . substr($tag, 5, 2) . '.' : '',
             'wann' => $tag !== '' ? tag_lang($tag) . (va('veranstaltung_beginn') !== '' ? ', ' . va('veranstaltung_beginn') . ' Uhr' : '') : '',
         ];
+        $foto = bildplatz_bild('titel')['name'];
         $vor = foto_ordner() . '/karte-' . va_id() . '-';
-        $pfad = $vor . substr(hash('sha256', (string)json_encode([2, $t])), 0, 16) . '.jpg'; // 2: Stand der Gestaltung
+        $pfad = $vor . substr(hash('sha256', (string)json_encode([2, $t, $foto])), 0, 16) . '.jpg'; // 2: Stand der Gestaltung
         if (!is_file($pfad)) {
             $neu = $pfad . '.' . bin2hex(random_bytes(4));
-            bild_schreiben(vorschau_karte_zeichnen($t), $neu, false);
+            bild_schreiben(vorschau_karte_zeichnen($t + ['bild' => bildplatz_pfad('titel', 'gross', $foto)]), $neu, false);
             rename($neu, $pfad);
             foreach (glob($vor . '*.jpg') ?: [] as $alt) {
                 if ($alt !== $pfad) {

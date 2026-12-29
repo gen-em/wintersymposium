@@ -13,7 +13,7 @@ declare(strict_types=1);
  *
  * Objektbezug (AP-17 Unterpunkt 9, V-8): Ein Eintrag hat höchstens einen
  * Hauptbezug, z. B. ['anmeldung' => 12]; weitere Nummern stehen im Text.
- * Texte mit Bezug nach dem Muster „Anmeldung 12: storniert“ (audit_text).
+ * Den Vorsatz „Anmeldung 12: “ setzt audit_schreiben() selbst.
  */
 
 /** Objekt-Arten des Protokolls mit ihrer Bezeichnung im Text. */
@@ -23,17 +23,12 @@ const AUDIT_OBJEKTE = [
     'host' => 'Host', 'sicherung' => 'Sicherung', 'audit' => 'Eintrag', 'reihe' => 'Reihe',
 ];
 
-/** Einheitlicher Text mit Bezug: „Anmeldung 12: storniert“. */
-function audit_text(string $objekt, int|string $id, string $was): string
-{
-    return (AUDIT_OBJEKTE[$objekt] ?? $objekt) . ' ' . $id . ': ' . $was;
-}
-
 /**
  * Eintrag schreiben. Arten, die eine Veranstaltung betreffen (AUDIT_ARTEN_VA),
  * bekommen die Veranstaltung des Kontexts (AP-12, E-60); $vaId setzt sie
  * ausdrücklich, 0 = keine (z. B. Mailing an Newsletter-Listen).
- * $bezug: ['anmeldung' => 12] – Objekt-Art aus AUDIT_OBJEKTE und Nummer.
+ * $bezug: ['anmeldung' => 12] – Objekt-Art aus AUDIT_OBJEKTE und Nummer; der
+ * Text bekommt sie vorangestellt: „Anmeldung 12: storniert“.
  */
 function audit_schreiben(string $art, string $text, ?int $durch = null, array $bezug = [], int $vaId = -1): void
 {
@@ -42,6 +37,9 @@ function audit_schreiben(string $art, string $text, ?int $durch = null, array $b
         throw new InvalidArgumentException('Unbekannte Objekt-Art im Protokoll: ' . $objektArt);
     }
     $objektId = $objektArt !== null && is_numeric($bezug[$objektArt]) ? (int)$bezug[$objektArt] : null;
+    if ($objektArt !== null) {
+        $text = AUDIT_OBJEKTE[$objektArt] . ' ' . $bezug[$objektArt] . ': ' . $text;
+    }
     if ($vaId < 0) {
         $vaId = in_array($art, AUDIT_ARTEN_VA, true) ? va_id() : 0;
     }
@@ -94,7 +92,7 @@ function audit_ausblenden(int $id, bool $aus, int $durch): bool
         [$aus ? $durch : null, $aus ? db_jetzt() : null, $id, 'protokoll']
     )->rowCount();
     if ($n === 1) {
-        audit_schreiben('protokoll', audit_text('audit', $id, $aus ? 'ausgeblendet' : 'wieder eingeblendet'), $durch, ['audit' => $id]);
+        audit_schreiben('protokoll', $aus ? 'ausgeblendet' : 'wieder eingeblendet', $durch, ['audit' => $id]);
     }
     return $n === 1;
 }

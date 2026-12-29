@@ -2,7 +2,7 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
-## [1.15.0] – 2026-12-28
+## [1.17.0] – 2026-12-29
 
 Neue Maske für Programmpunkte (AP-31, dritter Teil). Keine Datenbank-Migration.
 
@@ -24,6 +24,47 @@ Neue Maske für Programmpunkte (AP-31, dritter Teil). Keine Datenbank-Migration.
 ### Entfernt
 
 - Erklärtexte unter den Feldern der Maske und die leere Termin-Zeile am Ende.
+
+## [1.16.1] – 2026-12-28
+
+Die Startseite braucht noch einmal halb so viele Datenbankabfragen (Paket 6 aus dem Code-Review, dritter Teil, erste Hälfte). Am Aussehen und an den Abläufen ändert sich nichts. Keine Datenbank-Migration.
+
+### Geändert
+
+- **Programm auf der Startseite:** Belegung und Warteliste aller Workshop-Termine kommen in einer Abfrage, das veröffentlichte Programm wird je Aufruf einmal gelesen. Im Testaufbau mit rund 250 Anmeldungen: Startseite 19 statt 39 Abfragen, eingeloggt 23 statt 44.
+- **Protokoll:** „Anmeldung 12:“ und ähnliche Vorsätze entstehen an einer Stelle; die Texte bleiben gleich.
+- Die Prüfung eines Programmpunkts ist geteilt.
+
+## [1.16.0] – 2026-12-28
+
+Bilder der Startseite und der Mails selbst austauschen (AP-33, zweiter Teil). Keine Datenbank-Migration.
+
+### Neu
+
+- **Drei Bilder sind austauschbar:** Titelbild und unteres Bild der Startseite und das Kopfbild der Mails. Je Veranstaltung unter „Einstellungen“, als Standard für alle unter „Texte und Bilder“ (nur BetreiberInnen). Es gilt das Bild der Veranstaltung, sonst der Standard, sonst das mitgelieferte; „Bild entfernen“ geht eine Stufe zurück.
+- **Mails** ohne eigenes Kopfbild zeigen einen Ausschnitt des Titelbilds. Mails zu Konten, Team und Newsletter nehmen den Standard.
+- Die App schneidet das Bild auf Querformat zu und verkleinert es. Zu jedem Bild gehört eine Beschreibung für Screenreader.
+- Die Vorschau geteilter Links zeigt das neue Titelbild.
+
+### Geändert
+
+- Der Menüpunkt „Texte“ heißt „Texte und Bilder“.
+- Ist eine Datei zu groß für den Server, steht das jetzt in der Meldung statt „Sitzung abgelaufen“.
+
+## [1.15.0] – 2026-12-28
+
+Neues Aussehen aller Mails (AP-33). Keine Datenbank-Migration.
+
+### Geändert
+
+- **Alle Mails im neuen Aussehen:** oben „Allgäu Akut“ und der Farbbalken, darunter das Gipfelbild, dann Überschrift, Text und ein kurzer blauer Fuß. Das gilt für die automatischen Mails, Mailings und Newsletter. Das Bild steckt in der Mail (rund 50 KB) und wird nicht aus dem Netz nachgeladen; die Vorschau im Team-Bereich zeigt es auch.
+- **Das Wichtigste als eigener Block:** Wie lange ein Link, ein Code oder ein Platzangebot gilt und wann und wo die Veranstaltung ist, steht hervorgehoben auf hellem Orange.
+- **Knopf** kompakt statt über die ganze Breite, auf dem Handy so breit wie der Text. Die Adresse für den Fall, dass er nicht geht, steht klein weiter unten.
+- **Texte:** Die Bestätigung heißt „Du bist dabei“, freut sich auf die Person und bittet um Absage, wenn sie doch nicht kommt. Der Knopf zum neuen Passwort heißt „Passwort festlegen“.
+
+### Behoben
+
+- Ein eigenes Bild in einem Mailing machte die Mail in manchen Programmen auf dem Handy breiter als den Bildschirm.
 
 ## [1.14.0] – 2026-12-28
 

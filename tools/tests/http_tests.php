@@ -1183,7 +1183,7 @@ function http_bereich_mailings(array $u): void
     pruefe(str_contains($r['text'], '/team/mailings/vorschau?id=' . $id) && str_contains($r['text'], 'sandbox="allow-same-origin'), 'Vorschau im iframe (ohne Skripte)');
     $r = http_anfrage($basis, 'GET', '/team/mailings/vorschau?id=' . $id, $h, [], null, $b);
     pruefe($r['status'] === 200 && str_contains($r['kopf']['content-security-policy'] ?? '', "style-src 'unsafe-inline'") && !str_contains($r['kopf']['content-security-policy'] ?? '', 'script-src') && ($r['kopf']['x-frame-options'] ?? '') === 'SAMEORIGIN', 'Vorschau: eigene Richtlinie ohne Skripte, nur im eigenen Rahmen');
-    pruefe(preg_match('/Hallo (Lea|Paula),/', $r['text']) === 1 && !str_contains($r['text'], '{vorname}') && str_contains($r['text'], 'width="272"') && str_contains($r['text'], '/impressum'), 'Vorschau mit Daten der ersten Person, Bild halbe Breite, Impressum');
+    pruefe(preg_match('/Hallo (Lea|Paula),/', $r['text']) === 1 && !str_contains($r['text'], '{vorname}') && str_contains($r['text'], 'width="260"') && str_contains($r['text'], '/impressum') && str_contains($r['text'], '<img src="/assets/bilder/mail-kopf.jpg?v='), 'Vorschau mit Daten der ersten Person, Bild halbe Breite, Kopfbild, Impressum');
     pruefe(preg_match('~<body[^>]*><div[^>]*>Von: [^<]+ · An: (Lea|Paula)[^<]*<br><strong[^>]*>[^<]+</strong></div>~', $r['text']) === 1 && str_contains($r['text'], '<base target="_blank">'), 'Vorschau: Zeile mit Von, An und Betreff über der Mail (O-59)');
     $r = http_anfrage($basis, 'GET', '/team/mailings/empfaenger?auswahl=angemeldet&bg=', $h, [], null, $b);
     // angemeldet = bestätigt: Lea und Paula (Tom und Adas untergeschobene sind unbestätigt)
@@ -1258,7 +1258,7 @@ function http_bereich_rueckmeldung(array $u): void
     pruefe(str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $gast)['text'], 'Link per Mail'), 'Nach dem Start: „Link per Mail“ wieder da');
     // Einstellungen als Übersicht (AP-18): alle Kacheln zu, „Bearbeiten“ statt Entsperren
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
-    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) + 1 && !str_contains($r['text'], '<details class="einst-auf" open') && !str_contains($r['text'], 'Entsperren'), 'Einstellungen: alle Kacheln zu, ohne Entsperren');
+    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) + 1 + count(BILDPLAETZE) && !str_contains($r['text'], '<details class="einst-auf" open') && !str_contains($r['text'], 'Entsperren'), 'Einstellungen: alle Kacheln zu, ohne Entsperren');
     // Texte: Bild hochladen, öffentlich sichtbar
     $png = "$tmp/text.png";
     $g = imagecreatetruecolor(50, 30);
@@ -1339,7 +1339,7 @@ function http_bereich_konto_alles(array $u): void
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
     pruefe(str_contains($r['text'], '<p class="team-gruppe">Verwaltung</p>') && str_contains($r['text'], '>Startseite<') && str_contains($r['text'], '<p class="team-block-kopf">Alle Veranstaltungen</p><a href="/team/status">Status</a>'), 'Betreiber: Verwaltung mit Startseite, Kasten „Alle Veranstaltungen“ beginnt mit Status (AP-15, AP-31)');
     $r = http_anfrage($basis, 'GET', '/team/konten', $h, [], null, $b);
-    pruefe(str_contains($r['text'], '<div class="team-block alle">') && str_contains($r['text'], '>Team-Konten<') && str_contains($r['text'], '>Newsletter<') && str_contains($r['text'], '>Texte<') && str_contains($r['text'], 'class="va-wechsler"') && str_contains($r['text'], 'Neue Veranstaltung'), 'Betreiber: Kasten „Alle Veranstaltungen“ mit seinen Seiten, Wechsler mit „Neue Veranstaltung“ (AP-12)');
+    pruefe(str_contains($r['text'], '<div class="team-block alle">') && str_contains($r['text'], '>Team-Konten<') && str_contains($r['text'], '>Newsletter<') && str_contains($r['text'], '>Texte und Bilder<') && str_contains($r['text'], 'class="va-wechsler"') && str_contains($r['text'], 'Neue Veranstaltung'), 'Betreiber: Kasten „Alle Veranstaltungen“ mit seinen Seiten, Wechsler mit „Neue Veranstaltung“ (AP-12)');
     // E-85, AP-31: Menü-Knopf mit der aktuellen Stelle und zwei Gruppen
     $rk = $r['text'];
     $liste = preg_match('#<nav class="team-menue-liste".*?</nav>#s', $rk, $lm) === 1 ? $lm[0] : '';
@@ -1855,7 +1855,7 @@ function http_bereich_ap18(array $u): void
 
     abschnitt('HTTP: Einstellungen als Übersicht (AP-18 Unterpunkt 7, T-315)');
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $k);
-    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) + 1 && str_contains($r['text'], '<dt>Wo</dt><dd>Hörsaal Testklinik · Beispielweg 1, 12345 Musterstadt</dd>') && str_contains($r['text'], '<span class="chip ok">Essen</span>'), 'je Gruppe und fürs Icon eine Kachel (zu) mit Zusammenfassung');
+    pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) + 1 + count(BILDPLAETZE) && str_contains($r['text'], '<dt>Wo</dt><dd>Hörsaal Testklinik · Beispielweg 1, 12345 Musterstadt</dd>') && str_contains($r['text'], '<span class="chip ok">Essen</span>'), 'je Gruppe, fürs Icon und je Bild eine Kachel (zu) mit Zusammenfassung');
     $gruppe = fn(string $g) => array_map('va_formularwert', array_combine($ks = array_keys(array_filter(VA_KATALOG, fn($d) => $d['gruppe'] === $g)), $ks));
     $audit = (int)db_wert("SELECT COUNT(*) FROM audit WHERE art = 'einstellungen'");
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $c, 'gruppe' => 'nachruecken', 'nachrueck_frist_h' => '12', 'veranstaltung_ort' => 'Fremd'] + $gruppe('nachruecken'), $k);
@@ -2167,6 +2167,37 @@ function http_bereich_vorschau(array $u): void
     pruefe($r['status'] === 303 && va_icon_name() === null && !str_contains(http_anfrage($basis, 'GET', '/', $h)['text'], 'logo-icon'), 'entfernt: nur noch der Name');
     $r = http_anfrage($basis, 'POST', '/team/einstellungen', $h, [], ['csrf' => $csrf, 'aktion' => 'icon_weg'], "$tmp/kekse-leer.txt");
     pruefe($r['status'] === 303 && !str_contains((string)($r['kopf']['location'] ?? ''), '#icon'), 'ohne Login: keine Aktion');
+
+    abschnitt('HTTP: austauschbare Bilder (AP-33, T-496)');
+    $sende = function (string $pfad, array $felder, ?string $daten = null) use ($basis, $h, $b, $csrf, $tmp): string {
+        if ($daten !== null) {
+            file_put_contents("$tmp/bild.jpg", $daten);
+            $felder['bild'] = new CURLFile("$tmp/bild.jpg", 'image/jpeg', 'bild.jpg');
+        }
+        $ch = curl_init($basis . $pfad);
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ['Host: ' . $h],
+            CURLOPT_COOKIEFILE => $b, CURLOPT_COOKIEJAR => $b, CURLOPT_POSTFIELDS => ['csrf' => $csrf] + $felder]);
+        curl_exec($ch);
+        curl_close($ch);
+        va_zwischenspeicher_leeren();
+        return http_anfrage($basis, 'GET', $pfad, $h, [], null, $b)['text'];
+    };
+    $t = http_anfrage($basis, 'GET', '/team/texte', $h, [], null, $b)['text'];
+    pruefe(substr_count($t, 'name="platz"') === 3 && str_contains($t, 'Es gilt das mitgelieferte Bild.'), 'Texte und Bilder: drei Kacheln für den Standard');
+    $t = $sende('/team/texte', ['aktion' => 'bild', 'platz' => 'titel', 'alt' => 'Standard <Berg>'], beispieldaten_bild_jpg());
+    $std = bildplatz_eigen('titel', true);
+    pruefe($std !== null && str_contains($t, 'Titelbild gespeichert.') && str_contains($t, '/bild/' . $std['name'] . '-gross.jpg') && str_contains(http_anfrage($basis, 'GET', '/', $h)['text'], '/bild/' . $std['name'] . '-gross.jpg" alt="Standard &lt;Berg&gt;"'), 'Standard hochgeladen: Vorschau in der Kachel, Startseite zeigt ihn');
+    $t = $sende('/team/einstellungen', ['aktion' => 'bild', 'platz' => 'titel', 'alt' => 'Eigener Berg'], beispieldaten_bild_jpg());
+    $eigen = bildplatz_eigen('titel', false);
+    pruefe($eigen !== null && $eigen['name'] !== $std['name'] && str_contains($t, 'id="bild-titel"') && str_contains(http_anfrage($basis, 'GET', '/', $h)['text'], 'alt="Eigener Berg"'), 'Bild der Veranstaltung geht vor');
+    $r = http_anfrage($basis, 'GET', '/bild/' . $eigen['name'] . '-mail.jpg', $h);
+    pruefe($r['status'] === 200 && (getimagesizefromstring($r['text'])[0] ?? 0) === 1200 && http_anfrage($basis, 'GET', '/bild/platz-0123456789abcdef-gross.jpg', $h)['status'] === 404, 'Bild ohne Anmeldung abrufbar, unbekanntes: 404');
+    pruefe(str_contains($sende('/team/einstellungen', ['aktion' => 'bild', 'platz' => 'mail', 'alt' => 'Klein'], beispieldaten_bild_jpg(600, 400)), 'Das Bild ist zu klein') && bildplatz_eigen('mail', false) === null, 'zu klein: Meldung, nichts gespeichert');
+    pruefe(str_contains($sende('/team/einstellungen', ['aktion' => 'bild_weg', 'platz' => 'titel']), 'Titelbild entfernt. Es gilt der Standard für alle Veranstaltungen.') && str_contains($sende('/team/texte', ['aktion' => 'bild_weg', 'platz' => 'titel']), 'Es gilt das mitgelieferte Bild.'), 'Entfernen: zurück zum Standard, dann zum mitgelieferten Bild');
+    db_ausfuehren("UPDATE veranstaltung SET status = 'abgeschlossen' WHERE id = ?", [va_id()]);
+    va_zwischenspeicher_leeren();
+    $t = $sende('/team/einstellungen', ['aktion' => 'bild', 'platz' => 'titel', 'alt' => 'Zu spät'], beispieldaten_bild_jpg());
+    pruefe(bildplatz_eigen('titel', false) === null && !str_contains($t, 'name="platz"'), 'abgeschlossene Veranstaltung: nur ansehen');
 }
 
 /** Felder eines Formulars der Seite, das die Aktion $aktion schickt (Eingaben, Auswahl, Haken wie im Browser vorbelegt). */

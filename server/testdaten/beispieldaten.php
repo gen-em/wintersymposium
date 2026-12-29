@@ -1027,3 +1027,25 @@ function beispieldaten_icon(): string
     va_icon_setzen($name);
     return $name;
 }
+
+/**
+ * JPEG für die austauschbaren Bilder (AP-33): Himmel, Berg und Schnee aus einfachen
+ * Flächen; $unruhig: mit Bildrauschen, damit die Datei groß wird.
+ */
+function beispieldaten_bild_jpg(int $breite = 1920, int $hoehe = 1200, bool $unruhig = false): string
+{
+    $b = imagecreatetruecolor($breite, $hoehe);
+    imagefill($b, 0, 0, (int)imagecolorallocate($b, 0x7F, 0xB2, 0xD6));
+    imagefilledpolygon($b, [0, $hoehe, intdiv($breite, 2), intdiv($hoehe, 5), $breite, $hoehe], (int)imagecolorallocate($b, 0x4A, 0x5A, 0x6B));
+    imagefilledrectangle($b, 0, intdiv($hoehe * 4, 5), $breite, $hoehe, (int)imagecolorallocate($b, 0xF2, 0xF5, 0xF8));
+    if ($unruhig) {
+        mt_srand(1);
+        for ($i = 0; $i < 200000; $i++) {
+            imagesetpixel($b, mt_rand(0, $breite - 1), mt_rand(0, $hoehe - 1), mt_rand(0, 0xFFFFFF));
+        }
+    }
+    ob_start();
+    imagejpeg($b, null, 90);
+    imagedestroy($b);
+    return (string)ob_get_clean();
+}

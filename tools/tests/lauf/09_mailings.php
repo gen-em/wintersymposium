@@ -78,17 +78,36 @@ function test_mailings(): void
     $ueb = "Deine Anmeldung (Nr. 0009):\n\n- WS 02 Kleine PatientInnen · 19:30–20:00: Platz bestätigt\n- WS 01 Atemweg · 20:30–21:15: Warteliste · Platz 3 von 5\n- Essen: egal";
     [$bt, $tx] = mail_vorlage('bestaetigt', ['vorname' => 'Lea', 'uebersicht' => $ueb]);
     $hb = mail_html_aus_text('bestaetigt', $bt, $tx);
-    pruefe(str_contains($hb, 'Anmeldung bestätigt') && str_contains($hb, '>Bestätigt</span>') && str_contains($hb, 'Warteliste, Platz 3</span>') && str_contains($hb, '>Workshop, 19:30–20:00</span>WS 02') && str_contains($hb, 'background:' . farbe_mail('knopf') . ';') && str_contains($hb, '>Essen</span>egal')
-        && str_contains($hb, '>Anmeldung ansehen oder ändern</a>') && !str_contains($hb, 'Ändern oder absagen') && str_contains($tx, 'Ändern oder absagen') && !str_contains($hb, '<img') && str_contains($hb, 'Impressum</a>') && !str_contains($tx, '<'), 'Mail-HTML: Übersicht als Tabelle mit Schildern, Knopf, Fuß, ohne Logo (E-102); Text bleibt Text');
+    pruefe(str_contains($hb, '>Du bist dabei</div>') && str_contains($hb, 'Wir freuen uns auf dich!') && str_contains($hb, '>Bestätigt</span>') && str_contains($hb, 'Warteliste, Platz 3</span>') && str_contains($hb, '>Workshop, 19:30–20:00</span>WS 02') && str_contains($hb, 'background:' . farbe_mail('knopf') . ';') && str_contains($hb, '>Essen</span>egal')
+        && str_contains($hb, '>Anmeldung ansehen oder ändern</a>') && !str_contains($hb, 'Ändern oder absagen') && str_contains($tx, 'Ändern oder absagen') && substr_count($hb, '<img') === 1 && str_contains($hb, 'Impressum</a>') && !str_contains($tx, '<'), 'Mail-HTML: Übersicht als Tabelle mit Schildern, Knopf, Fuß, nur das Kopfbild (E-108); Text bleibt Text');
     [$ab, $at] = mail_vorlage('angebot', ['vorname' => 'Lea', 'was' => 'WS 01 · 20:30–21:15', 'frist' => 'Do 18:00', 'link' => 'https://example.org/link?t=abc']);
     $ha = mail_html_aus_text('angebot', $ab, $at);
-    pruefe(str_starts_with($ab, 'Platzangebot:') && str_contains($ha, 'href="https://example.org/link?t=abc"') && str_contains($ha, '>Platz annehmen oder ablehnen</a>') && str_contains($ha, 'Knopf geht nicht? https://example.org/link?t=abc'), 'Mail-HTML: Link allein im Absatz wird Knopf mit Ersatzadresse');
+    pruefe(str_starts_with($ab, 'Platzangebot:') && str_contains($ha, 'href="https://example.org/link?t=abc"') && str_contains($ha, '>Platz annehmen oder ablehnen</a>') && str_contains($ha, 'Knopf geht nicht? Kopiere diesen Link in den Browser:<br><a href="https://example.org/link?t=abc"')
+        && strpos($ha, 'Knopf geht nicht?') < strpos($ha, 'Bis bald') && strpos($ha, 'geht der Platz an') < strpos($ha, 'Knopf geht nicht?'), 'Mail-HTML: Link allein im Absatz wird Knopf, die Ersatzadresse steht vor dem Gruß');
+    pruefe(str_contains($ha, '>Für dich reserviert bis Do 18:00</div>') && str_contains($ha, 'Annehmen oder ablehnen kannst du hier:</div>'), 'Mail-HTML: Frist des Platzangebots als Block (E-108)');
     $rohM = mail_nachricht(mail_konfig(), 'lea@example.org', $ab, $at, ['html' => $ha]);
-    pruefe(!str_contains($rohM, 'Content-ID') && !str_contains($rohM, 'multipart/related') && str_contains($rohM, 'multipart/alternative'), 'Mail ohne eigenes Bild: Text und HTML, kein Logo als Anhang (E-102)');
+    // Kopfbild (E-108): genau einmal eingebettet, Adresse passt zur Content-ID, kein fremder Server
+    preg_match('/Content-ID: <(kopfbild@[^>]+)>\r\n.*?\r\n\r\n([A-Za-z0-9+\/=\r\n]+)\r\n--/s', $rohM, $kb);
+    pruefe(substr_count($rohM, 'Content-ID:') === 1 && str_contains(quoted_printable_decode($rohM), '<img src="cid:' . ($kb[1] ?? '-') . '"') && !str_contains(quoted_printable_decode($rohM), 'cid:kopfbild-')
+        && base64_decode($kb[2] ?? '') === file_get_contents(mail_kopfbild_datei('standard')) && str_contains($rohM, 'Content-Type: image/jpeg'), 'Mail: Kopfbild eingebettet, Content-ID passt zum HTML (E-108)');
+    pruefe((getimagesize(mail_kopfbild_datei('standard')) ?: [])[0] === 1200 && filesize(mail_kopfbild_datei('standard')) < 80 * 1024, 'Kopfbild: 1200 px breit, unter 80 KB');
+    $vor = mail_vorschau_html($ha, 'V', 'A', 'B');
+    pruefe(str_contains($vor, '<img src="/assets/bilder/mail-kopf.jpg?v=') && !str_contains($vor, 'cid:'), 'Mail-Vorschau: Kopfbild über seine Adresse');
+    pruefe(substr_count($roh, 'Content-ID: <kopfbild@') === 1 && substr_count($roh, 'Content-ID: <bild' . $bildTest['id'] . '@') === 1, 'Mailing: Kopfbild und eigenes Bild nebeneinander');
+    // Datum und Ort als Block über der Übersicht, nicht noch einmal darunter
+    [$dt, $dx] = mail_vorlage('bestaetigt', ['vorname' => 'Lea', 'uebersicht' => $ueb . "\n\nDatum: " . tag_text(va('veranstaltung_datum')) . ", 18:00–22:00"]);
+    $hd = mail_html_aus_text('bestaetigt', $dt, $dx);
+    pruefe(str_contains($hd, '>' . tag_lang(va('veranstaltung_datum')) . ', ' . datum_text(va('veranstaltung_datum') . ' 12:00:00') . '</div>') && !str_contains($hd, 'Datum: ') && strpos($hd, 'Deine Anmeldung (Nr. 0009)') > strpos($hd, tag_lang(va('veranstaltung_datum'))) && str_contains($hd, '>' . va_kurz() . '</div>'), 'Mail-HTML: Datum und Ort als Block über den Plätzen (E-108)');
+    // Frist der Links: jede Schreibweise der Vorlagen wird ein Block, Punkte im Datum trennen nicht
+    $frist = fn(string $satz): string => mail_html_aus_text('zugang', 'B', "Hallo,\n\n" . $satz . mail_gruss());
+    pruefe(str_contains($frist('Er gilt bis 20.01.2027, 18:00 und nur einmal. Danach neu.'), '>Gilt bis 20.01.2027, 18:00, nur einmal</div>') && str_contains($frist('Er gilt bis 20.01.2027, 18:00 und nur einmal. Danach neu.'), '>Danach neu.</div>')
+        && str_contains($frist('Der Link gilt 72 Stunden. Ohne Bestätigung nichts.'), '>Gilt 72 Stunden</div>') && str_contains($frist('Er gilt 15 Minuten und nur einmal.'), '>Gilt 15 Minuten, nur einmal</div>'), 'Mail-HTML: Frist als Block (E-108)');
+    // Lange Wörter in der Überschrift: kleinere Stufe
+    pruefe(str_contains(mail_rahmen('B', '', 'Teilnahmebescheinigung', '', ''), 'class="m-titel-lang"') && str_contains(mail_rahmen('B', '', 'Neues Passwort', '', ''), 'class="m-titel"'), 'Mail-HTML: lange Überschrift kleiner');
     // Namen (E-67): allgemeine Mails im Namen der Reihe, Mails zu einer Anmeldung im Namen der Veranstaltung
     [$pb, $pt] = mail_vorlage('team_passwort', ['vorname' => 'Bea', 'link' => 'https://example.org/x']);
     pruefe(reihe_name() === 'Allgäu Akut' && $pb === 'Neues Passwort für den Team-Bereich von Allgäu Akut' && str_contains($pt, 'Dein Team von Allgäu Akut') && !str_contains($pb . $pt, 'Wintersymposium')
-        && str_contains(mail_html_aus_text('team_passwort', $pb, $pt), 'Team-Bereich, Allgäu Akut') && str_contains($tx, 'Dein Team vom ' . va_kurz()), 'Mail-Namen: Team-Mail nennt die Reihe, Anmeldungs-Mail die Veranstaltung');
+        && str_contains(mail_html_aus_text('team_passwort', $pb, $pt), '>Team-Bereich</div>') && str_contains(mail_html_aus_text('team_passwort', $pb, $pt), '>Allgäu Akut</td>') && str_contains($tx, 'Dein Team vom ' . va_kurz()), 'Mail-Namen: Team-Mail nennt die Reihe, Anmeldungs-Mail die Veranstaltung');
     einstellung_setzen('reihe_name', 'Testreihe');
     pruefe(mail_vorlage('konto_vorhanden', ['vorname' => 'X'])[0] === 'Du hast schon ein Konto bei Testreihe' && mail_absender_name(mail_konfig()) === 'Testreihe', 'Name der Reihe ist eine Einstellung');
     einstellung_setzen('reihe_name', null);

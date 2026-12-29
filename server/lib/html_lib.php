@@ -204,7 +204,7 @@ const TEAM_BEREICHE = [
     'Anmeldungen' => [['/team/personen', 'Personen'], ['/team/workshops', 'Workshops'], ['/team/teilnahme', 'Teilnahme']],
     'Programm' => [['/team/programm', 'Programm'], ['/team/dozierende', 'Dozierende']],
     'Verwaltung' => [['/team/einstellungen', 'Einstellungen'], ['/team/startseite', 'Startseite'], ['/team/protokoll', 'Protokoll']],
-    'Alle Veranstaltungen' => [['/team/status', 'Status', true], ['/team/veranstaltungen', 'Veranstaltungen', true], ['/team/konten', 'Team-Konten', true], ['/team/newsletter', 'Newsletter', true], ['/team/texte', 'Texte', true], ['/team/daten', 'Technik', true]],
+    'Alle Veranstaltungen' => [['/team/status', 'Status', true], ['/team/veranstaltungen', 'Veranstaltungen', true], ['/team/konten', 'Team-Konten', true], ['/team/newsletter', 'Newsletter', true], ['/team/texte', 'Texte und Bilder', true], ['/team/daten', 'Technik', true]],
 ];
 /** Der Bereich, der für alle Veranstaltungen gilt (E-85): eigener Kasten der Seitenleiste, im Menü eine eigene Gruppe. */
 const TEAM_BEREICH_ALLE = 'Alle Veranstaltungen';

@@ -80,7 +80,7 @@ function sicherung_zeile($h): ?array
 function sicherung_dateiname_ok(string $ordner, string $name): bool
 {
     return match ($ordner) {
-        'bilder' => preg_match('/^(dozent-\d+-[0-9a-f]{12}\.jpg|(mail|text)-[0-9a-f]{16}\.(jpg|png)|va-[0-9a-f]{16}-(512|180|vorschau)\.png)$/', $name) === 1,
+        'bilder' => preg_match('/^(dozent-\d+-[0-9a-f]{12}\.jpg|(mail|text)-[0-9a-f]{16}\.(jpg|png)|va-[0-9a-f]{16}-(512|180|vorschau)\.png|platz-[0-9a-f]{16}-(gross|klein|mail)\.jpg)$/', $name) === 1,
         'zertifikat' => preg_match('#^\d{1,9}/unterschrift\.png$#', $name) === 1,
         default => false,
     };
@@ -163,7 +163,7 @@ function sicherung_schreiben(string $ziel, string $anlass): array
         }
     }
     foreach (array_merge(glob(foto_ordner() . '/dozent-*.jpg') ?: [], glob(foto_ordner() . '/mail-*.jpg') ?: [], glob(foto_ordner() . '/mail-*.png') ?: [], glob(foto_ordner() . '/text-*.jpg') ?: [], glob(foto_ordner() . '/text-*.png') ?: [],
-        glob(foto_ordner() . '/va-*.png') ?: []) as $f) { // mit den Icons der Veranstaltungen (AP-21)
+        glob(foto_ordner() . '/va-*.png') ?: [], glob(foto_ordner() . '/platz-*.jpg') ?: []) as $f) { // mit den Icons der Veranstaltungen (AP-21) und den austauschbaren Bildern (AP-33)
         $datei('bilder', basename($f), $f);
     }
     // Unterschrift auf dem Zertifikat (AP-10)
@@ -387,10 +387,11 @@ function testdaten_zuruecksetzen(?int $durch, bool $testkonten = false): string
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
         wiederherstellung_sperren_frei();
     }
-    // Dateien: Fotos, Bilder der Mailings, Icons der Veranstaltungen und Unterschriften weg; Bilder in Impressum und Datenschutz bleiben
-    $texte = implode(' ', array_column($behalten['inhalt'], 'text'));
-    foreach (array_merge(glob(foto_ordner() . '/dozent-*.jpg') ?: [], glob(foto_ordner() . '/mail-*') ?: [], glob(foto_ordner() . '/text-*') ?: [], glob(foto_ordner() . '/va-*.png') ?: []) as $f) {
-        if (!str_contains($texte, basename($f))) {
+    // Dateien: Fotos, Bilder der Mailings, Icons der Veranstaltungen und Unterschriften weg; Bilder in Impressum und Datenschutz und die Standard-Bilder bleiben
+    $texte = implode(' ', array_column($behalten['inhalt'], 'text')) . implode(' ', array_column($behalten['einstellung'], 'wert'));
+    foreach (array_merge(glob(foto_ordner() . '/dozent-*.jpg') ?: [], glob(foto_ordner() . '/mail-*') ?: [], glob(foto_ordner() . '/text-*') ?: [], glob(foto_ordner() . '/va-*.png') ?: [], glob(foto_ordner() . '/platz-*.jpg') ?: []) as $f) {
+        // Bei den austauschbaren Bildern steht nur der Grundname in der Einstellung
+        if (!str_contains($texte, preg_replace('/^(platz-[0-9a-f]{16})-.*$/', '$1', basename($f)))) {
             @unlink($f);
         }
     }

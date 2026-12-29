@@ -57,7 +57,9 @@ function test_vereinheitlichung(): void
     pruefe(str_ends_with(konto_link_url('abc'), '/einrichten?t=abc') && str_ends_with(link_url('konto', 'abc'), '/konto/link?t=abc') && str_ends_with(anm_link_url('abc'), '/link?t=abc') && str_ends_with(link_url('newsletter', 'abc', 'bestaetigen'), '/newsletter/bestaetigen?t=abc'), 'Pfade der Links unverändert (verschickte Mails gelten weiter)');
 
     abschnitt('Protokoll mit Objektbezug (AP-17 Unterpunkt 9, V-8)');
-    pruefe(audit_text('anmeldung', 12, 'storniert') === 'Anmeldung 12: storniert' && audit_text('rundmail', 3, 'gesendet') === 'Mailing 3: gesendet', 'audit_text: einheitliche Formulierung');
+    audit_schreiben('mailing', 'gesendet', null, ['rundmail' => 3]);
+    audit_schreiben('mailing', 'ohne Bezug');
+    pruefe(array_column(db_zeilen('SELECT text FROM audit ORDER BY id DESC LIMIT 2'), 'text') === ['ohne Bezug', 'Mailing 3: gesendet'], 'audit_schreiben: setzt den Bezug vor den Text, ohne Bezug bleibt er unverändert');
     try {
         audit_schreiben('konto', 'x', null, ['gibtsnicht' => 1]);
         pruefe(false, 'unbekannte Objekt-Art abgewiesen');
@@ -65,7 +67,7 @@ function test_vereinheitlichung(): void
         pruefe(true, 'unbekannte Objekt-Art abgewiesen');
     }
     $oAnm = (int)$an['lea'];
-    audit_schreiben('anmeldung', audit_text('anmeldung', $oAnm, 'Test Objektbezug'), null, ['anmeldung' => $oAnm]);
+    audit_schreiben('anmeldung', 'Test Objektbezug', null, ['anmeldung' => $oAnm]);
     $oL = audit_letzter('anmeldung', $oAnm);
     pruefe($oL !== null && $oL['text'] === 'Anmeldung ' . $oAnm . ': Test Objektbezug', 'Eintrag mit Bezug wird über objekt_art/objekt_id gefunden (statt LIKE)');
     $oBetr = konto_laden($f['betreiber']);

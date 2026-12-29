@@ -91,7 +91,7 @@ function va_rechte_setzen(int $kontoId, bool $alle, array $ids, ?int $durch, arr
         }
     });
     $namen = $alle ? 'alle, auch künftige' : (implode(', ', array_merge(array_map(fn($i) => 'Reihe ' . (va_reihe($i)['name'] ?? $i), $reihen), array_map(fn($i) => va_zeile($i)['kuerzel'] ?? (string)$i, $ids))) ?: 'keine');
-    audit_schreiben('konto', audit_text('konto', $kontoId, 'Veranstaltungen: ' . $namen), $durch, ['konto' => $kontoId]);
+    audit_schreiben('konto', 'Veranstaltungen: ' . $namen, $durch, ['konto' => $kontoId]);
 }
 
 /**

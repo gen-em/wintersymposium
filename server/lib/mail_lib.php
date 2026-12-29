@@ -508,6 +508,11 @@ function mail_nachricht(array $c, string $an, string $betreff, string $text, arr
         return implode("\r\n", $kopf) . "\r\n\r\n" . mail_qp($text) . "\r\n";
     }
     $bilder = $opt['bilder'] ?? [];
+    // Kopfbild (E-108): Der Schlüssel im HTML wird zum eingebetteten Bild
+    $html = mail_kopfbild_ersetzen((string)$html, function (string $schluessel) use (&$bilder, $domain): string {
+        $bilder['kopfbild'] = ['jpeg', mail_kopfbild_datei($schluessel)];
+        return 'cid:kopfbild@' . $domain;
+    });
     $ga = 'alt-' . bin2hex(random_bytes(8));
     $alt = '--' . $ga . "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n" . mail_qp($text) . "\r\n"
         . '--' . $ga . "\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n" . mail_qp((string)$html) . "\r\n"
@@ -765,7 +770,7 @@ function mail_vorlage_roh(string $name, array $d): array
                 . $u . "\n\nDu hast dich nicht angemeldet? Dann ignoriere diese Mail einfach." . mail_gruss()];
         case 'bestaetigt':
             return ['Deine Anmeldung zum ' . va_kurz() . ' ist bestätigt',
-                $hallo . 'deine Anmeldung ist bestätigt.' . $u
+                $hallo . 'deine Anmeldung ist bestätigt. Wir freuen uns auf dich!' . $u
                 . "\n\nÄndern oder absagen kannst du unter " . url('/deine-anmeldung') . ' – dort schicken wir dir einen Link an diese Adresse.' . mail_gruss()];
         case 'warteliste':
             // statt „bestaetigt“, solange der Platz beim Symposium fehlt (AP-30): schon der Betreff sagt es, sonst kommt jemand umsonst

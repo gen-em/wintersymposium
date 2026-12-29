@@ -78,7 +78,14 @@ function foto_aufraeumen(): int
             $n++;
         }
     }
-    return $n;
+    return $n + bildplatz_aufraeumen();
+}
+
+/** Größte Datei, die ankommt: $wunsch oder die Grenzen des Servers für Uploads, was kleiner ist. */
+function bild_max_bytes(int $wunsch): int
+{
+    $server = array_filter([ini_parse_quantity((string)ini_get('upload_max_filesize')), ini_parse_quantity((string)ini_get('post_max_size'))], fn(int $b): bool => $b > 0);
+    return min($wunsch, ...array_values($server));
 }
 
 /**
@@ -93,7 +100,7 @@ function bild_upload_lesen(array $upload, int $maxBytes = RM_BILD_MAX_BYTES, str
     }
     $fehler = (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE);
     if ($fehler === UPLOAD_ERR_INI_SIZE || $fehler === UPLOAD_ERR_FORM_SIZE || (int)($upload['size'] ?? 0) > $maxBytes) {
-        throw new RuntimeException('Das ' . $was . ' ist zu groß (höchstens ' . bytes_text($maxBytes) . ').');
+        throw new RuntimeException('Das ' . $was . ' ist zu groß (höchstens ' . bytes_text($fehler === UPLOAD_ERR_INI_SIZE ? bild_max_bytes($maxBytes) : $maxBytes) . ').');
     }
     if ($fehler !== UPLOAD_ERR_OK || !is_uploaded_file((string)$upload['tmp_name'])) {
         throw new RuntimeException('Das ' . $was . ' kam nicht an. Bitte noch einmal versuchen.');

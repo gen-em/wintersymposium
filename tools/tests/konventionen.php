@@ -172,6 +172,7 @@ const KONV_TEST_ANLEGEN_ERLAUBT = [
     'lauf/20_reihen.php' => ['va_anlegen' => 'Reihe beim Anlegen und Kopieren, neue Veranstaltung einer Reihe (AP-19)', 'nl_person_anlegen' => 'Abonnierende einer Reihe, die mit ihr gelöscht werden (O-51)',
         'nl_liste_speichern' => 'Name einer Reihen-Liste bleibt bei der Reihe (AP-19)'],
     'lauf/18_vereinheitlichung.php' => ['INSERT anmeldung_link' => 'Altdaten für Migration 20', 'INSERT konto_link' => 'Altdaten für Migration 20', 'INSERT newsletter_link' => 'Altdaten für Migration 20', 'INSERT audit' => 'Altdaten für Migration 21'],
+    'lauf/36_bilder.php' => ['va_anlegen' => 'Kopie einer Veranstaltung übernimmt das Bild (AP-33)'],
     'lauf/34_abfragen.php' => ['va_anlegen' => 'eine neue Veranstaltung ist sofort zu lesen, nicht der gemerkte Stand', 'INSERT va_einstellung' => 'Wert, den eine andere Anfrage an einstellung_setzen() vorbei schreibt'],
 ];
 
@@ -196,8 +197,8 @@ function konv_klassen_im_code(string $wurzel): array
     $dateien = array_merge(glob("$wurzel/server/seiten/*.php") ?: [], glob("$wurzel/server/lib/*.php") ?: [], glob("$wurzel/server/public/assets/*.js") ?: []);
     $k = [];
     foreach ($dateien as $p) {
-        if (basename($p) === 'gestaltung_lib.php') {
-            continue; // Farbnamen, keine Klassen
+        if (in_array(basename($p), ['gestaltung_lib.php', 'mail_html_lib.php'], true)) {
+            continue; // Farbnamen, keine Klassen; Mails bringen ihr CSS selbst mit (MAIL_CSS)
         }
         $q = (string)file_get_contents($p);
         preg_match_all('/class(?:Name)?\s*=\s*\\\\?"([^"]*)\\\\?"|class=\'([^\']*)\'|classList\.(?:add|remove|toggle)\(([^)]*)\)|\'(?:knopf|klasse|knopfklasse|form_klasse|ja_klasse)\'\s*=>\s*\'([^\']*)\'/', $q, $m, PREG_SET_ORDER);
@@ -232,6 +233,7 @@ const KONV_PRAEFIXE = [
     'auslieferung_lib' => ['auslieferung'],
     'betrieb_lib' => ['betrieb'],
     'bild_lib' => ['bild', 'datei', 'foto', 'text'],
+    'bildplatz_lib' => ['bildplatz'],
     'datenschutz_lib' => ['ds'],
     'db_lib' => ['db', 'einstellung'],
     'export_lib' => ['csv', 'export', 'xlsx'],
@@ -644,7 +646,7 @@ function konventionen_pruefen(string $wurzel): void
     }
     konv_melden($alt, 'V-50: Ausnahmeliste fürs Anlegen ohne veraltete Einträge');
 
-    // AP-30 (C-3): Veranstaltung und Einstellungen sind je Anfrage gemerkt; wer sie schreibt, vergisst den Stand
+    // AP-30 (C-3, C-4): Veranstaltung, Einstellungen und veröffentlichtes Programm sind je Anfrage gemerkt; wer sie schreibt, vergisst den Stand
     $ohne = [];
     foreach (glob("$wurzel/server/lib/*.php") ?: [] as $p) {
         if (basename($p) === 'migration_lib.php') {
@@ -652,20 +654,17 @@ function konventionen_pruefen(string $wurzel): void
         }
         preg_match_all('~^function (\w+)\(.*?^}~ms', (string)file_get_contents($p), $m, PREG_SET_ORDER);
         foreach ($m as [$koerper, $name]) {
-            $schreibt = preg_match_all('~(?:INSERT INTO|UPDATE|DELETE FROM) (?:veranstaltung|va_einstellung)\b~', $koerper, $x, PREG_OFFSET_CAPTURE);
+            $schreibt = preg_match_all('~(?:INSERT INTO|UPDATE|DELETE FROM) (?:veranstaltung|va_einstellung|programm_stand)\b~', $koerper, $x, PREG_OFFSET_CAPTURE);
             if ($schreibt > 0 && preg_match("~va_stand_weg\(|'va_stand'|va_zwischenspeicher_leeren\(~", substr($koerper, end($x[0])[1])) !== 1) {
                 $ohne[] = basename($p) . ": $name()";
             }
         }
     }
-    konv_melden($ohne, 'AP-30: wer in veranstaltung oder va_einstellung schreibt, ruft danach va_stand_weg() auf');
+    konv_melden($ohne, 'AP-30: wer in veranstaltung, va_einstellung oder programm_stand schreibt, ruft danach va_stand_weg() auf');
 
     // K-b Akteur: wer eine Änderung auslöst, heißt als Parameter $durch, nicht $kontoId (das ist das Konto, um das es geht)
     $akteur = [];
     foreach (glob("$wurzel/server/lib/*.php") ?: [] as $p) {
-        if (basename($p) === 'programm_lib.php') {
-            continue; // folgt mit AP-30, 30f Teil 3 (E-105)
-        }
         foreach (preg_split('/^(?=function )/m', (string)file_get_contents($p)) ?: [] as $teil) {
             if (preg_match('/^function (\w+)\([^)]*\$kontoId\b/', $teil, $m) === 1
                 && preg_match('/audit_schreiben\(.*, \$kontoId(?:\)|, \[(?!\'konto\'))/', explode("\n}\n", $teil)[0]) === 1) {
