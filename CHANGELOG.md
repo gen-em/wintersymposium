@@ -15,6 +15,19 @@ Infoplakette bei Dozierenden (AP-35). Keine Datenbank-Migration.
 
 - Mehrere Dozierende eines Programmpunkts stehen untereinander statt durch Komma getrennt.
 
+## [1.17.4] – 2026-12-29
+
+Nicht veröffentlichte Angaben zu Dozierenden werden benannt (E-111). Keine Datenbank-Migration.
+
+### Neu
+
+- **Dozierende:** Der Hinweis „Gespeichert, aber nicht veröffentlicht“ steht auch hier oben, mit „Vorschau“, „Verwerfen“ und „Jetzt veröffentlichen“. Danach geht es zurück zu den Dozierenden.
+
+### Geändert
+
+- **Hinweis auf nicht Veröffentlichtes** nennt den Grund: geänderte Programmpunkte und, getrennt davon, Personen mit neuen Angaben samt ihren Programmpunkten. Bisher standen dort nur die Programmpunkte.
+- **Verwerfen** sagt vorher, von wem neue Angaben (Name, Funktion, Kurzbio, Foto) verloren gehen.
+
 ## [1.17.3] – 2026-12-29
 
 Auswahl beim Anlegen eines Programmpunkts sortiert (AP-31). Keine Datenbank-Migration.

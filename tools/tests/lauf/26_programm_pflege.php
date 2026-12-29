@@ -55,4 +55,32 @@ function test_programm_pflege(): void
     $zeile = substr($alle, 0, (int)strpos($alle, '<dialog class="popup'));
     pruefe(substr_count($zeile, 'data-plakette') >= 3 && substr_count(substr($alle, strlen($zeile)), 'data-plakette') === 1, 'Plaketten in den Zeilen, im Popup nur beim Termin mit anderer Leitung');
     pruefe(dozent_foto($d1) === null && dozent_foto(999999) === null, 'ohne Foto: null');
+
+    abschnitt('Entwurf-Band: Grund „Angaben zu Dozierenden“ (E-111)');
+    $f = test_frisch();
+    [$d1, $d2] = $f['bd']['programm']['dozenten'];
+    $ids = $f['bd']['programm']['punkte'];
+    $entwurf = function (): array {
+        $a = programm_arbeitsstand();
+        return programm_entwurf($a, programm_veroeffentlicht(), programm_status($a));
+    };
+    pruefe($entwurf() === ['punkte' => [], 'personen' => [], 'zurueck' => []] && programm_entwurf_html(programm_arbeitsstand(), programm_veroeffentlicht(), programm_status()) === '', 'alles veröffentlicht: kein Band');
+    $alt = db_zeile('SELECT name, funktion, kurzbio FROM dozent WHERE id = ?', [$d1]);
+    dozent_speichern($d1, ['funktion' => 'Chefärztin'] + $alt, null);
+    $e = $entwurf();
+    $kz = $e['personen'][0]['punkte'] ?? [];
+    sort($kz);
+    pruefe($e['punkte'] === [] && array_column($e['personen'], 'id') === [$d1] && $kz === ['FB 02', 'VT 01', 'WS 01'], 'neue Funktion: kein Punkt selbst geändert, Person mit ihren Punkten (auch über einen Termin)');
+    db_ausfuehren('UPDATE programmpunkt SET titel = ? WHERE id = ?', ['Neuer Titel', $ids[1]]);
+    $e = $entwurf();
+    pruefe(count($e['punkte']) === 1 && str_contains($e['punkte'][0], 'Neuer Titel') && count($e['personen']) === 1, 'Punkt und Person getrennt genannt');
+    dozent_speichern($d1, $alt, null);
+    $e = $entwurf();
+    pruefe(count($e['punkte']) === 1 && $e['personen'] === [] && $e['zurueck'] === [], 'nur der Punkt geändert: keine Warnung zu Personen');
+    db_ausfuehren('DELETE FROM punkt_dozent WHERE dozent_id = ?', [$d2]);
+    $alt2 = db_zeile('SELECT name, funktion, kurzbio FROM dozent WHERE id = ?', [$d2]);
+    dozent_speichern($d2, ['kurzbio' => '<p>Neue Bio</p>'] + $alt2, null);
+    pruefe($entwurf()['zurueck'] === ['Ben Beispiel'], 'Person aus dem Programm genommen: Verwerfen nennt sie trotzdem');
+    programm_verwerfen(null);
+    pruefe($entwurf() === ['punkte' => [], 'personen' => [], 'zurueck' => []] && db_wert('SELECT kurzbio FROM dozent WHERE id = ?', [$d2]) === $alt2['kurzbio'], 'nach dem Verwerfen nichts offen');
 }

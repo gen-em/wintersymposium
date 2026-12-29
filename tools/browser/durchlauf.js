@@ -1334,6 +1334,25 @@ async function engines(engineInfo, STAND) {
       await p.waitForLoadState('load');
       notiere(engine, 'desktop-breit', 'team-programm', 'Verwerfen über den Banner', (await p.textContent('body')).includes('Verworfen'));
 
+      // E-111: Angaben zu Dozierenden geändert – Band mit Grund oben auf „Dozierende“, Verwerfen warnt; danach zurück
+      await p.goto(basis + '/team/dozierende?id=1');
+      await p.fill('#d-funktion', 'Neue Funktion ' + engine);
+      await Promise.all([p.waitForNavigation(), p.click('.schublade button:has-text("Speichern")')]);
+      notiere(engine, 'desktop-breit', 'team-dozierende-band', 'Gespeichert, noch nicht veröffentlicht', (await p.textContent('.schublade .meldung')).includes('noch nicht veröffentlicht'));
+      for (const [breite, w, h] of BREITEN) {
+        await p.setViewportSize({ width: w, height: h });
+        await pruefeSeite(p, fehler, engine, breite, 'team-dozierende-band', basis + '/team/dozierende');
+        notiere(engine, breite, 'team-dozierende-band', 'Band nennt die Person', /Angaben zu Dozierenden sind geändert: .+\(.*VT 01/.test(await p.textContent('.entwurf-banner')));
+        await p.click('.entwurf-banner button:has-text("Verwerfen")');
+        notiere(engine, breite, 'team-dozierende-band', 'Verwerfen warnt vor dem Verlust der Angaben', (await p.textContent('dialog.dlg-gefahr[open]')).includes('Auch neue Angaben zu Dozierenden gehen verloren'));
+        await p.waitForTimeout(400);
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-dialog-dozierende-verwerfen.png`) });
+        await p.keyboard.press('Escape');
+      }
+      await p.setViewportSize({ width: 1440, height: 900 });
+      await Promise.all([p.waitForNavigation(), p.click('.entwurf-banner button:has-text("Jetzt veröffentlichen")')]);
+      notiere(engine, 'desktop-breit', 'team-dozierende-band', 'Veröffentlichen führt zurück zu „Dozierende“, Band weg', p.url().endsWith('/team/dozierende') && await p.locator('.entwurf-banner').count() === 0 && (await p.textContent('.meldung')).includes('Veröffentlicht'), p.url());
+
       // Station auf die Mitte des Workshop-Blocks ziehen: zuordnen (Rückmeldung 2026-10-30), auf dem Handy mit dem Finger
       await p.setViewportSize({ width: 390, height: 844 });
       await p.goto(basis + '/team/programm');

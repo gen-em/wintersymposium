@@ -178,6 +178,98 @@ function programm_status(?array $arbeit = null, ?array $pub = null): array
     return ['status' => $status, 'geloescht' => $geloescht, 'offen' => $offen];
 }
 
+/**
+ * Was noch nicht veröffentlicht ist, mit Grund (E-111):
+ * 'punkte'   Namen der Punkte, die selbst neu, geändert oder gelöscht sind (auch andere Dozierende),
+ * 'personen' [['id', 'name', 'punkte' => [Kürzel…]]] Dozierende mit neuen Angaben (Name, Funktion, Kurzbio, Foto),
+ * 'zurueck'  Namen aller, deren Angaben „Verwerfen“ zurücksetzt – auch wenn sie im Arbeitsstand nirgends mehr stehen.
+ */
+function programm_entwurf(array $arbeit, ?array $pub, array $st): array
+{
+    $alt = [];
+    foreach ($pub['punkte'] ?? [] as $p) {
+        $alt[$p['id']] = $p;
+    }
+    $angaben = fn(array $d): array => [$d['name'], $d['funktion'], (string)$d['kurzbio'], (string)$d['foto']];
+    $personen = fn(array $p): array => array_column(array_merge($p['dozenten'], ...array_map(fn($t) => $t['dozenten'] ?? [], $p['termine'])), null, 'id');
+    // Punkt ohne die Angaben zu Personen: nur, wer dabei ist
+    $ohne = function (array $p): array {
+        $p['dozenten'] = array_column($p['dozenten'], 'id');
+        foreach ($p['termine'] as &$t) {
+            if (isset($t['dozenten'])) {
+                $t['dozenten'] = array_column($t['dozenten'], 'id');
+            }
+        }
+        unset($t);
+        return $p;
+    };
+    $vorher = [];
+    foreach ($alt as $p) {
+        $vorher += $personen($p);
+    }
+    $r = ['punkte' => [], 'personen' => [], 'zurueck' => []];
+    foreach ($arbeit as $p) {
+        if ($st['status'][$p['id']] !== 'veroeffentlicht' && (!isset($alt[$p['id']]) || programm_punkt_hash($ohne($alt[$p['id']])) !== programm_punkt_hash($ohne($p)))) {
+            $r['punkte'][] = programm_name($p);
+        }
+        foreach ($personen($p) as $id => $d) {
+            if (isset($vorher[$id]) && $angaben($vorher[$id]) !== $angaben($d)) {
+                $r['personen'][$id] ??= ['id' => (int)$id, 'name' => $d['name'], 'punkte' => []];
+                $r['personen'][$id]['punkte'][] = $p['kuerzel'] !== '' ? $p['kuerzel'] : $p['titel'];
+            }
+        }
+    }
+    foreach ($st['geloescht'] as $p) {
+        $r['punkte'][] = programm_name($p) . ' (gelöscht)';
+    }
+    $r['personen'] = array_values($r['personen']);
+    foreach ($vorher === [] ? [] : db_zeilen('SELECT id, name, funktion, kurzbio, foto FROM dozent ORDER BY name') as $d) {
+        if (isset($vorher[(int)$d['id']]) && $angaben($vorher[(int)$d['id']]) !== $angaben($d)) {
+            $r['zurueck'][] = $d['name'];
+        }
+    }
+    return $r;
+}
+
+/**
+ * Band „Gespeichert, aber nicht veröffentlicht“ mit Grund und Knöpfen, auf „Programm“ und
+ * „Dozierende“ (E-111); '' ohne offene Änderungen. $von = 'dozierende': danach dorthin zurück.
+ */
+function programm_entwurf_html(array $arbeit, ?array $pub, array $st, string $von = ''): string
+{
+    if (!$st['offen']) {
+        return '';
+    }
+    $e = programm_entwurf($arbeit, $pub, $st);
+    $n = count($e['punkte']);
+    $text = $n > 0 ? ' ' . $n . ($n === 1 ? ' Programmpunkt ist' : ' Programmpunkte sind') . ' geändert: ' . implode(', ', $e['punkte']) . '.' : '';
+    if ($e['personen'] !== []) {
+        $text .= ' Angaben zu Dozierenden sind geändert: ' . implode(', ', array_map(fn($d) => $d['name'] . ' (' . implode(', ', $d['punkte']) . ')', $e['personen'])) . '.';
+    }
+    $mit = $von !== '' ? ['von' => $von] : [];
+    $zeiten = programm_neue_zeiten($arbeit);
+    $h = '<div class="entwurf-banner" role="status"><span><strong>Gespeichert, aber nicht veröffentlicht.</strong>' . e($text) . ' Die Startseite zeigt noch den alten Stand.</span><span class="eb-knoepfe">'
+        . knopf_link('/team/programm/vorschau', 'Vorschau', 'zweit');
+    if ($pub !== null) {
+        $h .= bestaetigung_html('Verwerfen', 'Alle Änderungen am Programm seit dem letzten Veröffentlichen gehen verloren.', 'Ja, verwerfen', ['aktion' => 'verwerfen'] + $mit,
+            ['ziel' => '/team/programm', 'titel' => 'Änderungen verwerfen?', 'knopfklasse' => 'zweit',
+             'inhalt_html' => $e['zurueck'] === [] ? '' : '<p><strong>Auch neue Angaben zu Dozierenden gehen verloren</strong> (Name, Funktion, Kurzbio, Foto): ' . e(implode(', ', $e['zurueck'])) . '.</p>']);
+    }
+    if ($zeiten['personen'] === []) {
+        return $h . aktion_knopf('/team/programm', 'veroeffentlichen', $mit, 'Jetzt veröffentlichen', 'haupt') . '</span></div>';
+    }
+    // Neue Uhrzeiten gebuchter Workshops: vorher zeigen, wen das betrifft (E-99)
+    $doppelt = array_filter($zeiten['personen'], fn($p) => $p['ueberschneidung'] !== []);
+    $nBetroffen = count($zeiten['personen']);
+    return $h . bestaetigung_html('Jetzt veröffentlichen', '', 'Ja, veröffentlichen', ['aktion' => 'veroeffentlichen', 'zeiten' => $zeiten['kennung']] + $mit,
+        ['ziel' => '/team/programm', 'art' => 'bestaetigen', 'titel' => 'Neue Uhrzeiten veröffentlichen?', 'knopfklasse' => 'haupt',
+         'inhalt_html' => '<p>' . ($nBetroffen === 1 ? 'Eine angemeldete Person ist' : $nBetroffen . ' Angemeldete sind') . ' betroffen:</p><ul class="tausch">'
+            . implode('', array_map(fn($t) => '<li>' . e($t['name'] . ': ' . $t['neu'] . ' statt ' . $t['alt'] . ' (' . ($t['personen'] === 1 ? '1 Person' : $t['personen'] . ' Personen') . ')') . '</li>', $zeiten['termine'])) . '</ul>'
+            . ($doppelt === [] ? '<p>Bei niemandem überschneiden sich dadurch Workshops.</p>' : '<p><strong>Bei ' . (count($doppelt) === 1 ? 'einer Person' : count($doppelt) . ' Personen') . ' überschneiden sich dadurch Workshops:</strong></p><ul class="tausch">'
+                . implode('', array_map(fn($p) => '<li><span><a href="/team/personen?a=' . $p['id'] . '">' . e($p['name']) . '</a>: ' . e(implode('; ', $p['ueberschneidung'])) . '</span></li>', $doppelt)) . '</ul>')
+            . feld('mail', 'Mail mit der neuen Uhrzeit an die Betroffenen', ['typ' => 'haken', 'wert' => true])]) . '</span></div>';
+}
+
 /** Beginn eines Punkts für die Sortierung (Workshop: frühester Termin); '' = ohne Uhrzeit. */
 function programm_beginn(array $p): string
 {

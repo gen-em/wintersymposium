@@ -8,6 +8,7 @@ declare(strict_types=1);
  * Seit AP-25 (E-89, Variante B): Tabelle mit Programmpunkten, Foto und Kurzbio,
  * Filter „Unvollständig“, sortierbar nach Name oder Programmpunkten; Bearbeiten
  * in der Schublade, darunter die Vorschau (/team/dozierende/vorschau).
+ * Oben dasselbe Band wie unter „Programm“, solange etwas nicht veröffentlicht ist (E-111).
  */
 
 $konto = team_tor();
@@ -36,7 +37,9 @@ if (ist_post()) {
             } elseif (post_haken('foto_weg')) {
                 foto_entfernen($id);
             }
-            fertig('ok', 'Gespeichert. Auf der Startseite nach „Jetzt veröffentlichen“ unter Programm.', '/team/dozierende?id=' . $id);
+            $arbeit = programm_arbeitsstand();
+            $offen = array_column(programm_entwurf($arbeit, programm_veroeffentlicht(), programm_status($arbeit))['personen'], 'id');
+            fertig('ok', in_array($id, $offen, true) ? 'Gespeichert, noch nicht veröffentlicht. „Jetzt veröffentlichen“ steht oben auf der Seite „Dozierende“.' : 'Gespeichert.', '/team/dozierende?id=' . $id);
         }
         $eingabe = $_POST;
     } elseif ($aktion === 'loeschen' && $id !== null) {
@@ -70,6 +73,11 @@ $zu = $listeUrl() . ($bearbeiten !== null ? '#doz-' . (int)$bearbeiten['id'] : '
 $fotoHtml = fn(array $d): string => !empty($d['foto']) ? '<img class="foto" src="/bild/' . e($d['foto']) . '" alt="" width="40" height="40">' : '<span class="foto" aria-hidden="true">' . e(mb_substr($d['name'], 0, 1)) . '</span>';
 
 team_seite_kopf($konto, 'Dozierende', '/team/dozierende', ['skripte' => ['vorschau.js'], 'schublade' => $bearbeiten !== null || $neu]);
+if (!va_abgeschlossen()) {
+    $arbeit = programm_arbeitsstand();
+    $pub = programm_veroeffentlicht();
+    echo programm_entwurf_html($arbeit, $pub, programm_status($arbeit, $pub), 'dozierende');
+}
 ?>
 <div class="filterzeile"><?= knopf_link($listeUrl(['neu' => 1]), '+ Person') ?>
     <?php if ($nOffen > 0 || $filter !== ''): ?><?= filter_knopf($listeUrl(['f' => $filter === 'offen' ? null : 'offen']), 'Unvollständig', $nOffen, $filter === 'offen') ?><?php endif; ?></div>

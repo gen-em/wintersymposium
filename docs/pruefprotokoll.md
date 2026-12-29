@@ -1630,6 +1630,9 @@ Zu AP-26 bis AP-29 ist nichts offen.
 - {id: T-489, ap: AP-31, was: "31e auf Staging", wie: "Mit dem Admin-Testkonto: Workshop öffnen, Termin hinzufügen und entfernen ohne zu speichern, Vorschau, Neu mit Wahl der Art; Desktop und Handybreite, Konsolenfehler"}
 - {id: T-508, ap: AP-31, was: "Wahl der Art in Gruppen (E-107 (6))", wie: "lauf.php: Blöcke oben, zugehörige Arten darunter, alle Arten wählbar; Browser Stufe 2, WS_SEITEN=team-programm,team-komponenten; bei 1440 und 390 px ansehen"}
 - {id: T-509, ap: AP-31, was: "Wahl der Art auf Staging", wie: "Mit dem Admin-Testkonto: Auswahl ansehen, jede Art öffnet die passende Maske; Desktop und Handybreite, Konsolenfehler"}
+- {id: T-515, ap: AP-31, was: "Angaben zu Dozierenden (E-111): Grund, Band, Verwerfen", wie: "lauf.php, Bereiche programm_pflege und HTTP programm: Person und Punkt getrennt genannt, Warnung beim Verwerfen, Rückweg zu „Dozierende“, Startseite nach dem Veröffentlichen"}
+- {id: T-516, ap: AP-31, was: "E-111 im Browser", wie: "Stufe 2, WS_SEITEN=team-dozierende,team-programm (nur diese zwei Seiten betroffen); Band und Rückfrage auf Handy und Desktop ansehen"}
+- {id: T-517, ap: AP-31, was: "E-111 auf Staging", wie: "Mit dem Admin-Testkonto: Funktion einer Person ändern, Band auf beiden Seiten, Rückfrage lesen, Angabe von Hand zurücksetzen; Konsolenfehler"}
 ```
 
 ### Ergebnisse
@@ -1651,6 +1654,9 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-484 | 2026-12-29 | Admin | bestanden | Rückmeldung „Passt“ auf die Frage, ob „Speichern“ im Programmpunkt auf dem eigenen Handy über der eingeblendeten Tastatur sichtbar bleibt | – |
 | T-508 | 2026-12-29 | claude-dev | bestanden | `lauf.php` **2017 ok, 0 Fehler**; Stufe 2 (nur diese Auswahl und das Komponentenblatt betroffen) **525 ok, 0 Fehler** (Chromium, Handy und breiter Desktop); Fotos angesehen | – |
 | T-509 | 2026-12-29 | claude-staging | bestanden | 1.17.3 mit dem Admin-Testkonto, Chromium 1440 und 390 px: Gruppen in der richtigen Reihenfolge, jede der sieben Arten öffnet ihre Maske, keine Konsolenfehler: **6 ok, 0 rot** | Ein erster Lauf traf noch die alte Fassung, weil die Auslieferung nicht fertig war; danach wiederholt |
+| T-515 | 2026-12-29 | claude-dev | bestanden | `lauf.php` **2028 ok, 0 Fehler** (vorher 2017), in vier Teilen gleichzeitig gelaufen | Neue Ausnahme in V-50: Der Test ändert Angaben zu Dozierenden, das ist sein Gegenstand |
+| T-516 | 2026-12-29 | claude-dev | bestanden | Stufe 2 (nur diese zwei Seiten betroffen): **549 ok, 0 Fehler** (Chromium, Handy und breiter Desktop); Fotos von Band und Rückfrage angesehen | – |
+| T-517 | 2026-12-29 | claude-staging | bestanden | 1.17.4 mit dem Admin-Testkonto, Chromium 1440 und 390 px: Funktion einer Person geändert, Band mit ihrem Namen auf „Dozierende“ und „Programm“, Rückfrage beim Verwerfen nennt sie, Funktion von Hand zurückgesetzt, danach kein Band; keine Konsolenfehler: **16 ok, 0 rot** | Auf Staging nicht veröffentlicht und nicht verworfen, das ist lokal geprüft (T-515, T-516) |
 
 ### Noch zu prüfen
 
@@ -1734,6 +1740,9 @@ Nichts offen.
 
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
+| T-510 | 2026-12-29 | claude-dev | bestanden | `lauf.php` ganz, mit 1.17.4 zusammen: **2036 ok, 0 Fehler** | Zwei ältere Prüfungen der Vorschau angepasst: Titel anderer Punkte stehen jetzt auch in der Plakette |
+| T-511 | 2026-12-29 | claude-dev | bestanden | Stufe 3, mit 1.17.4 zusammen: **11485 ok, 0 Fehler** (Chromium 3839, Firefox 3823, WebKit 3823) | Gilt auch als Stufe 3 für 1.17.4, dort lief nur Stufe 2 |
+| T-512 | 2026-12-29 | claude-dev | bestanden | Fotos der Plakette angesehen (390, 768, 1024, 1440 px, im Popup), wie der Entwurf; dazu einzeln mit Foto, langem Namen und 1000 Zeichen Kurzbio: bleibt im Fenster, der Rest scrollt | Funde vor dem PR behoben, siehe AP-35 `probleme` |
 
 ### Noch zu prüfen
 
