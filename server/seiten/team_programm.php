@@ -22,6 +22,7 @@ $pubFehler = [];
 if (ist_post()) {
     $aktion = aktion();
     $id = post_zahl('id') ?: null;
+    $zurueck = post_text('von') === 'dozierende' ? '/team/dozierende' : '/team/programm'; // Band auf „Dozierende“ (E-111)
     switch ($aktion) {
         case 'speichern':
             if ($id !== null && !programm_punkt_im_kontext($id)) {
@@ -54,12 +55,12 @@ if (ist_post()) {
         case 'veroeffentlichen':
             $pubFehler = programm_veroeffentlichen($ich, post_text('zeiten'), post_haken('mail'), $nMails);
             if ($pubFehler === []) {
-                fertig('ok', 'Veröffentlicht. Die Startseite zeigt jetzt das neue Programm.' . ($nMails > 0 ? ' ' . ($nMails === 1 ? 'Eine Person bekommt' : $nMails . ' Personen bekommen') . ' eine Mail zur neuen Uhrzeit.' : ''), '/team/programm');
+                fertig('ok', 'Veröffentlicht. Die Startseite zeigt jetzt das neue Programm.' . ($nMails > 0 ? ' ' . ($nMails === 1 ? 'Eine Person bekommt' : $nMails . ' Personen bekommen') . ' eine Mail zur neuen Uhrzeit.' : ''), $zurueck);
             }
             break;
         case 'verwerfen':
             programm_verwerfen($ich);
-            fertig('ok', 'Verworfen. Der Arbeitsstand entspricht wieder dem veröffentlichten Programm.', '/team/programm');
+            fertig('ok', 'Verworfen. Der Arbeitsstand entspricht wieder dem veröffentlichten Programm.', $zurueck);
         default:
             $fehler['typ'] = 'Unbekannte Aktion.';
     }
@@ -132,35 +133,8 @@ $feldOpt = fn(string $k, string $id, array $opt = []): array => $opt + ['id' => 
 team_seite_kopf($konto, 'Programm', '/team/programm', ['skripte' => ['programm-team.js', 'vorschau.js'], 'schublade' => $zeigeForm || $artWaehlen]);
 
 echo meldung_html($pubFehler, 'fehler', ['text_html' => '<strong>Nicht veröffentlicht.</strong> Vorher zu klären:<ul>' . implode('', array_map(fn($pf) => '<li>' . e($pf) . '</li>', $pubFehler)) . '</ul>']);
-if ($st['offen']):
-    $geaendert = array_filter($arbeit, fn($p) => $st['status'][$p['id']] !== 'veroeffentlicht');
-    $namen = array_map(programm_name(...), $geaendert);
-    $weg = array_map(fn($p) => programm_name($p) . ' (gelöscht)', $st['geloescht']);
-    $zeiten = programm_neue_zeiten($arbeit);
-    $doppelt = array_filter($zeiten['personen'], fn($p) => $p['ueberschneidung'] !== []);
-    $nBetroffen = count($zeiten['personen']); ?>
-<div class="entwurf-banner" role="status">
-    <span><strong>Gespeichert, aber nicht veröffentlicht.</strong> <?= count($namen) + count($weg) ?> <?= count($namen) + count($weg) === 1 ? 'Programmpunkt ist' : 'Programmpunkte sind' ?> geändert und noch nicht auf der Startseite: <?= e(implode(', ', array_merge($namen, $weg))) ?>.</span>
-    <span class="eb-knoepfe">
-        <?= knopf_link('/team/programm/vorschau', 'Vorschau', 'zweit') ?>
-        <?php if ($pub !== null): ?>
-        <?= bestaetigung_html('Verwerfen', 'Alle Änderungen seit dem letzten Veröffentlichen gehen verloren.', 'Ja, verwerfen', ['aktion' => 'verwerfen'],
-            ['ziel' => '/team/programm', 'titel' => 'Änderungen verwerfen?', 'knopfklasse' => 'zweit']) ?>
-        <?php endif; ?>
-        <?php if ($zeiten['personen'] === []): ?>
-        <?= aktion_knopf('/team/programm', 'veroeffentlichen', [], 'Jetzt veröffentlichen', 'haupt') ?>
-        <?php else: // Neue Uhrzeiten gebuchter Workshops: vorher zeigen, wen das betrifft (E-99) ?>
-        <?= bestaetigung_html('Jetzt veröffentlichen', '', 'Ja, veröffentlichen', ['aktion' => 'veroeffentlichen', 'zeiten' => $zeiten['kennung']],
-            ['ziel' => '/team/programm', 'art' => 'bestaetigen', 'titel' => 'Neue Uhrzeiten veröffentlichen?', 'knopfklasse' => 'haupt',
-             'inhalt_html' => '<p>' . ($nBetroffen === 1 ? 'Eine angemeldete Person ist' : $nBetroffen . ' Angemeldete sind') . ' betroffen:</p><ul class="tausch">'
-                . implode('', array_map(fn($t) => '<li>' . e($t['name'] . ': ' . $t['neu'] . ' statt ' . $t['alt'] . ' (' . ($t['personen'] === 1 ? '1 Person' : $t['personen'] . ' Personen') . ')') . '</li>', $zeiten['termine'])) . '</ul>'
-                . ($doppelt === [] ? '<p>Bei niemandem überschneiden sich dadurch Workshops.</p>' : '<p><strong>Bei ' . (count($doppelt) === 1 ? 'einer Person' : count($doppelt) . ' Personen') . ' überschneiden sich dadurch Workshops:</strong></p><ul class="tausch">'
-                    . implode('', array_map(fn($p) => '<li><span><a href="/team/personen?a=' . $p['id'] . '">' . e($p['name']) . '</a>: ' . e(implode('; ', $p['ueberschneidung'])) . '</span></li>', $doppelt)) . '</ul>')
-                . feld('mail', 'Mail mit der neuen Uhrzeit an die Betroffenen', ['typ' => 'haken', 'wert' => true])]) ?>
-        <?php endif; ?>
-    </span>
-</div>
-<?php elseif ($pub !== null): ?>
+echo programm_entwurf_html($arbeit, $pub, $st);
+if (!$st['offen'] && $pub !== null): ?>
 <p class="meta klein">Alles veröffentlicht (zuletzt <?= e(datum_zeit_text($pub['am'])) ?>).</p>
 <?php endif; ?>
 

@@ -640,6 +640,20 @@ function http_bereich_programm(array $u): void
     http_anfrage($basis, 'POST', '/team/programm', $h, [], ['csrf' => $csrf, 'aktion' => 'verwerfen'], $b);
     pruefe(db_wert('SELECT beginn FROM programmpunkt WHERE id = ?', [$vtId]) === '18:15:00' && db_wert('SELECT MIN(t.beginn) FROM workshop_termin t JOIN programmpunkt p ON p.id = t.punkt_id WHERE p.veranstaltung_id = ?', [va_aktuell_id()]) === '19:30:00', 'Verwerfen stellt den veröffentlichten Stand her');
     pruefe(programm_status()['offen'] === false, 'danach nichts offen');
+    // Angaben zu Dozierenden: Band mit Grund auch unter „Dozierende“, Warnung beim Verwerfen, danach dorthin zurück (E-111)
+    $dE = $f['bd']['programm']['dozenten'][0];
+    $alt = (string)db_wert('SELECT funktion FROM dozent WHERE id = ?', [$dE]);
+    $sichern = fn(string $funktion) => http_anfrage($basis, 'POST', '/team/dozierende', $h, [], ['csrf' => $csrf, 'aktion' => 'speichern', 'id' => $dE, 'name' => 'Dr. Erika Muster', 'funktion' => $funktion, 'kurzbio' => (string)db_wert('SELECT kurzbio FROM dozent WHERE id = ?', [$dE])], $b);
+    $sichern('Chefärztin');
+    $r = http_anfrage($basis, 'GET', '/team/dozierende', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'Gespeichert, noch nicht veröffentlicht') && str_contains($r['text'], 'Angaben zu Dozierenden sind geändert: Dr. Erika Muster (') && !str_contains($r['text'], 'Programmpunkte sind geändert'), 'Dozierende: Band oben nennt die Person als Grund');
+    pruefe(str_contains($r['text'], 'Auch neue Angaben zu Dozierenden gehen verloren') && substr_count($r['text'], 'name="von" value="dozierende"') === 2, 'Verwerfen warnt, beide Knöpfe führen zurück');
+    pruefe(str_contains(http_anfrage($basis, 'GET', '/team/programm', $h, [], null, $b)['text'], 'Angaben zu Dozierenden sind geändert: Dr. Erika Muster ('), 'Programm nennt denselben Grund');
+    $r = http_anfrage($basis, 'POST', '/team/programm', $h, [], ['csrf' => $csrf, 'aktion' => 'verwerfen', 'von' => 'dozierende'], $b);
+    pruefe(($r['kopf']['location'] ?? '') === '/team/dozierende' && db_wert('SELECT funktion FROM dozent WHERE id = ?', [$dE]) === $alt, 'Verwerfen: alte Angaben, zurück zu „Dozierende“');
+    $sichern('Chefärztin');
+    $r = http_anfrage($basis, 'POST', '/team/programm', $h, [], ['csrf' => $csrf, 'aktion' => 'veroeffentlichen', 'von' => 'dozierende'], $b);
+    pruefe(($r['kopf']['location'] ?? '') === '/team/dozierende' && str_contains(http_anfrage($basis, 'GET', '/', $h)['text'], 'Chefärztin') && !str_contains(http_anfrage($basis, 'GET', '/team/dozierende', $h, [], null, $b)['text'], 'entwurf-banner'), 'Veröffentlichen von „Dozierende“ aus: Startseite neu, Band weg');
     // Löschen ist erst nach dem Veröffentlichen weg
     http_anfrage($basis, 'POST', '/team/programm', $h, [], ['csrf' => $csrf, 'aktion' => 'loeschen', 'id' => $stId], $b);
     pruefe(str_contains(http_anfrage($basis, 'GET', '/', $h)['text'], 'Reanimation im Kreis'), 'gelöscht, aber bis zum Veröffentlichen noch auf der Startseite');
