@@ -65,7 +65,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | fertig, alle Teile auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467, Teil 3a: T-468, T-469, Teil 3b: T-499 bis T-501 | Admin: Rest zu T-427 und T-501 |
 | AP-31 | Team-Bereich übersichtlicher (E-107) | umgesetzt (1.13.0, 1.14.0, 1.17.0), auf Staging geprüft | T-480 bis T-483, T-485 bis T-489 | Handy T-484 (Admin) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
-| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft | T-490 bis T-493, T-495 bis T-498 | Mailprogramme T-494 (Admin) |
+| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft, öffentliche Seiten auf Produktion | T-490 bis T-498 | – |
 | AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt, lokal geprüft | T-502 bis T-505 | Staging T-506 (Claude nach dem Merge), Produktion T-507 |
 
 ## Wie geprüft wird
@@ -1675,6 +1675,7 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-491 | 2026-12-28 | claude-dev | bestanden | Alle 30 Vorlagen und 2 Mailings bei 320, 390 und 680 px ohne seitliches Scrollen | Davor zu breit: „Teilnahmebescheinigung“ bei 320 px und das Mailing mit eigenem Bild; behoben |
 | T-492 | 2026-12-28 | claude-dev | bestanden | Stufe 2, `WS_SEITEN=team-mailing`: 428 ok, 0 Fehler (Chromium, Handy und breiter Desktop). Mit 1.14.0 zusammen Stufe 3: 10.864 ok, 0 Fehler (3 Engines × 4 Breiten) | Voller Lauf, weil ein Release auf Produktion folgt |
 | T-493 | 2026-12-28 | claude-staging | bestanden | 1.15.0: Vorschau von zwei Mailings mit Kopfbild bei 390 und 680 px, kein seitliches Scrollen, keine Konsolenfehler; Mail „Neues Passwort“ ausgelöst, Warteschlange leer, nichts fehlgeschlagen | Wie die Mail im Postfach aussieht: T-494 |
+| T-494 | 2026-12-29 | Admin | bestanden | Rückmeldung „Sieht gut aus. Erledigt.“ zur echten Mail (Bild, Knopf, Ränder) | Welche Mailprogramme, ist nicht gemeldet |
 | T-495 | 2026-12-28 | claude-dev | bestanden | `lauf.php` ganz, Bereiche und HTTP: drei rote Prüfungen erwarteten die alte Zahl der Kacheln und den alten Menünamen; angepasst, danach ohne Fehler | |
 | T-496 | 2026-12-28 | claude-dev | bestanden | HTTP-Bereich `vorschau` ohne Fehler | |
 | T-497 | 2026-12-28 | claude-dev | bestanden | Stufe 2 mit `team-einstellungen,team-texte,start,team-komponenten`: 608 ok, 0 Fehler; danach Stufe 3 (Menü und CSS geändert): 10.960 ok, 0 Fehler (3 Engines × 4 Breiten); Fotos angesehen | |
@@ -1682,7 +1683,7 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 ### Noch zu prüfen
 
-1. T-494: Admin in Outlook, Gmail und der Mail-App am Handy.
+Zu AP-33 ist nichts offen.
 
 ## AP-34 Härtetest vor dem Anmeldestart (E-109)
 
