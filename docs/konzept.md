@@ -813,7 +813,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - "Speichern ist beim Programmpunkt und im Popup immer sichtbar, auf Handy und Desktop"
     - "Eine Änderung geht beim Schließen nicht ohne Rückfrage verloren"
     - "Ohne JavaScript lässt sich alles weiter bearbeiten"
-  status: "umgesetzt (31a bis 31e); offen nur T-484 auf einem echten Handy"
+  status: "umgesetzt (31a bis 31e)"
   ergebnis:
     - "31a: basis.js vergleicht die Felder mit dem Stand beim Laden, auch Editor, Termine, Häkchen und Dateien; ws.geaendert(form), ws.verwerfen(dann). Nach einem Fehler gelten die Eingaben von Anfang an als ungespeichert"
     - "31b: knopfzeile() in formular_lib für Schublade und Popup; in der Schublade scrollt nur .rollt. Auf dem Handy steht Löschen am Ende des Formulars, data-ausloeser nimmt dafür mehrere Knöpfe"
