@@ -166,6 +166,7 @@ const KONV_TEST_ANLEGEN_ERLAUBT = [
     'lauf/31_kontoregeln.php' => ['konto_anlegen' => 'Mail an die BetreiberInnen beim Anlegen (E-101)', 'rm_speichern' => 'fremde Bilder beim Speichern'],
     'lauf/32_restliche_fehler.php' => ['INSERT audit' => 'Schreiben über eine zweite Verbindung während der Sicherung'],
     'lauf/23_team_konten.php' => ['INSERT passkey' => 'Passkey, der mit dem Team-Konto gelöscht wird (E-82); echte Passkeys entstehen nur im Browser'],
+    'lauf/26_programm_pflege.php' => ['dozent_speichern' => 'geänderte Angaben zu Dozierenden sind Gegenstand (E-111)'],
     'lauf/27_vortragsblock.php' => ['programm_punkt_speichern' => 'leerer Vortragsblock und Umstellen eines Workshop-Blocks (E-94)'],
     'lauf/28_anmeldung_konten.php' => ['team_anlegen' => '„Person anlegen“: Warteliste und Verknüpfung mit vorhandenen Konten (AP-30)', 'tk_anlegen_aus_anmeldung' => '„Konto anlegen“ bei vorhandenem Konto (AP-30)'],
     'lauf/29_veranstaltungstag.php' => ['va_anlegen' => 'nächste Veranstaltung nach dem Abschluss: Link zur früheren Bescheinigung (AP-30)'],
