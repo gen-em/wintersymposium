@@ -2,6 +2,26 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.17.2] – 2026-12-29
+
+Härtetest vor dem Anmeldestart: Fehler bei Anmeldung, Formularen und Listen behoben. Keine Datenbank-Migration.
+
+### Behoben
+
+- **Viele Anmeldungen aus einem Netz** (z. B. dem WLAN einer Klinik): Ab der 61. in einer Stunde ging jede still verloren, die Seite sagte trotzdem „Schau in dein Postfach“. Jetzt gehen 150 je Stunde; darüber sagt die Seite ehrlich, woran es liegt, und die Eingaben bleiben stehen. Ebenso bei „Link per Mail“, Newsletter und „Passwort vergessen“ (60 statt 10 je Stunde). Die Grenze je Adresse bleibt bei 3.
+- **Formular länger als 30 Minuten offen:** Anmeldung, Newsletter und „Konto anlegen“ zeigen die Eingaben noch einmal, statt sie mit „Sitzung abgelaufen“ zu verwerfen. Links aus Mails gelten in dem Fall weiter.
+- **Sehr schnell abgeschickte Formulare** (unter 4 Sekunden, etwa schon ausgefüllt) gingen still verloren. Die Seite wartet jetzt selbst, bis die Zeit um ist.
+- **Lange Texte im Team-Bereich:** Beim Tippen bleibt der Login bestehen. Bisher war nach 30 Minuten ohne Speichern der Text weg.
+- **Workshops → Symposium:** CSV, Excel und PDF führten zu „Nicht gefunden“.
+- Wer sich mit einem leeren Konto anmeldet, findet Berufsgruppe, Institution und EFN danach im Konto.
+- Nach dem Veranstaltungstag steht „Doch nicht dabei?“ nicht mehr in „Meine Anmeldung“; „Mein Konto“ sagt „Zuletzt“ statt „Als Nächstes“.
+- „Bitte gib deinen Vornamen an.“ statt „Vorname“, ebenso beim Nachnamen.
+
+### Geändert
+
+- Die Listen je Termin kennzeichnen Personen, die ihre Mail noch nicht bestätigt haben.
+- Neue Adresse in „Meine Anmeldung“: eigene Grenze, weiter 10 je Stunde.
+
 ## [1.17.1] – 2026-12-29
 
 Aufräumen im Code (Paket 6 aus dem Code-Review, letzter Teil). Am Aussehen und an den Abläufen ändert sich nichts. Keine Datenbank-Migration.

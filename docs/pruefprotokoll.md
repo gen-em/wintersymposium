@@ -2,7 +2,7 @@
 dokument: pruefprotokoll
 projekt: wintersymposium
 repo: gen-em/wintersymposium
-stand: 2026-12-28
+stand: 2026-12-29
 ---
 
 # Prüfprotokoll: Webseite Wintersymposium
@@ -66,6 +66,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-31 | Team-Bereich übersichtlicher (E-107) | umgesetzt (1.13.0, 1.14.0, 1.17.0), auf Staging geprüft | T-480 bis T-483, T-485 bis T-489 | Handy T-484 (Admin) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
 | AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft | T-490 bis T-493, T-495 bis T-498 | Mailprogramme T-494 (Admin) |
+| AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt, lokal geprüft | T-502 bis T-505 | Staging T-506 (Claude nach dem Merge), Produktion T-507 |
 
 ## Wie geprüft wird
 
@@ -1682,3 +1683,30 @@ Zu AP-26 bis AP-29 ist nichts offen.
 ### Noch zu prüfen
 
 1. T-494: Admin in Outlook, Gmail und der Mail-App am Handy.
+
+## AP-34 Härtetest vor dem Anmeldestart (E-109)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-502, ap: AP-34, was: "Alle Abläufe auf Staging", wie: "Claude mit den Testkonten als TeilnehmerIn, Admin und BetreiberIn: Anmeldung, Konto, Newsletter, Programm, Workshops, Mailing, Programmtag mit Listen und PDFs, Bescheinigungen, Abschluss; dabei falsche und manipulierte Eingaben"}
+- {id: T-503, ap: AP-34, was: "Viele Anfragen gleichzeitig", wie: "lokal, nicht gegen den Hoster: 40 Anmeldungen zugleich auf einen Workshop und auf die letzten Plätze, dieselbe Adresse zehnmal, doppeltes Bestätigen, Listen und PDFs mit 240 Personen"}
+- {id: T-504, ap: AP-34, was: "Behobene Fehler", wie: "lauf.php mit Testdatenbank; neu: lauf/37_haertetest.php und HTTP-Bereich haertetest; dazu 66 Anmeldungen hintereinander aus einem Netz"}
+- {id: T-505, ap: AP-34, was: "Browser", wie: "Stufe 3 (gemeinsame Teile: Formulare, Sitzung, basis.js, pow.js); neu: abgelaufene Sitzung beim Anmelden, sofortiges Absenden, Tippen hält die Sitzung offen"}
+- {id: T-506, ap: AP-34, was: "Staging nach dem Merge", wie: "Claude: Anmeldeformular mit abgelaufener Sitzung, Liste „Symposium“ in drei Formaten, Newsletter sofort abschicken, Fehlerprotokoll"}
+- {id: T-507, ap: AP-34, was: "Produktion nach dem Release", wie: "Claude ohne Anmeldung: öffentliche Seiten, abgelaufenes Formular (legt nichts an)"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-502 | 2026-12-29 | claude-dev | bestanden bis auf die behobenen Funde | 1.17.1 auf Staging: Abläufe vollständig, manipulierte Eingaben abgewiesen, fremde Bescheinigungen 404, keine Konsolenfehler, nichts Neues im Fehlerprotokoll. Danach die Sicherung von vorher wiederhergestellt | Funde in E-109. Offen: Schriften ohne griechische, chinesische und arabische Zeichen auf der Bescheinigung |
+| T-503 | 2026-12-29 | claude-dev | bestanden | Kein Platz doppelt vergeben (100 von 100, Rest Warteliste), je Adresse eine Anmeldung, jede Liste und jedes PDF unter 0,1 s | |
+| T-504 | 2026-12-29 | claude-dev | bestanden | `lauf.php` ganz: 2014 ok, 0 Fehler. 66 Anmeldungen aus einem Netz: 66 angelegt (vorher 60, sechs still verloren) | Eine alte Prüfung angepasst: ohne CSRF-Token zeigt `/anmelden` jetzt das Formular (200) statt 403, angelegt wird weiter nichts |
+| T-505 | 2026-12-29 | claude-dev | bestanden | Stufe 3: Chromium 3733, Firefox 3717, WebKit 3717 Prüfungen, 0 Fehler; Fotos der neuen Zustände angesehen | |
+
+### Noch zu prüfen
+
+1. T-506: Claude auf Staging nach dem Merge.
+2. T-507: Claude auf Produktion nach dem Release.

@@ -33,9 +33,11 @@ const RATE_TOEPFE = [
     'mailcode'     => [10, 3600, 3600],
     'einrichten'   => [10, 900, 900],
     'notzugang'    => [3, 3600, 3600],
-    // Anmeldung und Link per Mail (AP-4): jede Absendung zählt
-    'anmelden'     => [60, 3600, 3600],
-    'link_ip'      => [10, 3600, 3600],
+    // Anmeldung und Link per Mail (AP-4): jede Absendung zählt. Je Herkunft weit gefasst:
+    // Hinter einer Adresse steht oft eine ganze Klinik (E-109)
+    'anmelden'     => [150, 3600, 3600],
+    'link_ip'      => [60, 3600, 3600],
+    'adresse_ip'   => [10, 3600, 3600], // neue Adresse eintragen: Mail an eine beliebige Adresse, daher eng
     'link_ziel'    => [3, 3600, 3600],
     // Mails, die eine Anmeldung selbst auslöst (Bestätigung noch einmal, Workshops, Essen; E-101 (4)): jeder Versand zählt
     'anm_mail'     => [20, 3600, 3600],

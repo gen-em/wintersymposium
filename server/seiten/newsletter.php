@@ -12,7 +12,11 @@ $beginn = microtime(true);
 $listen = nl_listen(true);
 $fehler = [];
 $eingabe = [];
-if (ist_post()) {
+$stau = null;
+$abgelaufen = post_abgelaufen();
+if ($abgelaufen) {
+    $eingabe = $_POST;
+} elseif (ist_post()) {
     $eingabe = $_POST;
     $email = mail_adresse(post_text('email'));
     [$ids, $interessen] = nl_wahl_lesen($_POST);
@@ -29,7 +33,7 @@ if (ist_post()) {
     if (!post_haken('einwilligung')) {
         $fehler['einwilligung'] = 'Ohne deine Einwilligung können wir dir keinen Newsletter schicken.';
     }
-    if ($fehler === []) {
+    if ($fehler === [] && ($stau = spam_stau('newsletter')) === null) {
         if (spam_durch('newsletter', spam_grund($_POST), rate_link_erlaubt('newsletter:' . $email), $email)) {
             nl_anfragen($email, post_text('vorname'), $gewaehlt, 'formular', null, $interessen);
         }
@@ -43,6 +47,8 @@ echo seiten_kopfzeile('Newsletter', '', 'Termine und Neuigkeiten per Mail. Koste
 ?>
 <div class="innen">
     <?= meldung_html(flash_holen()) ?>
+    <?= $abgelaufen ? meldung_html(post_abgelaufen_text(), 'hinweis') : '' ?>
+    <?= $stau !== null ? meldung_html('Noch nicht bestellt. ' . $stau, 'fehler') : '' ?>
     <?= $fehler !== [] ? meldung_html('Bitte die markierten Angaben prüfen.', 'fehler') : '' ?>
     <form class="form zg-form" method="post" action="/newsletter" novalidate<?= spam_form_attr() ?>>
         <?= csrf_feld() ?>

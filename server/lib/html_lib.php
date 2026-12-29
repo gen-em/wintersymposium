@@ -373,12 +373,12 @@ function fehler_html(array $fehler): string
 }
 
 /** Eine einfache Meldungsseite mit Statuscode. */
-function seite_meldung(int $status, string $titel, string $text): never
+function seite_meldung(int $status, string $titel, string $text, ?array $link = null): never
 {
     http_response_code($status);
     seite_kopf($titel, ['nav' => false]);
     echo '<div class="innen seitenkopf"><h1 class="titel">' . e($titel) . '</h1></div>'
-        . '<div class="innen"><p class="text">' . e($text) . '</p></div>';
+        . '<div class="innen"><p class="text">' . e($text) . '</p>' . ($link !== null ? '<p>' . knopf_link($link[0], $link[1]) . '</p>' : '') . '</div>';
     seite_fuss();
     exit;
 }

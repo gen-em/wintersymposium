@@ -218,6 +218,7 @@ mail:
 | E-62 | Browser-Prüfung gestuft | Admin 2026-10-31: der volle Browser-Lauf (30–40 Min.) bei jeder kleinen Änderung ist zu viel. **(1)** Stufung nach dem, was sich ändert, nicht nach festem Takt: Stufe 1 `lauf.php` immer; Stufe 2 gezielt (betroffene Seiten, Chromium, Handy und breiter Desktop, `WS_STUFE=2 WS_SEITEN=…`, ca. 1 Min.); Stufe 3 voll bei Arbeitspaket-Ende, gemeinsamen Teilen, vor Produktion und spätestens nach 5 PRs ohne vollen Lauf. **(2)** Kein nächtlicher Lauf in GitHub Actions. **(3)** Eigener PR | Admin 2026-10-31 |
 | E-61 | Team-Konten und Meldungen (AP-13) | Rückmeldung des Admins 2026-10-31 (Entwürfe 8–10): **(1)** Team-Konten nach **Entwurf B**: je Zeile ein Knopf „Bearbeiten“ mit Menü, jede Aktion im Dialog (Sperren und Zurücksetzen mit Nachfrage). **(2)** Meldungen nach **Entwurf B**: volle Farbe (Fehler rot, Hinweis lila, Erfolg grün), dunkle Schrift, Icon aus Phosphor; Fehlermeldung außerhalb des Bildschirms wird angescrollt. **(3)** Ein PR. **Status:** umgesetzt 2026-10-31, Staging offen (T-273, T-274) | Admin 2026-10-31 |
 | E-60 | Team-Navigation und Rechte je Veranstaltung (AP-12) | Antworten und Freigaben des Admins 2026-10-31 (Entwürfe 1–7 im Canvas „Team-Kopf und Personen-Menü“): **(1)** Statt der Leiste ein **Wechsler** rechts neben dem Seitentitel; aufgeklappt die Veranstaltungen mit Status, für BetreiberInnen „Neue Veranstaltung“ und „Alle verwalten“. **(2)** **Neue Veranstaltungen legen nur BetreiberInnen an**; bearbeiten dürfen dafür freigeschaltete Team-Mitglieder. **(3)** **Team-Konten auf Veranstaltungen begrenzbar:** je Admin „Alle, auch künftige“ oder „Nur ausgewählte“; BetreiberInnen sehen alles. Admins sehen auch bei Personen und Konten nur Anmeldungen ihrer Veranstaltungen. **(4)** **Protokoll** nach Veranstaltung filterbar; Admins sehen nur, was ihre Veranstaltungen betrifft und ihre Rolle erlaubt; Einträge ohne Veranstaltung (Konten, Newsletter, Logins) nur BetreiberInnen. **(5)** Neuer Reiter **Betrieb** (nur BetreiberInnen, alles Veranstaltungsübergreifende): Veranstaltungen, Team-Konten, Newsletter, Texte (Impressum, Datenschutz), Betrieb; „Kommunikation“ entfällt, oben steht **Mailings**; **Mailings an Newsletter-Listen nur BetreiberInnen**; die **Startseiten-Texte** bleiben bei der Veranstaltung (Verwaltung → Startseite). **(6)** **Veranstaltungen löschen** (nur BetreiberInnen, auch abgeschlossene, nicht die aktuelle): Dialog und eingetipptes Kürzel, **vorher automatische Sicherung**; CME-Nachweise bleiben. **(7)** **Personen-Menü** nach Entwurf A: ohne Team-Bereich (steht in der Leiste), Knopf mit Fläche, Ring beim Hover und Pfeil, Kopf zum Lesen abgesetzt, Punkte mit Icons aus einem fertigen Set – **Phosphor** (nach Vergleich mit Lucide und Tabler). **(8)** **Knopf-Standard** zuerst Variante B (getönte Fläche), **geändert auf Variante A** (Ring 2 px innen, Hover leicht gefüllt; Admin 2026-10-31, nach AP-13), nur ganze Pixel, Haupt/Zweit/Anmelden/Gefahr, 44 bzw. 36 px. **(9)** **Mein Konto** nach Entwurf 7: Profil zuerst (bei Team-Konten Rolle mit den Veranstaltungen untereinander), Deine Veranstaltungen (Anmeldung und Rückblick zusammen), Newsletter; „Einloggen und Sicherheit“ in einer Kachel mit verständlichen Bezeichnungen („Zweiter Schritt beim Einloggen“, „Notfall-Codes“, „Einloggen ohne Passwort“) und kräftigem Hinweis für Team-Konten. **(10)** **Kopfleiste bleibt stehen**; auf dem Handy beim Scrollen nach unten nur ein kleiner „Menü“-Knopf. **(11)** **Team-Bereich grün** in der Leiste. **(12)** Die Rolle heißt überall **BetreiberIn**. **(13)** Es gibt noch keine Admins; keine Übergangsregel nötig. **Status:** umgesetzt 2026-10-31, Staging offen (T-264 bis T-272) | Admin 2026-10-31 |
+| E-109 | Härtetest vor dem Anmeldestart (AP-34) | Admin 2026-12-29: auf Staging alle Abläufe durchspielen und gezielt Fehler provozieren, „damit wir das fixen können bevor die Anmeldung morgen freigeschaltet wird“. Festgelegt bei der Umsetzung, vom Admin noch nicht eigens bestätigt: **(1) Netz mit vielen Personen:** Grenzen je Herkunft 150 Anmeldungen und 60 Links je Stunde (vorher 60 und 10); ist sie erreicht, sagt die Seite es offen, denn das verrät nichts über eine Adresse. Je Adresse bleibt es bei 3, still (E-46). Neue Adresse einer Anmeldung: eigener Topf, weiter 10. **(2) Abgelaufene Sitzung:** Öffentliche Formulare zeigen die Eingaben noch einmal, gespeichert wird erst beim zweiten Absenden. **(3) Schreiben hält die Sitzung offen**, höchstens eine Anfrage in 5 Minuten; die 30 Minuten ohne Aktivität bleiben. **(4) Mindestdauer** von 4 s wartet die Seite selbst ab. **(5) Liste „Symposium“** unter Workshops als CSV, Excel und PDF; unbestätigte Personen gekennzeichnet. **(6) Texte.** **(7) Leeres Konto-Profil** übernimmt die Angaben der Anmeldung. **(8) Nach dem Veranstaltungstag** kein Hinweis zum Absagen mehr. | Admin 2026-12-29 |
 
 ### E-18: Bausteine aus NAdoku (`gen-em/einsatzdoku-luftrettung`, Ordner `server/`)
 
@@ -950,6 +951,24 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {problem: "Hat die Veranstaltung nur ein Titelbild, der Standard aber ein eigenes Mail-Bild: Welches gilt in ihren Mails?", loesung: "Der Ausschnitt ihres Titelbilds, damit eine Veranstaltung in Web und Mail gleich aussieht"}
     - {problem: "Drei große Bilder in einem Formular überschreiten leicht die Upload-Grenze des Servers", loesung: "Je Bild eine Kachel mit eigenem Formular; darüber hinaus nennt die Meldung die Grenze (vorher „Sitzung abgelaufen“)"}
     - {problem: "Mails in der Warteschlange verweisen auf ein inzwischen ersetztes Kopfbild", loesung: "Der Job aufraeumen löscht die Datei erst, wenn keine wartende Mail sie mehr nutzt"}
+
+- id: AP-34
+  titel: "Härtetest vor dem Anmeldestart"
+  quelle: "Admin 2026-12-29"
+  ziel: "Alle Abläufe von der Anmeldung bis zur Bescheinigung halten auch ungewöhnlicher Nutzung stand"
+  abhaengig_von: [AP-30, AP-31, AP-33]
+  entscheidungen: [E-109]
+  frist: 2026-12-30   # Anmeldestart
+  status: "umgesetzt, Staging nach dem Merge offen"
+  ergebnis:
+    - "Durchlauf auf Staging als TeilnehmerIn, Admin und BetreiberIn samt Programmtag, Bescheinigungen und Abschluss; danach Staging wiederhergestellt (T-502)"
+    - "Lokal 40 gleichzeitige Anmeldungen, doppelte Klicks und Adressen, Listen und PDFs mit 240 Personen (T-503)"
+    - "Funde behoben: spam_stau(), post_abgelaufen(), Seite /wach, Wartezeit in pow.js, Export für das Symposium; Tests in lauf/37_haertetest.php und http_bereich_haertetest() (T-504, T-505)"
+  probleme:
+    - {problem: "Ab der 61. Anmeldung je Stunde aus einem Netz ging jede still verloren", loesung: "Grenze höher, bei Sperre ehrliche Meldung; weitere Versuche verlängern sie nicht"}
+    - {problem: "Nach 30 Minuten Pause war das ausgefüllte Formular weg, „neu laden“ half nicht", loesung: "Eingaben kommen wieder; sonst Link zur frischen Seite"}
+    - {problem: "Höhere Grenze für Links hätte auch Mails an beliebige neue Adressen erleichtert", loesung: "Eigener Topf für die Adressänderung, weiter 10 je Stunde"}
+    - {problem: "Griechische, chinesische und arabische Zeichen sowie Emoji erscheinen auf der Bescheinigung als Kästchen", loesung: "offen: Cairo und Lora enthalten sie nicht; bei Bedarf Namen in lateinischer Schrift eintragen"}
 
 - id: AP-32
   titel: "Programm auf der Startseite visuell gliedern"
@@ -1881,6 +1900,7 @@ Unter der Erstfassung steht der neueste Eintrag zuerst.
 
 | Datum | Änderung |
 |---|---|
+| 2026-12-29 | E-109 und AP-34 neu (Härtetest vor dem Anmeldestart), umgesetzt. |
 | 2026-12-29 | 30f Teil 3b umgesetzt, auf Staging und Produktion geprüft; der Code-Review (AP-30) ist damit abgearbeitet. |
 | 2026-12-29 | 31e umgesetzt (Maske für den Programmpunkt); E-107 (5) ausgeführt, AP-31 fertig. |
 | 2026-12-28 | 30f Teil 3 geteilt, 3a umgesetzt; 3b wartet auf den Umbau des Team-Bereichs (AP-31). |

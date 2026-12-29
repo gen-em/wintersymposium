@@ -199,7 +199,7 @@ $emailOffen = isset($fehler['email']) || isset($fehler['email_passwort']);
             <?= kasten_titel('Deine Veranstaltungen', ['stufe' => 3, 'id' => 'h-va']) ?>
             <?php if ($vaAktuell !== null && $vaAktuell['status'] !== 'abgeschlossen'): ?>
             <div class="als-naechstes">
-                <p class="va-label">Als Nächstes</p>
+                <p class="va-label"><?= va('veranstaltung_datum') !== '' && va('veranstaltung_datum') < anm_heute() ? 'Zuletzt' : 'Als Nächstes' ?></p>
                 <p class="naechstes-zeile"><span><strong><?= e(va('veranstaltung_name') ?: va_kurz()) ?></strong><?= va('veranstaltung_datum') !== '' ? '<br><span class="mono meta klein">' . e(tag_text(va('veranstaltung_datum'))) . '</span>' : '' ?></span>
                     <?= $a !== null ? chip(ANM_STATUS_CHIP[$a['status']] ?? 'offen', $a['status'] === 'bestaetigt' ? 'Angemeldet' : 'Noch nicht bestätigt') : chip('offen', 'Nicht angemeldet') ?></p>
                 <?php if ($a !== null): ?>

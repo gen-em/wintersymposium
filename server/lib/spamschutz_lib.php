@@ -140,11 +140,16 @@ function spam_stempel_weiter(string $alt, ?int $jetzt = null): string
     return spam_stempel($echt ? max($seit, $jetzt - SPAM_MINDESTDAUER_S) : $jetzt);
 }
 
-/** Felder für das Formular (Honigtopf, Stempel, Aufgabe). */
+/**
+ * Felder für das Formular (Honigtopf, Stempel, Aufgabe). data-warten: so viele
+ * Sekunden hält pow.js das Absenden noch zurück, damit eine Person mit
+ * ausgefüllten Feldern nicht als Automat gilt (E-109).
+ */
 function spam_felder(): string
 {
+    $stempel = spam_stempel_weiter(post_text('zeit'));
     return '<div class="honig" aria-hidden="true"><label for="website">Website (bitte leer lassen)</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
-        . '<input type="hidden" name="zeit" value="' . e(spam_stempel_weiter(post_text('zeit'))) . '">'
+        . '<input type="hidden" name="zeit" value="' . e($stempel) . '" data-warten="' . max(0, SPAM_MINDESTDAUER_S - (time() - (int)strtok($stempel, '.'))) . '">'
         . '<input type="hidden" name="pow_aufgabe" value="' . e(spam_pow_aufgabe()) . '">'
         . '<input type="hidden" name="pow_loesung" value="">';
 }
@@ -176,6 +181,21 @@ function spam_durch(string $formular, ?string $grund, bool $rateOk, string $emai
     }
     db_ausfuehren('INSERT INTO formular_verworfen (tag, formular, grund, anzahl) VALUES (?, ?, ?, 1) ON DUPLICATE KEY UPDATE anzahl = anzahl + 1', [db_tag(time()), $formular, $grund]);
     return false;
+}
+
+/**
+ * Zu viele Absendungen aus diesem Netz? Dann der Text für die Seite, sonst null.
+ * Offen gesagt, weil es nichts über eine Adresse verrät: Hinter einer Adresse
+ * steht oft eine ganze Klinik, und still verworfen warteten alle auf eine Mail,
+ * die nie kommt (E-109). Zählt nicht weiter, die Sperre endet also von selbst.
+ */
+function spam_stau(string $formular, string $topf = 'link_ip'): ?string
+{
+    if (rate_erlaubt($topf, rate_merkmal_ip())) {
+        return null;
+    }
+    spam_durch($formular, null, false);
+    return 'Aus deinem Netz kommen gerade sehr viele Anfragen, zum Beispiel aus dem WLAN einer Klinik. Nimm das Mobilfunknetz, oder versuch es in ' . dauer_text(rate_grenze($topf)['sperre']) . ' noch einmal.';
 }
 
 /** Verworfene Absendungen der letzten $tage Tage: [formular => [grund => anzahl]], häufigste zuerst. */

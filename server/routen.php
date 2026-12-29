@@ -24,6 +24,7 @@ const ROUTEN = [
     '/team/profil' => 'team_profil_alt',
     '/konto/zweitfaktor' => 'konto_zweitfaktor',
     '/passkey' => 'passkey',
+    '/wach' => 'wach',
     '/team/konten' => 'team_konten',
     '/team/einstellungen' => 'team_einstellungen',
     '/team/programm' => 'team_programm',

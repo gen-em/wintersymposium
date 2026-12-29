@@ -572,6 +572,25 @@ function ist_post(): bool
     return true;
 }
 
+/**
+ * Formular abgeschickt, aber die Sitzung dazu ist abgelaufen (30 Minuten Pause)?
+ * Öffentliche Formulare zeigen dann die Eingaben noch einmal, statt sie mit 403
+ * zu verlieren (E-109). Geändert wird dabei nichts. Vor ist_post() fragen.
+ */
+function post_abgelaufen(): bool
+{
+    return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $_POST !== [] && !csrf_ok();
+}
+
+/** Meldung dazu. Ohne Keks hilft noch einmal abschicken nicht, das steht dann dabei. */
+function post_abgelaufen_text(): string
+{
+    if (!isset($_COOKIE[SITZUNG_NAME])) {
+        return 'Noch nicht abgeschickt: Dein Browser hat kein Cookie mitgeschickt. Erlaube Cookies für diese Seite und schick das Formular noch einmal ab.';
+    }
+    return 'Du warst länger als ' . dauer_text(SITZUNG_LEERLAUF_S) . ' weg. Deine Angaben sind noch da, aber noch nicht abgeschickt. Bitte schick das Formular noch einmal ab.';
+}
+
 /** Gewählte Aktion des abgeschickten Formulars ('' = keine). */
 function aktion(): string
 {

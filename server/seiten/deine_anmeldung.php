@@ -44,6 +44,8 @@ if (ist_post()) {
         $email = mail_adresse(post_text('email'));
         if ($email === null) {
             $fehler['email'] = 'Diese E-Mail-Adresse sieht nicht wie eine Adresse aus.';
+        } elseif (($stau = spam_stau('link')) !== null) {
+            fertig('fehler', 'Kein Link verschickt. ' . $stau, '/deine-anmeldung');
         } else {
             if (spam_durch('link', trim(post_text('website')) !== '' ? 'honigtopf' : null, rate_link_erlaubt('link:' . $email))) {
                 anm_link_anfordern($email);
@@ -393,6 +395,7 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'], 'Deine Anmeldung, Nr. ' . anm_nu
         <?php else: ?>
         <?= kasten_auf() ?><?= kasten_titel('Teilnahmebescheinigung') ?><p class="meta klein">Gibt es nach dem Symposium. Sobald sie freigeschaltet ist, bekommst du eine Mail und lädst sie hier herunter.</p><?= kasten_zu() ?>
         <?php endif; ?>
+        <?php if (anm_heute() <= va('veranstaltung_datum')): ?>
         <?= kasten_auf() ?><?= kasten_titel('Doch nicht dabei?') ?><p>Sag bitte ab – dein Platz geht an jemanden von der Warteliste.</p>
             <?php if (anm_frist_offen('stichtag_storno')): ?>
             <?= bestaetigung_html('Anmeldung stornieren', 'Deine Anmeldung und alle Plätze werden gelöscht. Das lässt sich nicht rückgängig machen.', 'Ja, stornieren',
@@ -400,6 +403,7 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'], 'Deine Anmeldung, Nr. ' . anm_nu
             <?php endif; ?>
             <p class="frist"><?= $fristText('stichtag_storno') ?></p>
         <?= kasten_zu() ?>
+        <?php endif; ?>
     </div>
 </div>
 <?php
