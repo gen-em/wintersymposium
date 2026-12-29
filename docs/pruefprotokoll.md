@@ -63,7 +63,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | fertig, alle Teile auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467, Teil 3a: T-468, T-469, Teil 3b: T-499 bis T-501 | Admin: Rest zu T-427 |
-| AP-31 | Team-Bereich übersichtlicher (E-107) | umgesetzt (1.13.0, 1.14.0, 1.17.0), auf Staging geprüft | T-480 bis T-489 | – |
+| AP-31 | Team-Bereich übersichtlicher (E-107) | umgesetzt (1.13.0, 1.14.0, 1.17.0), auf Staging geprüft; Auswahl in Gruppen (1.17.3) lokal geprüft | T-480 bis T-489, T-508 | Staging T-509 (Claude nach dem Merge) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
 | AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft, öffentliche Seiten auf Produktion | T-490 bis T-498 | – |
 | AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt (1.17.2), auf Staging und Produktion geprüft | T-502 bis T-507 | – |
@@ -1627,6 +1627,8 @@ Zu AP-26 bis AP-29 ist nichts offen.
 - {id: T-487, ap: AP-31, was: "31d auf Staging", wie: "Mit den Testkonten (BetreiberIn, Admin): Leiste, Auswahl, Seiten auf Desktop und Handybreite, Konsolenfehler"}
 - {id: T-488, ap: AP-31, was: "31e Maske für den Programmpunkt", wie: "lauf.php (Wahl der Art, Weitere Angaben zu und bei Fehler offen, kein „entfernen“ bei vergebenen Plätzen); Browser Stufe 3: sieben Arten, Umschalter zur Vorschau in voller Höhe, Termin hinzufügen, duplizieren, entfernen, rückgängig, speichern, Zusammenfassung; auf 1440, 768 und 390 px ansehen"}
 - {id: T-489, ap: AP-31, was: "31e auf Staging", wie: "Mit dem Admin-Testkonto: Workshop öffnen, Termin hinzufügen und entfernen ohne zu speichern, Vorschau, Neu mit Wahl der Art; Desktop und Handybreite, Konsolenfehler"}
+- {id: T-508, ap: AP-31, was: "Wahl der Art in Gruppen (E-107 (6))", wie: "lauf.php: Blöcke oben, zugehörige Arten darunter, alle Arten wählbar; Browser Stufe 2, WS_SEITEN=team-programm,team-komponenten; bei 1440 und 390 px ansehen"}
+- {id: T-509, ap: AP-31, was: "Wahl der Art auf Staging", wie: "Mit dem Admin-Testkonto: Auswahl ansehen, jede Art öffnet die passende Maske; Desktop und Handybreite, Konsolenfehler"}
 ```
 
 ### Ergebnisse
@@ -1646,10 +1648,11 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-488 | 2026-12-29 | claude-dev | bestanden | Nach dem Hereinholen von 1.16.1: `lauf.php` **1982 ok, 0 Fehler**; Stufe 3 erneut (Ende des Arbeitspakets): **11137 ok, 0 Fehler** (3 Engines × 4 Breiten) | Erster Anlauf brach in Firefox und WebKit ab, weil das Komponentenblatt auf dem Handy höher als 32767 px ist; `durchlauf.js` fotografiert so hohe Seiten jetzt in Teilen. Danach Teilwiederholung (E-73) der beiden Engines, Chromium übernommen |
 | T-489 | 2026-12-29 | claude-staging | bestanden | 1.17.0 mit dem Admin-Testkonto, Chromium 1440 und 390 px: Workshop öffnen, „Weitere Angaben“ zugeklappt mit Zusammenfassung, Termin hinzufügen und entfernen ohne Speichern, Vorschau in voller Höhe, Neu mit sieben Arten; eine Pause angelegt und wieder gelöscht, Plan wie vorher; keine Konsolenfehler: **15 ok, 0 rot** | Erster Anlauf des Prüfskripts öffnete eine Pause statt eines Workshops; Skript korrigiert, kein Fehler der App |
 | T-484 | 2026-12-29 | Admin | bestanden | Rückmeldung „Passt“ auf die Frage, ob „Speichern“ im Programmpunkt auf dem eigenen Handy über der eingeblendeten Tastatur sichtbar bleibt | – |
+| T-508 | 2026-12-29 | claude-dev | bestanden | `lauf.php` **2017 ok, 0 Fehler**; Stufe 2 (nur diese Auswahl und das Komponentenblatt betroffen) **525 ok, 0 Fehler** (Chromium, Handy und breiter Desktop); Fotos angesehen | – |
 
 ### Noch zu prüfen
 
-Zu AP-31 ist nichts offen.
+1. T-509: Claude prüft nach dem Merge auf Staging.
 
 ## AP-33 Mails mit Kopfbild (E-108)
 
