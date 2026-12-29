@@ -77,14 +77,16 @@ $hinweise = programm_hinweise($arbeit);
 
 // Schublade: bestehender Punkt (?id), neuer Punkt (?neu=<Art>), Wahl der Art (?neu, AP-31) oder keine
 $arten = [
-    'workshop' => ['Workshop', 'mit Terminen, Plätzen und Anmeldung'],
+    'vblock' => ['Vortragsblock', 'Überschrift für mehrere Vorträge'],
     'vortrag' => ['Vortrag', 'ein Thema, eine Uhrzeit'],
     'fall' => ['Fallbesprechung', 'wie ein Vortrag, als Fall markiert'],
+    'block' => ['Workshop-Block', 'Zeitfenster für Workshops und Stationen'],
+    'workshop' => ['Workshop', 'mit Terminen, Plätzen und Anmeldung'],
     'station' => ['Offene Station', 'ohne Anmeldung, zum Vorbeikommen'],
     'pause' => ['Pause / Info', 'Pause, Begrüßung, Hinweis'],
-    'vblock' => ['Vortragsblock', 'Überschrift für mehrere Vorträge'],
-    'block' => ['Workshop-Block', 'Zeitfenster für Workshops'],
 ];
+// Wahl der Art: oben der Block, darunter eingerückt, was üblicherweise hineinkommt (E-107 (6))
+$artGruppen = ['vblock' => ['vortrag', 'fall'], 'block' => ['workshop', 'station'], 'pause' => []];
 $bearbeiten = null;
 $neuTyp = null;
 $artWaehlen = false;
@@ -249,8 +251,11 @@ if ($st['offen']):
         <?= knopf_link('/team/programm', 'Schließen', 'zweit klein') ?>
     </div>
     <div class="rollt">
+        <?php $artLink = fn(string $a): string => '<a href="/team/programm?neu=' . e($a) . '"><strong>' . e($arten[$a][0]) . '</strong><span class="meta klein">' . e($arten[$a][1]) . '</span></a>'; ?>
         <ul class="pg-arten">
-        <?php foreach ($arten as $a => [$name, $satz]): ?><li><a href="/team/programm?neu=<?= e($a) ?>"><strong><?= e($name) ?></strong><span class="meta klein"><?= e($satz) ?></span></a></li><?php endforeach; ?>
+        <?php foreach ($artGruppen as $oben => $darunter): ?>
+            <li><?= $artLink($oben) ?><?php if ($darunter !== []): ?><p class="meta klein">Im Block oder einzeln</p><ul><?php foreach ($darunter as $a): ?><li><?= $artLink($a) ?></li><?php endforeach; ?></ul><?php endif; ?></li>
+        <?php endforeach; ?>
         </ul>
     </div>
 <?= kasten_zu('aside') ?>
