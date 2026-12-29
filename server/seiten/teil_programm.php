@@ -7,7 +7,8 @@ declare(strict_types=1);
  * Darin Listen nach Uhrzeit; Workshop-Blöcke als Zeitraster auf dem Desktop
  * (assets/programm.js setzt die Positionen) und als Liste auf dem Handy;
  * Vortragsblöcke (E-94) als Fläche mit den Vorträgen untereinander; Popups
- * (<dialog>) für Vorträge, Fallbesprechungen, Workshops und Stationen.
+ * (<dialog>) für Vorträge, Fallbesprechungen, Workshops und Stationen. Namen
+ * der Dozierenden tragen eine Infoplakette (E-110, programm_person_html()).
  *
  * Vorlage von programm_html() (V-27): sieht nur deren Parameter $punkte
  * (veröffentlichter Stand oder, in der Vorschau, der Arbeitsstand).
@@ -46,6 +47,9 @@ $ausloeser = fn(array $p, string $inhalt, string $klasse = 'pp-link') => $hatPop
     ? '<button type="button" class="' . $klasse . '" aria-haspopup="dialog" data-dialog="pp-' . $p['id'] . '">' . $inhalt . '</button>'
     : $inhalt;
 $namen = fn(array $p) => implode(', ', array_column($p['dozenten'], 'name'));
+// Namen untereinander, jeder mit Infoplakette (E-110)
+$auftritte = dozent_auftritte($punkte);
+$personen = fn(array $dozenten, array $p): string => implode('', array_map(fn($d) => programm_person_html($d, $auftritte[(int)$d['id']] ?? [], (int)$p['id']), $dozenten));
 // Eigene Plätze (O-41, Variante B): nur wer erkannt ist (eingeloggt oder per Link) und zu dieser Veranstaltung angemeldet ist
 $meine = [];
 $ich = session_status() === PHP_SESSION_ACTIVE && !va_abgeschlossen() ? anm_aktuell() : null;
@@ -85,9 +89,6 @@ $duZeile = function (array $termine) use ($meine): string {
     }
     return $teile === [] ? '' : '<span class="du-zeile">Du: ' . e(implode(' · ', $teile)) . '</span>';
 };
-// Abweichende Dozierende eines Termins (Rückmeldung 2026-10-30), sonst die des Workshops
-$terminNamen = fn(array $p, array $t) => isset($t['dozenten']) ? implode(', ', array_column($t['dozenten'], 'name')) : $namen($p);
-
 // Titel mit Pfeil; das letzte Wort hält ihn fest, damit er nicht allein in einer Zeile steht
 $mitPfeil = function (string $titel): string {
     $pfeil = ' <span class="sr">Infos</span>' . icon('keyboard_arrow_right', 24);
@@ -96,15 +97,15 @@ $mitPfeil = function (string $titel): string {
 };
 
 // Eine Zeile (Vortrag, Fall, Pause, Station); im Vortragsblock (E-94) mit h5 unter dessen Titel. Was das Band schon sagt, entfällt
-$punktZeile = function (array $p, array $kap, string $h = 'h4') use ($mitPfeil, $format, $hatPopup, $ausloeser, $namen): string {
-    $wer = [$p['typ'] === 'fall' ? PROGRAMM_TYPEN['fall']['name'] : '', $namen($p), $p['typ'] === 'pause' || $p['ort'] !== $kap['ort'] ? $p['ort'] : ''];
+$punktZeile = function (array $p, array $kap, string $h = 'h4') use ($mitPfeil, $format, $hatPopup, $ausloeser, $personen): string {
+    $unten = [$p['typ'] === 'fall' ? PROGRAMM_TYPEN['fall']['name'] : '', $p['typ'] === 'pause' || $p['ort'] !== $kap['ort'] ? $p['ort'] : ''];
     return '    <li class="pp' . ($p['typ'] === 'pause' ? ' pause' : '') . '">
         <div class="zeit">' . e($p['beginn']) . '<small>bis ' . e($p['ende']) . '</small></div>
         <div>
             <div class="titelzeile"><' . $h . '>' . ($hatPopup($p) ? $ausloeser($p, $format($p) . ' ' . $mitPfeil($p['titel'])) : $format($p) . ' ' . e($p['titel'])) . '</' . $h . '></div>'
         . ($p['untertitel'] !== '' ? '<p>' . e($p['untertitel']) . '</p>' : '') . '
         </div>
-        <div class="pp-wer">' . e(implode(' · ', array_filter($wer))) . '</div>
+        <div class="pp-wer">' . $personen($p['dozenten'], $p) . e(implode(' · ', array_filter($unten))) . '</div>
     </li>';
 };
 
@@ -130,7 +131,7 @@ if ($gliederung === []): ?>
             <?php foreach ($g['kinder'] as $k):
                 $kp = $k['punkt'];
                 if ($k['art'] === 'punkt' && $kp['typ'] !== 'station'): ?>
-                <li class="im-block"><span class="mono"><?= e($kp['beginn']) ?><br><small>bis <?= e($kp['ende']) ?></small></span><span><?= $ausloeser($kp, $format($kp) . ' ' . e($kp['titel']), 'ws-link') ?><?php if ($namen($kp) !== '' || $kp['ort'] !== ''): ?><br><small><?= e(implode(' · ', array_filter([$namen($kp), $kp['ort']]))) ?></small><?php endif; ?></span></li>
+                <li class="im-block"><span class="mono"><?= e($kp['beginn']) ?><br><small>bis <?= e($kp['ende']) ?></small></span><div><?= $ausloeser($kp, $format($kp) . ' ' . e($kp['titel']), 'ws-link') ?><?= $personen($kp['dozenten'], $kp) ?><?= $kp['ort'] !== '' ? '<small>' . e($kp['ort']) . '</small>' : '' ?></div></li>
                 <?php elseif ($k['art'] === 'punkt'): ?>
                 <li class="offen"><span class="mono"><?= e($kp['beginn']) ?><br><small>bis <?= e($kp['ende']) ?></small></span><span><?= $ausloeser($kp, e($kp['titel']), 'ws-link') ?><?= $kp['ort'] !== '' ? '<br><small>' . e($kp['ort']) . '</small>' : '' ?></span><?php if ($kap['art'] !== 'station'): ?><span class="ws-stand">offen, ohne Anmeldung</span><?php endif; ?></li>
                 <?php else: $t = $k['termin']; $f = $frei($t); $sch = $schild($t); ?>
@@ -196,7 +197,7 @@ if ($gliederung === []): ?>
             <?= $notiz($p) ?>
             <p><?= $chipFrei($t) ?> <?= $schild($t) ?></p>
         </div>
-        <div class="pp-wer"><?= e(implode(' · ', array_filter([$terminNamen($p, $t), $p['ort']]))) ?></div>
+        <div class="pp-wer"><?= $personen($t['dozenten'] ?? $p['dozenten'], $p) . e($p['ort']) ?></div>
     </li>
         <?php elseif ($p['typ'] !== 'workshop'): ?>
 <?= $punktZeile($p, $kap) ?>
@@ -239,7 +240,7 @@ if ($gliederung === []): ?>
             <p class="unterkopf">Termine</p>
             <div class="pt-liste">
             <?php foreach ($p['termine'] as $t): ?>
-                <div class="pt-zeile"><span class="mono"><?= e($t['beginn'] . '–' . $t['ende']) ?> </span> <span class="klein"><?= $dauer($t['beginn'], $t['ende']) ?> min · <?= (int)$t['plaetze'] ?> Plätze<?= isset($t['dozenten']) ? ' · mit ' . e($terminNamen($p, $t)) : '' ?></span> <?= $chipFrei($t) ?></div>
+                <div class="pt-zeile"><span class="mono"><?= e($t['beginn'] . '–' . $t['ende']) ?> </span> <div class="klein"><?= $dauer($t['beginn'], $t['ende']) ?> min · <?= (int)$t['plaetze'] ?> Plätze<?= isset($t['dozenten']) ? ' · mit ' . $personen($t['dozenten'], $p) : '' ?></div> <?= $chipFrei($t) ?></div>
             <?php endforeach; ?>
             </div>
         <?php endif; ?>

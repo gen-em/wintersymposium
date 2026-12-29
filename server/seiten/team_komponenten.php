@@ -23,7 +23,7 @@ $abschnitt = fn(string $id, string $titel, string $text = ''): string => '<h2 cl
     . ($text !== '' ? '<p class="meta klein">' . e($text) . '</p>' : '');
 $kuerzel = fn(string $typ, string $text): string => programm_kuerzel_html(['typ' => $typ, 'kuerzel' => $text]);
 
-team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rechte.js']]);
+team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rechte.js', 'programm.js']]);
 ?>
 <p class="text">Jede Komponente einmal mit ihren Varianten, darunter der Aufruf. Neue Seiten bauen sich hieraus; neue CSS-Klassen kommen nur mit einem Eintrag hier dazu (E-64). Alle Knöpfe auf dieser Seite sind Beispiele und ändern nichts.</p>
 <nav aria-label="Abschnitte" class="filter">
@@ -152,6 +152,14 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
     . "<div class=\"rollt\"><div class=\"pg-ansicht\" data-ansicht-inhalt=\"formular\">…</div><div class=\"pg-ansicht\" data-ansicht-inhalt=\"vorschau\" hidden><iframe></div></div>   // vorschau.js\n"
     . "<form class=\"pg-formular pg-punkt\"><section class=\"pg-teil\" data-fuer=\"workshop\"><h3 class=\"kasten-titel\">…</section><details class=\"pg-mehr\"><summary>…</summary>…</details></form>\n"
     . "<table class=\"pg-termine\">… <td data-titel=\"Beginn\"> … <td class=\"t-leitung\"> … <td class=\"t-aktion\">, <tr class=\"weg\">\n<ul class=\"pg-arten\"><li><a href=\"?neu=block\"><strong>Block</strong><span class=\"meta klein\">…</a><p class=\"meta klein\">…</p><ul><li><a href=\"?neu=art\">…</ul></li>") ?>
+
+<?= $abschnitt('plakette', 'Infoplakette bei Dozierenden (E-110)', 'Name im Programm mit gepunkteter Linie. Ab 760 px erscheint die Plakette am Namen: beim Überfahren, mit der Tastatur oder per Klick; darunter öffnet ein Tipp sie modal am unteren Rand. Was nicht hinterlegt ist, entfällt; ohne Funktion, Kurzbio und Foto steht nur der Name da.') ?>
+<?php $plakettePunkte = [['id' => 1, 'typ' => 'vortrag', 'kuerzel' => 'VT 01', 'titel' => 'Sepsis', 'beginn' => '18:15', 'zeiten' => ['18:15']], ['id' => 2, 'typ' => 'workshop', 'kuerzel' => 'WS 01', 'titel' => 'Atemweg', 'beginn' => '19:30', 'zeiten' => ['19:30', '20:30']]]; ?>
+<?= $muster('<div class="pp-wer">' . programm_person_html(['name' => 'Dr. Erika Muster', 'funktion' => 'Oberärztin, Zentrale Notaufnahme', 'kurzbio' => '<p>Seit 12 Jahren in der Notaufnahme.</p>', 'foto' => null], $plakettePunkte, 1)
+    . programm_person_html(['name' => 'Ben Beispiel', 'funktion' => 'Notfallsanitäter', 'kurzbio' => '', 'foto' => null], [], 1)
+    . programm_person_html(['name' => 'Organisationsteam', 'funktion' => '', 'kurzbio' => '', 'foto' => null], [], 1) . '</div>',
+    "programm_person_html(\$person, \$auftritte, \$punktId)   // \$auftritte: dozent_auftritte(\$punkte)[id], ohne den Punkt \$punktId\n"
+    . "<div class=\"wer\"><button class=\"wer-name\" data-plakette>Name</button><dialog class=\"plakette\"><div class=\"plakette-innen\"> .plakette-kopf, .plakette-bio, .plakette-auch   // programm.js") ?>
 
 <?= $abschnitt('vortragsblock', 'Programm der Startseite: Kapitel und Vortragsblock (E-94, E-106)', 'Jedes Kapitel (.kapitel) hat ein Band mit Titel, ohne Zeit: .vortrag, .workshop oder .station; .pause steht ohne Band. Welche Kapitel es gibt, entscheidet programm_kapitel(). Darunter die Zeilen (.pp, Titel als h4), der Vortragsblock als Fläche ohne eigene Zeit (Vorträge als h5) oder das Zeitraster mit Startzeit in jedem Feld, auch bei Stationen. Im Tagesplan .pg-zeile.vblock (eigener Rand) mit .pg-kinder.vblock.') ?>
 <?php $kapitelKopf = fn(string $titel, string $zeile): string => '<div class="kapitel-kopf"><h3>' . $titel . '</h3><p>' . $zeile . '</p></div>';
