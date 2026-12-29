@@ -63,7 +63,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 und 2 auf Staging und Produktion, Teil 3a lokal geprüft, Teil 3b offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467, Teil 3a: T-468, T-469 | Claude: T-469; Admin: Rest zu T-427 |
-| AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c (1.13.0) auf Staging geprüft; 31d (1.14.0) lokal geprüft; offen 31e | T-480 bis T-483, T-485, T-486 | Staging T-487 (Claude nach dem Merge); Handy T-484 (Admin) |
+| AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c (1.13.0) auf Staging geprüft; 31d (1.14.0) auf Staging geprüft; 31e (1.17.0) lokal geprüft | T-480 bis T-483, T-485 bis T-488 | Staging T-489 (Claude nach dem Merge); Handy T-484 (Admin) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
 | AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft | T-490 bis T-493, T-495 bis T-498 | Mailprogramme T-494 (Admin) |
 
@@ -1617,6 +1617,8 @@ Zu AP-26 bis AP-29 ist nichts offen.
 - {id: T-485, ap: AP-31, was: "31d Seitenleiste: Seiten", wie: "lauf.php mit Testdatenbank; angepasst: Kästen, Rechte (Admin ohne „Alle Veranstaltungen“), Menü-Knopf mit Stelle"}
 - {id: T-486, ap: AP-31, was: "31d Seitenleiste: Browser", wie: "Stufe 3 (Navigation auf allen Team-Seiten). Neu im Durchlauf: Leiste ab 1280 px, zwei Kästen, aktive Seite, jede Seite über die Leiste bzw. das Menü; bei 1280 und 1920 px neben dem Inhalt und nichts ragt hinaus. Alle Team-Seiten auf 1440 px ansehen"}
 - {id: T-487, ap: AP-31, was: "31d auf Staging", wie: "Mit den Testkonten (BetreiberIn, Admin): Leiste, Auswahl, Seiten auf Desktop und Handybreite, Konsolenfehler"}
+- {id: T-488, ap: AP-31, was: "31e Maske für den Programmpunkt", wie: "lauf.php (Wahl der Art, Weitere Angaben zu und bei Fehler offen, kein „entfernen“ bei vergebenen Plätzen); Browser Stufe 3: sieben Arten, Umschalter zur Vorschau in voller Höhe, Termin hinzufügen, duplizieren, entfernen, rückgängig, speichern, Zusammenfassung; auf 1440, 768 und 390 px ansehen"}
+- {id: T-489, ap: AP-31, was: "31e auf Staging", wie: "Mit dem Admin-Testkonto: Workshop öffnen, Termin hinzufügen und entfernen ohne zu speichern, Vorschau, Neu mit Wahl der Art; Desktop und Handybreite, Konsolenfehler"}
 ```
 
 ### Ergebnisse
@@ -1630,10 +1632,14 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-485 | 2026-12-28 | claude-dev | bestanden | `lauf.php` **1922 ok, 0 Fehler** | – |
 | T-486 | 2026-12-28 | claude-dev | bestanden | **Stufe 3** (Navigation und Stylesheet betreffen alle Team-Seiten): **10864 ok, 0 Fehler** (3 Engines × 4 Breiten). Alle Team-Seiten auf 1440 px angesehen, dazu 1279, 1280 und 390 px; README-Bilder des Team-Bereichs neu | Im ersten Lauf nahm WebKit im Titelfeld der Seite „Startseite“ keine Eingaben an, weil der Klick genau auf die Trennstelle traf; behoben und Lauf vollständig wiederholt |
 | T-485, T-486 | 2026-12-28 | claude-dev | bestanden | Nach dem Hereinholen von 1.13.2: `lauf.php` **1931 ok, 0 Fehler**; Stufe 2 über alle Team-Seiten **1383 ok, 0 Fehler** | – |
+| T-485, T-486 | 2026-12-28 | claude-dev | bestanden | Nach dem Hereinholen von 1.13.3: `lauf.php` **1931 ok, 0 Fehler**; Stufe 2 (Startseite, Komponentenblatt, Übersicht) **496 ok, 0 Fehler** | – |
+| T-487 | 2026-12-28 | Staging | bestanden | 1.14.0 mit den Testkonten BetreiberIn und Admin, Chromium 1440, 1279 und 390 px: jede Team-Seite über Leiste bzw. Menü erreicht und markiert, zwei Kästen (Admin: einer), Auswahl, nichts ragt hinaus, keine Konsolenfehler: **12 ok, 0 rot** | – |
+| T-488 | 2026-12-28 | claude-dev | bestanden | **Stufe 3** (Stylesheet, Schublade und `vorschau.js` sind gemeinsame Teile): **11041 ok, 0 Fehler** (3 Engines × 4 Breiten). Danach 1.13.3 hereingeholt: `lauf.php` **1937 ok, 0 Fehler**; Stufe 2 (Startseite, Programm, Dozierende, Komponentenblatt) **672 ok, 0 Fehler** | Vorschau unten abgeschnitten, weil Schriften nach dem Messen kamen; behoben |
+| T-488 | 2026-12-29 | claude-dev | bestanden | Nach dem Hereinholen von 1.16.1: `lauf.php` **1982 ok, 0 Fehler**; Stufe 3 erneut (Ende des Arbeitspakets): **11137 ok, 0 Fehler** (3 Engines × 4 Breiten) | Erster Anlauf brach in Firefox und WebKit ab, weil das Komponentenblatt auf dem Handy höher als 32767 px ist; `durchlauf.js` fotografiert so hohe Seiten jetzt in Teilen. Danach Teilwiederholung (E-73) der beiden Engines, Chromium übernommen |
 
 ### Noch zu prüfen
 
-1. T-487: Claude prüft nach dem Merge auf Staging.
+1. T-489: Claude prüft nach dem Merge auf Staging.
 2. T-484: Admin öffnet auf dem eigenen Handy einen Programmpunkt und eine Einstellung, tippt in ein Feld weiter unten und sieht nach, ob „Speichern“ mit eingeblendeter Tastatur erreichbar bleibt. Die Tastatur lässt sich hier nicht nachstellen.
 
 ## AP-33 Mails mit Kopfbild (E-108)

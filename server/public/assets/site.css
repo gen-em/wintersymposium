@@ -320,8 +320,8 @@ a.knopf { color: var(--auf-haupt); }
 .knopf[hidden] { display: none; }
 .knopf.gefahr, a.knopf.gefahr { background: var(--bg); color: var(--fehler-text); border-color: var(--fehler); }
 .knopf.gefahr:hover, a.knopf.gefahr:hover { background: var(--fehler); border-color: var(--fehler); color: var(--auf-fehler); }
-.mini { font: 700 var(--g-klein)/1.2 var(--f-text); min-height: var(--h-knopf-klein); padding: 4px 12px; border: var(--rand-stark) solid var(--akz); border-radius: 0; background: var(--bg); color: var(--akz); cursor: pointer; justify-self: start; }
 .mini-haken { display: inline-flex; align-items: center; gap: 8px; font-size: var(--g-klein); }
+.mini-haken[hidden] { display: none; }
 /* Feste Knopfzeile einer Schublade oder eines Popups (AP-31, knopfzeile()): steht unter dem Bereich, der scrollt (.rollt).
    .ungespeichert setzt basis.js. Der Text steht hinter den Knöpfen und bricht um, damit sich nichts verschiebt. */
 .knopfzeile { flex: none; flex-wrap: nowrap; padding-top: 12px; padding-bottom: 12px; background: var(--bg); border-top: var(--rand-stark) solid var(--linie-stark); }
@@ -771,11 +771,20 @@ body:has(.schublade) { overflow: hidden; }
 @media (max-width: 759px) { .schublade { border-left: 0; } }
 /* Breite Schublade (Programmpunkt mit Terminen und Vorschau der Startseite ab 760 px, AP-25) */
 .schublade.breit { width: min(920px, 100%); }
+/* Fester Kopf der breiten Schublade (AP-31): Art und Titel, Umschalter zur Vorschau, Schließen; darunter scrollt .rollt */
+.schublade:has(> .schublade-kopf.fest) { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.schublade-kopf.fest { flex: none; flex-wrap: wrap; padding: max(16px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 16px 20px; border-bottom: var(--rand-stark) solid var(--linie-stark); }
+.schublade-kopf .pg-wer { flex: 1 1 0; min-width: 0; }
+.schublade-kopf .pg-wer .kicker { margin: 0 0 4px; }
+.schublade-kopf .pg-wer .zwischen { font-size: var(--g-abschnitt); line-height: 1.25; overflow-wrap: anywhere; }
+.schublade-kopf .geraet-wahl[hidden] { display: none; }
+.schublade-kopf .geraet-wahl button { min-height: var(--h-knopf-klein); padding: 4px 14px; font-size: var(--g-klein); }
+@media (max-width: 759px) { .schublade-kopf .geraet-wahl { order: 1; flex: 1 1 100%; } }
 /* Schublade mit fester Knopfzeile (AP-31): nur .rollt scrollt; die Abstände der Schublade gehen auf beide Teile über */
 .schublade:has(> .knopfzeile) { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
 .schublade > .rollt { padding: max(24px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 24px 20px; }
 .schublade > .knopfzeile { padding: 12px max(20px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) 20px; }
-@media (min-width: 760px) { .schublade > .rollt, .schublade > .knopfzeile { padding-left: 36px; padding-right: 36px; } }
+@media (min-width: 760px) { .schublade > .schublade-kopf.fest, .schublade > .rollt, .schublade > .knopfzeile { padding-left: 36px; padding-right: 36px; } }
 /* Popup mit Formular (Einstellungen, AP-31): Kopf und Knopfzeile fest, nur der Inhalt scrollt; Handy: ganzer Bildschirm */
 .popup-formular { max-width: min(760px, calc(100vw - 32px)); }
 .popup-formular[open] { margin: auto; }
@@ -1088,7 +1097,7 @@ span.gl { cursor: default; }
 .pg-kinder { margin: 0 0 0 28px; border-left: var(--rand-akzent) solid var(--block); }
 .pg-kinder > li { position: relative; }
 .pruef { font-size: var(--g-klein); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 14px 0 0; }
-.pg-form { display: grid; gap: 12px; min-width: 0; }
+.pg-form { display: grid; align-content: start; gap: 12px; min-width: 0; }
 /* Vorschau in der Schublade (AP-25, E-89): echte Seite im iframe, wächst mit dem Inhalt (vorschau.js) */
 .sb-vorschau { display: grid; gap: 8px; margin-top: 16px; padding-top: 18px; border-top: var(--rand-stark) solid var(--linie-stark); }
 .sb-vorschau p { margin: 0; }
@@ -1103,21 +1112,57 @@ table.t.doz-tabelle .foto { width: 40px; height: 40px; font-size: var(--g-text);
 .doz-punkte { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .doz-punkte a { color: var(--fg); text-decoration: none; white-space: nowrap; }
 .pg-formular { display: grid; gap: 14px; }
+/* Programmpunkt (AP-31, E-107): Gruppen mit Überschrift, seltene Angaben zugeklappt; Neu beginnt mit der Wahl der Art */
+.pg-ansicht { display: grid; gap: 20px; min-width: 0; }
+.pg-ansicht[hidden] { display: none; }
+.pg-formular.pg-punkt { gap: 28px; }
+.pg-teil { display: grid; gap: 14px; min-width: 0; }
+.pg-teil[hidden] { display: none; }
+.pg-teil + .pg-teil { padding-top: 22px; border-top: var(--rand) solid var(--linie); }
+.pg-teil .kasten-titel, .pg-teil > p { margin: 0; }
+.pg-mehr { border: var(--rand-stark) solid var(--linie-stark); }
+.pg-mehr > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 8px 16px; cursor: pointer; list-style: none; }
+.pg-mehr > summary::-webkit-details-marker { display: none; }
+.pg-mehr > summary:hover { background: var(--ueber); }
+.pg-mehr > summary .meta { display: block; overflow-wrap: anywhere; }
+.pg-mehr > summary .icon { flex: none; }
+.pg-mehr[open] > summary .icon { transform: rotate(180deg); }
+.pg-mehr > .paar { padding: 12px 16px 0; }
+.pg-mehr > .feld { padding: 0 16px; margin-top: 20px; }
+.pg-mehr[open] { padding-bottom: 18px; }
+.pg-arten { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+@media (min-width: 760px) { .pg-arten { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pg-arten li { margin: 0; }
+.pg-arten a { display: grid; gap: 2px; align-content: center; height: 100%; min-height: 72px; box-sizing: border-box; padding: 12px 16px; border: var(--rand-stark) solid var(--linie-stark); color: var(--fg); text-decoration: none; }
+.pg-arten a:hover { background: var(--ueber); }
 .stat-kopf { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; justify-content: space-between; }
 .stat-kopf .zwischen { font-size: var(--g-abschnitt); }
-/* Termine als umbrechende Zeilen mit Beschriftung je Feld – passt in jede Breite ohne Seitwärts-Scrollen */
-table.pg-termine, table.pg-termine tbody { display: block; width: 100%; }
-table.pg-termine thead { display: none; }
-table.pg-termine tr { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; padding: 10px 0; border-top: var(--rand) solid var(--linie); }
-table.pg-termine td { display: grid; gap: 4px; padding: 0; border: 0; }
-table.pg-termine td[data-titel]::before { content: attr(data-titel); font-size: var(--g-klein); }
-table.pg-termine td.n { min-width: 3.5em; align-self: stretch; align-content: start; }
-table.pg-termine td[data-titel="Dozierende"] { flex: 1 1 10em; min-width: 0; align-self: stretch; align-content: start; }
-table.pg-termine input { min-height: var(--h-knopf); padding: 4px 10px; width: 9.5em; font: 400 var(--g-text) var(--f-text); border: var(--rand-stark) solid var(--linie-stark); border-radius: 0; background: var(--bg); color: var(--fg); }
+/* Termine: ab 1000 px eine Tabelle, darunter umbrechende Zeilen mit Beschriftung je Feld (kein Seitwärts-Scrollen) */
+table.pg-termine { width: 100%; border-collapse: collapse; }
+table.pg-termine th { text-align: left; font-size: var(--g-klein); padding: 0 12px 6px 0; }
+table.pg-termine td { padding: 10px 12px 10px 0; border: 0; border-top: var(--rand) solid var(--linie); vertical-align: middle; }
+table.pg-termine input { min-height: var(--h-knopf); padding: 4px 10px; width: 8.5em; font: 400 var(--g-text) var(--f-text); border: var(--rand-stark) solid var(--linie-stark); border-radius: 0; background: var(--bg); color: var(--fg); }
 table.pg-termine input[type=number] { width: 5em; }
 table.pg-termine input[type=checkbox] { width: 26px; min-height: 0; padding: 0; }
 table.pg-termine input[type=checkbox]:checked { background: var(--auswahl) url(/assets/icons/check-hell.svg) center / 20px no-repeat; }
-table.pg-termine td.t-aktion { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+table.pg-termine .t-aktion .klein-link { min-height: var(--h-knopf-klein); margin-right: 14px; }
+/* Zum Entfernen vorgemerkt: durchgestrichen bis zum Speichern */
+table.pg-termine tr.weg input, table.pg-termine tr.weg .t-doz summary { text-decoration: line-through; color: var(--meta); }
+table.pg-termine tr.weg input { background: var(--gesperrt); border-color: var(--linie); }
+@media (min-width: 1000px) {
+    table.pg-termine td.t-aktion { width: 1%; padding-right: 0; white-space: nowrap; }
+    table.pg-termine .t-aktion .klein-link:last-child { margin-right: 0; }
+}
+@media (max-width: 999px) {
+    table.pg-termine, table.pg-termine tbody { display: block; }
+    table.pg-termine thead { display: none; }
+    table.pg-termine tr { display: flex; flex-wrap: wrap; align-items: start; gap: 8px 12px; padding: 12px 0; border-top: var(--rand) solid var(--linie); }
+    table.pg-termine td { display: grid; gap: 4px; padding: 0; border: 0; }
+    table.pg-termine td[data-titel]::before { content: attr(data-titel); font-size: var(--g-klein); }
+    table.pg-termine td.n { min-width: 3.5em; }
+    table.pg-termine td.t-leitung { flex: 1 1 10em; min-width: 0; }
+    table.pg-termine td.t-aktion { display: flex; flex: 1 1 100%; }
+}
 .zg-form { display: grid; gap: 16px; }
 .export-knoepfe { display: inline-flex; flex-wrap: wrap; gap: 6px; vertical-align: middle; }
 .detail { display: grid; gap: 14px; }

@@ -2,6 +2,29 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.17.0] – 2026-12-29
+
+Neue Maske für Programmpunkte (AP-31, dritter Teil). Keine Datenbank-Migration.
+
+### Neu
+
+- **Neuer Programmpunkt:** Zuerst wählst du, was du anlegen möchtest, dann erscheinen nur die passenden Felder.
+- **Weitere Angaben:** Art, Kürzel, Block, Mitbringen und Notiz sind zugeklappt. Die Zeile zeigt, was gesetzt ist.
+- **Vorschau im Kopf:** Ein Umschalter wechselt zwischen Bearbeiten und Vorschau, statt dass sie unter dem Formular steht.
+
+### Geändert
+
+- **Termine:** „Termin hinzufügen“ legt den nächsten Termin direkt im Anschluss an, mit gleicher Dauer, Plätzen und Leitung. „Entfernen“ streicht durch und lässt sich bis zum Speichern rückgängig machen. Bei Terminen mit vergebenen Plätzen gibt es kein „Entfernen“.
+- „Bring“ heißt „Mitbringen“, „Typ“ heißt „Art“, „Gehört zu Block“ heißt „Block“.
+
+### Behoben
+
+- Die Vorschau beim Bearbeiten von Programmpunkten und Dozierenden war manchmal unten abgeschnitten.
+
+### Entfernt
+
+- Erklärtexte unter den Feldern der Maske und die leere Termin-Zeile am Ende.
+
 ## [1.16.1] – 2026-12-28
 
 Die Startseite braucht noch einmal halb so viele Datenbankabfragen (Paket 6 aus dem Code-Review, dritter Teil, erste Hälfte). Am Aussehen und an den Abläufen ändert sich nichts. Keine Datenbank-Migration.

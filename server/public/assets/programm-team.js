@@ -10,8 +10,10 @@
  *   bleibt; nachfolgende Punkte rücken auf dem Server nach hinten, bis eine
  *   Lücke reicht. Gespeichert wird über das versteckte Formular „verschieben“.
  * - Felder je Typ ein- und ausblenden (data-fuer), Kürzel-Vorschlag beim Typwechsel.
- * - Termine: „+ Termin“ fügt eine leere Zeile an, „Duplizieren“ legt den
- *   nächsten Termin im Anschluss an (gleiche Dauer und Plätze).
+ * - „Weitere Angaben“ zeigen zugeklappt, was darin gesetzt ist (AP-31).
+ * - Termine: „Termin hinzufügen“ und „Duplizieren“ legen den nächsten Termin im
+ *   Anschluss an (gleiche Dauer und Plätze). „Entfernen“ streicht einen
+ *   gespeicherten Termin durch, gelöscht wird er beim Speichern (AP-31).
  * Ohne Skript bleibt alles über das Formular bedienbar.
  */
 (function () {
@@ -167,23 +169,46 @@
         var kuerzel = pf.elements.kuerzel;
         var vorschlaege = JSON.parse(pf.getAttribute("data-vorschlaege") || "{}");
         var vorher = typ.value;
+        var art = document.getElementById("pg-art");
+        var mehrText = document.getElementById("pg-mehr-text");
+        /** Zeile unter „Weitere Angaben“: was gesetzt ist, nur Felder dieser Art. */
+        var mehrZeigen = function () {
+            var da = function (feld) { return !feld.closest("[data-fuer]") || !feld.closest("[data-fuer]").hidden; };
+            var block = pf.elements.block_id;
+            var teile = [typ.options[typ.selectedIndex].text];
+            if (da(kuerzel) && kuerzel.value.trim()) { teile.push("Kürzel " + kuerzel.value.trim()); }
+            if (da(block)) { teile.push(block.value ? block.options[block.selectedIndex].text : "Block " + block.options[0].text); }
+            if (da(pf.elements.bring) && pf.elements.bring.value.trim()) { teile.push("Mitbringen: " + pf.elements.bring.value.trim()); }
+            if (da(pf.elements.notiz) && pf.elements.notiz.value.trim()) { teile.push("mit Notiz"); }
+            mehrText.textContent = teile.join(" · ");
+        };
         var anzeigen = function () {
             pf.querySelectorAll("[data-fuer]").forEach(function (el) {
                 el.hidden = el.getAttribute("data-fuer").split(" ").indexOf(typ.value) === -1;
             });
+            art.textContent = typ.options[typ.selectedIndex].text;
+            pf.elements.block_id.options[0].text = ["vortrag", "fall"].indexOf(typ.value) !== -1 ? "keiner (Hauptprogramm)" : "automatisch nach Uhrzeit";
+            mehrZeigen();
         };
         typ.addEventListener("change", function () {
-            if (kuerzel && (kuerzel.value === "" || kuerzel.value === (vorschlaege[vorher] || ""))) { kuerzel.value = vorschlaege[typ.value] || ""; }
+            if (kuerzel.value === "" || kuerzel.value === (vorschlaege[vorher] || "")) { kuerzel.value = vorschlaege[typ.value] || ""; }
             vorher = typ.value;
             anzeigen();
         });
+        pf.addEventListener("input", mehrZeigen);
+        pf.addEventListener("change", mehrZeigen);
         anzeigen();
 
         // ---- Termine ----
         var tbody = document.getElementById("pg-termine");
         var neu = document.getElementById("pg-termin-neu");
         var zaehler = 0;
-        // Dozierende je Termin: Zusammenfassung im Aufklapper („wie Workshop“ oder die Namen)
+        // Die leere Zeile am Ende ist nur ohne JavaScript nötig; hier dient sie als Vorlage
+        var vorlage = tbody.querySelector("tr.vorlage");
+        vorlage.remove();
+        vorlage.classList.remove("vorlage");
+        var feldIn = function (zeile, name) { return zeile.querySelector("[name=\"" + name + "[]\"]"); };
+        // Leitung je Termin: Zusammenfassung im Aufklapper („wie Workshop“ oder die Namen)
         var dozText = function (zeile) {
             var s = zeile.querySelector(".t-doz summary");
             if (!s) { return; }
@@ -191,56 +216,83 @@
             zeile.querySelectorAll(".t-doz input:checked").forEach(function (c) { namen.push(c.parentNode.textContent.trim()); });
             s.textContent = namen.length ? namen.join(", ") : "wie Workshop";
         };
-        var leereZeile = function () {
-            var vorlage = tbody.querySelector("tr.vorlage") || tbody.lastElementChild;
+        var knopfWeg = function () {
+            var k = document.createElement("button");
+            k.type = "button";
+            k.className = "klein-link";
+            k.setAttribute("data-entfernen", "");
+            k.textContent = "Entfernen";
+            return k;
+        };
+        /** Gespeicherter Termin: durchgestrichen, solange sein Häkchen t_weg gesetzt ist. */
+        var wegZeigen = function (zeile) {
+            var weg = zeile.querySelector("[name^=\"t_weg[\"]").checked;
+            zeile.classList.toggle("weg", weg);
+            zeile.querySelectorAll("input[type=time], input[type=number]").forEach(function (i) { i.readOnly = weg; });
+            zeile.querySelector("[data-duplizieren]").hidden = weg;
+            zeile.querySelector("[data-entfernen]").textContent = weg ? "Rückgängig" : "Entfernen";
+        };
+        var neueZeile = function () {
             var z = vorlage.cloneNode(true);
-            z.classList.add("vorlage");
             zaehler += 1;
-            var schl = "n" + zaehler;
-            z.querySelectorAll("input").forEach(function (i) {
-                if (i.name === "t_key[]") { i.value = schl; } else if (i.type === "hidden") { i.value = "0"; } else if (i.type === "checkbox") { i.checked = false; } else { i.value = ""; }
-                if (i.name.indexOf("t_doz[") === 0) { i.name = "t_doz[" + schl + "][]"; }
-            });
-            var weg = z.querySelector(".mini-haken");
-            if (weg) {
-                var knopf = document.createElement("button");
-                knopf.type = "button"; knopf.className = "mini"; knopf.setAttribute("data-entfernen", ""); knopf.textContent = "Entfernen";
-                weg.replaceWith(knopf);
-            }
-            var ent = z.querySelector("[data-entfernen]"); if (ent) { ent.hidden = false; }
-            var det = z.querySelector("details"); if (det) { det.open = false; }
-            z.querySelector(".n").textContent = "–";
-            dozText(z);
+            feldIn(z, "t_key").value = "n" + zaehler;
+            z.querySelectorAll(".t-doz input").forEach(function (i) { i.name = "t_doz[n" + zaehler + "][]"; });
+            z.querySelector("[data-duplizieren]").hidden = false;
+            z.querySelector(".t-aktion").appendChild(knopfWeg());
             tbody.appendChild(z);
             return z;
         };
-        if (neu && tbody) {
-            tbody.querySelectorAll("[data-entfernen]").forEach(function (b) { b.hidden = false; });
-            neu.addEventListener("click", function () { leereZeile().querySelector("input[type=time]").focus(); });
-            tbody.addEventListener("change", function (ev) { if (ev.target.closest(".t-doz")) { dozText(ev.target.closest("tr")); } });
-            tbody.addEventListener("click", function (ev) {
-                if (ev.target.closest("[data-entfernen]")) {
-                    var zeile = ev.target.closest("tr");
-                    // Die letzte leere Zeile bleibt als Vorlage stehen, nur geleert
-                    if (tbody.querySelectorAll("tr").length === 1) { leereZeile(); }
-                    zeile.remove();
-                    return;
-                }
-                if (!ev.target.closest("[data-duplizieren]")) { return; }
-                var quelle = ev.target.closest("tr");
-                var b = quelle.querySelector("[name=\"t_beginn[]\"]").value, e = quelle.querySelector("[name=\"t_ende[]\"]").value;
-                var p = quelle.querySelector("[name=\"t_plaetze[]\"]").value;
-                var gewaehlt = [];
-                quelle.querySelectorAll(".t-doz input:checked").forEach(function (c) { gewaehlt.push(c.value); });
-                var z = leereZeile();
-                if (b && e) {
-                    z.querySelector("[name=\"t_beginn[]\"]").value = e;
-                    z.querySelector("[name=\"t_ende[]\"]").value = hm(min(e) + (min(e) - min(b)));
-                }
-                z.querySelector("[name=\"t_plaetze[]\"]").value = p;
-                z.querySelectorAll(".t-doz input").forEach(function (c) { c.checked = gewaehlt.indexOf(c.value) !== -1; });
-                dozText(z);
+        /** Neuer Termin direkt im Anschluss an die Zeile quelle: gleiche Dauer, Plätze und Leitung; ohne Uhrzeit dort bleibt sie leer. */
+        var anschluss = function (quelle) {
+            var z = neueZeile();
+            var b = feldIn(quelle, "t_beginn").value, e = feldIn(quelle, "t_ende").value;
+            if (b && e && min(e) > min(b) && 2 * min(e) - min(b) < 1440) {
+                feldIn(z, "t_beginn").value = e;
+                feldIn(z, "t_ende").value = hm(2 * min(e) - min(b));
+            }
+            feldIn(z, "t_plaetze").value = feldIn(quelle, "t_plaetze").value;
+            var gewaehlt = [];
+            quelle.querySelectorAll(".t-doz input:checked").forEach(function (c) { gewaehlt.push(c.value); });
+            z.querySelectorAll(".t-doz input").forEach(function (c) { c.checked = gewaehlt.indexOf(c.value) !== -1; });
+            dozText(z);
+            return z;
+        };
+        tbody.querySelectorAll("tr").forEach(function (zeile) {
+            zeile.querySelector("[data-duplizieren]").hidden = false;
+            var haken = zeile.querySelector(".mini-haken");
+            if (haken) {
+                haken.hidden = true;
+                haken.parentNode.appendChild(knopfWeg());
+                wegZeigen(zeile);
+            } else if (feldIn(zeile, "t_id").value === "0") {
+                zeile.querySelector(".t-aktion").appendChild(knopfWeg());
+            }
+        });
+        if (!tbody.querySelector("tr")) { neueZeile(); }
+        neu.hidden = false;
+        neu.addEventListener("click", function () {
+            // Anschluss an den spätesten Termin, der bleibt
+            var letzte = null;
+            tbody.querySelectorAll("tr:not(.weg)").forEach(function (z) {
+                if (!letzte || feldIn(z, "t_ende").value >= feldIn(letzte, "t_ende").value) { letzte = z; }
             });
-        }
+            feldIn(letzte ? anschluss(letzte) : neueZeile(), "t_beginn").focus();
+        });
+        tbody.addEventListener("change", function (ev) { if (ev.target.closest(".t-doz")) { dozText(ev.target.closest("tr")); } });
+        tbody.addEventListener("click", function (ev) {
+            var zeile = ev.target.closest("tr");
+            if (ev.target.closest("[data-duplizieren]")) {
+                feldIn(anschluss(zeile), "t_beginn").focus();
+            } else if (ev.target.closest("[data-entfernen]")) {
+                var weg = zeile.querySelector("[name^=\"t_weg[\"]");
+                if (weg) {
+                    weg.checked = !weg.checked;
+                    wegZeigen(zeile);
+                } else {
+                    zeile.remove();
+                    neu.focus();
+                }
+            }
+        });
     }
 })();

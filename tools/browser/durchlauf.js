@@ -323,7 +323,23 @@ async function pruefeSeite(p, fehler, engine, breite, name, url, bedienung = tru
   notiere(engine, breite, name, 'Code-Felder für Passwortmanager erkennbar', otp.length === 0, otp.join(', '));
   await (bedienung ? pruefeBedienung(p, engine, breite, name) : pruefeAuswahl(p.locator('dialog[open]'), engine, breite, name));
   notiere(engine, breite, name, 'keine Konsolenfehler', fehler.length === 0, fehler.join(' | '));
-  await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-${name}.png`), fullPage: true });
+  await fotoGanz(p, path.join(AUS, `${engine}-${breite}-${name}`));
+}
+
+/**
+ * Foto der ganzen Seite. Firefox und WebKit brechen über 32767 px Höhe ab
+ * (Komponentenblatt auf dem Handy); höhere Seiten kommen in Teilen (-1, -2 …).
+ */
+async function fotoGanz(p, basis) {
+  const teil = 16000;
+  const [breit, hoch] = await p.evaluate(() => [window.innerWidth, document.documentElement.scrollHeight]);
+  if (hoch <= 32000) {
+    await p.screenshot({ path: `${basis}.png`, fullPage: true });
+    return;
+  }
+  for (let i = 0; i * teil < hoch; i++) {
+    await p.screenshot({ path: `${basis}-${i + 1}.png`, fullPage: true, clip: { x: 0, y: i * teil, width: breit, height: Math.min(teil, hoch - i * teil) } });
+  }
 }
 
 /** Eine Engine als eigener Prozess in ihrer Datenbank; übernimmt Ergebnis und Fotos in den gemeinsamen Ordner. */
@@ -1128,11 +1144,20 @@ async function engines(engineInfo, STAND) {
         notiere(engine, breite, 'team-programm', 'Liste: Spalten passend zur Breite', pgSpalten.join() === pgErwartet.join(), pgSpalten.join());
         await p.click('.pg-link:has-text("Atemweg")');
         await p.waitForLoadState('load');
-        // AP-25: Bearbeiten in der Schublade, darunter die Vorschau mit dem Code der Startseite
+        // AP-25: Bearbeiten in der Schublade; AP-31: Vorschau (Code der Startseite) über den Umschalter im Kopf
+        notiere(engine, breite, 'team-programm-workshop', 'Zuerst das Formular, Vorschau zu, „Weitere Angaben“ mit den gesetzten Werten', await p.isVisible('#pg-titel') && !await p.isVisible('iframe[name="pg-vorschau"]') && !await p.isVisible('#pg-kuerzel')
+          && (await p.textContent('#pg-mehr-text')).startsWith('Workshop · Kürzel WS 01 · Block'), await p.textContent('#pg-mehr-text'));
+        await p.click('[data-ansicht="vorschau"]');
         const vorschauDa = await imRahmen(p, 'iframe[name="pg-vorschau"]', '.popup-statisch .titel', 'Atemweg');
-        notiere(engine, breite, 'team-programm-workshop', 'Schublade mit Vorschau (Block und Popup)', await p.isVisible('.schublade.breit #pg-formular') && vorschauDa && await imRahmen(p, 'iframe[name="pg-vorschau"]', '.wsblock', 'Workshops und offene Stationen'));
+        notiere(engine, breite, 'team-programm-workshop', 'Schublade mit Vorschau (Block und Popup)', await p.isVisible('.schublade.breit') && vorschauDa && await imRahmen(p, 'iframe[name="pg-vorschau"]', '.wsblock', 'Workshops und offene Stationen'));
         const skala = await p.frameLocator('iframe[name="pg-vorschau"]').locator('.gantt-wrap').evaluate(g => ({ raster: g.getBoundingClientRect().height > 0, skala: g.querySelector('.skala span').getBoundingClientRect().height > 0 }));
         notiere(engine, breite, 'team-programm-workshop', 'Vorschau: Uhrzeiten über dem Zeitraster', !skala.raster || skala.skala, JSON.stringify(skala));
+        await p.waitForTimeout(300);
+        const rahmenHoehe = await p.locator('iframe[name="pg-vorschau"]').evaluate(f => [f.clientHeight, f.contentDocument.documentElement.scrollHeight]);
+        notiere(engine, breite, 'team-programm-workshop', 'Vorschau ganz zu sehen, Formular zu', rahmenHoehe[0] >= rahmenHoehe[1] && !await p.isVisible('#pg-titel'), rahmenHoehe.join('/'));
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-programmpunkt-vorschau.png`) });
+        await p.click('[data-ansicht="formular"]');
+        await p.click('.pg-mehr > summary');
         await pruefeSeite(p, fehler, engine, breite, 'team-programm-workshop', null);
         // AP-31: Knopfzeile bleibt beim Scrollen stehen; auf dem Handy steht Löschen am Ende des Formulars
         const zeileY = () => p.locator('.schublade > .knopfzeile').boundingBox();
@@ -1148,7 +1173,8 @@ async function engines(engineInfo, STAND) {
         await p.locator('#pg-termine tr').first().locator('[data-duplizieren]').click();
         const nachher = await p.locator('#pg-termine tr').count();
         const dup = await p.locator('#pg-termine tr').last().locator('[name="t_beginn[]"]').inputValue();
-        notiere(engine, breite, 'team-programm-workshop', '+ Termin und Duplizieren (Anschluss 20:15)', nachher === vorher + 2 && dup === '20:15', `${vorher}→${nachher}, ${dup}`);
+        const anschluss = await p.locator('#pg-termine tr').nth(vorher).locator('input:not([type=hidden]):not([type=checkbox])').evaluateAll(f => f.map(e => e.value).join());
+        notiere(engine, breite, 'team-programm-workshop', 'Termin hinzufügen (im Anschluss an den letzten) und Duplizieren (Anschluss 20:15), keine leere Zeile', nachher === vorher + 2 && dup === '20:15' && /^21:15,22:00,\d+$/.test(anschluss), `${vorher}→${nachher}, ${dup}, ${anschluss}`);
         // Neue Zeilen lassen sich entfernen; Dozierende je Termin (Rückmeldung 2026-10-30)
         await p.locator('#pg-termine tr').last().locator('[data-entfernen]').click();
         notiere(engine, breite, 'team-programm-workshop', 'Neue Termin-Zeile entfernen', await p.locator('#pg-termine tr').count() === nachher - 1);
@@ -1181,11 +1207,45 @@ async function engines(engineInfo, STAND) {
       }
       // Neuer Punkt ohne Uhrzeit, dann an seine Stelle ziehen (Desktop)
       await p.setViewportSize({ width: 1440, height: 900 });
+      // AP-31: „+ Programmpunkt“ fragt zuerst nach der Art, auf jeder Breite
+      for (const [breite, w, h] of BREITEN) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.goto(basis + '/team/programm');
+        await Promise.all([p.waitForNavigation(), p.click('.filterzeile a:has-text("+ Programmpunkt")')]);
+        notiere(engine, breite, 'team-programm-neu', 'Neu: zuerst die Art wählen (7 Arten)', await p.locator('.schublade .pg-arten a').count() === 7 && await p.locator('#pg-formular').count() === 0);
+        await pruefeSeite(p, fehler, engine, breite, 'team-programm-neu', null);
+      }
+      await p.setViewportSize({ width: 1440, height: 900 });
+      await Promise.all([p.waitForNavigation(), p.click('.pg-arten a:has-text("Workshop"):has-text("Anmeldung")')]);
+      notiere(engine, 'desktop-breit', 'team-programm', 'Neuer Workshop: eine leere Termin-Zeile, nichts geändert', await p.locator('#pg-termine tr').count() === 1 && await p.textContent('.schublade .knopfzeile-stand') === '' && !await p.isVisible('#pg-beginn'));
+      // Gespeicherter Termin ohne Buchung: „Entfernen“ streicht durch, „Rückgängig“ nimmt es zurück, gelöscht beim Speichern; gebuchte haben kein „Entfernen“
+      await p.fill('#pg-titel', 'Termine ' + engine);
+      for (const [i, wert] of ['22:00', '22:20', '5'].entries()) { await p.locator('#pg-termine tr input:not([type=hidden]):not([type=checkbox])').nth(i).fill(wert); }
+      await p.click('#pg-termin-neu');
+      await Promise.all([p.waitForNavigation(), p.click('.schublade .knopfzeile button[type=submit]')]);
+      const zweiter = p.locator('#pg-termine tr').nth(1);
+      await zweiter.locator('[data-entfernen]').click();
+      const durch = await zweiter.evaluate(z => z.classList.contains('weg')) && await p.textContent('.schublade .knopfzeile-stand') === 'Noch nicht gespeichert';
+      await p.screenshot({ path: path.join(AUS, `${engine}-termin-entfernt.png`) });
+      await zweiter.locator('button:has-text("Rückgängig")').click();
+      await p.waitForTimeout(100);
+      const zurueck = !await zweiter.evaluate(z => z.classList.contains('weg')) && await p.textContent('.schublade .knopfzeile-stand') === '';
+      await zweiter.locator('[data-entfernen]').click();
+      await Promise.all([p.waitForNavigation(), p.click('.schublade .knopfzeile button[type=submit]')]);
+      notiere(engine, 'desktop-breit', 'team-programm', 'Termin entfernen: durchgestrichen, Rückgängig, weg nach dem Speichern', durch && zurueck && await p.locator('#pg-termine tr').count() === 1, `${durch} ${zurueck}`);
+      await p.goto(basis + '/team/programm');
+      await Promise.all([p.waitForNavigation(), p.click('.pg-link:has-text("Atemweg")')]);
+      const gebucht = await p.locator('#pg-termine tr').evaluateAll(z => z.map(r => [Number(r.querySelector('.n').textContent) > 0, !!r.querySelector('[data-entfernen]')]));
+      notiere(engine, 'desktop-breit', 'team-programm', 'Termin mit vergebenen Plätzen: kein „Entfernen“', gebucht.some(g => g[0]) && gebucht.every(g => g[0] !== g[1]), JSON.stringify(gebucht));
       await p.goto(basis + '/team/programm?neu=vortrag');
+      await p.click('.pg-mehr > summary');
       await p.selectOption('#pg-typ', 'pause');
       notiere(engine, 'desktop-breit', 'team-programm', 'Typwechsel blendet Felder aus', !await p.isVisible('#pg-kuerzel') && !await p.isVisible('#pg-bring'));
+      await p.click('[data-ansicht="vorschau"]');
+      await p.click('[data-ansicht="formular"]');
       await p.fill('#pg-titel', 'Pause ' + engine);
-      notiere(engine, 'desktop-breit', 'team-programm', 'Vorschau folgt dem Tippen (neuer Punkt)', await imRahmen(p, 'iframe[name="pg-vorschau"]', '.pp', 'Pause ' + engine));
+      await p.click('[data-ansicht="vorschau"]');
+      notiere(engine, 'desktop-breit', 'team-programm', 'Vorschau zeigt den Stand vor dem Speichern (neuer Punkt)', await imRahmen(p, 'iframe[name="pg-vorschau"]', '.pp', 'Pause ' + engine));
       await p.click('.schublade .knopfzeile button[type=submit]');
       await p.waitForLoadState('load');
       // Nach dem Speichern bleibt die Schublade offen (wie bei Personen); zum Ziehen zurück zur Liste

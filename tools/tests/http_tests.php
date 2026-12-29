@@ -572,6 +572,12 @@ function http_bereich_programm(array $u): void
     // AP-25 (E-89): Liste über die volle Breite, Bearbeiten in der Schublade mit Vorschau
     pruefe(str_contains($r['text'], 'class="kasten schublade breit"') && str_contains($r['text'], '<button class="knopf" type="submit" form="pg-formular">Speichern</button>') && str_contains($r['text'], 'data-vorschau="/team/programm/punkt-vorschau"') && str_contains($r['text'], 'name="pg-vorschau"')
         && str_contains($r['text'], 'class="pg-kopf"') && str_contains($r['text'], 'vorschau.js?v='), 'Programm: Kopfzeile der Liste, Neu in der Schublade mit Vorschau');
+    // AP-31 (E-107 (5)): Neu beginnt mit der Wahl der Art; Gruppen, „Weitere Angaben“ zugeklappt
+    pruefe(str_contains($r['text'], '<details class="pg-mehr">') && str_contains($r['text'], 'data-vorschau-wahl="pg-vorschau"') && str_contains($r['text'], '<option value="vortrag" selected>Vortrag</option>'), 'Neuer Vortrag: „Weitere Angaben“ zugeklappt, Umschalter zur Vorschau, Art vorgewählt');
+    foreach (['neu', 'neu=quatsch', 'neu[]=x'] as $abfrage) {
+        $r = http_anfrage($basis, 'GET', '/team/programm?' . $abfrage, $h, [], null, $b);
+        pruefe($r['status'] === 200 && substr_count($r['text'], 'href="/team/programm?neu=') === count(PROGRAMM_TYPEN) && !str_contains($r['text'], 'id="pg-formular"'), "Neuer Programmpunkt (?$abfrage): zuerst die Art wählen, alle Arten zur Wahl");
+    }
     $ws1 = (int)db_wert("SELECT id FROM programmpunkt WHERE kuerzel = 'WS 01' AND veranstaltung_id = ?", [va_aktuell_id()]);
     $r = http_anfrage($basis, 'GET', '/team/programm?id=' . $ws1, $h, [], null, $b);
     pruefe(str_contains($r['text'], 'id="pg-' . $ws1 . '"') && str_contains($r['text'], 'data-zu="/team/programm#pg-' . $ws1 . '"') && str_contains($r['text'], 'Skills-Lab 1') && str_contains($r['text'], 'class="balken-svg pg-balken"'),
@@ -590,6 +596,7 @@ function http_bereich_programm(array $u): void
     $punkte = (int)db_wert('SELECT COUNT(*) FROM programmpunkt WHERE veranstaltung_id = ?', [va_aktuell_id()]);
     $r = http_anfrage($basis, 'POST', '/team/programm', $h, [], ['csrf' => $csrf, 'aktion' => 'speichern', 'typ' => 'vortrag', 'kuerzel' => 'VT 02', 'titel' => 'Delir', 'beginn' => '18:30', 'ende' => '18:00'], $b);
     pruefe($r['status'] === 200 && str_contains($r['text'], 'Das Ende muss nach dem Beginn liegen') && str_contains($r['text'], 'value="Delir"') && (int)db_wert('SELECT COUNT(*) FROM programmpunkt WHERE veranstaltung_id = ?', [va_aktuell_id()]) === $punkte, 'Fehler am Feld, Eingabe bleibt, nichts gespeichert');
+    pruefe(str_contains($r['text'], '<details class="pg-mehr">'), 'Fehler außerhalb: „Weitere Angaben“ bleiben zugeklappt');
     $r = http_anfrage($basis, 'POST', '/team/programm', $h, [], ['csrf' => $csrf, 'aktion' => 'speichern', 'typ' => 'vortrag', 'kuerzel' => 'VT 02', 'titel' => 'Delir <b>jetzt</b>', 'beginn' => '17:30', 'ende' => '18:00', 'ort' => 'Hörsaal', 'dozenten' => [$dozId]], $b);
     pruefe($r['status'] === 303 && db_wert("SELECT titel FROM programmpunkt WHERE kuerzel = 'VT 02' AND veranstaltung_id = ?", [va_aktuell_id()]) === 'Delir <b>jetzt</b>', 'Vortrag gespeichert (Titel als Text)');
     // Workshop mit zwei Terminen im Raum von WS 01, Station: hängen unter dem Block
@@ -2395,7 +2402,8 @@ function http_bereich_ap30tag(array $u): void
     $s = $sende('/team/programm?id=' . $ws1, $pform([]), $b);
     pruefe($s['status'] === 200 && str_contains($s['text'], 'lässt sich nicht entfernen') && str_contains($s['text'], 'name="t_beginn[]" value="19:30"') && db_zahl('SELECT COUNT(*) FROM workshop_termin WHERE id = ?', [$t1]) === 1, 'ohne die Termine gespeichert: abgelehnt, die gebuchten stehen wieder im Formular');
     $s = $sende('/team/programm?id=' . $ws1, ['beginn' => '19:30', 'ende' => '20:00'] + $pform($termine, 'vortrag'), $b);
-    pruefe(str_contains($s['text'], 'id="f-typ"') && str_contains($s['text'], 'umbuchen'), 'Typ geändert: Fehler am Feld Art');
+    pruefe(str_contains($s['text'], 'id="f-pg-typ"') && str_contains($s['text'], 'umbuchen') && str_contains($s['text'], '<details class="pg-mehr" open>'), 'Typ geändert: Fehler am Feld Art, „Weitere Angaben“ offen');
+    pruefe(preg_match('/name="t_id\[\]" value="' . $t1 . '".*?<\/tr>/s', $s['text'], $m) === 1 && !str_contains($m[0], 't_weg['), 'Termin mit vergebenen Plätzen: kein „entfernen“');
     $neu = array_map(fn($t) => (int)$t['id'] === $t1 ? ['beginn' => '19:10', 'ende' => '19:55'] + $t : $t, $termine);
     pruefe($sende('/team/programm?id=' . $ws1, $pform($neu), $b)['status'] === 303, 'neue Uhrzeit gespeichert');
     $s = $hole('/team/programm', $b)['text'];
@@ -2611,10 +2619,11 @@ function http_bereich_ap30rest(array $u): void
     pruefe(str_contains($t, 'Nicht gelöscht') && !str_contains($t, 'Entwurf gelöscht.'), 'Löschen eines geplanten Mailings');
 
     abschnitt('HTTP: Eingaben und Auswahl im Team-Bereich bleiben (AP-30)');
-    $ws = test_workshop('WS 01');
-    [$t1, $t2] = [test_termin('WS 01', '19:30'), test_termin('WS 01', '20:30')];
-    $form = ['aktion' => 'speichern', 'id' => $ws, 'typ' => 'workshop', 'kuerzel' => 'WS 01', 'titel' => '', 'ort' => 'Skills-Lab 1',
-        't_id' => [$t1, $t2], 't_key' => ['z0', 'z1'], 't_beginn' => ['19:30', '20:30'], 't_ende' => ['20:15', '21:15'], 't_plaetze' => ['12', '12'], 't_weg' => [1 => '1']];
+    // Zweiter Termin ohne vergebene Plätze: nur dort gibt es das Häkchen (AP-31)
+    $ws = test_workshop('WS 02');
+    [$t1, $t2] = [test_termin('WS 02', '20:00'), test_termin('WS 02', '19:30')];
+    $form = ['aktion' => 'speichern', 'id' => $ws, 'typ' => 'workshop', 'kuerzel' => 'WS 02', 'titel' => '', 'ort' => 'Seminarraum 2',
+        't_id' => [$t1, $t2], 't_key' => ['z0', 'z1'], 't_beginn' => ['20:00', '19:30'], 't_ende' => ['20:30', '20:00'], 't_plaetze' => ['10', '10'], 't_weg' => [1 => '1']];
     $t = $danach('/team/programm?id=' . $ws, $form, $b, $c);
     pruefe(preg_match('/name="t_weg\[1\]" value="1" checked/', $t) === 1 && preg_match('/name="t_weg\[0\]" value="1" checked/', $t) === 0, 'Titel fehlt: Häkchen „entfernen“ am Termin bleibt gesetzt');
     $abend = (int)$f['bd']['abend']['id'];

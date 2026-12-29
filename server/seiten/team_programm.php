@@ -5,7 +5,8 @@ declare(strict_types=1);
  * Programm pflegen (AP-3 Schritt 3, E-39; seit AP-25, E-89, Variante A): der
  * Tagesplan nach Uhrzeit über die volle Breite – Zeit, Titel, Ort, Dozierende,
  * Plätze, Status – mit Zieh-Griffen; Bearbeiten und Neu in der Schublade rechts,
- * darunter die Vorschau mit dem Code der Startseite (/team/programm/punkt-vorschau).
+ * über den Umschalter im Kopf die Vorschau mit dem Code der Startseite
+ * (/team/programm/punkt-vorschau). Neu: zuerst die Art wählen (AP-31, E-107).
  * Speichern ändert nur den Arbeitsstand; der rote Banner zeigt, was noch nicht
  * veröffentlicht ist. Ziehen schlägt eine Uhrzeit vor (assets/programm-team.js);
  * ohne Maus geht dasselbe über Beginn und Ende im Formular.
@@ -74,16 +75,27 @@ foreach ($arbeit as $p) {
 $gliederung = programm_gliederung($arbeit);
 $hinweise = programm_hinweise($arbeit);
 
-// Formular: bestehender Punkt (?id), neuer Punkt (?neu) oder keiner
+// Schublade: bestehender Punkt (?id), neuer Punkt (?neu=<Art>), Wahl der Art (?neu, AP-31) oder keine
+$arten = [
+    'workshop' => ['Workshop', 'mit Terminen, Plätzen und Anmeldung'],
+    'vortrag' => ['Vortrag', 'ein Thema, eine Uhrzeit'],
+    'fall' => ['Fallbesprechung', 'wie ein Vortrag, als Fall markiert'],
+    'station' => ['Offene Station', 'ohne Anmeldung, zum Vorbeikommen'],
+    'pause' => ['Pause / Info', 'Pause, Begrüßung, Hinweis'],
+    'vblock' => ['Vortragsblock', 'Überschrift für mehrere Vorträge'],
+    'block' => ['Workshop-Block', 'Zeitfenster für Workshops'],
+];
 $bearbeiten = null;
 $neuTyp = null;
+$artWaehlen = false;
 if ($eingabe !== null) {
     $bearbeiten = ($id ?? null) !== null ? ($nachId[$id] ?? null) : null;
     $neuTyp = $bearbeiten === null ? (string)($eingabe['typ'] ?? 'vortrag') : null;
 } elseif (isset($_GET['id'])) {
     $bearbeiten = $nachId[(int)$_GET['id']] ?? null;
 } elseif (isset($_GET['neu'])) {
-    $neuTyp = isset(PROGRAMM_TYPEN[$_GET['neu']]) ? (string)$_GET['neu'] : 'vortrag';
+    $neuTyp = is_string($_GET['neu']) && isset($arten[$_GET['neu']]) ? $_GET['neu'] : null;
+    $artWaehlen = $neuTyp === null;
 }
 $zeigeForm = $bearbeiten !== null || $neuTyp !== null;
 $markiert = (int)($_GET['markiert'] ?? 0); // nach Ziehen oder Zuordnen (AP-25)
@@ -115,7 +127,7 @@ $statusText = ['veroeffentlicht' => ['offen', 'veröffentlicht'], 'geaendert' =>
 $fuer = fn(array $typen) => ' data-fuer="' . implode(' ', $typen) . '"';
 $feldOpt = fn(string $k, string $id, array $opt = []): array => $opt + ['id' => $id, 'wert' => $w($k), 'fehler' => $fehler[$k] ?? null];
 
-team_seite_kopf($konto, 'Programm', '/team/programm', ['skripte' => ['programm-team.js', 'vorschau.js'], 'schublade' => $zeigeForm]);
+team_seite_kopf($konto, 'Programm', '/team/programm', ['skripte' => ['programm-team.js', 'vorschau.js'], 'schublade' => $zeigeForm || $artWaehlen]);
 
 echo meldung_html($pubFehler, 'fehler', ['text_html' => '<strong>Nicht veröffentlicht.</strong> Vorher zu klären:<ul>' . implode('', array_map(fn($pf) => '<li>' . e($pf) . '</li>', $pubFehler)) . '</ul>']);
 if ($st['offen']):
@@ -151,7 +163,7 @@ if ($st['offen']):
 <?php endif; ?>
 
 <div class="filterzeile">
-    <?= knopf_link('/team/programm?neu=vortrag', '+ Programmpunkt') ?>
+    <?= knopf_link('/team/programm?neu', '+ Programmpunkt') ?>
     <?= knopf_link('/team/dozierende', 'Dozierende verwalten', 'zweit') ?>
 </div>
 
@@ -229,89 +241,117 @@ if ($st['offen']):
         <?php foreach ($hinweise as $h): ?><p class="pruef"><?= chip('offen', 'Hinweis') ?> <?= e($h) ?></p><?php endforeach; ?>
 <?= kasten_zu() ?>
 
+<?php if ($artWaehlen): ?>
+<a class="schublade-grund" href="/team/programm" tabindex="-1" aria-hidden="true"></a>
+<?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'schublade breit', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => '/team/programm']]) ?>
+    <div class="schublade-kopf fest">
+        <div class="pg-wer"><p class="kicker">Neuer Programmpunkt</p><h2 class="zwischen" id="schublade-titel">Was möchtest du anlegen?</h2></div>
+        <?= knopf_link('/team/programm', 'Schließen', 'zweit klein') ?>
+    </div>
+    <div class="rollt">
+        <ul class="pg-arten">
+        <?php foreach ($arten as $a => [$name, $satz]): ?><li><a href="/team/programm?neu=<?= e($a) ?>"><strong><?= e($name) ?></strong><span class="meta klein"><?= e($satz) ?></span></a></li><?php endforeach; ?>
+        </ul>
+    </div>
+<?= kasten_zu('aside') ?>
+<?php endif; ?>
 <?php if ($zeigeForm):
-    $s = $bearbeiten !== null ? ($st['status'][$bearbeiten['id']] ?? 'veroeffentlicht') : 'neu';
-    $zu = '/team/programm' . ($bearbeiten !== null ? '#pg-' . (int)$bearbeiten['id'] : ''); ?>
+    $s = $st['status'][$bearbeiten['id'] ?? 0] ?? 'veroeffentlicht';
+    $zu = '/team/programm' . ($bearbeiten !== null ? '#pg-' . (int)$bearbeiten['id'] : '');
+    $mitOrt = ['vortrag', 'fall', 'workshop', 'station', 'pause'];
+    $mitLeitung = ['vortrag', 'fall', 'workshop', 'station'];
+    $mitKuerzel = ['vortrag', 'fall', 'workshop'];
+    $rahmen = fn(array $typen): array => ['rahmen_attr' => ['data-fuer' => implode(' ', $typen)]];
+    $bloeckeWahl = array_filter($arbeit, fn($b) => isset(PROGRAMM_BLOECKE[$b['typ']]));
+    $kuerzelJetzt = $eingabe === null && $bearbeiten === null ? $vorschlaege[$typ] : $w('kuerzel');
+    $mehrFehler = array_intersect_key($fehler, array_flip(['typ', 'kuerzel', 'block_id', 'bring', 'notiz'])) !== []; ?>
 <a class="schublade-grund" href="<?= e($zu) ?>" tabindex="-1" aria-hidden="true"></a>
 <?= kasten_auf('', ['tag' => 'aside', 'klasse' => 'schublade breit', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => $zu]]) ?>
+    <div class="schublade-kopf fest">
+        <div class="pg-wer">
+            <p class="kicker"><?= $bearbeiten === null ? 'Neu · ' : '' ?><span id="pg-art"><?= e($arten[$typ][0] ?? '') ?></span><?= $bearbeiten !== null ? ' ' . chip(...$statusText[$s]) : '' ?></p>
+            <h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e(trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel'])) : 'Neuer Programmpunkt' ?></h2>
+        </div>
+        <?php // Umschalter zur Vorschau mit dem Code der Startseite (AP-25, AP-31); erscheint mit JavaScript (vorschau.js) ?>
+        <div class="geraet-wahl" role="group" aria-label="Ansicht" data-vorschau-wahl="pg-vorschau" hidden>
+            <button type="button" aria-pressed="true" data-ansicht="formular">Bearbeiten</button>
+            <button type="button" aria-pressed="false" data-ansicht="vorschau">Vorschau</button>
+        </div>
+        <?= knopf_link($zu, 'Schließen', 'zweit klein') ?>
+    </div>
     <div class="rollt pg-form">
-        <div class="schublade-kopf"><p class="kicker"><?= $bearbeiten !== null ? 'Programmpunkt' : 'Neu' ?></p><?= knopf_link($zu, 'Schließen', 'zweit klein') ?></div>
         <?= meldung_html(flash_holen()) ?>
-        <div class="stat-kopf"><h2 class="zwischen" id="schublade-titel"><?= $bearbeiten !== null ? e(trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel'])) . ' bearbeiten' : 'Neuer Programmpunkt' ?></h2><?= chip(...$statusText[$s]) ?></div>
         <?= $fehler !== [] ? meldung_html(NICHT_GESPEICHERT_TEXT, 'fehler') : '' ?>
-        <form method="post" action="/team/programm" class="pg-formular" id="pg-formular" data-vorschau="/team/programm/punkt-vorschau" data-vorschau-ziel="pg-vorschau" autocomplete="off" data-vorschlaege="<?= e(json_encode($vorschlaege, JSON_UNESCAPED_UNICODE)) ?>" novalidate>
+        <div class="pg-ansicht" data-ansicht-inhalt="formular">
+        <form method="post" action="/team/programm" class="pg-formular pg-punkt" id="pg-formular" data-vorschau="/team/programm/punkt-vorschau" data-vorschau-ziel="pg-vorschau" autocomplete="off" data-vorschlaege="<?= e(json_encode($vorschlaege, JSON_UNESCAPED_UNICODE)) ?>" novalidate>
             <?= csrf_feld() . versteckt_html(['aktion' => 'speichern', 'id' => $bearbeiten['id'] ?? null]) ?>
-            <div class="paar">
-                <?php // von Hand: Auswahl mit Gruppen (optgroup) kann feld() nicht ?>
-                <div class="feld"><label for="pg-typ">Typ</label>
-                    <select id="pg-typ" name="typ"<?= isset($fehler['typ']) ? ' aria-invalid="true" aria-describedby="f-typ"' : '' ?>>
-                        <optgroup label="Inhalte">
-                        <?php foreach (['vortrag' => 'Vortrag (VT)', 'fall' => 'Fallbesprechung (FB)', 'workshop' => 'Workshop (WS, mit Terminen und Plätzen)', 'station' => 'Offene Station (ohne Anmeldung)'] as $tw => $tt): ?><option value="<?= $tw ?>"<?= $typ === $tw ? ' selected' : '' ?>><?= e($tt) ?></option><?php endforeach; ?>
-                        </optgroup>
-                        <optgroup label="Rahmen">
-                        <?php foreach (['vblock' => 'Vortragsblock (Überschrift für mehrere Vorträge)', 'block' => 'Workshop-Block (Zeitfenster)', 'pause' => 'Pause / Info'] as $tw => $tt): ?><option value="<?= $tw ?>"<?= $typ === $tw ? ' selected' : '' ?>><?= e($tt) ?></option><?php endforeach; ?>
-                        </optgroup>
-                    </select>
-                    <p class="hilfe">Ein Workshop ist der Inhalt mit eigenen Terminen. Ein Workshop-Block ist nur ein Zeitfenster – er sammelt alle Termine und Stationen, die in seiner Zeit liegen. Ein Vortragsblock fasst Vorträge und Fallbesprechungen unter einer Überschrift zusammen, untereinander nach Uhrzeit.</p><?= isset($fehler['typ']) ? '<p class="feldfehler" id="f-typ">' . e($fehler['typ']) . '</p>' : '' ?>
-                </div>
-                <?= feld('kuerzel', 'Kürzel', ['rahmen_attr' => ['data-fuer' => implode(' ', ['vortrag', 'fall', 'workshop'])]] + $feldOpt('kuerzel', 'pg-kuerzel', [
-                    'wert' => $eingabe === null && $bearbeiten === null ? $vorschlaege[$typ] : $w('kuerzel'), 'hilfe' => 'Vorschlag automatisch, änderbar', 'attr' => ['maxlength' => 12]])) ?>
-            </div>
-            <?php $bloeckeWahl = array_filter($arbeit, fn($b) => isset(PROGRAMM_BLOECKE[$b['typ']]));
-            $blockJetzt = (string)($eingabe['block_id'] ?? ($bearbeiten['block_id'] ?? '')); ?>
-            <?= feld('block_id', 'Gehört zu Block', ['rahmen_attr' => ['data-fuer' => implode(' ', PROGRAMM_IM_BLOCK)]] + ['typ' => 'auswahl', 'id' => 'pg-block', 'wert' => $blockJetzt, 'fehler' => $fehler['block_id'] ?? null,
-                'leer' => in_array($typ, ['vortrag', 'fall'], true) ? 'keinem (Hauptprogramm)' : 'automatisch (nach Uhrzeit)',
-                'optionen' => array_combine(array_map(fn($b) => (string)$b['id'], $bloeckeWahl), array_map(fn($b) => ($b['typ'] === 'vblock' ? 'Vortragsblock: ' : 'Workshop-Block: ') . $b['titel'] . ($b['beginn'] !== '' ? ' · ' . $b['beginn'] . '–' . $b['ende'] : ''), $bloeckeWahl)),
-                'hilfe' => 'Auch im Plan: den Punkt auf die Mitte eines Blocks ziehen.']) ?>
-            <?= feld('titel', 'Titel', $feldOpt('titel', 'pg-titel', ['pflicht' => true, 'attr' => ['maxlength' => 160]])) ?>
-            <?= feld('untertitel', 'Untertitel', ['rahmen_attr' => ['data-fuer' => implode(' ', ['vortrag', 'fall', 'workshop', 'vblock'])]] + $feldOpt('untertitel', 'pg-untertitel', ['attr' => ['maxlength' => 200]])) ?>
-            <?= feld('beschreibung', 'Beschreibung', ['rahmen_attr' => ['data-fuer' => implode(' ', ['vortrag', 'fall', 'workshop', 'station', 'pause'])]] + $feldOpt('beschreibung', 'pg-beschreibung', ['typ' => 'textarea', 'hilfe' => 'Erscheint im Popup.',
-                'attr' => ['rows' => 4] + editor_attr()])) ?>
-            <div class="feld"<?= $fuer(['vblock']) ?>>
-                <p class="unterkopf">Zeit</p>
-                <?php if (($bearbeiten['typ'] ?? '') === 'vblock' && $bearbeiten['beginn'] !== ''): ?><p class="mono"><?= e($bearbeiten['beginn'] . '–' . $bearbeiten['ende']) ?></p><?php endif; ?>
-                <p class="hilfe">Automatisch vom Beginn des ersten bis zum Ende des letzten Vortrags. Vorträge ordnest du zu, indem du sie im Tagesplan auf den Block ziehst oder beim Vortrag „Gehört zu Block“ auswählst.</p>
-            </div>
-            <div class="paar"<?= $fuer(['vortrag', 'fall', 'station', 'block', 'pause']) ?>>
-                <?= feld('beginn', 'Beginn', $feldOpt('beginn', 'pg-beginn', ['typ' => 'time', 'attr' => ['step' => 60]])) ?>
-                <?= feld('ende', 'Ende', $feldOpt('ende', 'pg-ende', ['typ' => 'time', 'attr' => ['step' => 60]])) ?>
-            </div>
-            <div class="paar">
-                <?= feld('ort', 'Ort', ['rahmen_attr' => ['data-fuer' => implode(' ', ['vortrag', 'fall', 'workshop', 'station', 'pause'])]] + $feldOpt('ort', 'pg-ort', ['attr' => ['maxlength' => 120]])) ?>
-                <?= feld('bring', 'Bring (optional)', ['rahmen_attr' => ['data-fuer' => implode(' ', ['workshop'])]] + $feldOpt('bring', 'pg-bring', ['attr' => ['maxlength' => 160]])) ?>
-            </div>
-            <fieldset class="feld"<?= $fuer(['vortrag', 'fall', 'workshop', 'station']) ?>><legend>Leitung / Dozierende (optional)</legend>
-                <?php if ($dozenten === []): ?><p class="hilfe">Noch keine Dozierenden – unter <a href="/team/dozierende">Dozierende verwalten</a> anlegen.</p>
-                <?php else: ?><div class="tags"><?php foreach ($dozenten as $d): ?><label class="tag-wahl"><input type="checkbox" name="dozenten[]" value="<?= (int)$d['id'] ?>"<?= in_array((int)$d['id'], $gewaehlteDoz, true) ? ' checked' : '' ?>><span><?= e($d['name']) ?></span></label><?php endforeach; ?></div>
-                <p class="hilfe">Aus der Liste der Dozierenden – Name, Funktion, Kurzbio und Foto pflegst du dort einmal.</p><?php endif; ?>
-            </fieldset>
-            <?= feld('notiz', 'Notiz vom Team (optional, erscheint als Zettel)', ['rahmen_attr' => ['data-fuer' => implode(' ', ['workshop'])]] + $feldOpt('notiz', 'pg-notiz', ['attr' => ['maxlength' => 300]])) ?>
-            <div class="feld"<?= $fuer(['workshop']) ?>>
-                <p class="unterkopf">Termine</p>
+            <section class="pg-teil">
+                <h3 class="kasten-titel">Inhalt</h3>
+                <?= feld('titel', 'Titel', $feldOpt('titel', 'pg-titel', ['pflicht' => true, 'attr' => ['maxlength' => 160]])) ?>
+                <?= feld('untertitel', 'Untertitel', $rahmen(['vortrag', 'fall', 'workshop', 'vblock']) + $feldOpt('untertitel', 'pg-untertitel', ['attr' => ['maxlength' => 200]])) ?>
+                <?= feld('beschreibung', 'Beschreibung', $rahmen($mitOrt) + $feldOpt('beschreibung', 'pg-beschreibung', ['typ' => 'textarea', 'attr' => ['rows' => 4] + editor_attr()])) ?>
+            </section>
+            <section class="pg-teil"<?= $fuer(['workshop']) ?>>
+                <h3 class="kasten-titel">Termine</h3>
                 <table class="pg-termine">
-                    <thead><tr><th>Beginn</th><th>Ende</th><th>Plätze</th><th>Dozierende</th><th>Belegt</th><th></th></tr></thead>
+                    <thead><tr><th>Beginn</th><th>Ende</th><th>Plätze</th><th>Belegt</th><th>Leitung</th><th></th></tr></thead>
                     <tbody id="pg-termine">
-                    <?php foreach (array_merge($termineForm, [['id' => 0, 'beginn' => '', 'ende' => '', 'plaetze' => '', 'doz' => []]]) as $i => $t): $leer = (int)$t['id'] === 0 && $t['beginn'] === '';
-                        $schl = 'z' . $i; $tDoz = $t['doz'] ?? []; ?>
-                        <tr<?= $leer ? ' class="vorlage"' : '' ?>>
+                    <?php // Letzte Zeile leer: ohne JavaScript der Weg zu einem neuen Termin, mit JavaScript die Vorlage (programm-team.js)
+                    foreach (array_merge($termineForm, [['id' => 0, 'beginn' => '', 'ende' => '', 'plaetze' => '', 'doz' => [], 'vorlage' => true]]) as $i => $t):
+                        $schl = 'z' . $i;
+                        $tDoz = $t['doz'] ?? [];
+                        $belegt = (int)$t['id'] > 0 ? termin_belegt((int)$t['id']) : 0; ?>
+                        <tr<?= !empty($t['vorlage']) ? ' class="vorlage"' : '' ?>>
                             <td data-titel="Beginn"><input type="hidden" name="t_id[]" value="<?= (int)$t['id'] ?>"><input type="hidden" name="t_key[]" value="<?= $schl ?>"><input type="time" step="60" name="t_beginn[]" value="<?= e((string)$t['beginn']) ?>" aria-label="Beginn"></td>
                             <td data-titel="Ende"><input type="time" step="60" name="t_ende[]" value="<?= e((string)$t['ende']) ?>" aria-label="Ende"></td>
                             <td data-titel="Plätze"><input type="number" min="1" max="<?= PROGRAMM_MAX_PLAETZE ?>" name="t_plaetze[]" value="<?= e((string)$t['plaetze']) ?>" aria-label="Plätze"></td>
-                            <td data-titel="Dozierende"><?php if ($dozenten === []): ?><span class="meta klein">wie Workshop</span><?php else: ?>
+                            <td class="n" data-titel="Belegt"><?= (int)$t['id'] > 0 ? $belegt : '–' ?></td>
+                            <td class="t-leitung" data-titel="Leitung"><?php if ($dozenten === []): ?><span class="meta klein">wie Workshop</span><?php else: ?>
                                 <details class="t-doz"><summary><?= $tDoz === [] ? 'wie Workshop' : e(implode(', ', array_column(array_filter($dozenten, fn($d) => in_array((int)$d['id'], $tDoz, true)), 'name'))) ?></summary>
-                                    <div class="t-doz-wahl"><p class="hilfe">Nur wenn dieser Termin abweicht (z. B. Pause einer Dozentin). Nichts gewählt = wie beim Workshop.</p>
-                                    <?php foreach ($dozenten as $d): ?><label class="tag-wahl"><input type="checkbox" name="t_doz[<?= $schl ?>][]" value="<?= (int)$d['id'] ?>"<?= in_array((int)$d['id'], $tDoz, true) ? ' checked' : '' ?>><span><?= e($d['name']) ?></span></label><?php endforeach; ?></div>
+                                    <div class="t-doz-wahl"><?php foreach ($dozenten as $d): ?><label class="tag-wahl"><input type="checkbox" name="t_doz[<?= $schl ?>][]" value="<?= (int)$d['id'] ?>"<?= in_array((int)$d['id'], $tDoz, true) ? ' checked' : '' ?>><span><?= e($d['name']) ?></span></label><?php endforeach; ?></div>
                                 </details><?php endif; ?></td>
-                            <td class="n" data-titel="Belegt"><?= (int)$t['id'] > 0 ? termin_belegt((int)$t['id']) : '–' ?></td>
-                            <td class="t-aktion"><button type="button" class="mini" data-duplizieren>Duplizieren</button><?php if ((int)$t['id'] > 0): ?><label class="mini-haken"><input type="checkbox" name="t_weg[<?= $i ?>]" value="1"<?= !empty($t['weg']) ? ' checked' : '' ?>> entfernen</label><?php else: ?><button type="button" class="mini" data-entfernen hidden>Entfernen</button><?php endif; ?></td>
+                            <td class="t-aktion"><button type="button" class="klein-link" data-duplizieren hidden>Duplizieren</button><?php
+                                // Termine mit vergebenen Plätzen lassen sich nicht entfernen (AP-30), darum ohne Häkchen
+                                if ((int)$t['id'] > 0 && $belegt === 0): ?><label class="mini-haken"><input type="checkbox" name="t_weg[<?= $i ?>]" value="1"<?= !empty($t['weg']) ? ' checked' : '' ?>> entfernen</label><?php endif; ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
                 </table>
                 <?= isset($fehler['termine']) ? '<p class="feldfehler" id="f-termine">' . e($fehler['termine']) . '</p>' : '' ?>
-                <p class="hilfe">Die leere Zeile unten ist für einen neuen Termin. „Duplizieren“ legt den nächsten Termin direkt im Anschluss an, mit gleicher Dauer, Plätzen und Dozierenden. Neue Zeilen nimmt „Entfernen“ sofort weg; gespeicherte Termine mit „entfernen“ anhaken, sie verschwinden beim Speichern.</p>
-                <button type="button" class="mini" id="pg-termin-neu">+ Termin</button>
-            </div>
+                <div class="aktionen"><?= knopf('Termin hinzufügen', 'zweit', ['typ' => 'button', 'attr' => ['id' => 'pg-termin-neu', 'hidden' => true]]) ?></div>
+            </section>
+            <section class="pg-teil"<?= $fuer(['vblock']) ?>>
+                <h3 class="kasten-titel">Zeit</h3>
+                <p><?= ($bearbeiten['typ'] ?? '') === 'vblock' && $bearbeiten['beginn'] !== '' ? '<span class="mono">' . e($bearbeiten['beginn'] . '–' . $bearbeiten['ende']) . '</span> · ' : '' ?>Ergibt sich aus den Vorträgen.</p>
+            </section>
+            <section class="pg-teil"<?= $fuer(['vortrag', 'fall', 'station', 'block', 'pause']) ?>>
+                <h3 class="kasten-titel">Zeit</h3>
+                <div class="paar">
+                    <?= feld('beginn', 'Beginn', $feldOpt('beginn', 'pg-beginn', ['typ' => 'time', 'attr' => ['step' => 60]])) ?>
+                    <?= feld('ende', 'Ende', $feldOpt('ende', 'pg-ende', ['typ' => 'time', 'attr' => ['step' => 60]])) ?>
+                </div>
+            </section>
+            <section class="pg-teil"<?= $fuer($mitOrt) ?>>
+                <h3 class="kasten-titel">Ort<span<?= $fuer($mitLeitung) ?>> und Leitung</span></h3>
+                <?= feld('ort', 'Ort', $feldOpt('ort', 'pg-ort', ['attr' => ['maxlength' => 120]])) ?>
+                <fieldset class="feld"<?= $fuer($mitLeitung) ?>><legend>Leitung</legend>
+                    <?php if ($dozenten !== []): ?><div class="tags"><?php foreach ($dozenten as $d): ?><label class="tag-wahl"><input type="checkbox" name="dozenten[]" value="<?= (int)$d['id'] ?>"<?= in_array((int)$d['id'], $gewaehlteDoz, true) ? ' checked' : '' ?>><span><?= e($d['name']) ?></span></label><?php endforeach; ?></div><?php endif; ?>
+                    <p class="hilfe"><a href="/team/dozierende">Dozierende verwalten</a></p>
+                </fieldset>
+            </section>
+            <?php // Selten gebraucht: zugeklappt, die Zeile zeigt, was gesetzt ist; mit einem Fehler darin offen (AP-31) ?>
+            <details class="pg-mehr"<?= $mehrFehler ? ' open' : '' ?>>
+                <summary><span><strong>Weitere Angaben</strong><span class="meta klein" id="pg-mehr-text"></span></span><?= icon('keyboard_arrow_down', 24) ?></summary>
+                <div class="paar">
+                    <?= feld('typ', 'Art', ['typ' => 'auswahl', 'id' => 'pg-typ', 'wert' => $typ, 'fehler' => $fehler['typ'] ?? null, 'optionen' => array_column(array_map(null, array_keys($arten), array_column($arten, 0)), 1, 0)]) ?>
+                    <?= feld('kuerzel', 'Kürzel', $rahmen($mitKuerzel) + $feldOpt('kuerzel', 'pg-kuerzel', ['wert' => $kuerzelJetzt, 'attr' => ['maxlength' => 12]])) ?>
+                    <?= feld('block_id', 'Block', $rahmen(PROGRAMM_IM_BLOCK) + ['typ' => 'auswahl', 'id' => 'pg-block', 'wert' => (string)($eingabe['block_id'] ?? ($bearbeiten['block_id'] ?? '')), 'fehler' => $fehler['block_id'] ?? null,
+                        'leer' => in_array($typ, ['vortrag', 'fall'], true) ? 'keiner (Hauptprogramm)' : 'automatisch nach Uhrzeit',
+                        'optionen' => array_combine(array_map(fn($b) => (string)$b['id'], $bloeckeWahl), array_map(fn($b) => ($b['typ'] === 'vblock' ? 'Vortragsblock: ' : 'Workshop-Block: ') . $b['titel'] . ($b['beginn'] !== '' ? ' · ' . $b['beginn'] . '–' . $b['ende'] : ''), $bloeckeWahl))]) ?>
+                    <?= feld('bring', 'Mitbringen', $rahmen(['workshop']) + $feldOpt('bring', 'pg-bring', ['attr' => ['maxlength' => 160]])) ?>
+                </div>
+                <?= feld('notiz', 'Notiz', $rahmen(['workshop']) + $feldOpt('notiz', 'pg-notiz', ['zusatz' => '(erscheint als Zettel)', 'attr' => ['maxlength' => 300]])) ?>
+            </details>
         </form>
         <?php if ($bearbeiten !== null): ?>
         <?php // Handy: Löschen steht am Ende des Formulars, damit die feste Knopfzeile niedrig bleibt ?>
@@ -319,11 +359,9 @@ if ($st['offen']):
         <?= bestaetigung_html('Programmpunkt löschen', '„' . trim($bearbeiten['kuerzel'] . ' ' . $bearbeiten['titel']) . '“ wird gelöscht. Auf der Startseite bleibt er, bis du veröffentlichst.', 'Ja, löschen',
             ['aktion' => 'loeschen', 'id' => $bearbeiten['id']], ['ziel' => '/team/programm', 'ausloeser' => 'pg-loeschen pg-loeschen-unten', 'klasse' => 'gefahrzone', 'knopfklasse' => 'gefahr']) ?>
         <?php endif; ?>
-        <?php // Vorschau mit dem Code der Startseite (AP-25, E-89); erscheint mit JavaScript (vorschau.js) ?>
-        <div class="sb-vorschau" data-vorschau-box hidden>
-            <p class="kicker">Vorschau · so erscheint es auf der Startseite</p>
-            <p class="meta klein">Folgt dem Tippen, noch vor dem Speichern. Links ohne Wirkung.</p>
-            <iframe name="pg-vorschau" class="sb-vorschau-frame" title="Vorschau des Programmpunkts" src="about:blank" tabindex="-1"></iframe>
+        </div>
+        <div class="pg-ansicht" data-ansicht-inhalt="vorschau" hidden>
+            <iframe name="pg-vorschau" class="sb-vorschau-frame" title="So erscheint der Programmpunkt auf der Startseite" src="about:blank" tabindex="-1"></iframe>
         </div>
     </div>
     <?php // Speichern und Abbrechen bleiben beim Scrollen stehen (AP-31) ?>
