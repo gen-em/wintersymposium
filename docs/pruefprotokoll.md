@@ -66,7 +66,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-31 | Team-Bereich übersichtlicher (E-107) | umgesetzt (1.13.0, 1.14.0, 1.17.0), auf Staging geprüft | T-480 bis T-489 | – |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
 | AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft, öffentliche Seiten auf Produktion | T-490 bis T-498 | – |
-| AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt, lokal geprüft | T-502 bis T-505 | Staging T-506 (Claude nach dem Merge), Produktion T-507 |
+| AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt (1.17.2), auf Staging und Produktion geprüft | T-502 bis T-507 | – |
 
 ## Wie geprüft wird
 
@@ -1706,8 +1706,9 @@ Zu AP-33 ist nichts offen.
 | T-503 | 2026-12-29 | claude-dev | bestanden | Kein Platz doppelt vergeben (100 von 100, Rest Warteliste), je Adresse eine Anmeldung, jede Liste und jedes PDF unter 0,1 s | |
 | T-504 | 2026-12-29 | claude-dev | bestanden | `lauf.php` ganz: 2014 ok, 0 Fehler. 66 Anmeldungen aus einem Netz: 66 angelegt (vorher 60, sechs still verloren) | Eine alte Prüfung angepasst: ohne CSRF-Token zeigt `/anmelden` jetzt das Formular (200) statt 403, angelegt wird weiter nichts |
 | T-505 | 2026-12-29 | claude-dev | bestanden | Stufe 3: Chromium 3733, Firefox 3717, WebKit 3717 Prüfungen, 0 Fehler; Fotos der neuen Zustände angesehen | |
+| T-506 | 2026-12-29 | claude-dev | bestanden | 1.17.2 auf Staging: abgelaufenes Anmeldeformular zeigt die Eingaben wieder, Newsletter sofort abgeschickt kommt an, Liste „Symposium“ als CSV, Excel und PDF für BetreiberIn und Admin, alle Team-Seiten erreichbar, nichts Neues im Fehlerprotokoll | |
+| T-507 | 2026-12-29 | claude-dev | bestanden | 1.17.2 auf Produktion, ohne Anmeldung: neun öffentliche Seiten in Chromium, Firefox und WebKit auf Handy-Breite ohne Konsolenfehler und ohne Überbreite; abgelaufenes Formular zeigt die Eingaben wieder (nichts angelegt); Bild der Linkvorschau, `robots.txt` und `sitemap.xml` erreichbar | |
 
 ### Noch zu prüfen
 
-1. T-506: Claude auf Staging nach dem Merge.
-2. T-507: Claude auf Produktion nach dem Release.
+Nichts offen.
