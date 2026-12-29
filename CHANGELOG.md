@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.18.0] – 2026-12-29
+
+Infoplakette bei Dozierenden (AP-35). Keine Datenbank-Migration.
+
+### Neu
+
+- **Programm der Startseite:** Fährt man mit der Maus über den Namen einer Person, zeigt eine Plakette Foto, Funktion, Kurzbio und ihre weiteren Programmpunkte. Das geht auch per Klick und mit der Tastatur; auf dem Handy öffnet ein Tipp auf den Namen die Plakette am unteren Rand. Was nicht hinterlegt ist, entfällt.
+- Im Popup eines Workshops hat der Name bei Terminen mit anderer Leitung ebenfalls eine Plakette.
+
+### Geändert
+
+- Mehrere Dozierende eines Programmpunkts stehen untereinander statt durch Komma getrennt.
+
 ## [1.17.3] – 2026-12-29
 
 Auswahl beim Anlegen eines Programmpunkts sortiert (AP-31). Keine Datenbank-Migration.

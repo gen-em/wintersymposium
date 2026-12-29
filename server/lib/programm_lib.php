@@ -1118,20 +1118,23 @@ function programm_vorschau_punkte(array $e, ?int $id): array
 }
 
 /**
- * Programmpunkte je Person im Arbeitsstand (Dozierende, AP-25): [dozent_id =>
- * [['id', 'typ', 'kuerzel', 'titel', 'beginn']]], nach Beginn sortiert; auch
- * über abweichende Dozierende eines Termins.
+ * Programmpunkte je Person (Dozierende, AP-25), ohne $punkte im Arbeitsstand:
+ * [dozent_id => [['id', 'typ', 'kuerzel', 'titel', 'beginn', 'zeiten']]], nach
+ * Beginn sortiert; auch über abweichende Dozierende eines Termins. 'zeiten' ist
+ * der Beginn aller Termine, die diese Person selbst leitet (E-110).
  */
-function dozent_auftritte(): array
+function dozent_auftritte(?array $punkte = null): array
 {
     $r = [];
-    foreach (programm_sortieren(programm_arbeitsstand()) as $p) {
+    foreach (programm_sortieren($punkte ?? programm_arbeitsstand()) as $p) {
         $ids = array_column($p['dozenten'], 'id');
         foreach ($p['termine'] as $t) {
             $ids = array_merge($ids, array_column($t['dozenten'] ?? [], 'id'));
         }
         foreach (array_unique($ids) as $d) {
-            $r[(int)$d][] = ['id' => $p['id'], 'typ' => $p['typ'], 'kuerzel' => $p['kuerzel'], 'titel' => $p['titel'], 'beginn' => programm_beginn($p)];
+            $eigene = array_filter($p['termine'], fn($t) => in_array($d, array_column($t['dozenten'] ?? $p['dozenten'], 'id'), true));
+            $r[(int)$d][] = ['id' => $p['id'], 'typ' => $p['typ'], 'kuerzel' => $p['kuerzel'], 'titel' => $p['titel'], 'beginn' => programm_beginn($p),
+                'zeiten' => $p['termine'] === [] ? array_filter([$p['beginn']]) : array_values(array_column($eigene, 'beginn'))];
         }
     }
     return $r;
@@ -1152,11 +1155,46 @@ function programm_kuerzel_html(array $p): string
     return '<span class="format' . (PROGRAMM_TYPEN[$p['typ']]['kurz'] !== '' ? ' ' . $p['typ'] : '') . '">' . e($p['kuerzel']) . '</span>';
 }
 
+/** Foto einer Person, ohne Foto der erste Buchstabe des Namens. */
+function programm_foto_html(array $d): string
+{
+    return !empty($d['foto'])
+        ? '<img class="foto" src="/bild/' . e($d['foto']) . '" alt="" width="56" height="56" loading="lazy">'
+        : '<span class="foto" aria-hidden="true">' . e(mb_substr($d['name'], 0, 1)) . '</span>';
+}
+
+/**
+ * Name einer Person im Programm mit Infoplakette (E-110): Foto, Name, Funktion,
+ * Kurzbio und ihre weiteren Programmpunkte ($auftritte aus dozent_auftritte(),
+ * ohne den Punkt $punktId). Nur der Name, wenn über sie sonst nichts hinterlegt
+ * ist („Organisationsteam“). Öffnen und Schließen: assets/programm.js.
+ */
+function programm_person_html(array $d, array $auftritte, int $punktId): string
+{
+    $bio = trim(editor_text((string)$d['kurzbio'])) !== '';
+    if ($d['funktion'] === '' && !$bio && empty($d['foto'])) {
+        return '<div class="wer">' . e($d['name']) . '</div>';
+    }
+    $auch = '';
+    usort($auftritte, fn($a, $b) => ($a['zeiten'][0] ?? '') <=> ($b['zeiten'][0] ?? '')); // nach den eigenen Terminen, nicht nach dem Beginn des Workshops
+    foreach ($auftritte as $a) {
+        if ($a['id'] !== $punktId) {
+            $auch .= '<li><span class="mono">' . e(implode(', ', $a['zeiten'])) . '</span> <span>' . programm_kuerzel_html($a) . ' ' . e($a['titel']) . '</span></li>';
+        }
+    }
+    return '<div class="wer"><button type="button" class="wer-name" aria-haspopup="dialog" aria-expanded="false" data-plakette>' . e($d['name']) . '</button>'
+        . '<dialog class="plakette" aria-label="' . e('Infos zu ' . $d['name']) . '"><div class="plakette-innen">'
+        . '<div class="plakette-kopf">' . programm_foto_html($d) . '<div><strong>' . e($d['name']) . '</strong>'
+        . ($d['funktion'] !== '' ? '<span class="meta klein">' . e($d['funktion']) . '</span>' : '') . '</div></div>'
+        . ($bio ? '<div class="plakette-bio klein">' . editor_html($d['kurzbio']) . '</div>' : '')
+        . ($auch !== '' ? '<div class="plakette-auch klein"><strong>Auch im Programm</strong><ul>' . $auch . '</ul></div>' : '')
+        . knopf('Schließen', 'zweit', ['typ' => 'button', 'attr' => ['data-schliessen' => true]]) . '</div></dialog></div>';
+}
+
 /** Eine Person, wie sie im Popup eines Programmpunkts steht (Startseite und Vorschau, AP-25). */
 function programm_dozent_html(array $d): string
 {
-    return '<div class="doz">'
-        . (!empty($d['foto']) ? '<img class="foto" src="/bild/' . e($d['foto']) . '" alt="" width="56" height="56" loading="lazy">' : '<span class="foto" aria-hidden="true">' . e(mb_substr($d['name'], 0, 1)) . '</span>')
+    return '<div class="doz">' . programm_foto_html($d)
         . '<div><p><strong>' . e($d['name']) . '</strong>' . ($d['funktion'] !== '' ? '<br><span class="meta klein">' . e($d['funktion']) . '</span>' : '') . '</p>'
         . ($d['kurzbio'] !== '' ? '<div class="klein">' . editor_html($d['kurzbio']) . '</div>' : '') . '</div></div>';
 }

@@ -67,6 +67,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
 | AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft, öffentliche Seiten auf Produktion | T-490 bis T-498 | – |
 | AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt (1.17.2), auf Staging und Produktion geprüft | T-502 bis T-507 | – |
+| AP-35 | Infoplakette bei Dozierenden (E-110) | umgesetzt (1.18.0), Staging offen | lokal T-510 bis T-512 | T-513, T-514 (Claude nach Merge bzw. Release) |
 
 ## Wie geprüft wird
 
@@ -1716,3 +1717,25 @@ Zu AP-33 ist nichts offen.
 ### Noch zu prüfen
 
 Nichts offen.
+
+## AP-35 Infoplakette bei Dozierenden (E-110)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-510, ap: AP-35, was: "Logik und Markup", wie: "lauf.php: Inhalt der Plakette, sichere Ausgabe, was fehlt entfällt, eigene Zeiten bei Workshops, Reihenfolge, im Popup nur bei Terminen mit anderer Leitung"}
+- {id: T-511, ap: AP-35, was: "Oberfläche", wie: "Browser Stufe 3, weil ein Arbeitspaket endet und ein Release folgt; neu: Überfahren, Weg der Maus in die Plakette, Platz am unteren Rand, Tipp auf dem Handy, Escape im Workshop-Popup"}
+- {id: T-512, ap: AP-35, was: "Darstellung gegen den Entwurf", wie: "Fotos der Plakette bei allen vier Breiten und im Popup ansehen, dazu das Komponentenblatt"}
+- {id: T-513, ap: AP-35, was: "Staging", wie: "Claude nach dem Merge: Startseite bei 1440 und 390 px, Vorschau im Team-Bereich, eine Person mit Foto und langer Kurzbio, keine Konsolenfehler"}
+- {id: T-514, ap: AP-35, was: "Produktion", wie: "Claude nach dem Release ohne Anmeldung: Startseite mit dem echten Programm (1440 und 390 px)"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+
+### Noch zu prüfen
+
+1. T-513: Claude nach dem Merge auf Staging.
+2. T-514: Claude nach dem Release auf Produktion.

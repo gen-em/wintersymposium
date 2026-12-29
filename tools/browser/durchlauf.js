@@ -462,6 +462,51 @@ async function engines(engineInfo, STAND) {
           await p.click('dialog[open] [data-schliessen]');
           notiere(engine, breite, 'start', `${name}: ✕ schließt`, await p.locator('dialog[open]').count() === 0);
         }
+        // Infoplakette (E-110): am Namen beim Überfahren und mit der Tastatur, auf dem Handy per Tipp am unteren Rand
+        const wer = p.locator('.pp [data-plakette]:visible', { hasText: 'Dr. Erika Muster' }).first();
+        const plaketten = () => p.locator('dialog.plakette[open]').count();
+        const imBild = () => p.locator('dialog.plakette[open]').evaluate(d => { const r = d.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; });
+        await wer.scrollIntoViewIfNeeded();
+        if (w >= 760) {
+          await p.mouse.move(2, 2);
+          await wer.hover();
+          await p.waitForSelector('dialog.plakette[open]');
+          await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-plakette.png`) });
+          const da = await imBild() && ((await p.textContent('dialog.plakette[open]')) || '').includes('Auch im Programm') && await wer.getAttribute('aria-expanded') === 'true'
+            && await p.evaluate(() => { const d = document.querySelector('dialog.plakette[open]'); return [...d.closest('.pp-wer').querySelectorAll('.wer-name')].every(n => n.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 8); });
+          await p.locator('dialog.plakette[open] .plakette-kopf').hover();
+          await p.waitForTimeout(450);
+          const bleibt = await plaketten() === 1;
+          await p.mouse.move(2, 2);
+          await p.waitForTimeout(450);
+          notiere(engine, breite, 'start', 'Plakette beim Überfahren: im Fenster, bleibt unter der Maus, geht danach zu', da && bleibt && await plaketten() === 0 && await wer.getAttribute('aria-expanded') === 'false');
+          // Name am unteren Fensterrand: Plakette darüber
+          await wer.evaluate(k => window.scrollBy(0, k.getBoundingClientRect().bottom - innerHeight + 20));
+          await wer.hover();
+          await p.waitForSelector('dialog.plakette[open]');
+          notiere(engine, breite, 'start', 'Plakette am unteren Rand: über dem Namen', await imBild() && await p.evaluate(() => { const d = document.querySelector('dialog.plakette[open]'); return d.getBoundingClientRect().bottom <= d.parentElement.querySelector('[data-plakette]').getBoundingClientRect().top; }));
+          await p.keyboard.press('Escape');
+          await p.mouse.move(2, 2);
+        } else {
+          await wer.click();
+          await p.waitForSelector('dialog.plakette[open]');
+          await p.waitForTimeout(200);
+          await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-plakette.png`) });
+          const unten = await p.locator('dialog.plakette[open]').evaluate((d) => { const r = d.getBoundingClientRect(); return d.matches(':modal') && Math.abs(r.bottom - innerHeight) <= 1 && Math.abs(r.width - document.documentElement.clientWidth) <= 1; });
+          await p.click('dialog.plakette[open] [data-schliessen]');
+          notiere(engine, breite, 'start', 'Plakette per Tipp am unteren Rand, „Schließen“ schließt', unten && await plaketten() === 0);
+        }
+        // Im Workshop-Popup beim Termin mit anderer Leitung: Escape schließt zuerst nur die Plakette
+        await p.locator('[data-dialog]:visible', { hasText: 'Atemweg' }).first().click();
+        await p.locator('dialog.popup[open] [data-plakette]').first().click();
+        const beide = await p.locator('dialog[open]').count() === 2 && await imBild();
+        await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-plakette-popup.png`) });
+        await p.keyboard.press('Escape');
+        await p.waitForTimeout(100);
+        const nurPopup = await plaketten() === 0 && await p.locator('dialog.popup[open]').count() === 1;
+        await p.keyboard.press('Escape');
+        await p.waitForTimeout(100);
+        notiere(engine, breite, 'start', 'Plakette im Popup: Escape schließt erst sie, dann das Popup', beide && nurPopup && await p.locator('dialog[open]').count() === 0);
         // Öffentliche Seiten aus der Seitenliste, die kein eigener Ablauf unten prüft
         for (const pfad of SEITENLISTE.oeffentlich.filter(x => !['/', '/anmelden', '/deine-anmeldung', '/konto', '/konto/neu', '/konto/passwort-vergessen', '/newsletter'].includes(x))) {
           await pruefeSeite(p, fehler, engine, breite, pfad.slice(1).replace(/\//g, '-'), basis + pfad);
