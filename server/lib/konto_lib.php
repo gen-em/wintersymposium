@@ -84,7 +84,7 @@ function konto_anlegen(string $name, string $email, string $rolle, ?string $pass
         'name' => trim($name), 'passwort_hash' => $passwort === null ? null : password_hash($passwort, PASSWORD_DEFAULT),
         'rolle' => $rolle, 'aktiv' => 1, 'erstellt_am' => $jetzt, 'geaendert_am' => $jetzt,
     ]);
-    audit_schreiben('konto', audit_text('konto', $id, 'angelegt (Rolle ' . $rolle . ')'), $durch, ['konto' => $id]);
+    audit_schreiben('konto', 'angelegt (Rolle ' . $rolle . ')', $durch, ['konto' => $id]);
     if ($rolle === 'betreiber') {
         konto_betreiber_melden($id, $durch);
     }
@@ -107,7 +107,7 @@ function konto_passwort_setzen(int $id, string $passwort): void
         'UPDATE konto SET passwort_hash = ?, sitzung_version = sitzung_version + 1, geaendert_am = ? WHERE id = ?',
         [password_hash($passwort, PASSWORD_DEFAULT), db_jetzt(), $id]
     );
-    audit_schreiben('konto', audit_text('konto', $id, 'Passwort gesetzt'), $id, ['konto' => $id]);
+    audit_schreiben('konto', 'Passwort gesetzt', $id, ['konto' => $id]);
 }
 
 function konto_aktiv_setzen(int $id, bool $aktiv, ?int $durch): void
@@ -116,7 +116,7 @@ function konto_aktiv_setzen(int $id, bool $aktiv, ?int $durch): void
         'UPDATE konto SET aktiv = ?, sitzung_version = sitzung_version + 1, geaendert_am = ? WHERE id = ?',
         [$aktiv ? 1 : 0, db_jetzt(), $id]
     );
-    audit_schreiben('konto', audit_text('konto', $id, $aktiv ? 'entsperrt' : 'gesperrt'), $durch, ['konto' => $id]);
+    audit_schreiben('konto', $aktiv ? 'entsperrt' : 'gesperrt', $durch, ['konto' => $id]);
 }
 
 function konto_rolle_setzen(int $id, string $rolle, ?int $durch): void
@@ -128,7 +128,7 @@ function konto_rolle_setzen(int $id, string $rolle, ?int $durch): void
         'UPDATE konto SET rolle = ?, sitzung_version = sitzung_version + 1, geaendert_am = ? WHERE id = ?',
         [$rolle, db_jetzt(), $id]
     );
-    audit_schreiben('konto', audit_text('konto', $id, 'Rolle auf ' . $rolle . ' gesetzt'), $durch, ['konto' => $id]);
+    audit_schreiben('konto', 'Rolle auf ' . $rolle . ' gesetzt', $durch, ['konto' => $id]);
     if ($rolle === 'betreiber') {
         konto_betreiber_melden($id, $durch);
     }
@@ -171,7 +171,7 @@ function konto_adresse_aendern(int $id, string $neu, ?int $durch): ?string
     });
     link_loeschen('konto', $id);
     mail_vorlage_einreihen($alt, 'team_adresse', ['vorname' => (string)$k['name']]);
-    audit_schreiben('konto', audit_text('konto', $id, 'Adresse durch BetreiberIn geändert'), $durch, ['konto' => $id]);
+    audit_schreiben('konto', 'Adresse durch BetreiberIn geändert', $durch, ['konto' => $id]);
     return null;
 }
 
@@ -203,7 +203,7 @@ function konto_team_loeschen(int $id, bool $anmeldungAuch, ?int $durch): ?string
     }
     db_ausfuehren("DELETE FROM konto WHERE id = ? AND rolle IN ('admin','betreiber')", [$id]);
     $offen = $k['passwort_hash'] === null ? 'Einladung (nie eingerichtet)' : 'Team-Konto';
-    audit_schreiben('konto', audit_text('konto', $id, $offen . ' gelöscht' . ($a !== null ? ($anmeldungAuch ? ' (Anmeldung storniert)' : ' (Anmeldung bleibt)') : '')), $durch, ['konto' => $id]);
+    audit_schreiben('konto', $offen . ' gelöscht' . ($a !== null ? ($anmeldungAuch ? ' (Anmeldung storniert)' : ' (Anmeldung bleibt)') : ''), $durch, ['konto' => $id]);
     return null;
 }
 
@@ -231,7 +231,7 @@ function konto_link_erzeugen(int $kontoId, string $zweck, ?int $durch = null, ?i
     }
     // Ein neuer Team-Link ersetzt alle älteren des Kontos
     $token = link_erzeugen('konto', $kontoId, $zweck, KONTO_LINK_GUELTIG_S, [], $jetzt, 'alle');
-    audit_schreiben('konto', audit_text('konto', $kontoId, 'Link (' . $zweck . ') erzeugt'), $durch, ['konto' => $kontoId]);
+    audit_schreiben('konto', 'Link (' . $zweck . ') erzeugt', $durch, ['konto' => $kontoId]);
     return $token;
 }
 
@@ -325,6 +325,6 @@ function konto_notzugang(array $k): string
         konto_aktiv_setzen($id, true, null);
     }
     $link = konto_link_url(konto_link_erzeugen($id, $k['passwort_hash'] === null ? 'einrichten' : 'passwort'));
-    audit_schreiben('notzugang', audit_text('konto', $id, 'Notzugang benutzt'), null, ['konto' => $id]);
+    audit_schreiben('notzugang', 'Notzugang benutzt', null, ['konto' => $id]);
     return $link;
 }

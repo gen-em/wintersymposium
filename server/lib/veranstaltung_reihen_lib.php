@@ -92,7 +92,7 @@ function va_reihe_speichern(?int $id, array $w, ?int $durch): int
             db_ausfuehren('UPDATE newsletter_liste SET name = ?, beschreibung = ? WHERE id = ?', [$w['name'], $w['beschreibung'], (int)$lid]);
         }
     });
-    audit_schreiben('einstellungen', audit_text('reihe', (int)$id, 'gespeichert (' . $w['name'] . ')'), $durch, ['reihe' => (int)$id], 0);
+    audit_schreiben('einstellungen', 'gespeichert (' . $w['name'] . ')', $durch, ['reihe' => (int)$id], 0);
     return (int)$id;
 }
 
@@ -121,7 +121,7 @@ function va_reihe_loeschen(int $id, ?int $durch): ?string
             db_ausfuehren('DELETE p FROM newsletter_person p LEFT JOIN newsletter_abo a ON a.person_id = p.id WHERE a.person_id IS NULL');
         }
     });
-    audit_schreiben('einstellungen', audit_text('reihe', $r['id'], 'gelöscht (' . $r['name'] . ', ' . $r['abonnierende'] . ' Abonnierende)'), $durch, ['reihe' => $r['id']], 0);
+    audit_schreiben('einstellungen', 'gelöscht (' . $r['name'] . ', ' . $r['abonnierende'] . ' Abonnierende)', $durch, ['reihe' => $r['id']], 0);
     return null;
 }
 
@@ -137,5 +137,5 @@ function va_reihe_setzen(int $vaId, ?int $reiheId, ?int $durch): void
     }
     db_ausfuehren('UPDATE veranstaltung SET reihe_id = ? WHERE id = ?', [$reiheId, $vaId]);
     va_stand_weg();
-    audit_schreiben('einstellungen', audit_text('veranstaltung', $vaId, 'Reihe: ' . ($reiheId === null ? 'einzeln' : va_reihe($reiheId)['name'])), $durch, ['veranstaltung' => $vaId]);
+    audit_schreiben('einstellungen', 'Reihe: ' . ($reiheId === null ? 'einzeln' : va_reihe($reiheId)['name']), $durch, ['veranstaltung' => $vaId]);
 }

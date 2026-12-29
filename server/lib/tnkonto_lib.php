@@ -77,7 +77,7 @@ function tk_ausloggen(): void
     ctx_weg('ich', 'anmeldung_konto'); // Wer bin ich neu bestimmen
     $k = tk_aktuell();
     if ($k !== null && konto_ist_team($k)) {
-        audit_schreiben('login', audit_text('konto', (int)$k['id'], 'ausgeloggt'), (int)$k['id'], ['konto' => (int)$k['id']]);
+        audit_schreiben('login', 'ausgeloggt', (int)$k['id'], ['konto' => (int)$k['id']]);
     }
     sitzung_beenden();
     sitzung_starten();
@@ -136,7 +136,7 @@ function tk_verknuepfen(int $kontoId, bool $profil = true): void
     if ($profil || (string)$k['berufsgruppe'] === '') {
         konto_profil_setzen($kontoId, $a);
     }
-    audit_schreiben('konto', audit_text('konto', $kontoId, 'mit Anmeldung ' . $a['id'] . ' verknüpft'), $kontoId, ['konto' => $kontoId]);
+    audit_schreiben('konto', 'mit Anmeldung ' . $a['id'] . ' verknüpft', $kontoId, ['konto' => $kontoId]);
 }
 
 /**
@@ -255,7 +255,7 @@ function tk_link_einloesen(string $token): ?array
     switch ($f['link']['zweck']) {
         case 'bestaetigen':
             db_ausfuehren('UPDATE konto SET email_bestaetigt_am = COALESCE(email_bestaetigt_am, ?) WHERE id = ?', [db_jetzt(), $id]);
-            audit_schreiben('konto', audit_text('konto', $id, 'Adresse bestätigt'), $id, ['konto' => $id]);
+            audit_schreiben('konto', 'Adresse bestätigt', $id, ['konto' => $id]);
             tk_verknuepfen($id);
             $meldung = 'Deine Adresse ist bestätigt. Leg jetzt dein Passwort fest.';
             break;
@@ -272,7 +272,7 @@ function tk_link_einloesen(string $token): ?array
                     tk_adresse_hinweis($k);
                     return konto_adresse_setzen($id, $neu, true);
                 });
-                audit_schreiben('konto', audit_text('konto', $id, 'neue Adresse bestätigt'), $id, ['konto' => $id]);
+                audit_schreiben('konto', 'neue Adresse bestätigt', $id, ['konto' => $id]);
                 $meldung = 'Deine neue Adresse gilt ab jetzt' . ($n > 0 ? ', auch für deine ' . ($n === 1 ? 'Anmeldung' : 'Anmeldungen') . '.' : '.');
             }
             break;
@@ -376,7 +376,7 @@ function tk_profil_setzen(int $kontoId, array $e): array
     }
     $w = $r['werte'];
     konto_profil_setzen($kontoId, $w);
-    audit_schreiben('konto', audit_text('konto', $kontoId, 'Profil geändert'), $kontoId, ['konto' => $kontoId]);
+    audit_schreiben('konto', 'Profil geändert', $kontoId, ['konto' => $kontoId]);
     return [];
 }
 
@@ -414,7 +414,7 @@ function tk_loeschen(int $kontoId, bool $anmeldungAuch, bool $team = false): ?st
         anm_stornieren((int)$a['id']);
     }
     db_ausfuehren("DELETE FROM konto WHERE id = ? AND rolle = 'teilnehmend'", [$kontoId]);
-    audit_schreiben('konto', audit_text('konto', $kontoId, 'gelöscht' . ($a !== null ? ($anmeldungAuch ? ' (Anmeldung storniert)' : ' (Anmeldung bleibt)') : '')), $team ? anm_team_konto() : null, ['konto' => $kontoId]);
+    audit_schreiben('konto', 'gelöscht' . ($a !== null ? ($anmeldungAuch ? ' (Anmeldung storniert)' : ' (Anmeldung bleibt)') : ''), $team ? anm_team_konto() : null, ['konto' => $kontoId]);
     return null;
 }
 

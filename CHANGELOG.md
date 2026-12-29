@@ -2,6 +2,16 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.16.1] – 2026-12-28
+
+Die Startseite braucht noch einmal halb so viele Datenbankabfragen (Paket 6 aus dem Code-Review, dritter Teil, erste Hälfte). Am Aussehen und an den Abläufen ändert sich nichts. Keine Datenbank-Migration.
+
+### Geändert
+
+- **Programm auf der Startseite:** Belegung und Warteliste aller Workshop-Termine kommen in einer Abfrage, das veröffentlichte Programm wird je Aufruf einmal gelesen. Im Testaufbau mit rund 250 Anmeldungen: Startseite 19 statt 39 Abfragen, eingeloggt 23 statt 44.
+- **Protokoll:** „Anmeldung 12:“ und ähnliche Vorsätze entstehen an einer Stelle; die Texte bleiben gleich.
+- Die Prüfung eines Programmpunkts ist geteilt.
+
 ## [1.16.0] – 2026-12-28
 
 Bilder der Startseite und der Mails selbst austauschen (AP-33, zweiter Teil). Keine Datenbank-Migration.

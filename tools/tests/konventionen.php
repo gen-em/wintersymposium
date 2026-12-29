@@ -645,7 +645,7 @@ function konventionen_pruefen(string $wurzel): void
     }
     konv_melden($alt, 'V-50: Ausnahmeliste fürs Anlegen ohne veraltete Einträge');
 
-    // AP-30 (C-3): Veranstaltung und Einstellungen sind je Anfrage gemerkt; wer sie schreibt, vergisst den Stand
+    // AP-30 (C-3, C-4): Veranstaltung, Einstellungen und veröffentlichtes Programm sind je Anfrage gemerkt; wer sie schreibt, vergisst den Stand
     $ohne = [];
     foreach (glob("$wurzel/server/lib/*.php") ?: [] as $p) {
         if (basename($p) === 'migration_lib.php') {
@@ -653,20 +653,17 @@ function konventionen_pruefen(string $wurzel): void
         }
         preg_match_all('~^function (\w+)\(.*?^}~ms', (string)file_get_contents($p), $m, PREG_SET_ORDER);
         foreach ($m as [$koerper, $name]) {
-            $schreibt = preg_match_all('~(?:INSERT INTO|UPDATE|DELETE FROM) (?:veranstaltung|va_einstellung)\b~', $koerper, $x, PREG_OFFSET_CAPTURE);
+            $schreibt = preg_match_all('~(?:INSERT INTO|UPDATE|DELETE FROM) (?:veranstaltung|va_einstellung|programm_stand)\b~', $koerper, $x, PREG_OFFSET_CAPTURE);
             if ($schreibt > 0 && preg_match("~va_stand_weg\(|'va_stand'|va_zwischenspeicher_leeren\(~", substr($koerper, end($x[0])[1])) !== 1) {
                 $ohne[] = basename($p) . ": $name()";
             }
         }
     }
-    konv_melden($ohne, 'AP-30: wer in veranstaltung oder va_einstellung schreibt, ruft danach va_stand_weg() auf');
+    konv_melden($ohne, 'AP-30: wer in veranstaltung, va_einstellung oder programm_stand schreibt, ruft danach va_stand_weg() auf');
 
     // K-b Akteur: wer eine Änderung auslöst, heißt als Parameter $durch, nicht $kontoId (das ist das Konto, um das es geht)
     $akteur = [];
     foreach (glob("$wurzel/server/lib/*.php") ?: [] as $p) {
-        if (basename($p) === 'programm_lib.php') {
-            continue; // folgt mit AP-30, 30f Teil 3 (E-105)
-        }
         foreach (preg_split('/^(?=function )/m', (string)file_get_contents($p)) ?: [] as $teil) {
             if (preg_match('/^function (\w+)\([^)]*\$kontoId\b/', $teil, $m) === 1
                 && preg_match('/audit_schreiben\(.*, \$kontoId(?:\)|, \[(?!\'konto\'))/', explode("\n}\n", $teil)[0]) === 1) {

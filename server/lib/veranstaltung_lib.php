@@ -121,13 +121,13 @@ function va_tabellen_da(): bool
 /** Nach Migrationen oder geleerter Datenbank neu nachsehen. */
 function va_zwischenspeicher_leeren(): void
 {
-    ctx_weg('va_tab', 'va_aktuell', 'va_stand', 'inhalt_cache');
+    ctx_weg('va_tab', 'va_aktuell', 'va_stand', 'programm_stand', 'inhalt_cache');
 }
 
 /**
  * Zeile und Einstellungen einer Veranstaltung, einmal je Anfrage gelesen
  * (AP-30, C-3): ['zeile' => ?array, 'werte' => [Schlüssel => Wert]]. Wer in
- * veranstaltung oder va_einstellung schreibt, ruft danach va_stand_weg() auf.
+ * veranstaltung, va_einstellung oder programm_stand schreibt, ruft danach va_stand_weg() auf.
  */
 function va_stand(int $id): array
 {
@@ -142,10 +142,11 @@ function va_stand(int $id): array
     return $alle[$id];
 }
 
-/** Gemerkte Veranstaltungen vergessen (nach dem Schreiben, vor einer Platzvergabe, je Job). */
+/** Gemerkte Veranstaltungen und ihr Programm vergessen (nach dem Schreiben, vor einer Platzvergabe, je Job). */
 function va_stand_weg(): void
 {
     ctx_weg('va_stand');
+    ctx_weg('programm_stand');
 }
 
 function va_kontext(int $id): void
@@ -261,7 +262,7 @@ function va_kuerzel_setzen(int $id, string $kuerzel, ?int $durch): ?string
     if ($alt !== $kuerzel) {
         db_ausfuehren('UPDATE veranstaltung SET kuerzel = ? WHERE id = ?', [$kuerzel, $id]);
         va_stand_weg();
-        audit_schreiben('einstellungen', audit_text('veranstaltung', $id, 'Kürzel ' . $alt . ' → ' . $kuerzel), $durch, ['veranstaltung' => $id]);
+        audit_schreiben('einstellungen', 'Kürzel ' . $alt . ' → ' . $kuerzel, $durch, ['veranstaltung' => $id]);
     }
     return null;
 }
@@ -309,7 +310,7 @@ function va_anlegen(string $kuerzel, string $name, ?int $vorlage, ?int $durch, ?
         return $id;
     });
     va_stand_weg();
-    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, 'angelegt: ' . $kuerzel . ($vorlage !== null ? ' (Kopie von ' . $vorlage . ')' : '')), $durch, ['veranstaltung' => $id]);
+    audit_schreiben('einstellungen', 'angelegt: ' . $kuerzel . ($vorlage !== null ? ' (Kopie von ' . $vorlage . ')' : ''), $durch, ['veranstaltung' => $id]);
     return ['id' => $id];
 }
 
@@ -326,7 +327,7 @@ function va_aktuell_machen(int $id, ?int $durch): ?string
     }
     db_ausfuehren("UPDATE veranstaltung SET status = 'aktuell' WHERE id = ?", [$id]);
     ctx_weg('va_aktuell', 'va_stand');
-    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ' ist jetzt die aktuelle'), $durch, ['veranstaltung' => $id]);
+    audit_schreiben('einstellungen', $v['kuerzel'] . ' ist jetzt die aktuelle', $durch, ['veranstaltung' => $id]);
     return null;
 }
 
@@ -339,7 +340,7 @@ function va_abschliessen(int $id, ?int $durch): ?string
     }
     db_ausfuehren("UPDATE veranstaltung SET status = 'abgeschlossen', abgeschlossen_am = ? WHERE id = ?", [db_jetzt(), $id]);
     ctx_weg('va_aktuell', 'va_stand');
-    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ' abgeschlossen'), $durch, ['veranstaltung' => $id]);
+    audit_schreiben('einstellungen', $v['kuerzel'] . ' abgeschlossen', $durch, ['veranstaltung' => $id]);
     return null;
 }
 
@@ -390,7 +391,7 @@ function va_loeschen(int $id, ?int $durch, string $bestaetigung = ''): ?string
     if ((ctx('va_id') ?? null) === $id) {
         ctx_weg('va_id');
     }
-    audit_schreiben('einstellungen', audit_text('veranstaltung', $id, $v['kuerzel'] . ', ' . VA_STATUS[$v['status']] . ', gelöscht: ' . count($anm) . ' Anmeldungen; vorher gesichert: ' . $sicherung), $durch, ['veranstaltung' => $id], 0);
+    audit_schreiben('einstellungen', $v['kuerzel'] . ', ' . VA_STATUS[$v['status']] . ', gelöscht: ' . count($anm) . ' Anmeldungen; vorher gesichert: ' . $sicherung, $durch, ['veranstaltung' => $id], 0);
     return null;
 }
 

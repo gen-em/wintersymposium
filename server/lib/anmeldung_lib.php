@@ -146,7 +146,7 @@ function anm_termin_text(int $terminId): string
     if ($t === null) {
         return 'Workshop-Termin (nicht mehr im Programm)';
     }
-    return trim($t['workshop']['kuerzel'] . ' ' . $t['workshop']['titel']) . ' · ' . $t['beginn'] . '–' . $t['ende'];
+    return programm_name($t['workshop']) . ' · ' . $t['beginn'] . '–' . $t['ende'];
 }
 
 /* ---- Plätze zählen ------------------------------------------------------- */
@@ -164,8 +164,8 @@ function anm_wartend(int $terminId): int
 
 /**
  * Zahlen aller Termine in einer Abfrage, nur zum Anzeigen (AP-30, C-4):
- * [Termin-ID => ['belegt', 'warte', 'warte_bestaetigt', 'angebote']]; Termine ohne
- * Plätze fehlen. $bg zählt nur eine Berufsgruppe. Prüfungen unter der Sperre
+ * [Termin-ID => ['belegt', 'warte', 'warte_bestaetigt', 'warte_bereit', 'angebote']];
+ * warte_bereit: kommt für einen freien Platz infrage (ANM_WARTE_SQL). Termine ohne Plätze fehlen. $bg zählt nur eine Berufsgruppe. Prüfungen unter der Sperre
  * lesen frisch mit anm_belegt().
  */
 function anm_termin_zahlen(string $bg = ''): array
@@ -173,11 +173,14 @@ function anm_termin_zahlen(string $bg = ''): array
     $zahlen = [];
     foreach (db_zeilen(
         "SELECT p.termin_id, SUM(p.status IN ('fest','angebot')) AS belegt, SUM(p.status = 'warte') AS warte,
-                SUM(p.status = 'warte' AND a.status = 'bestaetigt') AS warte_bestaetigt, SUM(p.status = 'angebot') AS angebote
-         FROM platz p LEFT JOIN anmeldung a ON a.id = p.anmeldung_id WHERE p.veranstaltung_id = ?" . ($bg !== '' ? ' AND a.berufsgruppe = ?' : '') . ' GROUP BY p.termin_id',
+                SUM(p.status = 'warte' AND a.status = 'bestaetigt') AS warte_bestaetigt,
+                SUM(p.status = 'warte' AND a.status = 'bestaetigt' AND (p.termin_id = 0 OR s.id IS NOT NULL)) AS warte_bereit, SUM(p.status = 'angebot') AS angebote
+         FROM platz p LEFT JOIN anmeldung a ON a.id = p.anmeldung_id
+         LEFT JOIN platz s ON s.anmeldung_id = p.anmeldung_id AND s.termin_id = 0 AND s.status = 'fest' WHERE p.veranstaltung_id = ?" . ($bg !== '' ? ' AND a.berufsgruppe = ?' : '') . ' GROUP BY p.termin_id',
         $bg !== '' ? [va_id(), $bg] : [va_id()]
     ) as $z) {
-        $zahlen[(int)$z['termin_id']] = ['belegt' => (int)$z['belegt'], 'warte' => (int)$z['warte'], 'warte_bestaetigt' => (int)$z['warte_bestaetigt'], 'angebote' => (int)$z['angebote']];
+        $zahlen[(int)$z['termin_id']] = ['belegt' => (int)$z['belegt'], 'warte' => (int)$z['warte'], 'warte_bestaetigt' => (int)$z['warte_bestaetigt'],
+            'warte_bereit' => (int)$z['warte_bereit'], 'angebote' => (int)$z['angebote']];
     }
     return $zahlen;
 }
@@ -688,7 +691,7 @@ function anm_bestaetigung_erneut(int $anmId, ?int $durch = null, ?int $jetzt = n
     db_ausfuehren('UPDATE anmeldung SET bestaetigen_bis = ?, geaendert_am = ? WHERE id = ?', [db_zeit($bis), db_zeit($jetzt), $anmId]);
     link_loeschen('anmeldung', $anmId, 'bestaetigen');
     anm_bestaetigung_senden($a, $bis);
-    audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'Bestätigungs-Mail vom Team erneut geschickt'), $durch, ['anmeldung' => $anmId]);
+    audit_schreiben('anmeldung', 'Bestätigungs-Mail vom Team erneut geschickt', $durch, ['anmeldung' => $anmId]);
     return null;
 }
 
@@ -701,7 +704,7 @@ function anm_bestaetigen(int $anmId, int $jetzt, ?int $durch = null, bool $mail 
 {
     db_ausfuehren("UPDATE anmeldung SET status = 'bestaetigt', bestaetigt_am = ?, bestaetigen_bis = NULL, geaendert_am = ? WHERE id = ?", [db_zeit($jetzt), db_jetzt(), $anmId]);
     link_loeschen('anmeldung', $anmId, 'bestaetigen');
-    audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, $durch === null ? 'bestätigt' : 'vom Team von Hand bestätigt' . ($mail ? '' : ' (ohne Mail)')), $durch, ['anmeldung' => $anmId]);
+    audit_schreiben('anmeldung', $durch === null ? 'bestätigt' : 'vom Team von Hand bestätigt' . ($mail ? '' : ' (ohne Mail)'), $durch, ['anmeldung' => $anmId]);
     // Wer jetzt bestätigt ist, kann Angebote für seine Wartelisten bekommen
     foreach (db_zeilen("SELECT termin_id FROM platz WHERE anmeldung_id = ? AND status = 'warte'", [$anmId]) as $p) {
         anm_nachruecken((int)$p['termin_id'], $jetzt);
@@ -818,7 +821,7 @@ function anm_link_einloesen(string $token, ?int $jetzt = null): ?array
                 } else {
                     anm_adresse_setzen($anmId, (string)$l['neue_email']);
                 }
-                audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'neue E-Mail-Adresse bestätigt'), null, ['anmeldung' => $anmId]);
+                audit_schreiben('anmeldung', 'neue E-Mail-Adresse bestätigt', null, ['anmeldung' => $anmId]);
                 $meldung = 'Deine neue Adresse gilt ab jetzt.';
             }
         }
@@ -916,7 +919,7 @@ function anm_anlegen(array $w, array $wahl, bool $newsletter, ?int $jetzt = null
         } else {
             anm_bestaetigung_senden(['id' => $id] + $w, $bis);
         }
-        audit_schreiben('anmeldung', audit_text('anmeldung', $id, 'angelegt' . ($warteliste ? ' (Warteliste)' : '')), null, ['anmeldung' => $id]);
+        audit_schreiben('anmeldung', 'angelegt' . ($warteliste ? ' (Warteliste)' : ''), null, ['anmeldung' => $id]);
         return ['art' => 'neu', 'id' => $id, 'warteliste' => $warteliste, 'bestaetigt' => $vomKonto];
     });
 }
@@ -989,7 +992,7 @@ function anm_geaendert_melden(int $anmId, string $was, bool $mail = true, bool $
 {
     $a = anm_laden($anmId);
     db_ausfuehren('UPDATE anmeldung SET geaendert_am = ? WHERE id = ?', [db_jetzt(), $anmId]);
-    audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'geändert' . ($team ? ' (Team' . ($mail ? '' : ', ohne Mail') . ')' : '')), $team ? anm_team_konto() : null, ['anmeldung' => $anmId]);
+    audit_schreiben('anmeldung', 'geändert' . ($team ? ' (Team' . ($mail ? '' : ', ohne Mail') . ')' : ''), $team ? anm_team_konto() : null, ['anmeldung' => $anmId]);
     if ($mail && $a !== null && $a['status'] === 'bestaetigt' && ($team || anm_mail_zaehlen($anmId))) {
         // „vom Team geändert“ (Admin 2026-10-29)
         $was = $team ? 'das Team hat deine Anmeldung geändert: ' . $was : $was;
@@ -1051,7 +1054,7 @@ function anm_daten_setzen(int $anmId, array $e, ?int $jetzt = null): array
         return ['fehler' => ['email' => ANM_KONTO_ADRESSE_TEXT], 'email_link' => false, 'email_gesperrt' => false];
     }
     anm_profil_setzen($anmId, $w);
-    audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'Daten geändert'), null, ['anmeldung' => $anmId]);
+    audit_schreiben('anmeldung', 'Daten geändert', null, ['anmeldung' => $anmId]);
     $link = false;
     if ($w['email'] !== $a['email']) {
         if (!anm_adresse_aendern_erlaubt($w['email'])) {
@@ -1112,7 +1115,7 @@ function anm_stornieren(int $anmId, ?int $jetzt = null, bool $mail = true): bool
             mail_vorlage_einreihen($a['email'], 'storniert', ['vorname' => $a['vorname']]);
         }
         db_ausfuehren('DELETE FROM anmeldung WHERE id = ?', [$anmId]);
-        audit_schreiben('anmeldung', audit_text('anmeldung', $anmId, 'storniert'), null, ['anmeldung' => $anmId]);
+        audit_schreiben('anmeldung', 'storniert', null, ['anmeldung' => $anmId]);
         foreach ($frei as $tid) {
             anm_nachruecken($tid, $jetzt);
         }
@@ -1187,7 +1190,7 @@ function anm_nachruecken(int $terminId, ?int $jetzt = null): int
             break;
         }
         anm_angebot_senden($p, anm_laden((int)$p['anmeldung_id']), $fristTs, $jetzt);
-        audit_schreiben('nachruecken', audit_text('anmeldung', (int)$p['anmeldung_id'], 'Angebot für Termin ' . $terminId), null, ['anmeldung' => (int)$p['anmeldung_id']]);
+        audit_schreiben('nachruecken', 'Angebot für Termin ' . $terminId, null, ['anmeldung' => (int)$p['anmeldung_id']]);
         $n++;
     }
     return $n;
@@ -1224,7 +1227,7 @@ function anm_angebot_annehmen(int $anmId, int $platzId, bool $tauschBestaetigt, 
         }
         $a = anm_laden($anmId);
         mail_vorlage_einreihen($a['email'], 'platz_erhalten', ['vorname' => $a['vorname'], 'was' => anm_termin_text((int)$p['termin_id']), 'uebersicht' => anm_uebersicht_text($anmId)]);
-        audit_schreiben('nachruecken', audit_text('anmeldung', $anmId, 'Angebot für Termin ' . $p['termin_id'] . ' angenommen'), null, ['anmeldung' => $anmId]);
+        audit_schreiben('nachruecken', 'Angebot für Termin ' . $p['termin_id'] . ' angenommen', null, ['anmeldung' => $anmId]);
         return ['ok' => true];
     });
 }
@@ -1243,7 +1246,7 @@ function anm_angebot_ablehnen(int $anmId, int $platzId, ?int $jetzt = null): ?st
             // Symposium abgelehnt: dann ist die ganze Anmeldung hinfällig
             db_ausfuehren('DELETE FROM anmeldung WHERE id = ?', [$anmId]);
         }
-        audit_schreiben('nachruecken', audit_text('anmeldung', $anmId, 'Angebot für Termin ' . $p['termin_id'] . ' abgelehnt'), null, ['anmeldung' => $anmId]);
+        audit_schreiben('nachruecken', 'Angebot für Termin ' . $p['termin_id'] . ' abgelehnt', null, ['anmeldung' => $anmId]);
         anm_nachruecken((int)$p['termin_id'], $jetzt);
         return null;
     });
@@ -1274,7 +1277,7 @@ function anm_job(int $jetzt): array
             db_ausfuehren("UPDATE platz SET status = 'warte', angebot_bis = NULL, seit = ? WHERE id = ?", [$jetztDb, $p['id']]);
             $a = anm_laden((int)$p['anmeldung_id']);
             mail_vorlage_einreihen($a['email'], 'angebot_abgelaufen', ['vorname' => $a['vorname'], 'was' => anm_termin_text((int)$p['termin_id']), 'uebersicht' => anm_uebersicht_text((int)$p['anmeldung_id'])]);
-            audit_schreiben('nachruecken', audit_text('anmeldung', (int)$p['anmeldung_id'], 'Angebot für Termin ' . $p['termin_id'] . ' abgelaufen'), null, ['anmeldung' => (int)$p['anmeldung_id']]);
+            audit_schreiben('nachruecken', 'Angebot für Termin ' . $p['termin_id'] . ' abgelaufen', null, ['anmeldung' => (int)$p['anmeldung_id']]);
             anm_nachruecken((int)$p['termin_id'], $jetzt);
             return 1;
         });

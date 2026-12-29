@@ -80,7 +80,7 @@ function nl_liste_speichern(?int $id, array $w, ?int $durch): int
                 [$w['name'], $w['beschreibung'], $w['absender_name'], $w['sichtbar'], $id]);
         }
     });
-    audit_schreiben('newsletter', audit_text('liste', (int)$id, 'gespeichert (' . $w['name'] . ')'), $durch, ['liste' => (int)$id]);
+    audit_schreiben('newsletter', 'gespeichert (' . $w['name'] . ')', $durch, ['liste' => (int)$id]);
     return (int)$id;
 }
 
@@ -267,7 +267,7 @@ function nl_anfragen(string $email, string $vorname, array $listeIds, string $qu
     $namen = array_map(fn($l) => $l['name'] . ((int)$l['id'] === $dachmarke ? ' (' . nl_interessen_text($interessen) . ')' : ''), array_filter(nl_listen(), fn($l) => in_array((int)$l['id'], $neu, true)));
     mail_vorlage_einreihen($email, 'newsletter_bestaetigen', ['vorname' => $p['vorname'], 'listen' => implode(', ', $namen),
         'link' => link_url('newsletter', nl_link_erzeugen($pid, 'bestaetigen'), 'bestaetigen'), 'einwilligung' => NL_EINWILLIGUNG]);
-    audit_schreiben('newsletter', audit_text('person', $pid, 'Eintrag angefragt (' . $quelle . '): ' . implode(', ', $namen)), $durch, ['person' => $pid]);
+    audit_schreiben('newsletter', 'Eintrag angefragt (' . $quelle . '): ' . implode(', ', $namen), $durch, ['person' => $pid]);
 }
 
 /** Link aus einer Bestätigungsmail finden: neue Bestellung (bestaetigen) oder neue Adresse (umzug). */
@@ -307,7 +307,7 @@ function nl_bestaetigen(string $token): ?array
     $n = db_ausfuehren("UPDATE newsletter_abo SET status = 'bestaetigt', bestaetigt_am = ?, fassung = ? WHERE person_id = ? AND status = 'offen'", [db_jetzt(), nl_fassung(), $pid])->rowCount();
     link_loeschen('newsletter', $pid, 'bestaetigen');
     if ($n > 0) {
-        audit_schreiben('newsletter', audit_text('person', $pid, $n . ' Liste(n) bestätigt (Double-Opt-In)'), null, ['person' => $pid]);
+        audit_schreiben('newsletter', $n . ' Liste(n) bestätigt (Double-Opt-In)', null, ['person' => $pid]);
     }
     return $f['person'];
 }
@@ -360,7 +360,7 @@ function nl_umziehen(int $personId, string $neu): int
         } else {
             nl_zusammenfuehren($personId, $ziel);
         }
-        audit_schreiben('newsletter', audit_text('person', $ziel, 'neue Adresse des Kontos übernommen' . ($ziel !== $personId ? ', mit Eintrag ' . $personId . ' zusammengeführt' : '')), null, ['person' => $ziel]);
+        audit_schreiben('newsletter', 'neue Adresse des Kontos übernommen' . ($ziel !== $personId ? ', mit Eintrag ' . $personId . ' zusammengeführt' : ''), null, ['person' => $ziel]);
         return $ziel;
     });
 }
@@ -419,7 +419,7 @@ function nl_abmelden(int $personId, ?array $listeIds = null, ?int $durch = null)
         }
     });
     if ($n > 0) {
-        audit_schreiben('newsletter', audit_text('person', $personId, 'von ' . $n . ' Liste(n) abgemeldet'), $durch, ['person' => $personId]);
+        audit_schreiben('newsletter', 'von ' . $n . ' Liste(n) abgemeldet', $durch, ['person' => $personId]);
     }
     return $n;
 }
@@ -443,7 +443,7 @@ function nl_listen_setzen(int $personId, array $listeIds, string $quelle, string
     $pk = in_array('praeklinik', explode(',', $interessen), true) ? 1 : 0;
     if (in_array($dachmarke, $ids, true) && ($abos[$dachmarke] ?? '') === 'bestaetigt' && nl_interessen_von($personId) !== $interessen) {
         db_ausfuehren('UPDATE newsletter_abo SET klinik = ?, praeklinik = ? WHERE person_id = ? AND liste_id = ?', [$kl, $pk, $personId, $dachmarke]);
-        audit_schreiben('newsletter', audit_text('person', $personId, 'Interessen: ' . nl_interessen_text($interessen) . ' (' . $quelle . ')'), null, ['person' => $personId]);
+        audit_schreiben('newsletter', 'Interessen: ' . nl_interessen_text($interessen) . ' (' . $quelle . ')', null, ['person' => $personId]);
     }
     foreach ($ids as $lid) {
         if (($abos[$lid] ?? '') !== 'bestaetigt') {
@@ -452,7 +452,7 @@ function nl_listen_setzen(int $personId, array $listeIds, string $quelle, string
                  ON DUPLICATE KEY UPDATE status = 'bestaetigt', quelle = VALUES(quelle), bestaetigt_am = VALUES(bestaetigt_am), fassung = VALUES(fassung), klinik = VALUES(klinik), praeklinik = VALUES(praeklinik)",
                 [$personId, $lid, $quelle, db_jetzt(), db_jetzt(), $fassung, $lid === $dachmarke ? $kl : 0, $lid === $dachmarke ? $pk : 0]
             );
-            audit_schreiben('newsletter', audit_text('person', $personId, 'Liste ' . $lid . ' eingetragen (' . $quelle . ')'), null, ['person' => $personId]);
+            audit_schreiben('newsletter', 'Liste ' . $lid . ' eingetragen (' . $quelle . ')', null, ['person' => $personId]);
         }
     }
     if ($weg !== []) {

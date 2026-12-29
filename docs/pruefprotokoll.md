@@ -62,10 +62,10 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-26 | Altes Design archivieren (E-95) | umgesetzt | T-394 bis T-396 | – |
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
-| AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 auf Staging und Produktion, Teil 2 lokal geprüft, Teil 3 offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467 | Claude: T-466, T-467; Admin: Rest zu T-427 |
+| AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | in Arbeit; 30a bis 30e und 30g auf Staging und Produktion geprüft; 30f Teil 1 und 2 auf Staging und Produktion, Teil 3a lokal geprüft, Teil 3b offen | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467, Teil 3a: T-468, T-469 | Claude: T-469; Admin: Rest zu T-427 |
 | AP-31 | Team-Bereich übersichtlicher (E-107) | 31a bis 31c (1.13.0) auf Staging geprüft; 31d (1.14.0) lokal geprüft; offen 31e | T-480 bis T-483, T-485, T-486 | Staging T-487 (Claude nach dem Merge); Handy T-484 (Admin) |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
-| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging geprüft; 33b (1.16.0) lokal geprüft | T-490 bis T-493, T-495 bis T-497 | Staging T-498 (Claude nach dem Merge); Mailprogramme T-494 (Admin) |
+| AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft | T-490 bis T-493, T-495 bis T-498 | Mailprogramme T-494 (Admin) |
 
 ## Wie geprüft wird
 
@@ -1495,6 +1495,8 @@ Zu AP-26 bis AP-29 ist nichts offen.
 - {id: T-465, ap: AP-30, was: "30f Teil 2 im Browser", wie: "Stufe 3, weil Login und Sitzung betroffen sind"}
 - {id: T-466, ap: AP-30, was: "30f Teil 2 auf Staging", wie: "Claude nach dem Merge mit den Testkonten: Login je Rolle, Link anfordern, Platz vergeben und entfernen, Exporte, Sicherung wiederherstellen, Fehlerprotokoll"}
 - {id: T-467, ap: AP-30, was: "30f Teil 2 auf Produktion", wie: "Claude nach dem Release ohne Anmeldung: Seiten und Formulare, Fotos vorher und nachher"}
+- {id: T-468, ap: AP-30, was: "30f Teil 3a: gleiche Ausgabe, weniger Abfragen", wie: "lauf.php (freie Plätze der Programmanzeige wie anm_frei_selbst(), Programm nach dem Veröffentlichen und unter der Platzsperre frisch, Protokoll-Vorsatz); alter und neuer Stand an derselben Datenbank; Bildvergleich; Browser Stufe 2, vor dem PR Stufe 3"}
+- {id: T-469, ap: AP-30, was: "30f Teil 3a auf Staging und Produktion", wie: "Claude nach Merge bzw. Release: Startseite mit und ohne Anmeldung, Programm veröffentlichen, Protokoll"}
 ```
 
 ### Ergebnisse
@@ -1556,13 +1558,17 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-464 | 2026-12-28 | claude-dev | bestanden | `lauf.php` **1929 ok, 0 Fehler**, mit neuem Bereich `verschlankt` und Grep-Test zum Akteur; Gegenprobe mit falschem Namen rot. 78 Seiten und Exporte alt gegen neu: 6 anders, alle erklärt (Leerraum, Adressen ohne „?“ am Ende, Ordner der Installation auf `/team/status`), Abfragen 2315 → 2046. 50 Mails, PDF- und Excel-Dateien gleich. Bildvergleich gegen Teil 1: 286 Bilder, 8 Abweichungen nur bei Links und Formularen ohne „?“, dazu einmal 8 Pixel im Popup der Dozierenden, allein wiederholt keine (siehe nächste Zeilen) | Die beiden Summen der Abfragen stammen aus einem Lauf vor dem Hereinholen von 1.12.0 |
 | T-465 | 2026-12-28 | claude-dev | bestanden | **Stufe 3 (3 Engines × 4 Breiten): 10645 ok, 0 Fehler** (Chromium 3559, Firefox 3543, WebKit 3543), auf dem Stand mit 1.12.0. Auf Fotos angesehen: Workshops, Person öffnen, Nachrück-Angebot, Mein Konto, Anmeldung bestätigen, Statistik | – |
 | T-464, T-465 | 2026-12-28 | claude-dev | bestanden | Noch einmal nach dem Hereinholen von 1.13.0 (Team-Bereich): **Stufe 3 10528 ok, 0 Fehler** (Chromium 3520, Firefox 3504, WebKit 3504). Danach 1.13.1 (Band „Vorträge“ ohne Zeit) hereingeholt: `lauf.php` **1931 ok, 0 Fehler**, Stufe 2 (Startseite, Programm im Team-Bereich, Komponentenblatt) **581 ok, 0 Fehler**, Bildvergleich gegen `main` 286 Bilder, 9 Abweichungen: dieselben 8 ohne „?“ und einmal 8 Pixel im Popup der Dozierenden | Die 8 Pixel treten unregelmäßig auf: allein wiederholt einmal keine, einmal zwei Abweichungen. `main` gegen sich selbst zeigt sie auch, in zwei von sechs Läufen; am Umbau liegt es also nicht. Ursache nicht untersucht |
+| T-466 | 2026-12-28 | claude-dev | bestanden | 1.13.2 auf Staging: alle drei Testkonten können sich einloggen, 45 Aufrufe im Team-Bereich, vier Seiten als Teilnehmende und 20 Exporte ohne Fehler. Sicherung angelegt, Paula aus den Beispieldaten den Workshop-Platz unter „Workshops“ genommen, Sicherung wiederhergestellt: Platz wieder da. Unter „Personen“ Platz genommen und neu vergeben. Link für eine unbekannte Adresse angefordert: neutrale Antwort. Schema 30 aktuell, keine neuen Einträge im Fehlerprotokoll, keine Konsolenfehler | Alles ohne Mail ausgelöst; den Versand der Links prüfen nur die lokalen Tests, Claude hat auf Staging kein Postfach |
+| T-466 | 2026-12-28 | Admin | bestanden | „Passwort vergessen“ auf Staging: Die Mail kommt an | Ob der Link darin funktioniert, ist nicht gemeldet |
+| T-467 | 2026-12-28 | claude-dev | bestanden | 1.13.2 auf Produktion, ohne Anmeldung: acht öffentliche Seiten in WebKit auf Handy-Breite ohne Konsolenfehler; 16 Fotos (Chromium, Handy und Desktop) vor und nach dem Release **pixelgleich**; Bild der Linkvorschau, `robots.txt` und `sitemap.xml` erreichbar; Startseite antwortet in 0,6 bis 0,8 s | Nichts abgesendet. Den Team-Bereich sieht auf Produktion nur der Admin |
+| T-468 | 2026-12-28 | claude-dev | bestanden | `lauf.php` **1935 ok, 0 Fehler**. 78 Seiten und Exporte alt gegen neu (Stand 1.13.2): 1 anders, der Installationsordner auf `/team/status`; Startseite 39 → 19 Abfragen, eingeloggt 44 → 23. 50 Mails, PDF- und Excel-Dateien bis auf das Erstellungsdatum gleich. Bildvergleich 286 Bilder, 0 Abweichungen. Stufe 2 (Startseite, Programm, Dozierende, Protokoll, Anmeldung, Meine Anmeldung) **776 ok, 0 Fehler** | 75 von 78 Aufrufen mit Vorsatz maschinell umgestellt, nur wo Objekt und Nummer mit dem Bezug übereinstimmten; drei von Hand |
+| T-468 | 2026-12-28 | claude-dev | bestanden | Noch einmal nach dem Hereinholen von 1.16.0: `lauf.php` **1976 ok, 0 Fehler**, Bildvergleich gegen `main` 286 Bilder und 50 Dateien (Mails, PDF, Excel) ohne Abweichung, **Stufe 3 10960 ok, 0 Fehler** (Chromium 3664, Firefox 3648, WebKit 3648) | Voller Lauf, weil Login-Dateien betroffen sind (nur Protokollzeilen) und ein Release auf Produktion folgt |
 
 ### Noch zu prüfen
 
 1. T-165, Rest (freiwillig): Admin lädt auf Produktion unter Team → Newsletter → „Einladen“ die Adresse von mail-tester.com ein und liest dort die Note ab; der Eintrag verschwindet nach 7 Tagen von selbst. Eine Testanmeldung geht mit dieser Adresse nicht (T-434).
 2. T-427, Rest: Admin gibt am Veranstaltungstag die Bescheinigungen frei und sieht nach, ob Codes und Links weiter sofort kommen.
-3. T-466: Claude prüft 30f Teil 2 nach dem Merge auf Staging mit den Testkonten.
-4. T-467: Claude prüft 30f Teil 2 nach dem Release auf Produktion ohne Anmeldung.
+3. T-469: Claude prüft 30f Teil 3a auf Staging und nach dem Release auf Produktion.
 
 ## AP-32 Programm der Startseite in Kapiteln (E-106)
 
@@ -1657,8 +1663,8 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-495 | 2026-12-28 | claude-dev | bestanden | `lauf.php` ganz, Bereiche und HTTP: drei rote Prüfungen erwarteten die alte Zahl der Kacheln und den alten Menünamen; angepasst, danach ohne Fehler | |
 | T-496 | 2026-12-28 | claude-dev | bestanden | HTTP-Bereich `vorschau` ohne Fehler | |
 | T-497 | 2026-12-28 | claude-dev | bestanden | Stufe 2 mit `team-einstellungen,team-texte,start,team-komponenten`: 608 ok, 0 Fehler; danach Stufe 3 (Menü und CSS geändert): 10.960 ok, 0 Fehler (3 Engines × 4 Breiten); Fotos angesehen | |
+| T-498 | 2026-12-28 | claude-staging | bestanden | 1.16.0: alle drei Bilder als Standard und je Veranstaltung hochgeladen und wieder entfernt; Startseite und Vorschau eines Mailings zeigen jeweils das geltende Bild samt Beschreibung; zu kleines Bild wird mit Begründung abgelehnt; Formular nennt höchstens 12 MB; keine Konsolenfehler; danach gelten wieder die mitgelieferten Bilder | |
 
 ### Noch zu prüfen
 
 1. T-494: Admin in Outlook, Gmail und der Mail-App am Handy.
-2. T-498: Claude nach dem Merge auf Staging.

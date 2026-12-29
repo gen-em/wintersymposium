@@ -86,6 +86,29 @@ function test_abfragen(): void
         $warten += $t['warte'];
     }
     pruefe($gleich && $warten > 0, 'team_termine(): belegt, Warteliste und Angebote wie einzeln gezählt');
+    $zahlen = anm_termin_zahlen();
+    $gleich = true;
+    $vorgehend = 0;
+    foreach (anm_workshops() as $w) {
+        foreach ($w['termine'] as $t) {
+            $z = $zahlen[(int)$t['id']] ?? ['belegt' => 0, 'warte_bereit' => 0];
+            $gleich = $gleich && max(0, (int)$t['plaetze'] - $z['belegt'] - $z['warte_bereit']) === anm_frei_selbst((int)$t['id']);
+            $vorgehend += $z['warte_bereit'];
+        }
+    }
+    pruefe($gleich && $vorgehend > 0, 'Programmanzeige: freie Plätze wie anm_frei_selbst(), Wartende gehen vor');
+
+    abschnitt('Veröffentlichtes Programm einmal je Anfrage (AP-30, C-4)');
+    va_stand_weg();
+    programm_veroeffentlicht();
+    pruefe(test_abfragen_zahl(fn() => programm_veroeffentlicht()) === 0, 'zweites Lesen ohne Abfrage');
+    $anzahl = count(programm_veroeffentlicht()['punkte']);
+    db_ausfuehren("UPDATE programmpunkt SET titel = 'Neuer Titel' WHERE typ = 'vortrag' AND veranstaltung_id = ?", [va_id()]);
+    pruefe(programm_veroeffentlichen($ich) === [] && in_array('Neuer Titel', array_column(programm_veroeffentlicht()['punkte'], 'titel'), true) && count(programm_veroeffentlicht()['punkte']) === $anzahl, 'nach dem Veröffentlichen gilt sofort der neue Stand');
+    db_ausfuehren("UPDATE programm_stand SET daten = '[]' WHERE id = ?", [va_id()]); // wie eine andere Anfrage
+    pruefe(anm_sperre(fn() => programm_veroeffentlicht()['punkte']) === [], 'unter der Platzsperre frisch gelesen');
+    programm_veroeffentlichen($ich);
+
     $alle = anm_plaetze_alle();
     $gleich = true;
     foreach (db_zeilen('SELECT id FROM anmeldung WHERE veranstaltung_id = ?', [va_id()]) as $a) {
@@ -104,7 +127,10 @@ function test_abfragen(): void
     pruefe($d['bestaetigt'] === $einzeln("a.status = 'bestaetigt'") && $d['angemeldet'] === $einzeln("a.status = 'bestaetigt' AND s.status = 'fest'") && $d['warteliste'] === $einzeln("a.status = 'bestaetigt' AND s.status <> 'fest'") && $d['bestaetigt'] > 0, 'Statistik mit Filter: Kennzahlen wie einzeln gezählt');
     pruefe(stat_daten()['berufsgruppen'] === $d['berufsgruppen'] && $d['berufsgruppen'][$bg] === $d['bestaetigt'] && array_sum($d['berufsgruppen']) > $d['bestaetigt'], 'Berufsgruppen zählen immer über alle');
 
-    $zaehlen = fn(): array => array_map(fn(string $art): int => test_abfragen_zahl(fn() => export_erzeugen($art, $bg)), ['teilnehmende', 'essen', 'cme', 'termine', 'wartelisten']);
+    $zaehlen = fn(): array => array_map(function (string $art) use ($bg): int {
+        va_stand_weg(); // wie eine neue Anfrage
+        return test_abfragen_zahl(fn() => export_erzeugen($art, $bg));
+    }, ['teilnehmende', 'essen', 'cme', 'termine', 'wartelisten']);
     $wenig = $zaehlen();
     foreach (['Uwe', 'Ute', 'Udo'] as $vor) {
         beispieldaten_person($vor);

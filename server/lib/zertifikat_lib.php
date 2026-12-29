@@ -81,7 +81,7 @@ function zertifikat_freischalten(?int $anmId, ?int $durch, bool $mail = true, ?i
     $n = count(array_filter($ids, fn(int $id): bool => zertifikat_freischalten_eine($id, $mail, $jetzt)));
     if ($n > 0) {
         audit_schreiben('teilnahme', $anmId === null ? 'Zertifikate freigeschaltet: ' . $n . ' Personen' . ($mail ? '' : ' (ohne Mail)')
-            : audit_text('anmeldung', $anmId, 'Zertifikat freigeschaltet' . ($mail ? '' : ' (ohne Mail)')), $durch, $anmId === null ? [] : ['anmeldung' => $anmId]);
+            : 'Zertifikat freigeschaltet' . ($mail ? '' : ' (ohne Mail)'), $durch, $anmId === null ? [] : ['anmeldung' => $anmId]);
     }
     return $n;
 }
@@ -103,7 +103,7 @@ function zertifikat_sperren(int $anmId, ?int $durch): ?string
 {
     $n = db_ausfuehren('UPDATE anmeldung SET zertifikat_am = NULL WHERE id = ? AND veranstaltung_id = ? AND zertifikat_am IS NOT NULL', [$anmId, va_id()])->rowCount();
     if ($n === 1) {
-        audit_schreiben('teilnahme', audit_text('anmeldung', $anmId, 'Zertifikat gesperrt'), $durch, ['anmeldung' => $anmId]);
+        audit_schreiben('teilnahme', 'Zertifikat gesperrt', $durch, ['anmeldung' => $anmId]);
     }
     return $n === 1 ? null : 'Nichts geändert: Das Zertifikat ist nicht freigeschaltet.';
 }
