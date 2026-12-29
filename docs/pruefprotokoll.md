@@ -63,10 +63,11 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-27 | Umbau auf zentrale Bausteine (E-95), alle vier Teile | umgesetzt, alle vier Teile lokal und auf Staging geprüft | Teil 1: T-397 bis T-400; Teil 2: T-401 bis T-405; Teil 3: T-406 bis T-409; Teil 4: lokal T-410, Bildvergleich und Browser Stufe 3 T-411, Staging T-412 | – |
 | AP-28, AP-29 | Neues Erscheinungsbild (E-96, E-102) | 1.10.2 auf Staging und Produktion geprüft | T-441 bis T-447 | – |
 | AP-30 | Review-Behebung 3 (E-97 bis E-101, E-103 bis E-105) | fertig, alle Teile auf Staging und Produktion geprüft | 30a: T-413 bis T-416; 30b: T-418 bis T-422; 30c: T-423 bis T-427; 30d: T-428 bis T-433; 30e: T-435 bis T-440; 30g Teil 1: T-448 bis T-453; 30g Teil 2: T-454 bis T-459; 30f Teil 1: T-460 bis T-463, Teil 2: T-464 bis T-467, Teil 3a: T-468, T-469, Teil 3b: T-499 bis T-501 | Admin: Rest zu T-427 |
-| AP-31 | Team-Bereich übersichtlicher (E-107) | umgesetzt (1.13.0, 1.14.0, 1.17.0), auf Staging geprüft; Auswahl in Gruppen (1.17.3) lokal geprüft | T-480 bis T-489, T-508 | Staging T-509 (Claude nach dem Merge) |
+| AP-31 | Team-Bereich übersichtlicher (E-107) | umgesetzt (1.13.0, 1.14.0, 1.17.0, 1.17.3), auf Staging geprüft | T-480 bis T-489, T-508, T-509 | – |
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
 | AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft, öffentliche Seiten auf Produktion | T-490 bis T-498 | – |
 | AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt (1.17.2), auf Staging und Produktion geprüft | T-502 bis T-507 | – |
+| AP-35 | Infoplakette bei Dozierenden (E-110) | umgesetzt (1.18.0), Staging offen | lokal T-510 bis T-512 | T-513, T-514 (Claude nach Merge bzw. Release) |
 
 ## Wie geprüft wird
 
@@ -1652,13 +1653,14 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-489 | 2026-12-29 | claude-staging | bestanden | 1.17.0 mit dem Admin-Testkonto, Chromium 1440 und 390 px: Workshop öffnen, „Weitere Angaben“ zugeklappt mit Zusammenfassung, Termin hinzufügen und entfernen ohne Speichern, Vorschau in voller Höhe, Neu mit sieben Arten; eine Pause angelegt und wieder gelöscht, Plan wie vorher; keine Konsolenfehler: **15 ok, 0 rot** | Erster Anlauf des Prüfskripts öffnete eine Pause statt eines Workshops; Skript korrigiert, kein Fehler der App |
 | T-484 | 2026-12-29 | Admin | bestanden | Rückmeldung „Passt“ auf die Frage, ob „Speichern“ im Programmpunkt auf dem eigenen Handy über der eingeblendeten Tastatur sichtbar bleibt | – |
 | T-508 | 2026-12-29 | claude-dev | bestanden | `lauf.php` **2017 ok, 0 Fehler**; Stufe 2 (nur diese Auswahl und das Komponentenblatt betroffen) **525 ok, 0 Fehler** (Chromium, Handy und breiter Desktop); Fotos angesehen | – |
+| T-509 | 2026-12-29 | claude-staging | bestanden | 1.17.3 mit dem Admin-Testkonto, Chromium 1440 und 390 px: Gruppen in der richtigen Reihenfolge, jede der sieben Arten öffnet ihre Maske, keine Konsolenfehler: **6 ok, 0 rot** | Ein erster Lauf traf noch die alte Fassung, weil die Auslieferung nicht fertig war; danach wiederholt |
 | T-515 | 2026-12-29 | claude-dev | bestanden | `lauf.php` **2028 ok, 0 Fehler** (vorher 2017), in vier Teilen gleichzeitig gelaufen | Neue Ausnahme in V-50: Der Test ändert Angaben zu Dozierenden, das ist sein Gegenstand |
 | T-516 | 2026-12-29 | claude-dev | bestanden | Stufe 2 (nur diese zwei Seiten betroffen): **549 ok, 0 Fehler** (Chromium, Handy und breiter Desktop); Fotos von Band und Rückfrage angesehen | – |
+| T-517 | 2026-12-29 | claude-staging | bestanden | 1.17.4 mit dem Admin-Testkonto, Chromium 1440 und 390 px: Funktion einer Person geändert, Band mit ihrem Namen auf „Dozierende“ und „Programm“, Rückfrage beim Verwerfen nennt sie, Funktion von Hand zurückgesetzt, danach kein Band; keine Konsolenfehler: **16 ok, 0 rot** | Auf Staging nicht veröffentlicht und nicht verworfen, das ist lokal geprüft (T-515, T-516) |
 
 ### Noch zu prüfen
 
-1. T-509: Claude prüft nach dem Merge auf Staging.
-2. T-517: Claude prüft nach dem Merge auf Staging.
+Zu AP-31 ist nichts offen.
 
 ## AP-36 Kliniklogo im Farbbalken (E-112)
 
@@ -1677,6 +1679,7 @@ Zu AP-26 bis AP-29 ist nichts offen.
 |---|---|---|---|---|---|
 | T-518 | 2026-12-29 | claude-dev | bestanden | `lauf.php` ganz: **2030 ok, 0 Fehler** (vorher 2028) | – |
 | T-519 | 2026-12-29 | claude-dev | bestanden | Stufe 3: **11371 ok, 0 Fehler** (3 Engines × 4 Breiten); Fotos des Kopfs auf allen vier Breiten angesehen | – |
+| T-518, T-519 | 2026-12-29 | claude-dev | bestanden | Nach dem Hereinholen von 1.18.0: `lauf.php` **2038 ok, 0 Fehler**; Stufe 2 (Startseite, Komponentenblatt) **547 ok, 0 Fehler** (Chromium, Handy und breiter Desktop) | Voller Lauf nicht wiederholt: beide Teile waren einzeln in Stufe 3 grün, gemeinsam ist nur die Startseite |
 
 ### Noch zu prüfen
 
@@ -1744,3 +1747,28 @@ Zu AP-33 ist nichts offen.
 ### Noch zu prüfen
 
 Nichts offen.
+
+## AP-35 Infoplakette bei Dozierenden (E-110)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-510, ap: AP-35, was: "Logik und Markup", wie: "lauf.php: Inhalt der Plakette, sichere Ausgabe, was fehlt entfällt, eigene Zeiten bei Workshops, Reihenfolge, im Popup nur bei Terminen mit anderer Leitung"}
+- {id: T-511, ap: AP-35, was: "Oberfläche", wie: "Browser Stufe 3, weil ein Arbeitspaket endet und ein Release folgt; neu: Überfahren, Weg der Maus in die Plakette, Platz am unteren Rand, Tipp auf dem Handy, Escape im Workshop-Popup"}
+- {id: T-512, ap: AP-35, was: "Darstellung gegen den Entwurf", wie: "Fotos der Plakette bei allen vier Breiten und im Popup ansehen, dazu das Komponentenblatt"}
+- {id: T-513, ap: AP-35, was: "Staging", wie: "Claude nach dem Merge: Startseite bei 1440 und 390 px, Vorschau im Team-Bereich, eine Person mit Foto und langer Kurzbio, keine Konsolenfehler"}
+- {id: T-514, ap: AP-35, was: "Produktion", wie: "Claude nach dem Release ohne Anmeldung: Startseite mit dem echten Programm (1440 und 390 px)"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-510 | 2026-12-29 | claude-dev | bestanden | `lauf.php` ganz, mit 1.17.4 zusammen: **2036 ok, 0 Fehler** | Zwei ältere Prüfungen der Vorschau angepasst: Titel anderer Punkte stehen jetzt auch in der Plakette |
+| T-511 | 2026-12-29 | claude-dev | bestanden | Stufe 3, mit 1.17.4 zusammen: **11485 ok, 0 Fehler** (Chromium 3839, Firefox 3823, WebKit 3823) | Gilt auch als Stufe 3 für 1.17.4, dort lief nur Stufe 2 |
+| T-512 | 2026-12-29 | claude-dev | bestanden | Fotos der Plakette angesehen (390, 768, 1024, 1440 px, im Popup), wie der Entwurf; dazu einzeln mit Foto, langem Namen und 1000 Zeichen Kurzbio: bleibt im Fenster, der Rest scrollt | Funde vor dem PR behoben, siehe AP-35 `probleme` |
+
+### Noch zu prüfen
+
+1. T-513: Claude nach dem Merge auf Staging.
+2. T-514: Claude nach dem Release auf Produktion.

@@ -14,6 +14,19 @@ Kliniklogo im Farbbalken (E-112, AP-36). Keine Datenbank-Migration.
 
 - Der **Farbbalken** ist höher (Handy 40 statt 22 px, sonst 64 statt 36 px), damit das Logo lesbar ist. Beim Scrollen verschwindet er wie bisher.
 
+## [1.18.0] – 2026-12-29
+
+Infoplakette bei Dozierenden (AP-35). Keine Datenbank-Migration.
+
+### Neu
+
+- **Programm der Startseite:** Fährt man mit der Maus über den Namen einer Person, zeigt eine Plakette Foto, Funktion, Kurzbio und ihre weiteren Programmpunkte. Das geht auch per Klick und mit der Tastatur; auf dem Handy öffnet ein Tipp auf den Namen die Plakette am unteren Rand. Was nicht hinterlegt ist, entfällt.
+- Im Popup eines Workshops hat der Name bei Terminen mit anderer Leitung ebenfalls eine Plakette.
+
+### Geändert
+
+- Mehrere Dozierende eines Programmpunkts stehen untereinander statt durch Komma getrennt.
+
 ## [1.17.4] – 2026-12-29
 
 Nicht veröffentlichte Angaben zu Dozierenden werden benannt (E-111). Keine Datenbank-Migration.
