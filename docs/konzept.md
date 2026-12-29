@@ -855,7 +855,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
   abnahmekriterien:
     - "Jeder Fund des Reviews ist einem Teil zugeordnet und dort erledigt oder mit Grund entschieden"
     - "lauf.php und Browser Stufe 3 ohne Fehler; je Teil auf Staging geprüft"
-  status: "fertig, auf Staging und Produktion geprüft; offen beim Admin: T-427 (Bescheinigungen am Veranstaltungstag) und einmal mit Passkey einloggen (T-501)"
+  status: "fertig, auf Staging und Produktion geprüft; offen beim Admin: T-427 (Bescheinigungen am Veranstaltungstag)"
   ergebnis:
     - "30a: Bestellungen über /newsletter kommen an. Attribute und Absende-Zeile der Rechenaufgabe kommen für Anmeldung, Konto und Newsletter aus spam_form_attr() und spam_absenden() (spamschutz_lib); Grep-Test verlangt alle vier Teile; Browser-Durchlauf bestellt und bestätigt den Newsletter und legt ein Konto an, jeweils bis zur Mail"
     - "30b, Warteliste (E-98 (1)): anm_frei_selbst() rechnet freie Plätze ohne die, die Wartenden zustehen; daraus leben Anmeldung, Workshop-Wahl, „Person anlegen“, Startseite, Programm und „Meine Anmeldung“. anm_frei() bleibt für das Team und das Nachrücken"
