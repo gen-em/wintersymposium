@@ -495,7 +495,6 @@ async function engines(engineInfo, STAND) {
       await p.setViewportSize({ width: 390, height: 844 });
       const mailAdresse = `browser-${engine}@example.org`;
       await p.goto(basis + '/anmelden');
-      const geladen = Date.now();
       await p.fill('#vorname', 'Bruno'); await p.fill('#nachname', 'Browser ' + engine); await p.fill('#email', mailAdresse);
       await p.selectOption('#berufsgruppe', 'ÄrztIn'); await p.fill('#institution', 'Klinikum Teststadt'); await p.fill('#efn', '802760012345673');
       await p.locator('.ws-gruppe', { hasText: 'Atemweg' }).locator('label', { hasText: '19:30–20:15' }).click();
@@ -504,7 +503,14 @@ async function engines(engineInfo, STAND) {
       notiere(engine, 'handy', 'anmelden', 'Warteliste umschalten', (await wl.textContent()).includes('auf der Warteliste'));
       await p.locator('label', { hasText: 'Vegetarisch' }).click();
       await p.locator('label.haken', { hasText: 'Datenschutzerklärung' }).locator('input').check();
-      await p.waitForTimeout(Math.max(0, 4500 - (Date.now() - geladen)));
+      // Seite lag länger als die Sitzung offen (E-109): Eingaben kommen wieder, ein zweites Absenden genügt
+      await p.locator('form[data-pow] input[name=csrf]').evaluate(e => { e.value = '0'.repeat(64); });
+      await Promise.all([p.waitForNavigation({ timeout: 20000 }), p.click('button[data-pow-knopf]')]);
+      notiere(engine, 'handy', 'anmelden', 'Sitzung abgelaufen: Hinweis, alle Eingaben und die Workshop-Wahl noch da', (await p.textContent('body')).includes('Deine Angaben sind noch da')
+        && await p.inputValue('#email') === mailAdresse && await p.inputValue('#berufsgruppe') === 'ÄrztIn' && await p.locator('label', { hasText: 'Vegetarisch' }).locator('input').isChecked()
+        && await p.locator('.ws-gruppe', { hasText: 'Atemweg' }).locator('label', { hasText: '19:30–20:15' }).locator('input').isChecked());
+      await pruefeSeite(p, fehler, engine, 'handy', 'anmelden-abgelaufen', null);
+      if (!await p.locator('label.haken', { hasText: 'Datenschutzerklärung' }).locator('input').isChecked()) await p.locator('label.haken', { hasText: 'Datenschutzerklärung' }).locator('input').check();
       await Promise.all([p.waitForNavigation({ timeout: 20000 }), p.click('button[data-pow-knopf]')]);
       notiere(engine, 'handy', 'anmelden', 'Absenden mit Sicherheitsprüfung → „Schau in dein Postfach“', (await p.textContent('body')).includes('Schau in dein Postfach'));
       await pruefeSeite(p, fehler, engine, 'handy', 'anmelden-danke', null);
@@ -592,18 +598,27 @@ async function engines(engineInfo, STAND) {
       // ---- Newsletter bestellen und Konto anlegen wie eine Person (AP-30): Rechenaufgabe im Browser, Mail, Link ----
       await p.setViewportSize({ width: 390, height: 844 });
       const mailPfad = (an, muster) => mailSuchen(p, vor, an, muster);
-      const absendenNach = async (geoeffnet, knopf) => {
-        await p.waitForTimeout(Math.max(0, 4500 - (Date.now() - geoeffnet)));
+      // Ohne Pause: Die Seite wartet selbst, bis die Mindestdauer des Spamschutzes um ist (E-109)
+      const absendenGleich = async knopf => {
         await Promise.all([p.waitForNavigation({ timeout: 20000 }), p.click(knopf)]);
       };
       const nlAdresse = `newsletter-${engine}@example.org`;
       await p.goto(basis + '/newsletter');
-      let offenSeit = Date.now();
+      // Beim Tippen bleibt die Sitzung offen: nach 5 Minuten meldet sich die Seite einmal (E-109)
+      let wach = 0;
+      const wachZaehlen = r => { if (new URL(r.url()).pathname === '/wach') wach++; };
+      p.on('request', wachZaehlen);
+      await p.evaluate(() => { const echt = Date.now; Date.now = () => echt() + 6 * 60000; });
+      await p.locator('#nl-vorname').pressSequentially('Nora');
+      await p.waitForTimeout(100);
+      p.off('request', wachZaehlen);
+      notiere(engine, 'handy', 'newsletter', 'Tippen hält die Sitzung offen: eine Anfrage, nicht je Taste', wach === 1, String(wach));
+      await p.goto(basis + '/newsletter');
       await p.fill('#nl-email', nlAdresse); await p.fill('#nl-vorname', 'Nora');
       // Nur die Reihe: „Allgäu Akut“ würde die Empfängerzahlen der Mailing-Prüfungen verschieben
       await p.check('label:has(strong:text-is("Wintersymposium")) input[name="listen[]"]');
       await p.check('input[name=einwilligung]');
-      await absendenNach(offenSeit, 'button:has-text("Newsletter bestellen")');
+      await absendenGleich('button:has-text("Newsletter bestellen")');
       notiere(engine, 'handy', 'newsletter', 'Bestellen → „Schau in dein Postfach“', (await p.textContent('body')).includes('Schau in dein Postfach'));
       const nlLink = await mailPfad(nlAdresse, /\/newsletter\/bestaetigen\?t=[A-Za-z0-9_-]{43}/);
       notiere(engine, 'handy', 'newsletter', 'Bestätigungsmail mit Link kommt an', nlLink !== '');
@@ -614,10 +629,9 @@ async function engines(engineInfo, STAND) {
       }
       const neuAdresse = `konto-${engine}@example.org`;
       await p.goto(basis + '/konto/neu');
-      offenSeit = Date.now();
       await p.fill('#vorname', 'Karla'); await p.fill('#nachname', 'Konto'); await p.fill('#email', neuAdresse);
       await p.check('input[name=einwilligung]');
-      await absendenNach(offenSeit, 'button:has-text("Konto anlegen")');
+      await absendenGleich('button:has-text("Konto anlegen")');
       notiere(engine, 'handy', 'konto-neu', 'Konto anlegen: Mail mit Link kommt an', await mailPfad(neuAdresse, /\/konto\/link\?t=[A-Za-z0-9_-]{43}/) !== '');
 
       // ---- Konten für Teilnehmende (AP-4b) ----

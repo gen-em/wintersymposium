@@ -15,8 +15,12 @@ $beginn = microtime(true);
 $fehler = [];
 $eingabe = [];
 $danke = false;
+$stau = null;
+$abgelaufen = post_abgelaufen();
 
-if (ist_post()) {
+if ($abgelaufen) {
+    $eingabe = $_POST;
+} elseif (ist_post()) {
     $eingabe = $_POST;
     $vorname = text_zeile(post_text('vorname'));
     $nachname = text_zeile(post_text('nachname'));
@@ -37,7 +41,7 @@ if (ist_post()) {
     if (!post_haken('einwilligung')) {
         $fehler['einwilligung'] = 'Ohne dein Einverständnis können wir kein Konto anlegen.';
     }
-    if ($fehler === []) {
+    if ($fehler === [] && ($stau = spam_stau('konto', 'anmelden')) === null) {
         if (spam_durch('konto', spam_grund($_POST), rate_link_erlaubt('link:' . $email, 'anmelden'), $email)) {
             tk_registrieren($vorname . ' ' . $nachname, $email);
         }
@@ -62,6 +66,8 @@ if ($danke) {
 echo seiten_kopfzeile('Konto anlegen', 'Konto', 'Ein Konto brauchst du nicht – anmelden geht auch ohne. Mit Konto loggst du dich mit Passwort ein, statt dir Links schicken zu lassen.');
 ?>
 <div class="innen">
+    <?= $abgelaufen ? meldung_html(post_abgelaufen_text(), 'hinweis') : '' ?>
+    <?= $stau !== null ? meldung_html('Noch kein Konto angelegt. ' . $stau, 'fehler') : '' ?>
     <?= $fehler !== [] ? meldung_html('Noch kein Konto angelegt. Bitte prüf die markierten Angaben.', 'fehler') : '' ?>
     <form class="form" method="post" action="/konto/neu" novalidate<?= spam_form_attr() ?>>
         <?= csrf_feld() ?>

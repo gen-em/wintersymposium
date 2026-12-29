@@ -555,7 +555,7 @@ function export_termine(string $art, string $bg, int $terminId): ?array
     $z = [];
     $info = [];
     foreach (team_termine() as $t) {
-        if ($t['id'] === 0 || ($art === 'termin' && $t['id'] !== $terminId)) {
+        if ($art === 'termin' ? $t['id'] !== $terminId : $t['id'] === 0) { // 0 = Symposium, nur einzeln
             continue;
         }
         // PDF: Kontrollliste für Dozierende (Admin 2026-10-30) – je Termin Ort, Leitung, Plätze
@@ -566,14 +566,14 @@ function export_termine(string $art, string $bg, int $terminId): ?array
             if ($bg !== '' && $pl['berufsgruppe'] !== $bg) {
                 continue;
             }
-            $z[] = [$t['text'], $art === 'wartelisten' ? $i + 1 : ($pl['status'] === 'fest' ? 'Platz' : 'Angebot offen'), $pl['nachname'], $pl['vorname'], $pl['berufsgruppe'], $pl['email']];
+            $z[] = [$t['text'], $art === 'wartelisten' ? $i + 1 : ($pl['status'] === 'fest' ? 'Platz' : 'Angebot offen') . ($pl['anm_status'] === 'unbestaetigt' ? ' (Mail nicht bestätigt)' : ''), $pl['nachname'], $pl['vorname'], $pl['berufsgruppe'], $pl['email']];
         }
     }
-    if ($art === 'termin' && anm_termin($terminId) === null) {
+    if ($art === 'termin' && $terminId !== 0 && anm_termin($terminId) === null) {
         return null;
     }
-    $name = $art === 'termin' ? 'termin-' . export_kurz(anm_termin_text($terminId)) : $art;
-    $titel = $art === 'wartelisten' ? 'Wartelisten' : ($art === 'termin' ? 'Liste ' . anm_termin_text($terminId) : 'Listen je Workshop-Termin');
+    $name = $art === 'termin' ? ($terminId === 0 ? 'symposium' : 'termin-' . export_kurz(anm_termin_text($terminId))) : $art;
+    $titel = $art === 'wartelisten' ? 'Wartelisten' : ($art === 'termin' ? 'Liste ' . ($terminId === 0 ? va_kurz() : anm_termin_text($terminId)) : 'Listen je Workshop-Termin');
     // PDF ohne E-Mail (Liste für Dozierende); je Termin eine Seite
     return ['name' => $name, 'titel' => $titel, 'kopf' => ['Termin', $art === 'wartelisten' ? 'Platz auf der Liste' : 'Status', 'Nachname', 'Vorname', 'Berufsgruppe', 'E-Mail'], 'zeilen' => $z, 'pdf' => ['gruppe' => 0, 'ohne' => [5], 'info' => $info, 'alle_gruppen' => array_keys($info)]];
 }

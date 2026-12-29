@@ -11,6 +11,8 @@ if (ist_post()) {
     $email = mail_adresse(post_text('email'));
     if ($email === null) {
         $fehler = 'Diese E-Mail-Adresse sieht nicht wie eine Adresse aus.';
+    } elseif (($stau = spam_stau('passwort')) !== null) {
+        fertig('fehler', 'Kein Link verschickt. ' . $stau, '/konto/passwort-vergessen');
     } else {
         if (spam_durch('passwort', trim(post_text('website')) !== '' ? 'honigtopf' : null, rate_link_erlaubt('link:' . $email))) {
             tk_passwort_vergessen($email);

@@ -318,7 +318,7 @@ function anm_daten_pruefen(array $e): array
     ];
     foreach (['vorname' => 'Vorname', 'nachname' => 'Nachname'] as $k => $t) {
         if ($w[$k] === '') {
-            $f[$k] = "Bitte gib deinen $t an.";
+            $f[$k] = "Bitte gib deinen {$t}n an.";
         } elseif (mb_strlen($w[$k]) > 80) {
             $f[$k] = "$t: höchstens 80 Zeichen.";
         } elseif (name_mit_link($w[$k])) {
@@ -914,6 +914,9 @@ function anm_anlegen(array $w, array $wahl, bool $newsletter, ?int $jetzt = null
             }
         }
         if ($vomKonto) {
+            if ((string)$konto['berufsgruppe'] === '') {
+                konto_profil_setzen((int)$konto['id'], $w); // Angaben fürs nächste Mal, wie tk_verknuepfen()
+            }
             anm_bestaetigt_senden(anm_laden($id));
             nl_aus_anmeldung($id);
         } else {
@@ -1081,10 +1084,10 @@ function anm_adresse_aendern_erlaubt(string $ziel): bool
 {
     $ip = rate_merkmal_ip();
     $zielM = rate_merkmal_kennung('link:' . $ziel);
-    if (!rate_erlaubt('link_ip', $ip) || !rate_erlaubt('link_ziel', $zielM)) {
+    if (!rate_erlaubt('adresse_ip', $ip) || !rate_erlaubt('link_ziel', $zielM)) {
         return false;
     }
-    rate_misserfolg('link_ip', $ip);
+    rate_misserfolg('adresse_ip', $ip);
     rate_misserfolg('link_ziel', $zielM);
     return true;
 }

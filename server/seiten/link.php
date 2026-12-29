@@ -13,6 +13,9 @@ declare(strict_types=1);
 anm_sitzung();
 $token = is_string($_REQUEST['t'] ?? null) ? $_REQUEST['t'] : '';
 
+if (post_abgelaufen() && $token !== '') {
+    umleiten(pfad_mit('/link', ['t' => $token])); // Seite stand zu lange offen: noch einmal zeigen, der Link gilt weiter (E-109)
+}
 if (ist_post()) {
     $eingeloggt = tk_aktuell(); // vor dem Einlösen: eine neue Adresse beendet die Sitzungen des Kontos
     $r = anm_link_einloesen($token);

@@ -15,8 +15,17 @@
     var zustand = form.querySelector("[data-pow-zustand]");
     if (!feld || !aufgabe || !zustand) { return; }
     var fertig = false, wartet = false, kaputt = false;
+    // Zu schnell abgeschickt gälte als Automat und ginge still verloren: so lange noch warten
+    var stempel = form.querySelector("input[name=\"zeit\"]");
+    var ab = Date.now() + (stempel ? Number(stempel.getAttribute("data-warten")) || 0 : 0) * 1000 + 200;
 
     function sagen(text) { zustand.textContent = text; }
+    function absenden() {
+        var rest = ab - Date.now();
+        if (rest > 0) { window.setTimeout(absenden, rest); return; }
+        sagen("");
+        form.submit();
+    }
     function scheitern() {
         kaputt = true;
         if (knopf) { knopf.disabled = false; }
@@ -33,16 +42,21 @@
         feld.value = d.loesung;
         fertig = true;
         worker.terminate();
-        if (wartet) { sagen(""); form.submit(); }
+        if (wartet) { absenden(); }
     };
     worker.onerror = function () { scheitern(); };
     worker.postMessage({ aufgabe: aufgabe.value, bits: Number(form.getAttribute("data-pow-bits")) });
     form.addEventListener("submit", function (ev) {
-        if (fertig) { return; }
+        if (fertig && Date.now() >= ab) { return; }
         ev.preventDefault();
-        if (kaputt) { return; }
+        if (kaputt || wartet) { return; }
         wartet = true;
         if (knopf) { knopf.disabled = true; }
         sagen("Sicherheitsprüfung läuft …");
+        if (fertig) { absenden(); }
+    });
+    // Mit „Zurück“ aus dem Speicher des Browsers: Knopf wieder freigeben
+    window.addEventListener("pageshow", function (ev) {
+        if (ev.persisted && !kaputt) { wartet = false; if (knopf) { knopf.disabled = false; } }
     });
 })();

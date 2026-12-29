@@ -220,6 +220,16 @@
 
     window.ws = ws;
 
+    /* ---- Sitzung beim Schreiben offen halten (E-109) -----------------------------
+     * Die Sitzung endet nach 30 Minuten ohne Anfrage. Wer so lange an einem Text schreibt, ist aber nicht
+     * weg: Beim Tippen meldet sich die Seite höchstens alle 5 Minuten, sonst ginge der Text beim Speichern verloren. */
+    var gemeldet = Date.now();
+    document.addEventListener("input", function () {
+        if (Date.now() - gemeldet < 300000) { return; }
+        gemeldet = Date.now();
+        fetch("/wach", { credentials: "same-origin", cache: "no-store" }).catch(function () { return null; });
+    });
+
     /* ---- Bestätigungen (bisher dialog.js) --------------------------------------
      * Ohne JavaScript bleibt jede Nachfrage ein aufklappbares <details class="bestaetigen">
      * mit Formular darin (bestaetigung_html). Mit JavaScript wird daraus ws.dialog:

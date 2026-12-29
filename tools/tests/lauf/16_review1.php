@@ -102,7 +102,7 @@ function test_review1(): void
     for ($i = 1; $i <= 11; $i++) {
         $raErg[$i] = anm_daten_setzen($raP, $angaben($raP, ['email' => 'ziel' . $i . '@example.org']));
     }
-    pruefe($raErg[10]['email_link'] && !$raErg[11]['email_link'] && $raErg[11]['email_gesperrt'] && test_mail_an('ziel10@example.org') !== null && test_mail_an('ziel11@example.org') === null, '11 Adressänderungen auf 11 Zieladressen von einer IP: die 11. gesperrt (link_ip 10/h)');
+    pruefe($raErg[10]['email_link'] && !$raErg[11]['email_link'] && $raErg[11]['email_gesperrt'] && test_mail_an('ziel10@example.org') !== null && test_mail_an('ziel11@example.org') === null, '11 Adressänderungen auf 11 Zieladressen von einer IP: die 11. gesperrt (adresse_ip 10/h)');
     pruefe((int)db_wert("SELECT COUNT(*) FROM link WHERE art = 'anmeldung' AND anmeldung_id = ? AND zweck = 'email'", [$raP]) === 1 && db_wert("SELECT JSON_UNQUOTE(JSON_EXTRACT(daten, '$.neue_email')) FROM link WHERE art = 'anmeldung' AND anmeldung_id = ? AND zweck = 'email'", [$raP]) === 'ziel10@example.org', 'nur ein offener E-Mail-Link je Anmeldung (der neueste)');
     $raN = anm_daten_setzen($raP, $angaben($raP, ['vorname' => 'Paulaneu', 'email' => 'ziel12@example.org']));
     pruefe($raN['email_gesperrt'] && $raN['fehler'] === [] && anm_laden($raP)['vorname'] === 'Paulaneu' && anm_laden($raP)['email'] === 'paula@example.org', 'gesperrt: übrige Daten trotzdem gespeichert, Adresse bleibt');

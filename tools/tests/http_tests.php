@@ -172,7 +172,7 @@ function test_va_form(string $csrf): array
 
 /** HTTP-Bereiche in der Reihenfolge des Laufs (Funktion http_bereich_<name>). */
 const HTTP_BEREICHE = ['login', 'einstellungen', 'programm', 'anmeldung', 'konto', 'daten', 'betrieb', 'team', 'mailings',
-    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30', 'ap30tag', 'ap30regeln', 'ap30rest', 'ap30umzug'];
+    'rueckmeldung', 'konto_alles', 'passkey', 'newsletter', 'veranstaltungen', 'rechte', 'ap14', 'ap16', 'ap18', 'ap19', 'release', 'vorschau', 'ap30', 'ap30tag', 'ap30regeln', 'ap30rest', 'ap30umzug', 'haertetest'];
 
 function http_tests(string $wurzel, string $tmp): void
 {
@@ -701,7 +701,7 @@ function http_bereich_anmeldung(array $u): void
     pruefe($r['status'] === 200 && str_contains($r['text'], 'name="pow_aufgabe"') && str_contains($r['text'], 'name="website"') && str_contains($r['text'], 'name="ws['), 'Formular mit Spamschutz und Workshop-Wahl');
     pruefe(str_contains(http_anfrage($basis, 'GET', '/', $h)['text'], 'Jetzt anmelden'), 'Startseite: „Jetzt anmelden“ (E-42)');
     $r = http_anfrage($basis, 'POST', '/anmelden', $h, [], ['vorname' => 'X'], $k1);
-    pruefe($r['status'] === 403, 'ohne CSRF-Token abgelehnt');
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'noch nicht abgeschickt') && !db_gibt_es("SELECT COUNT(*) FROM anmeldung WHERE vorname = 'X'"), 'ohne CSRF-Token: Formular noch einmal, nichts angelegt (E-109)');
     $wid = test_workshop('WS 01');
     $t1 = test_termin('WS 01', '19:30');
     $t2 = test_termin('WS 01', '20:30');
@@ -2712,4 +2712,86 @@ function http_bereich_ap30umzug(array $u): void
     pruefe($hole('/', null)['status'] === 200 && $hole('/team', $b)['status'] === 200, 'nach fünf Minuten ohne Ende der Auslieferung: wieder frei, der Login gilt weiter');
     unlink(auslieferung_datei());
     pruefe($hole('/', null)['status'] === 200, 'nach der Auslieferung: normaler Betrieb');
+}
+
+/** Funde aus dem Härtetest vor dem Anmeldestart (E-109). */
+function http_bereich_haertetest(array $u): void
+{
+    ['basis' => $basis, 'h' => $h, 'tmp' => $tmp] = $u;
+    $f = http_frisch($u);
+    $hole = fn(string $pfad, ?string $k): array => http_anfrage($basis, 'GET', $pfad, $h, [], null, $k);
+    $sende = fn(string $pfad, array $form, string $k): array => http_anfrage($basis, 'POST', $pfad, $h, [], $form, $k);
+    $voll = function (string $topf): void {
+        db_ausfuehren('DELETE FROM rate_limit');
+        for ($i = 0; $i < RATE_TOEPFE[$topf][0]; $i++) {
+            rate_misserfolg($topf, rate_merkmal('ip:127.0.0.1'));
+        }
+    };
+    $person = ['vorname' => 'Kim', 'nachname' => 'Klinik', 'email' => 'kim@example.org', 'berufsgruppe' => 'Pflege/MFA', 'institution' => 'Klinik <b>Nord</b>', 'essen' => 'vegetarisch'];
+
+    abschnitt('HTTP: zu viele Absendungen aus einem Netz (E-109 (1))');
+    $k = "$tmp/kekse-netz.txt";
+    $voll('anmelden');
+    $zaehler = fn(string $topf): int => db_zahl('SELECT fehlversuche FROM rate_limit WHERE topf = ?', [$topf]);
+    $r = http_anmelden($basis, $h, $k, $person);
+    pruefe(str_contains($r['text'], 'Noch nicht angemeldet. Aus deinem Netz') && !str_contains($r['text'], 'Schau in dein Postfach') && str_contains($r['text'], 'value="kim@example.org"') && anm_per_email('kim@example.org') === null, 'Anmeldung: ehrliche Meldung, Eingaben bleiben');
+    pruefe($zaehler('anmelden') === RATE_TOEPFE['anmelden'][0] && (spam_verworfen(1)['anmeldung']['rate'] ?? 0) === 1, 'die Sperre verlängert sich dadurch nicht, der Status zählt es');
+    db_ausfuehren("UPDATE rate_limit SET gesperrt_bis = ?, fenster_start = ?", [db_zeit(time() - 1), db_zeit(time() - 3700)]);
+    $r = http_anmelden($basis, $h, $k, $person);
+    pruefe(str_contains($r['text'], 'Schau in dein Postfach') && anm_per_email('kim@example.org') !== null, 'nach der Sperre geht es wieder');
+    $voll('link_ip');
+    foreach (['/deine-anmeldung' => ['aktion' => 'link'], '/konto/passwort-vergessen' => []] as $pfad => $mehr) {
+        $s = $hole($pfad, $k)['text'];
+        $sende($pfad, ['csrf' => http_csrf($s), 'email' => 'lea@example.org', 'website' => ''] + $mehr, $k);
+        pruefe(str_contains($hole($pfad, $k)['text'], 'Kein Link verschickt. Aus deinem Netz'), "$pfad: ehrliche Meldung");
+    }
+
+    abschnitt('HTTP: Formular länger offen als die Sitzung (E-109 (2))');
+    db_ausfuehren('DELETE FROM rate_limit');
+    $alt = ['csrf' => str_repeat('0', 64), 'website' => '', 'zeit' => spam_stempel(time() - 2400), 'pow_aufgabe' => '', 'pow_loesung' => ''];
+    $spaet = ['email' => 'spaet@example.org'] + $person;
+    $r = $sende('/anmelden', $alt + $spaet, $k);
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Deine Angaben sind noch da') && str_contains($r['text'], 'value="spaet@example.org"') && str_contains($r['text'], 'Klinik &lt;b&gt;Nord') && anm_per_email('spaet@example.org') === null, 'Anmeldung: Eingaben wieder da, nichts angelegt');
+    preg_match('/name="pow_aufgabe" value="([0-9a-f]{64})"/', $r['text'], $m);
+    preg_match('/name="zeit" value="([^"]+)"/', $r['text'], $mz);
+    $r = $sende('/anmelden', ['csrf' => http_csrf($r['text']), 'zeit' => $mz[1] ?? '', 'pow_aufgabe' => $m[1] ?? '', 'pow_loesung' => http_pow($m[1] ?? ''), 'website' => '', 'einwilligung' => '1'] + $spaet, $k);
+    pruefe(str_contains($r['text'], 'Schau in dein Postfach') && anm_per_email('spaet@example.org') !== null, 'gleich noch einmal abgeschickt: angemeldet');
+    $r = $sende('/anmelden', $alt + $spaet, "$tmp/kekse-ohne.txt");
+    pruefe(str_contains($r['text'], 'kein Cookie mitgeschickt'), 'ohne Cookie: sagt, woran es liegt');
+    foreach (['/newsletter', '/konto/neu'] as $pfad) {
+        $r = $sende($pfad, $alt + $spaet, $k);
+        pruefe($r['status'] === 200 && str_contains($r['text'], 'Deine Angaben sind noch da') && str_contains($r['text'], 'value="spaet@example.org"'), "$pfad: Eingaben wieder da");
+    }
+    foreach (['/link', '/konto/link', '/newsletter/bestaetigen'] as $pfad) {
+        $r = $sende($pfad, ['csrf' => 'alt', 't' => 'abc'], $k);
+        pruefe($r['status'] === 303 && ($r['kopf']['location'] ?? '') === $pfad . '?t=abc', "$pfad: zeigt den Link noch einmal, statt ihn abzuweisen");
+    }
+    $r = $sende('/deine-anmeldung', ['csrf' => 'alt', 'aktion' => 'link'], $k);
+    pruefe($r['status'] === 403 && str_contains($r['text'], 'Seite neu öffnen') && str_contains($r['text'], 'href="/deine-anmeldung"'), 'sonst: 403 mit Link zur frischen Seite');
+
+    abschnitt('HTTP: Sitzung beim Schreiben offen halten (E-109 (3))');
+    $r = $hole('/wach', "$tmp/kekse-wach.txt");
+    pruefe($r['status'] === 204 && $r['text'] === '' && !isset($r['kopf']['set-cookie']), 'ohne Sitzung: leer, legt keine an');
+    pruefe($hole('/wach', $k)['status'] === 204, 'mit Sitzung: leer');
+
+    abschnitt('HTTP: Liste für das Symposium (E-109 (5))');
+    $b = http_team_einloggen($u, TEST_BETREIBER, TEST_PASSWORT)['keks'];
+    foreach (['csv', 'xlsx', 'pdf'] as $format) {
+        $r = $hole('/team/export?art=termin&t=0&format=' . $format, $b);
+        pruefe($r['status'] === 200 && strlen($r['text']) > 200, "Export als $format");
+    }
+    pruefe($hole('/team/export?art=termin&t=999999&format=csv', $b)['status'] === 404, 'unbekannter Termin: weiter 404');
+
+    abschnitt('HTTP: nach dem Veranstaltungstag (E-109 (8))');
+    $k = "$tmp/kekse-danach.txt";
+    $rein = function () use ($hole, $sende, $f, $k): string {
+        $tok = anm_link_erzeugen((int)$f['bd']['anmeldungen']['paula'], 'zugang', time() + 3600);
+        $sende('/link', ['csrf' => http_csrf($hole('/link?t=' . $tok, $k)['text']), 't' => $tok], $k);
+        return $hole('/deine-anmeldung', $k)['text'];
+    };
+    einstellung_setzen('veranstaltung_datum', anm_heute());
+    pruefe(str_contains($rein(), 'Doch nicht dabei?'), 'am Tag selbst: Absagen steht noch da');
+    einstellung_setzen('veranstaltung_datum', gmdate('Y-m-d', time() - 2 * 86400));
+    $s = $rein();
+    pruefe(str_contains($s, 'Hallo Paula') && !str_contains($s, 'Doch nicht dabei?'), 'danach nicht mehr');
 }

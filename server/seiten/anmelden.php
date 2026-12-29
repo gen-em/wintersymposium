@@ -32,7 +32,12 @@ $danke = false;
 $bremse = false;
 $voll = anm_frei_selbst(0) <= 0; // auch, wenn ein freier Platz schon Wartenden zusteht (E-98 (1))
 
-if ($zeitraum === 'offen' && ist_post()) {
+$abgelaufen = $zeitraum === 'offen' && post_abgelaufen();
+$stau = null;
+if ($abgelaufen) {
+    $eingabe = $_POST;
+    $wahl = anm_wahl_lesen($_POST);
+} elseif ($zeitraum === 'offen' && ist_post()) {
     if ($tk !== null && tk_anmeldung((int)$tk['id']) !== null) {
         // Doppelt abgeschickt: Die Meldung der ersten Absendung bleibt stehen
         $erste = flash_holen();
@@ -48,7 +53,7 @@ if ($zeitraum === 'offen' && ist_post()) {
     if (!$voll) {
         $wsFehler = anm_wahl_pruefen($wahl);
     }
-    if ($fehler === [] && $wsFehler === []) {
+    if ($fehler === [] && $wsFehler === [] && ($stau = spam_stau('anmeldung', 'anmelden')) === null) {
         // Ab hier keine Auskunft mehr: jede Absendung zählt, Bremsen antworten wie Erfolg.
         $ip = rate_merkmal_ip();
         $mensch = spam_durch('anmeldung', spam_grund($_POST), rate_erlaubt('anmelden', $ip), $r['werte']['email']);
@@ -135,6 +140,8 @@ $zahl = function () use (&$schritt): string { // Nummer des Abschnitts; Workshop
 <div>
     <?= $tn !== null ? meldung_html('Du bist schon angemeldet.', 'hinweis', ['text_html' => 'Du bist schon angemeldet. <a href="/deine-anmeldung">Zu deiner Anmeldung</a>']) : '' ?>
     <?php if ($voll): ?><div class="merke warteliste-hinweis"><p class="kicker">Gerade voll</p><p>Alle Plätze sind vergeben. Melde dich trotzdem an: Du kommst auf die Warteliste, und wird ein Platz frei, bieten wir ihn dir per Mail an. Workshops wählst du, sobald du einen Platz hast.</p></div><?php endif; ?>
+    <?= $abgelaufen ? meldung_html(post_abgelaufen_text(), 'hinweis') : '' ?>
+    <?= $stau !== null ? meldung_html('Noch nicht angemeldet. ' . $stau, 'fehler') : '' ?>
     <?= $bremse ? meldung_html('Das hat nicht geklappt, du bist noch nicht angemeldet. Bitte schick das Formular noch einmal ab. Klappt es wieder nicht, schreib uns.', 'fehler') : '' ?>
     <?= $fehler !== [] || $wsFehler !== [] ? meldung_html('Noch nicht angemeldet. Bitte prüf die markierten Angaben' . ($wsFehler !== [] ? ' und deine Workshop-Wahl' : '') . '.', 'fehler') : '' ?>
     <form class="form" method="post" action="/anmelden" novalidate<?= spam_form_attr() ?>>

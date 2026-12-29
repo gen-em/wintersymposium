@@ -169,7 +169,8 @@ function csrf_pruefen(): void
         if ($_POST === [] && $grenze > 0 && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > $grenze) {
             seite_meldung(413, 'Datei zu groß', 'Die Datei ist zu groß (höchstens ' . bytes_text(bild_max_bytes($grenze)) . '). Bitte geh zurück und wähle eine kleinere.');
         }
-        seite_meldung(403, 'Sitzung abgelaufen', 'Das Formular war zu alt oder ungültig. Bitte die Seite neu laden und noch einmal absenden.');
+        // Neu laden schickte dasselbe alte Formular noch einmal: deshalb ein Link zur frischen Seite
+        seite_meldung(403, 'Sitzung abgelaufen', 'Die Seite war länger als ' . dauer_text(SITZUNG_LEERLAUF_S) . ' offen. Es ist nichts gespeichert.', [(string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), 'Seite neu öffnen']);
     }
 }
 
