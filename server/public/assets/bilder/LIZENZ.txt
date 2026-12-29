@@ -6,4 +6,10 @@ werden. Kopieren, Verändern und Weitergeben sind nicht erlaubt, auch nicht
 zusammen mit dem Code. Wer die Software selbst einsetzt, ersetzt sie durch
 eigene Bilder mit denselben Dateinamen.
 
+Das Logo des Klinikverbunds Allgäu (kliniklogo-weiss.svg) gehört dem
+Klinikverbund Allgäu und steht hier nur für die Veranstaltungen von Allgäu
+Akut. Nicht verzerren, nicht umfärben, rundum mindestens ein Viertel der
+Logohöhe frei lassen. Wer die Software selbst einsetzt, tauscht es aus
+(KLINIK_NAME und KLINIK_LOGO in server/lib/gestaltung_lib.php).
+
 Neue Bilder mit denselben Einschränkungen gehören ebenfalls in diesen Ordner.

@@ -66,7 +66,7 @@ function seite_kopf(string $titel, array $opt = []): void
     echo seite_angaben_html($titel, $opt, $icon)
         . '</head><body' . (isset($opt['klasse']) ? ' class="' . e($opt['klasse']) . '"' : '') . ($vorschau ? ' class="vorschau-seite" data-hinweise="' . e(json_encode($opt['vorschau'], JSON_UNESCAPED_UNICODE)) . '"' : '') . '>'
         . '<a class="sprung" href="#inhalt">Zum Inhalt</a>'
-        . '<header class="kopf"><div class="farbbalken" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="innen">'
+        . '<header class="kopf"><div class="farbbalken"><span></span><span></span><span></span><span><img src="' . e(seite_asset(KLINIK_LOGO)) . '" alt="' . e(KLINIK_NAME) . '" width="425" height="131"></span></div><div class="innen">'
         . '<a class="kopf-name" href="/">'
         // Name der Veranstaltung als Text (Markenregel: Veranstaltungen ohne Logo); ein eigenes Icon steht davor (E-79)
         . ($icon !== null ? '<img class="logo-icon" src="/bild/' . e($icon) . '" alt="" width="44" height="44">' : '')

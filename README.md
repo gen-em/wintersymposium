@@ -119,6 +119,7 @@ Maßgeblich ist allein der Lizenztext in [`LICENSE`](LICENSE).
 **Ausgenommen von der AGPL-3.0** sind, sie gehören dem Krankenhaus und dürfen nicht übernommen werden:
 
 - der **Name „Allgäu Akut“** (in Texten und Voreinstellungen),
+- das **Logo des Klinikverbunds Allgäu** (gehört dem Klinikverbund Allgäu),
 - alle **Bilder** in [`server/public/assets/bilder/`](server/public/assets/bilder/LIZENZ.txt),
 - das **Erscheinungsbild**: Farbwelt, Gestaltung der Seiten, Mails und Bescheinigungen, Farbbalken, Favicon und App-Symbole (auch auf den Bildern in `docs/bilder/`), ebenso das frühere Design in `docs/designsystem/` und `docs/mockups/`.
 

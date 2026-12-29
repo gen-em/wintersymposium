@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.19.0] – 2026-12-29
+
+Kliniklogo im Farbbalken (E-112, AP-36). Keine Datenbank-Migration.
+
+### Neu
+
+- **Logo des Klinikverbunds Allgäu**, weiß im dunklen Teil des Farbbalkens rechts oben, auf jeder Seite mit Kopf.
+
+### Geändert
+
+- Der **Farbbalken** ist höher (Handy 40 statt 22 px, sonst 64 statt 36 px), damit das Logo lesbar ist. Beim Scrollen verschwindet er wie bisher.
+
 ## [1.17.4] – 2026-12-29
 
 Nicht veröffentlichte Angaben zu Dozierenden werden benannt (E-111). Keine Datenbank-Migration.

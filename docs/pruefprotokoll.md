@@ -1660,6 +1660,29 @@ Zu AP-26 bis AP-29 ist nichts offen.
 1. T-509: Claude prüft nach dem Merge auf Staging.
 2. T-517: Claude prüft nach dem Merge auf Staging.
 
+## AP-36 Kliniklogo im Farbbalken (E-112)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-518, ap: AP-36, was: "Logo im Kopf", wie: "lauf.php, HTTP installer: einmal im Kopf, mit Alternativtext, Datei ausgeliefert und einfarbig weiß"}
+- {id: T-519, ap: AP-36, was: "Browser", wie: "Stufe 3 (Kopfleiste und Grundlagen im CSS); neu auf der Startseite: Logo geladen, unverzerrt, Schutzzone, Balken scrollt weg; Fotos <engine>-<breite>-kopf-kliniklogo.png ansehen"}
+- {id: T-520, ap: AP-36, was: "Staging nach dem Merge", wie: "Claude: Startseite, Anmeldung und Team-Bereich auf Handy und Desktop, Konsolenfehler"}
+- {id: T-521, ap: AP-36, was: "Lesbarkeit auf dem eigenen Handy", wie: "Admin: Startseite öffnen; ist das Logo oben rechts erkennbar?"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-518 | 2026-12-29 | claude-dev | bestanden | `lauf.php` ganz: **2030 ok, 0 Fehler** (vorher 2028) | – |
+| T-519 | 2026-12-29 | claude-dev | bestanden | Stufe 3: **11371 ok, 0 Fehler** (3 Engines × 4 Breiten); Fotos des Kopfs auf allen vier Breiten angesehen | – |
+
+### Noch zu prüfen
+
+1. T-520: Claude prüft nach dem Merge auf Staging.
+2. T-521: Admin, auf dem eigenen Handy.
+
 ## AP-33 Mails mit Kopfbild (E-108)
 
 ### Geplante Prüfungen
