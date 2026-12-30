@@ -1684,7 +1684,7 @@ Zu AP-31 ist nichts offen.
 |---|---|---|---|---|---|
 | T-527 | 2026-12-30 | claude-dev | bestanden | `bildvergleich.js`: **286 verglichen**, alle 50 Mails, PDFs und Excel-Listen gleich; anders sind nur `team-daten` und das Komponentenblatt, beide wegen geänderter Beispieltexte | – |
 | T-528 | 2026-12-30 | claude-dev | bestanden | `lauf.php` ohne Datenbank **175 ok, 0 Fehler** (vorher 163); echte Werte in einer Kopie: bis auf Kommentare und eine Zahlenschreibweise gleich wie der Stand aus T-527 | – |
-| T-529 | 2026-12-30 | claude-dev | bestanden | Neutral: `lauf.php` **2060 ok, 0 Fehler** (vorher 2048), in vier Teilen; Stufe 3 (gemeinsame Teile und Ende eines Arbeitspakets): **11509 ok, 0 Fehler** (3 Engines × 4 Breiten). Mit echten Werten: `lauf.php` rot nur an den zwei Prüfungen, die Platzhalter verlangen; Stufe 3 läuft noch | Drei Tests hingen am bisherigen Namen (Umlaut, Länge) und haben jetzt eigene Beispiele. Bilder der README und Bildschirmfotos angesehen |
+| T-529 | 2026-12-30 | claude-dev | bestanden | Neutral: `lauf.php` **2060 ok, 0 Fehler** (vorher 2048), in vier Teilen; Stufe 3 (gemeinsame Teile und Ende eines Arbeitspakets): **11509 ok, 0 Fehler** (3 Engines × 4 Breiten). Mit echten Werten: `lauf.php` rot nur an den zwei Prüfungen, die Platzhalter verlangen; Stufe 3 **11509 ok, 0 Fehler** | Drei Tests hingen am bisherigen Namen (Umlaut, Länge) und haben jetzt eigene Beispiele. Bilder der README und Bildschirmfotos angesehen |
 
 ### Noch zu prüfen
 
