@@ -2,6 +2,24 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.19.0] – 2026-12-30
+
+Kliniklogo im Farbbalken (E-112, AP-36); geschützte Dateien kommen aus dem privaten Branding-Repo (E-113, AP-37). Keine Datenbank-Migration.
+
+### Neu
+
+- **Logo des Klinikverbunds Allgäu**, weiß im dunklen Teil des Farbbalkens rechts oben, auf jeder Seite mit Kopf.
+- **Auslieferung:** Fotos, Kliniklogo, Favicon und App-Symbole kommen beim Ausliefern aus dem Branding-Repo. Fehlt der Zugang oder passt eine Datei nicht, bricht der Lauf ab, bevor sich auf dem Server etwas ändert. Braucht einmalig das Secret `BRANDING_TOKEN`. Die Prüfung jedes PRs probiert das schon vor dem Merge.
+
+### Geändert
+
+- Der **Farbbalken** ist höher (Handy 40 statt 22 px, sonst 64 statt 36 px), damit das Logo lesbar ist. Beim Scrollen verschwindet er wie bisher.
+- Im öffentlichen Repo liegen statt der geschützten Fotos, Logos und Symbole neutrale **Platzhalter**; auf der Webseite ändert sich dadurch nichts. Lizenztexte und Bilder der README sind angepasst.
+
+### Entfernt
+
+- `docs/designsystem/` und `docs/mockups/` (früheres Design mit altem Logo): jetzt im Branding-Repo.
+
 ## [1.18.0] – 2026-12-29
 
 Infoplakette bei Dozierenden (AP-35). Keine Datenbank-Migration.

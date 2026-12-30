@@ -1,0 +1,13 @@
+# Dateien, die die Auslieferung aus dem privaten Branding-Repo nimmt (E-113).
+# Pfad unter server/public/, Breite, Höhe in Pixeln (- = Vektor oder mehrere Größen),
+# SHA-1 des Platzhalters hier im Repo
+assets/bilder/gipfel-quer.jpg 1400 879 298eb1688b6137335d0ec6a5f668680461c74891
+assets/bilder/notaufnahme.jpg 1920 1080 8335831ac8ea4e1eb8226beb77f213c6b00f5675
+assets/bilder/notaufnahme-klein.jpg 960 540 435b81a16b2d5bd84f5f8032f5cd8c4e0a8d7738
+assets/bilder/vorschau.jpg 1200 630 4560ca87562679bd88dbe69930b669274eb75b2e
+assets/bilder/mail-kopf.jpg 1200 500 cf2be7745fa148808d702706a975d286c06bc058
+assets/bilder/kliniklogo-weiss.svg - - e1eacf9a676a273af2328e307309043f10d0f7f4
+favicon.ico - - 7b8dc68bd07aa7a04c2c44c9e938cc67cc5c7c61
+favicon.svg - - 299cb06b298151ffe5c83b5fd226e1ce7ef17ea7
+apple-touch-icon.png 180 180 df2cb1297439549fcc73d48a9783e4f3e8a991d3
+icon-512.png 512 512 c015662f8368b718c5ea46a654e340ce12a6755a

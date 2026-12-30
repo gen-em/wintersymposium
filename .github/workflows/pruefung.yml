@@ -59,3 +59,16 @@ jobs:
           WS_TEST_DB_USER: ws
           WS_TEST_DB_PASS: nur-fuer-den-test
         run: php tools/tests/lauf.php
+
+  # Zugang und Dateien schon im PR prüfen, damit die Auslieferung nach dem Merge
+  # nicht daran scheitert. Nur für PRs aus diesem Repo: Forks bekommen keine Secrets.
+  branding:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Geschützte Dateien probeweise einsetzen
+        uses: ./.github/actions/branding
+        with:
+          token: ${{ secrets.BRANDING_TOKEN }}

@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 /**
  * Plätze: titel (Überschrift der Kachel), wo (Hilfetext), alt (Beschreibung des
- * mitgelieferten Bilds), dateien (Endung => [Breite, Höhe] und mitgelieferte Datei).
+ * mitgelieferten Bilds; im Repo liegt dafür ein Platzhalter, E-113), dateien (Endung => [Breite, Höhe] und mitgelieferte Datei).
  */
 const BILDPLAETZE = [
     'titel' => ['titel' => 'Titelbild', 'wo' => 'Großes Bild oben auf der Startseite und in der Vorschau geteilter Links.',

@@ -67,7 +67,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
 | AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft, öffentliche Seiten auf Produktion | T-490 bis T-498 | – |
 | AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt (1.17.2), auf Staging und Produktion geprüft | T-502 bis T-507 | – |
-| AP-35 | Infoplakette bei Dozierenden (E-110) | umgesetzt (1.18.0), Staging offen | lokal T-510 bis T-512 | T-513, T-514 (Claude nach Merge bzw. Release) |
+| AP-35 | Infoplakette bei Dozierenden (E-110) | umgesetzt (1.18.0), auf Staging geprüft | T-510 bis T-513 | T-514 (Claude nach dem Release) |
 
 ## Wie geprüft wird
 
@@ -1662,6 +1662,55 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 Zu AP-31 ist nichts offen.
 
+## AP-37 Geschützte Dateien aus dem Branding-Repo (E-113)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-522, ap: AP-37, was: "Einsetzen der Dateien", wie: "lauf.php ohne Datenbank: Liste vollständig, fehlende Datei, falsche Maße, falsches Format, Platzhalter statt echter Datei; bei jedem Fehler wird nichts kopiert"}
+- {id: T-523, ap: AP-37, was: "Zugang zum Branding-Repo", wie: "GitHub-Prüfung des PRs, Auftrag „branding“: Token gültig, alle Dateien eingesetzt"}
+- {id: T-524, ap: AP-37, was: "Auslieferung auf Staging", wie: "Claude nach dem Merge: Lauf grün; jede Datei der Liste auf Staging per Prüfsumme gleich wie im Branding-Repo; Kliniklogo, Titelbild und Favicon auf Handy und Desktop ansehen"}
+- {id: T-525, ap: AP-37, was: "Browser", wie: "Stufe 3, weil ein Arbeitspaket endet und ein Release folgt; Bilder der README ansehen"}
+- {id: T-526, ap: AP-37, was: "Produktion", wie: "Claude nach dem Release ohne Anmeldung: Prüfsummen der zehn Dateien, Startseite auf Handy und Desktop, Linkvorschau"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-522 | 2026-12-30 | claude-dev | bestanden | `lauf.php` ganz: **2048 ok, 0 Fehler**; zusätzlich die echten Dateien aus dem Branding-Repo eingesetzt | Alle zehn waren gleich wie bisher in der App bzw. im Branch mit dem Kliniklogo |
+| T-523 | 2026-12-30 | claude-dev | bestanden | Auftrag „branding“ am PR grün: „10 geschützte Dateien eingesetzt.“ | Logs ohne Inhalte des privaten Repos |
+| T-525 | 2026-12-30 | claude-dev | bestanden | Stufe 3, zugleich für 1.19.0 vor dem Release: **11509 ok, 0 Fehler** (Chromium 3847, Firefox 3831, WebKit 3831); neue Bilder der README angesehen | Mit Platzhaltern; mit den echten Bildern auf Staging (T-524) |
+
+### Noch zu prüfen
+
+1. T-524: Claude nach dem Merge auf Staging.
+2. T-526: Claude nach dem Release auf Produktion.
+
+## AP-36 Kliniklogo im Farbbalken (E-112)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-518, ap: AP-36, was: "Logo im Kopf", wie: "lauf.php, HTTP installer: einmal im Kopf, mit Alternativtext, Datei ausgeliefert und einfarbig weiß"}
+- {id: T-519, ap: AP-36, was: "Browser", wie: "Stufe 3 (Kopfleiste und Grundlagen im CSS); neu auf der Startseite: Logo geladen, unverzerrt, Schutzzone, Balken scrollt weg; Fotos <engine>-<breite>-kopf-kliniklogo.png ansehen"}
+- {id: T-520, ap: AP-36, was: "Staging nach dem Merge", wie: "Claude: Startseite, Anmeldung und Team-Bereich auf Handy und Desktop, Konsolenfehler"}
+- {id: T-521, ap: AP-36, was: "Lesbarkeit auf dem eigenen Handy", wie: "Admin: Startseite öffnen; ist das Logo oben rechts erkennbar?"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-518 | 2026-12-29 | claude-dev | bestanden | `lauf.php` ganz: **2030 ok, 0 Fehler** (vorher 2028) | – |
+| T-519 | 2026-12-29 | claude-dev | bestanden | Stufe 3: **11371 ok, 0 Fehler** (3 Engines × 4 Breiten); Fotos des Kopfs auf allen vier Breiten angesehen | – |
+| T-518, T-519 | 2026-12-29 | claude-dev | bestanden | Nach dem Hereinholen von 1.18.0: `lauf.php` **2038 ok, 0 Fehler**; Stufe 2 (Startseite, Komponentenblatt) **547 ok, 0 Fehler** (Chromium, Handy und breiter Desktop) | Voller Lauf nicht wiederholt: beide Teile waren einzeln in Stufe 3 grün, gemeinsam ist nur die Startseite |
+
+### Noch zu prüfen
+
+1. T-520: Claude prüft nach dem Merge auf Staging.
+2. T-521: Admin, auf dem eigenen Handy.
+
 ## AP-33 Mails mit Kopfbild (E-108)
 
 ### Geplante Prüfungen
@@ -1743,8 +1792,8 @@ Nichts offen.
 | T-510 | 2026-12-29 | claude-dev | bestanden | `lauf.php` ganz, mit 1.17.4 zusammen: **2036 ok, 0 Fehler** | Zwei ältere Prüfungen der Vorschau angepasst: Titel anderer Punkte stehen jetzt auch in der Plakette |
 | T-511 | 2026-12-29 | claude-dev | bestanden | Stufe 3, mit 1.17.4 zusammen: **11485 ok, 0 Fehler** (Chromium 3839, Firefox 3823, WebKit 3823) | Gilt auch als Stufe 3 für 1.17.4, dort lief nur Stufe 2 |
 | T-512 | 2026-12-29 | claude-dev | bestanden | Fotos der Plakette angesehen (390, 768, 1024, 1440 px, im Popup), wie der Entwurf; dazu einzeln mit Foto, langem Namen und 1000 Zeichen Kurzbio: bleibt im Fenster, der Rest scrollt | Funde vor dem PR behoben, siehe AP-35 `probleme` |
+| T-513 | 2026-12-29 | claude-staging | bestanden | 1.18.0, Chromium 1440 und 390 px: Plakette beim Überfahren bzw. per Tipp, im Fenster, Escape schließt, keine Überbreite; mit dem Admin-Testkonto Vorschau und „Dozierende“; keine Konsolenfehler: **13 ok, 0 rot** | Foto und lange Kurzbio nicht auf Staging angelegt, das ist lokal geprüft (T-512) |
 
 ### Noch zu prüfen
 
-1. T-513: Claude nach dem Merge auf Staging.
-2. T-514: Claude nach dem Release auf Produktion.
+1. T-514: Claude nach dem Release auf Produktion.

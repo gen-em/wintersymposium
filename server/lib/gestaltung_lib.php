@@ -17,6 +17,10 @@ const MARKE_NAME = 'Allgäu Akut';
 const MARKE_UNTERZEILE = 'Fortbildung Notfallmedizin';
 const MARKE_ZEILE = MARKE_NAME . ' – ' . MARKE_UNTERZEILE;
 
+/** Logo im dunklen Teil des Farbbalkens auf jeder Seite (E-112): Name als Alternativtext, einfarbig weiße Datei unter /assets/. */
+const KLINIK_NAME = 'Klinikverbund Allgäu';
+const KLINIK_LOGO = 'bilder/kliniklogo-weiss.svg';
+
 /** Bild der Linkvorschau (1200 × 630); ?v= bei jeder Änderung hochzählen. */
 const MARKE_BILD_VORSCHAU = '/assets/bilder/vorschau.jpg?v=2';
 

@@ -156,6 +156,8 @@
     --seitenrand: 20px;
     --breite: 1152px;
     --breite-seite: 1440px; /* Farbbalken, Titelfläche, Bild und Kacheln: auf breiteren Bildschirmen mittig mit weißem Rand */
+    --h-balken: 40px;                   /* Farbbalken im Kopf mit dem Kliniklogo (E-112); ab 760 px 64 px */
+    --h-kliniklogo: 26px;               /* darin rundum mind. ein Viertel der Logohöhe frei; ab 760 px 42 px */
     --h-knopf: 44px;
     --h-knopf-klein: 36px;
     --h-feld: 54px;
@@ -202,6 +204,7 @@
     color-scheme: light;
 }
 @media (min-width: 760px) { :root { --seitenrand: 40px; } }
+@media (min-width: 760px) { :root { --h-balken: 64px; --h-kliniklogo: 42px; } }
 @media (min-width: 1000px) { :root { --seitenrand: 64px; } }
 
 /* ==== 3. Grundlagen ================================================== */
@@ -607,20 +610,20 @@ table.t tr.ausgeblendet td { color: var(--meta); }
 .logo-icon { flex: none; width: 44px; height: 44px; object-fit: contain; }
 @media (min-width: 1000px) { .kopf-name { font-size: var(--g-abschnitt); } }
 /* Farbbalken rechts über dem Kopf, ab --breite-seite bündig mit der Titelfläche; Anteile 9 : 12 : 24 : 55; er scrollt weg, die Zeile darunter bleibt stehen */
-.farbbalken { display: flex; width: 270px; max-width: 100%; height: 22px; margin-left: auto; margin-right: max(0px, calc(50% - var(--breite-seite) / 2)); }
-@media (min-width: 760px) { .farbbalken { width: 400px; height: 36px; } }
+.farbbalken { display: flex; width: 270px; max-width: 100%; height: var(--h-balken); margin-left: auto; margin-right: max(0px, calc(50% - var(--breite-seite) / 2)); }
+@media (min-width: 760px) { .farbbalken { width: 400px; } }
 .farbbalken span { flex: 9 1 0; background: var(--balken-1); }
 .farbbalken span:nth-child(2) { flex-grow: 12; background: var(--balken-2); }
 .farbbalken span:nth-child(3) { flex-grow: 24; background: var(--balken-3); }
-.farbbalken span:nth-child(4) { flex-grow: 55; background: var(--balken-4); }
+.farbbalken span:nth-child(4) { display: flex; align-items: center; justify-content: center; flex-grow: 55; background: var(--balken-4); }
+.farbbalken img { display: block; flex: none; width: auto; height: var(--h-kliniklogo); }
 .nav-liste { display: flex; gap: 8px 32px; align-items: center; margin: 0; padding: 0; list-style: none; font-size: var(--g-eingabe); font-weight: 600; }
 .nav-liste a { color: var(--fg); text-decoration: none; }
 .nav-gross > li > a:not(.person-knopf) { display: block; line-height: 44px; border-bottom: var(--rand-akzent) solid transparent; }
 .nav-gross > li > a:not(.person-knopf):hover { border-bottom-color: var(--linie); }
 .nav-gross > li > a:not(.person-knopf)[aria-current="page"] { border-bottom-color: var(--menue-an); }
 /* Stehende Kopfleiste (AP-12, E-60): immer sichtbar; Handy blendet sie beim Scrollen nach unten aus (basis.js) */
-.kopf { position: sticky; top: -22px; z-index: var(--ebene-kopf); background: var(--bg); transition: transform var(--dauer-lang) ease; }
-@media (min-width: 760px) { .kopf { top: -36px; } }
+.kopf { position: sticky; top: calc(-1 * var(--h-balken)); z-index: var(--ebene-kopf); background: var(--bg); transition: transform var(--dauer-lang) ease; }
 .kopf.gescrollt { box-shadow: 0 1px 0 var(--linie-stark); }
 @media (max-width: 759px) {
     .kopf.versteckt { transform: translateY(-100%); box-shadow: none; }
@@ -634,7 +637,7 @@ table.t tr.ausgeblendet td { color: var(--meta); }
 .menue-offen, .menue[open] .menue-zu { display: none; }
 .menue[open] .menue-offen { display: inline; }
 .kopf-handy { display: flex; gap: 8px; }
-.menue .nav-liste { position: absolute; left: 0; right: 0; top: 100%; z-index: var(--ebene-leiste); flex-direction: column; align-items: stretch; gap: 0; max-height: calc(100dvh - 86px); overflow-y: auto; background: var(--bg); border-top: var(--rand-stark) solid var(--linie-stark); border-bottom: var(--rand-stark) solid var(--linie-stark); padding: 8px 20px 24px; }
+.menue .nav-liste { position: absolute; left: 0; right: 0; top: 100%; z-index: var(--ebene-leiste); flex-direction: column; align-items: stretch; gap: 0; max-height: calc(100dvh - 64px - var(--h-balken)); overflow-y: auto; background: var(--bg); border-top: var(--rand-stark) solid var(--linie-stark); border-bottom: var(--rand-stark) solid var(--linie-stark); padding: 8px 20px 24px; }
 .menue .nav-liste a { display: block; padding: 12px 0; font-size: var(--g-abschnitt); font-weight: 900; line-height: 1.3; border-bottom: var(--rand) solid var(--linie); }
 .menue .nav-liste a[aria-current="page"] { border-bottom: var(--rand-akzent) solid var(--menue-an); }
 @media (min-width: 760px) {

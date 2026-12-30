@@ -85,13 +85,12 @@ Alles Weitere – Auslieferung per GitHub Actions, Staging und Produktion, Siche
 - Oberfläche und Mails nur auf **Deutsch**.
 - Ausgelegt auf Veranstaltungen mit **einigen hundert** Teilnehmenden; das Mail-Tageslimit des Hosters setzt die Grenze für Rundmails.
 - **Keine Bezahlfunktion**: gedacht für kostenlose Veranstaltungen.
-- Das Erscheinungsbild (Farben, Bilder, Gestaltung) gehört zur ursprünglichen Veranstaltung und ist **nicht** frei nutzbar; es steht in `server/public/assets/site.css`, `server/public/assets/bilder/` und `server/lib/gestaltung_lib.php`. Wer die Software selbst nutzt, braucht dort ein eigenes (siehe Lizenz).
+- Das Erscheinungsbild (Farben, Gestaltung) gehört zur ursprünglichen Veranstaltung und ist **nicht** frei nutzbar; es steht in `server/public/assets/site.css` und `server/lib/gestaltung_lib.php`. Fotos, Logo und App-Symbole sind hier neutrale Platzhalter. Wer die Software selbst nutzt, braucht dort ein eigenes (siehe Lizenz).
 
 ## Dokumentation
 
 - [`docs/betrieb.md`](docs/betrieb.md) – Einrichtung, Auslieferung, Bedienung, Wartung, Tests
 - [`docs/konzept.md`](docs/konzept.md) – Entscheidungen, Regeln, Arbeitspakete, offene Punkte
-- [`docs/designsystem/`](docs/designsystem/README.md) – archiviertes und neues Designsystem
 - [`docs/pruefprotokoll.md`](docs/pruefprotokoll.md) – geplante und durchgeführte Prüfungen
 - [`docs/review-2026-12-25.md`](docs/review-2026-12-25.md) – letzter Code-Review mit Stand je Fund
 - [`CHANGELOG.md`](CHANGELOG.md) – Änderungen je Version
@@ -119,8 +118,9 @@ Maßgeblich ist allein der Lizenztext in [`LICENSE`](LICENSE).
 **Ausgenommen von der AGPL-3.0** sind, sie gehören dem Krankenhaus und dürfen nicht übernommen werden:
 
 - der **Name „Allgäu Akut“** (in Texten und Voreinstellungen),
-- alle **Bilder** in [`server/public/assets/bilder/`](server/public/assets/bilder/LIZENZ.txt),
-- das **Erscheinungsbild**: Farbwelt, Gestaltung der Seiten, Mails und Bescheinigungen, Farbbalken, Favicon und App-Symbole (auch auf den Bildern in `docs/bilder/`), ebenso das frühere Design in `docs/designsystem/` und `docs/mockups/`.
+- das **Erscheinungsbild**: Farbwelt, Gestaltung der Seiten, Mails und Bescheinigungen, Farbbalken (auch auf den Bildern in `docs/bilder/`).
+
+**Fotos, Logos, Favicon und App-Symbole** der Webseite sind nicht Teil dieses Repos. Hier liegen dafür [Platzhalter](server/public/assets/bilder/LIZENZ.txt), die wie der Code frei nutzbar sind. Ältere Stände in der Git-Historie enthalten noch geschützte Bilder und Logos; für sie gilt die Ausnahme weiter.
 
 Genutzt werden darf also der Code, nicht das Aussehen. Wer die Software selbst einsetzt, gibt ihr einen eigenen Namen, eigene Bilder und eine eigene Gestaltung (Farben und Maße stehen gesammelt in `:root` in `site.css` und in `gestaltung_lib.php`).
 

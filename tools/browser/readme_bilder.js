@@ -42,6 +42,7 @@ function totpCode(uri) {
 /** Im Browser: Markennamen in Texten tauschen. */
 async function neutral(p) {
   await p.evaluate(() => {
+    document.querySelectorAll('.farbbalken img').forEach(b => b.remove()); // Kliniklogo (E-112)
     const ersetzen = [
       ['ALLGÄU AKUT – Fortbildung Notfallmedizin', 'Fortbildung Notfallmedizin'],
       ['ALLGÄU AKUT - Fortbildung Notfallmedizin', 'Fortbildung Notfallmedizin'],
