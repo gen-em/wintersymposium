@@ -241,7 +241,7 @@ function feld_va_rechte(string $id, ?array $werte, ?string $fehler = null, array
 
 /* ---- Knopf und Kasten (AP-27) --------------------------------------------- */
 
-/** Arten eines Knopfs: '' = Haupt-Knopf (Akzent gefüllt), sonst Ring, Grün (Anmelden) oder Rot (folgenreich). */
+/** Arten eines Knopfs: '' = Haupt-Knopf (Akzent gefüllt), sonst Rahmen, Anmelden oder folgenreich (gefahr). */
 const KNOPF_ARTEN = ['zweit', 'haupt', 'gefahr'];
 /** Aktionen, die wie ein Link aussehen (für aktion_knopf und bestaetigung_html). */
 const KNOPF_ALS_LINK = ['klein-link', 'link-knopf'];
@@ -402,7 +402,7 @@ function aktion_knopf(string $ziel, string $aktion, array $felder, string $text,
  *   titel       Überschrift im Dialog (Standard in basis.js: Auslöser mit „?“)
  *   ausloeser   id eines anderen Knopfs, der den Dialog öffnet
  *   knopfklasse Art des Auslösers wie bei aktion_knopf() (Standard: 'zweit klein')
- *   ja_klasse   Art des Ja-Knopfs (Standard: rot → 'gefahr', sonst '')
+ *   ja_klasse   Art des Ja-Knopfs (Standard: folgenreich → 'gefahr', sonst '')
  *   klasse      weitere Klassen am details (inline-details, gefahrzone, senden)
  *   inhalt_html weiteres HTML vor dem Ja-Knopf (Felder, Haken)
  *   vor_frage   true = inhalt_html vor der Frage statt danach

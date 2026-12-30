@@ -112,7 +112,7 @@ team_seite_kopf($konto, 'Veranstaltungen', '/team/veranstaltungen');
     <form class="formular" method="post" action="/team/veranstaltungen"><?= csrf_feld() ?><input type="hidden" name="aktion" value="anlegen">
         <?php /* Fehlertexte stehen oben in der Liste; die Felder sind nur markiert */ ?>
         <?= feld('name', 'Name', ['id' => 'va-name', 'wert' => wert($eingabe, [], 'name'), 'pflicht' => true,
-            'attr' => ['maxlength' => 80, 'placeholder' => 'z. B. Allgäuer Winter-Notfallsymposium', 'aria-invalid' => isset($fehler['name']) ? 'true' : null]]) ?>
+            'attr' => ['maxlength' => 80, 'placeholder' => 'z. B. ' . VERANSTALTUNG_NAME, 'aria-invalid' => isset($fehler['name']) ? 'true' : null]]) ?>
         <?= feld('kuerzel', 'Kürzel (Adresse)', ['id' => 'va-kuerzel', 'wert' => wert($eingabe, [], 'kuerzel'), 'pflicht' => true, 'attr' => ['maxlength' => 40, 'pattern' => '[a-z0-9][a-z0-9\-]{1,39}', 'placeholder' => 'z. B. wintersymposium2028', 'aria-invalid' => isset($fehler['kuerzel']) ? 'true' : null],
             'hilfe' => 'Kleinbuchstaben ohne Umlaute, Ziffern, Bindestrich. Später unter Einstellungen änderbar.']) ?>
         <?= feld('vorlage', 'Vorlage', ['typ' => 'auswahl', 'id' => 'va-vorlage', 'leer' => 'leer beginnen', 'wert' => (string)(int)($eingabe['vorlage'] ?? ($alle[0]['id'] ?? 0)),

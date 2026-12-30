@@ -106,8 +106,8 @@ function test_mailings(): void
     pruefe(str_contains(mail_rahmen('B', '', 'Teilnahmebescheinigung', '', ''), 'class="m-titel-lang"') && str_contains(mail_rahmen('B', '', 'Neues Passwort', '', ''), 'class="m-titel"'), 'Mail-HTML: lange Überschrift kleiner');
     // Namen (E-67): allgemeine Mails im Namen der Reihe, Mails zu einer Anmeldung im Namen der Veranstaltung
     [$pb, $pt] = mail_vorlage('team_passwort', ['vorname' => 'Bea', 'link' => 'https://example.org/x']);
-    pruefe(reihe_name() === 'Allgäu Akut' && $pb === 'Neues Passwort für den Team-Bereich von Allgäu Akut' && str_contains($pt, 'Dein Team von Allgäu Akut') && !str_contains($pb . $pt, 'Wintersymposium')
-        && str_contains(mail_html_aus_text('team_passwort', $pb, $pt), '>Team-Bereich</div>') && str_contains(mail_html_aus_text('team_passwort', $pb, $pt), '>Allgäu Akut</td>') && str_contains($tx, 'Dein Team vom ' . va_kurz()), 'Mail-Namen: Team-Mail nennt die Reihe, Anmeldungs-Mail die Veranstaltung');
+    pruefe(reihe_name() === MARKE_NAME && $pb === 'Neues Passwort für den Team-Bereich von ' . MARKE_NAME && str_contains($pt, 'Dein Team von ' . MARKE_NAME) && !str_contains($pb . $pt, 'Wintersymposium')
+        && str_contains(mail_html_aus_text('team_passwort', $pb, $pt), '>Team-Bereich</div>') && str_contains(mail_html_aus_text('team_passwort', $pb, $pt), '>' . MARKE_NAME . '</td>') && str_contains($tx, 'Dein Team vom ' . va_kurz()), 'Mail-Namen: Team-Mail nennt die Reihe, Anmeldungs-Mail die Veranstaltung');
     einstellung_setzen('reihe_name', 'Testreihe');
     pruefe(mail_vorlage('konto_vorhanden', ['vorname' => 'X'])[0] === 'Du hast schon ein Konto bei Testreihe' && mail_absender_name(mail_konfig()) === 'Testreihe', 'Name der Reihe ist eine Einstellung');
     einstellung_setzen('reihe_name', null);

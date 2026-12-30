@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-/* Testbereich: Veranstaltungsreihen und Newsletter (AP-19, E-71) – Dachmarke, Reihen mit Liste, Migration, Rechte je Reihe, Allgäu Akut mit Interessen, Zielgruppe, Beispieldaten. */
+/* Testbereich: Veranstaltungsreihen und Newsletter (AP-19, E-71) – Dachmarke, Reihen mit Liste, Migration, Rechte je Reihe, Dachmarke mit Interessen, Zielgruppe, Beispieldaten. */
 
 function test_reihen(): void
 {
     abschnitt('Dachmarke (AP-19 Unterpunkt 1, T-317)');
     $f = test_frisch();
-    pruefe(reihe_name() === 'Allgäu Akut' && mail_kicker('newsletter') === 'Newsletter' && str_contains(mail_rahmen('B', 'K', 'T', '', ''), '>Allgäu Akut</td>'), 'Dachmarke unverändert in Mails (Wert der Einstellung reihe_name)');
+    pruefe(reihe_name() === MARKE_NAME && mail_kicker('newsletter') === 'Newsletter' && str_contains(mail_rahmen('B', 'K', 'T', '', ''), '>' . MARKE_NAME . '</td>'), 'Dachmarke unverändert in Mails (Wert der Einstellung reihe_name)');
 
     abschnitt('Reihen als eigenes Objekt (AP-19 Unterpunkt 2, T-318)');
     $reihen = array_column(va_reihen(), null, 'name');
@@ -29,7 +29,7 @@ function test_reihen(): void
         && (int)va_reihe_von($vVor)['id'] === $m['Wintersymposium']['id'], 'Migration: je Kurzname eine Reihe, zwei Wintersymposien und ein Abend zugeordnet');
     $f = test_frisch();
     $winter = array_column(va_reihen(), null, 'name')['Wintersymposium'];
-    $neu = va_anlegen('wintersymposium2028', 'Allgäuer Winter-Notfallsymposium', $vAkt = (int)va_aktuell_id(), null);
+    $neu = va_anlegen('wintersymposium2028', VERANSTALTUNG_NAME, $vAkt = (int)va_aktuell_id(), null);
     pruefe(isset($neu['id']) && va_reihe_von($neu['id'])['id'] === $winter['id'], 'Kopie behält die Reihe');
     $einzeln = va_anlegen('einzelabend', 'Einzelner Abend', $vAkt, null, 0);
     pruefe(isset($einzeln['id']) && va_reihe_von($einzeln['id']) === null, 'Kopie mit „einzeln“: keine Reihe');
@@ -60,7 +60,7 @@ function test_reihen(): void
     pruefe($jl['name'] === 'Journal Club Notfallmedizin' && $jl['beschreibung'] === 'Ein Paper, ein Abend.', 'Umbenennen zieht Name und Beschreibung der Liste mit');
     nl_liste_speichern((int)$jl['id'], ['name' => 'Anders', 'beschreibung' => 'x', 'absender_name' => 'JC', 'sichtbar' => 1], null);
     pruefe(nl_liste((int)$jl['id'])['name'] === 'Journal Club Notfallmedizin' && nl_liste((int)$jl['id'])['absender_name'] === 'JC', 'Liste einer Reihe: Name bleibt bei der Reihe, Absender änderbar');
-    pruefe(nl_liste_dachmarke()['name'] === 'Allgäu Akut' && array_count_values(array_column(nl_listen(), 'art'))['dachmarke'] === 1, 'genau eine Dachmarken-Liste');
+    pruefe(nl_liste_dachmarke()['name'] === MARKE_NAME && array_count_values(array_column(nl_listen(), 'art'))['dachmarke'] === 1, 'genau eine Dachmarken-Liste');
 
     abschnitt('Admin-Rechte je Reihe (AP-19 Unterpunkt 4, T-320)');
     $anna = konto_laden($f['admin']);
@@ -74,14 +74,14 @@ function test_reihen(): void
     ctx_setzen('team_rolle', 'admin');
     ctx_setzen('team_konto_zeile', konto_laden($f['admin']));
     $dm = (int)nl_liste_dachmarke()['id'];
-    pruefe(rm_nl_erlaubt_ids() === [(int)$jl['id']] && rm_auswahl_gueltig('nl:' . $jl['id']) && !rm_auswahl_gueltig('nl:' . $dm) && !rm_auswahl_gueltig('nl:' . $wl['id']), 'Admin verschickt nur den Newsletter seiner Reihe, nicht Allgäu Akut (O-52)');
+    pruefe(rm_nl_erlaubt_ids() === [(int)$jl['id']] && rm_auswahl_gueltig('nl:' . $jl['id']) && !rm_auswahl_gueltig('nl:' . $dm) && !rm_auswahl_gueltig('nl:' . $wl['id']), 'Admin verschickt nur den Newsletter seiner Reihe, nicht den der Dachmarke (O-52)');
     ctx_setzen('team_rolle', 'betreiber');
     pruefe(rm_nl_erlaubt_ids() === null && rm_auswahl_gueltig('nl:' . $dm), 'BetreiberIn: alle Listen');
     ctx_weg('team_rolle', 'team_konto_zeile');
 
-    abschnitt('Allgäu Akut mit Interessen (AP-19 Unterpunkt 5, T-321)');
+    abschnitt('Dachmarke mit Interessen (AP-19 Unterpunkt 5, T-321)');
     pruefe(nl_wahl_lesen(['nl_interesse' => ['praeklinik', 'x']]) === [[$dm], 'praeklinik'] && nl_wahl_lesen(['listen' => [(string)$dm, (string)$wl['id']]]) === [[(int)$wl['id']], ''] && nl_wahl_lesen(['listen' => [$wl['id']], 'nl_interesse' => ['klinik', 'praeklinik']]) === [[(int)$wl['id'], $dm], 'klinik,praeklinik'] && nl_wahl_lesen([]) === [[], ''],
-        'Allgäu Akut ist gewählt, sobald ein Interesse angehakt ist, sonst nie (E-102)');
+        'Dachmarke ist gewählt, sobald ein Interesse angehakt ist, sonst nie (E-102)');
     pruefe(nl_interessen(['praeklinik', 'klinik', 'x']) === 'klinik,praeklinik' && nl_interessen_text('klinik,praeklinik') === 'Klinik, Präklinik', 'Interessen: Speicherform und Text');
     $nina = (int)nl_person_per_email('nina@example.org')['id'];
     pruefe(nl_interessen_von($nina) === 'klinik', 'Beispieldaten: Nina Klinik');
@@ -100,13 +100,13 @@ function test_reihen(): void
     pruefe(array_column(nl_empfaenger([$dm, (int)$wl['id']], 'praeklinik'), 'email') === ['nina@example.org', 'otto@example.org'], 'andere Listen unabhängig von der Zielgruppe (Nina über Wintersymposium)');
     va_mit((int)$vAbend, fn() => einstellung_setzen('zielgruppe', 'praeklinik'));
     $w = rm_pruefen(['art' => 'newsletter', 'listen' => [$dm], 'nl_ziel' => 'va:' . $vAbend, 'betreff' => 'x', 'html' => '<p>x</p>', 'postfach' => 'newsletter'])['werte'];
-    pruefe($w['auswahl'] === 'nl:' . $dm . ';ziel:va:' . $vAbend && rm_nl_ziel_wirksam($w['auswahl']) === 'praeklinik' && rm_auswahl_text($w['auswahl'], '') === 'Newsletter: Allgäu Akut · Allgäu Akut nur Präklinik', 'Bezug auf eine Veranstaltung: deren Zielgruppe');
+    pruefe($w['auswahl'] === 'nl:' . $dm . ';ziel:va:' . $vAbend && rm_nl_ziel_wirksam($w['auswahl']) === 'praeklinik' && rm_auswahl_text($w['auswahl'], '') === 'Newsletter: ' . MARKE_NAME . ' · ' . MARKE_NAME . ' nur Präklinik', 'Bezug auf eine Veranstaltung: deren Zielgruppe');
     $w2 = rm_pruefen(['art' => 'newsletter', 'listen' => [(int)$wl['id']], 'nl_ziel' => 'klinik', 'betreff' => 'x', 'html' => '<p>x</p>', 'postfach' => 'newsletter'])['werte'];
-    pruefe($w2['auswahl'] === 'nl:' . $wl['id'], 'ohne Allgäu Akut keine Zielgruppe');
+    pruefe($w2['auswahl'] === 'nl:' . $wl['id'], 'ohne Dachmarke keine Zielgruppe');
 
-    abschnitt('Rückmeldung nach AP-19: Allgäu Akut zuerst, Überschrift Merke (T-326, T-330)');
-    pruefe(nl_listen()[0]['art'] === 'dachmarke' && nl_listen(true)[0]['art'] === 'dachmarke' && array_key_first(nl_zahlen()) === $dm, 'Allgäu Akut steht in allen Listen zuerst');
-    pruefe(str_contains(nl_listen_html([], 'klinik'), '<fieldset class="feld nl-interessen"><legend>Newsletter Allgäu Akut') && !str_contains(nl_listen_html([], 'klinik'), 'name="listen[]" value="' . $dm . '"') && strpos(nl_listen_html([], 'klinik'), 'Allgäu Akut') < strpos(nl_listen_html([], 'klinik'), 'Wintersymposium'), 'Formular: Allgäu Akut zuerst, ohne eigenes Häkchen (E-102)');
+    abschnitt('Rückmeldung nach AP-19: Dachmarke zuerst, Überschrift Merke (T-326, T-330)');
+    pruefe(nl_listen()[0]['art'] === 'dachmarke' && nl_listen(true)[0]['art'] === 'dachmarke' && array_key_first(nl_zahlen()) === $dm, 'Dachmarke steht in allen Listen zuerst');
+    pruefe(str_contains(nl_listen_html([], 'klinik'), '<fieldset class="feld nl-interessen"><legend>Newsletter ' . MARKE_NAME) && !str_contains(nl_listen_html([], 'klinik'), 'name="listen[]" value="' . $dm . '"') && strpos(nl_listen_html([], 'klinik'), MARKE_NAME) < strpos(nl_listen_html([], 'klinik'), 'Wintersymposium'), 'Formular: Dachmarke zuerst, ohne eigenes Häkchen (E-102)');
     $w = start_werte();
     pruefe($w['start_cme_titel'] === 'Merke · Fortbildungspunkte' && str_contains(start_html($w), '<h2 class="zwischen kasten-titel">Merke · Fortbildungspunkte</h2><p>'), 'Überschrift Merke: Startwert (Migration 24)');
     $h = start_html(array_merge($w, ['start_cme_titel' => 'Gut zu wissen']));

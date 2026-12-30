@@ -285,7 +285,7 @@ function zertifikat_pdf(array $d): string
     $pdf->SetMargins(ZERTIFIKAT_LINKS, 14, 17);
     $pdf->AddPage();
     $f = array_map(farbe_rgb(...), PDF_FARBEN);
-    $pdf->farbbalken(127.0, 10.6);
+    $pdf->farbbalken('bescheinigung', 10.6);
     zertifikat_pdf_kopf($pdf, $f);
     [$unten, $voll] = zertifikat_pdf_zettel($pdf, $f, $d);
     zertifikat_pdf_stempel($pdf, $f, $unten, $voll);

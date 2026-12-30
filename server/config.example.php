@@ -48,7 +48,7 @@ return [
         'verschluesselung' => 'ssl',    // 'ssl' (Port 465) oder 'starttls' (Port 587)
         'benutzer' => '',               // meist die volle Adresse des Postfachs
         'passwort' => '',
-        'absender' => 'anmeldung@winter-notfallsymposium.de',
+        'absender' => 'anmeldung@example.org',
         'absender_name' => 'Wintersymposium Notfallmedizin',
         'antwort_an' => '',             // optional, z. B. admin@…
         'tageslimit' => 450,            // Mails je Tag; System-Mails gehen immer raus
@@ -58,8 +58,8 @@ return [
         'newsletter' => [
             'benutzer' => '',           // meist die volle Adresse, z. B. newsletter@…
             'passwort' => '',
-            'absender' => 'newsletter@winter-notfallsymposium.de',
-            'absender_name' => 'Allgäu Akut – Wintersymposium',
+            'absender' => 'newsletter@example.org',
+            'absender_name' => 'Musterakademie – Wintersymposium',
             'tageslimit' => 450,
         ],
     ],

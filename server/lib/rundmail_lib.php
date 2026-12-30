@@ -64,7 +64,7 @@ function rm_auswahl_gruppen(): array
     return array_filter($g);
 }
 
-/** Muster einer Newsletter-Auswahl: „nl:1,2“, optional mit Zielgruppe für Allgäu Akut „;ziel:klinik“ bzw. „;ziel:va:5“ (AP-19). */
+/** Muster einer Newsletter-Auswahl: „nl:1,2“, optional mit Zielgruppe für die Dachmarke „;ziel:klinik“ bzw. „;ziel:va:5“ (AP-19). */
 const RM_NL_MUSTER = '/^nl:(\d+(?:,\d+)*)(?:;ziel:(beide|klinik|praeklinik|va:\d+))?$/';
 
 /** Newsletter-Listen einer Auswahl „nl:1,2“ oder null (AP-7). */
@@ -515,7 +515,7 @@ function rm_pruefen(array $e): array
         $ids = array_values(array_unique(array_filter(array_map('intval', (array)($e['listen'] ?? [])))));
         sort($ids);
         $e['auswahl'] = $ids === [] ? 'nl:' : 'nl:' . implode(',', $ids);
-        // Zielgruppe nur, wenn Allgäu Akut dabei ist (E-71 (5))
+        // Zielgruppe nur, wenn die Dachmarke dabei ist (E-71 (5))
         $ziel = (string)($e['nl_ziel'] ?? 'beide');
         $d = nl_liste_dachmarke();
         if ($ids !== [] && $d !== null && in_array((int)$d['id'], $ids, true) && $ziel !== 'beide' && preg_match('/^(klinik|praeklinik|va:\d+)$/', $ziel) === 1

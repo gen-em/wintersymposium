@@ -11,7 +11,10 @@ declare(strict_types=1);
  * Kopiert wird nur, was in geschuetzte_dateien.txt steht. Fehlt etwas oder passt
  * es nicht, wird nichts kopiert und der Aufruf endet mit 1. Die Ausgabe steht in
  * öffentlichen Logs und nennt deshalb nur Namen aus dieser Liste.
+ * Dazu setzt der Aufruf Name, Farben und Farbbalken aus marke.json ein (marke.php).
  */
+
+require_once __DIR__ . '/marke.php';
 
 /** Die Liste: [Pfad => ['masse' => [Breite, Höhe] oder null, 'platzhalter' => SHA-1 oder null]]. */
 function branding_liste(): array
@@ -48,7 +51,7 @@ function branding_mangel(string $datei, ?array $masse): ?string
     return $ist === $masse ? null : 'hat ' . implode(' × ', $ist) . ' statt ' . implode(' × ', $masse) . ' Pixel';
 }
 
-/** Prüft alle Dateien und kopiert sie erst, wenn alle stimmen. Rückgabe: Mängel, leer = eingesetzt. */
+/** Prüft alle Dateien und die Werte der Marke; schreibt erst, wenn alles stimmt. $ziel ist server/public. Rückgabe: Mängel, leer = eingesetzt. */
 function branding_einsetzen(string $quelle, string $ziel): array
 {
     $maengel = [];
@@ -61,8 +64,17 @@ function branding_einsetzen(string $quelle, string $ziel): array
             $maengel[] = $pfad . ' gibt es unter server/public/ nicht';
         }
     }
+    $server = dirname($ziel);
+    [$marke, $m] = marke_lesen($quelle . '/marke.json');
+    [$texte, $m] = $m === [] ? marke_einbauen($marke, $server) : [[], $m];
+    $maengel = array_merge($maengel, $m);
     if ($maengel !== []) {
         return $maengel;
+    }
+    foreach ($texte as $pfad => $text) {
+        if (file_put_contents($server . '/' . $pfad, $text) !== strlen($text)) {
+            return [$pfad . ' ließ sich nicht schreiben'];
+        }
     }
     foreach (array_keys(branding_liste()) as $pfad) {
         if (!copy($quelle . '/' . $pfad, $ziel . '/' . $pfad)) {
@@ -82,7 +94,7 @@ if (realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
         echo '::error::Branding-Repo, Ordner „6 Webseite“: ' . $m . ".\n";
     }
     if ($maengel === []) {
-        echo count(branding_liste()) . " geschützte Dateien eingesetzt.\n";
+        echo count(branding_liste()) . " geschützte Dateien, Name, Farben und Farbbalken eingesetzt.\n";
     }
     exit($maengel === [] ? 0 : 1);
 }

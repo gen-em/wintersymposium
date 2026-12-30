@@ -9,12 +9,12 @@ declare(strict_types=1);
  * Links. Nur PNG (kein SVG: hochgeladene Dateien werden nie im Original
  * ausgeliefert, bild_lib). Der Upload wird neu geschrieben: Icon 512 px
  * (durchsichtig), App-Symbol 180 px und Vorschaubild 1200 × 630 (beide auf
- * hellem Orange). Gespeichert ist nur der Grundname (va_einstellung „icon“, nicht im
+ * der hellen Zweitfarbe). Gespeichert ist nur der Grundname (va_einstellung „icon“, nicht im
  * Katalog der Formulare); eine Kopie der Veranstaltung übernimmt das Icon.
  */
 const VA_ICON_MIN = 512;
 const VA_ICON_MAX_BYTES = 8 * 1024 * 1024;
-const VA_ICON_GRUND = 'orange-30'; // heller Grund hinter dem Icon (App-Symbol, Vorschaubild)
+const VA_ICON_GRUND = 'sekundaer-30'; // heller Grund hinter dem Icon (App-Symbol, Vorschaubild)
 /** Dateien je Art: Endung hinter dem Grundnamen. */
 const VA_ICON_ARTEN = ['icon' => '-512', 'touch' => '-180', 'vorschau' => '-vorschau'];
 
@@ -90,7 +90,7 @@ function va_icon_schreiben(string $daten): string
     $seite = min($w, $h);
     imagecopyresampled($mitAlpha, $quelle, 0, 0, intdiv($w - $seite, 2), intdiv($h - $seite, 2), VA_ICON_MIN, VA_ICON_MIN, $seite, $seite);
     bild_schreiben($mitAlpha, $ordner . '/' . $name . VA_ICON_ARTEN['icon'] . '.png', true, 9);
-    // App-Symbol und Vorschaubild auf hellem Orange (iOS zeigt Transparenz schwarz)
+    // App-Symbol und Vorschaubild auf der hellen Zweitfarbe (iOS zeigt Transparenz schwarz)
     $flaeche = function (int $b, int $h, int $kante) use ($mitAlpha): GdImage {
         $z = imagecreatetruecolor($b, $h);
         imagefill($z, 0, 0, imagecolorallocate($z, ...farbe_rgb(VA_ICON_GRUND)));

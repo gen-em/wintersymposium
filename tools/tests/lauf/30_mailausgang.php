@@ -148,7 +148,7 @@ function test_mailausgang(): void
     abschnitt('Absendername mit Sonderzeichen (AP-30)');
     pruefe(mail_anzeigename('Wintersymposium 2027') === 'Wintersymposium 2027', 'einfacher Name bleibt, wie er ist');
     pruefe(mail_anzeigename('Symposium, Kempten: "Team"') === '"Symposium, Kempten: \"Team\""' && mail_anzeigename('Chef <a@example.org>') === '"Chef <a@example.org>"', 'Komma, Doppelpunkt, spitze Klammern: in Anführungszeichen');
-    foreach (['Allgäuer Winter-Notfallsymposium, Kempten', 'Kempten, Notfälle: "Team" <x@example.org>'] as $n) {
+    foreach (['Übungssymposium, Kempten', 'Kempten, Notfälle: "Team" <x@example.org>'] as $n) {
         $u = mail_anzeigename($n);
         pruefe(preg_match('/^[\x20-\x7E\r\n]+$/', $u) === 1 && preg_match('/[,:<>@"]/', $u) === 0 && mb_decode_mimeheader($u) === $n, 'mit Umlaut: kodiert, kein Sonderzeichen offen, wieder lesbar');
     }

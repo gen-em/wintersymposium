@@ -53,7 +53,7 @@ function vorschau_angaben(string $art, array $opt = []): array
     ];
 }
 
-/** Name der Dachmarke (Einstellung reihe_name, sonst „Allgäu Akut“). */
+/** Name der Dachmarke (Einstellung reihe_name, sonst MARKE_NAME). */
 function vorschau_marke(): string
 {
     try {
@@ -73,7 +73,7 @@ function vorschau_va_da(): bool
     }
 }
 
-/** „Allgäuer Winter-Notfallsymposium 2027“ – Name mit Jahr, falls das Jahr nicht schon im Namen steht. */
+/** „Winter-Notfallsymposium 2027“ – Name mit Jahr, falls das Jahr nicht schon im Namen steht. */
 function vorschau_va_titel(): string
 {
     $name = va('veranstaltung_name') !== '' ? va('veranstaltung_name') : va_kurz();
@@ -145,7 +145,7 @@ function vorschau_karte_zeichnen(array $t): GdImage
     $bild = imagecreatetruecolor(VORSCHAU_BREITE, VORSCHAU_HOEHE);
     $farbe = fn(string $name): int => (int)imagecolorallocate($bild, ...farbe_rgb($name));
     $breit = fn(string $text, string $schnitt, float $pt): int => ($k = imagettfbbox($pt, 0, $schrift($schnitt), vorschau_zeichen($text))) === false ? 0 : $k[2] - $k[0];
-    imagefilledrectangle($bild, 0, 0, 719, VORSCHAU_HOEHE, $farbe('orange'));
+    imagefilledrectangle($bild, 0, 0, 719, VORSCHAU_HOEHE, $farbe('sekundaer'));
     // Titelbild auf die Fläche rechts zuschneiden
     $hoehe = $t['datum'] !== '' ? 380 : VORSCHAU_HOEHE;
     $quelle = @imagecreatefromjpeg($t['bild']);
@@ -176,7 +176,7 @@ function vorschau_karte_zeichnen(array $t): GdImage
             break;
         }
     }
-    $tief = $farbe('blau-tief');
+    $tief = $farbe('primaer-tief');
     vorschau_text($bild, 24, 60, 88, $tief, $schrift('Bold'), $t['zeile']);
     $y = 315 - count($zeilen) * $abstand / 2 + $abstand * 0.76;
     foreach ($zeilen as $z) {
@@ -185,10 +185,10 @@ function vorschau_karte_zeichnen(array $t): GdImage
     }
     vorschau_text($bild, 21, 60, 566, $tief, $schrift('Bold'), $t['unten']);
     if ($t['datum'] !== '') {
-        $blau = $farbe('blau');
-        imagefilledrectangle($bild, 720, $hoehe, VORSCHAU_BREITE, VORSCHAU_HOEHE, $farbe('orange-30'));
-        vorschau_text($bild, 72, 756, 522, $blau, $schrift('Black'), $t['datum']);
-        vorschau_text($bild, 21, 756, 564, $blau, $schrift('Bold'), $t['wann']);
+        $schriftfarbe = $farbe('primaer');
+        imagefilledrectangle($bild, 720, $hoehe, VORSCHAU_BREITE, VORSCHAU_HOEHE, $farbe('sekundaer-30'));
+        vorschau_text($bild, 72, 756, 522, $schriftfarbe, $schrift('Black'), $t['datum']);
+        vorschau_text($bild, 21, 756, 564, $schriftfarbe, $schrift('Bold'), $t['wann']);
     }
     return $bild;
 }

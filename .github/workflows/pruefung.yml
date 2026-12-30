@@ -72,3 +72,5 @@ jobs:
         uses: ./.github/actions/branding
         with:
           token: ${{ secrets.BRANDING_TOKEN }}
+          repo: ${{ secrets.BRANDING_REPO }}
+          reste: 'true'

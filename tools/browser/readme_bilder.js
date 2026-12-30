@@ -1,13 +1,9 @@
 /*
  * Bilder für die README (E-77): Startseite, Programm, Anmeldung, Meine
  * Anmeldung, Team-Übersicht, Programm-Pflege, Statistik, Mailing-Editor und
- * Teilnahmebescheinigung – mit dem Test-Beispieldatensatz in neutraler
- * Fassung (beispieldaten_neutral(): keine Marke, erfundene Namen).
- *
- * Neutral nur im Bild: Fest eingebaute Beschriftungen mit dem Namen der
- * Marke ersetzt das Skript im Browser, bevor es fotografiert; am
- * Code der App ändert sich nichts (Admin 2026-11-02, Variante A). Vor jedem
- * Foto prüft es, dass nirgends mehr „Allgäu“ steht, und bricht sonst ab.
+ * Teilnahmebescheinigung – mit dem Test-Beispieldatensatz. Name, Farben und
+ * Bilder im Repo sind neutral; mit eingesetzten echten Werten bricht das Skript
+ * ab, damit sie nicht in docs/bilder/ landen.
  *
  * Einrichtung wie beim Browser-Durchlauf (bash tools/browser/einrichten.sh),
  * Testdatenbank über WS_TEST_DB_* (wird geleert!). Braucht pdftoppm und
@@ -39,42 +35,8 @@ function totpCode(uri) {
   return execFileSync('php', [path.join(WURZEL, 'tools/tests/totp_code.php'), geheim], { encoding: 'utf8' }).trim();
 }
 
-/** Im Browser: Markennamen in Texten tauschen. */
-async function neutral(p) {
-  await p.evaluate(() => {
-    document.querySelectorAll('.farbbalken img').forEach(b => b.remove()); // Kliniklogo (E-112)
-    const ersetzen = [
-      ['ALLGÄU AKUT – Fortbildung Notfallmedizin', 'Fortbildung Notfallmedizin'],
-      ['ALLGÄU AKUT - Fortbildung Notfallmedizin', 'Fortbildung Notfallmedizin'],
-      ['Allgäuer ', ''], ['Allgäu Akut', 'Fortbildung Notfallmedizin'], ['ALLGÄU AKUT', 'FORTBILDUNG NOTFALLMEDIZIN'], ['Allgäu', 'Musterstadt'],
-    ];
-    const tausch = t => ersetzen.reduce((s, [a, b]) => s.split(a).join(b), t);
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeValue = tausch(n.nodeValue);
-    document.querySelectorAll('[alt],[title],[placeholder],[aria-label]').forEach(el => {
-      for (const a of ['alt', 'title', 'placeholder', 'aria-label']) if (el.hasAttribute(a)) el.setAttribute(a, tausch(el.getAttribute(a)));
-    });
-    document.querySelectorAll('input[value],textarea').forEach(el => { el.value = tausch(el.value); });
-    // Vorschau einer Mail im iframe: Texte tauschen
-    document.querySelectorAll('iframe').forEach(f => {
-      try {
-        const d = f.contentDocument;
-        if (!d || !d.body) return;
-        d.body.innerHTML = tausch(d.body.innerHTML);
-      } catch (e) { /* fremde Herkunft */ }
-    });
-  });
-  const rest = await p.evaluate(() => {
-    const rahmen = [...document.querySelectorAll('iframe')].map(f => { try { return f.contentDocument ? f.contentDocument.body.innerHTML : ''; } catch (e) { return ''; } }).join(' ');
-    const html = document.body.innerHTML + rahmen + [...document.querySelectorAll('input,textarea')].map(e => e.value).join(' ');
-    return (html.match(/allg(ä|ae|a)u/gi) || []).length;
-  });
-  if (rest > 0) throw new Error('Auf ' + p.url() + ' steht noch ' + rest + '× „Allgäu“.');
-}
-
 /** Foto: Fenster (oder Element), danach auf die Zielbreite verkleinert und als PNG mit 256 Farben gespeichert. */
 async function foto(p, name, opt = {}) {
-  await neutral(p);
   await p.waitForTimeout(300);
   const roh = path.join(ROH, name + '.png');
   if (opt.element) {
@@ -89,17 +51,16 @@ async function foto(p, name, opt = {}) {
 }
 
 (async () => {
+  if (!fs.readFileSync(path.join(WURZEL, 'server/lib/gestaltung_lib.php'), 'utf8').includes("MARKE_NAME = 'Musterakademie'")) throw new Error('Hier sind die echten Werte eingesetzt: keine Bilder für die README.');
   fs.mkdirSync(ZIEL, { recursive: true });
   const vor = JSON.parse(php([path.join(WURZEL, 'tools/browser/vorbereiten.php'), ROH], ''));
-  // Neutrale Fassung der Beispieldaten und die Teilnahmebescheinigung als Bild
-  php(['-r', `require '${path.join(WURZEL, 'server/bootstrap.php')}'; require '${path.join(WURZEL, 'server/testdaten/beispieldaten.php')}'; beispieldaten_neutral();
+  // Teilnahmebescheinigung als Bild
+  php(['-r', `require '${path.join(WURZEL, 'server/bootstrap.php')}'; require '${path.join(WURZEL, 'server/testdaten/beispieldaten.php')}';
     file_put_contents('${path.join(ROH, 'zertifikat.pdf')}', zertifikat_pdf(zertifikat_beispiel()));
     db_ausfuehren('UPDATE anmeldung SET erstellt_am = erstellt_am - INTERVAL (id * 3) DAY, bestaetigt_am = bestaetigt_am - INTERVAL (id * 3) DAY WHERE bestaetigt_am IS NOT NULL');`], vor.config);
   // Hintergrund-Jobs einmal laufen lassen: sonst meldet die Übersicht „Cron noch nie gelaufen“
   php([path.join(WURZEL, 'server/cli/jobs.php')], vor.config);
   execFileSync('pdftoppm', ['-png', '-r', '110', '-singlefile', path.join(ROH, 'zertifikat.pdf'), path.join(ROH, 'zertifikat-roh')]);
-  const pdfText = execFileSync('pdftotext', [path.join(ROH, 'zertifikat.pdf'), '-'], { encoding: 'utf8' });
-  if (/allg(ä|ae|a)u/i.test(pdfText)) throw new Error('Die Bescheinigung nennt noch „Allgäu“.');
   execFileSync('convert', [path.join(ROH, 'zertifikat-roh.png'), '-resize', '700x>', '-strip', '+dither', '-colors', '256', 'PNG8:' + path.join(ZIEL, 'zertifikat.png')]);
   console.log('  zertifikat.png');
 

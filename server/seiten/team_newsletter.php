@@ -7,7 +7,7 @@ declare(strict_types=1);
  * direkt als bestätigt eintragen geht nicht, Double-Opt-In). Versendet wird
  * über „Mailings“ mit der Empfängerart „Newsletter-Listen“.
  * Listen der Reihen (AP-19, E-71) entstehen mit der Reihe unter System →
- * Veranstaltungen; Name und Beschreibung kommen von dort. „Allgäu Akut“
+ * Veranstaltungen; Name und Beschreibung kommen von dort. Die Dachmarke
  * (Dachmarke) fragt Interessen Klinik/Präklinik ab.
  */
 

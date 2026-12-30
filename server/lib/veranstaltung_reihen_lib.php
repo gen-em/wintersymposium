@@ -4,7 +4,7 @@ declare(strict_types=1);
 /*
  * Veranstaltungsreihen (AP-19, E-71).
  *
- * Dachmarke (Allgäu Akut, Einstellung reihe_name) → Reihe (z. B. Wintersymposium
+ * Dachmarke (Einstellung reihe_name) → Reihe (z. B. Wintersymposium
  * über alle Jahre) → Veranstaltung (eine Ausgabe). Jede Reihe hat ihre
  * Newsletter-Liste (art 'reihe'), angelegt und benannt mit der Reihe; eine
  * Veranstaltung gehört zu einer Reihe oder ist einzeln.

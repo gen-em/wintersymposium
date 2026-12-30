@@ -2,13 +2,32 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.0] – 2026-12-30
+
+Name, Farben und Farbbalken der Marke kommen aus dem privaten Branding-Repo (E-114, AP-38). Webseite, Mails und PDFs sehen aus wie vorher. Keine Datenbank-Migration.
+
+### Neu
+
+- **Auslieferung:** setzt Name, Farben und Farbbalken aus dem Branding-Repo ein und rechnet dabei die Kontraste nach. Fehlt ein Wert oder reicht ein Kontrast nicht, bricht der Lauf ab, bevor sich auf dem Server etwas ändert. Braucht einmalig das Secret `BRANDING_REPO`.
+- **Prüfung jedes PRs:** sucht das ganze Repo nach echten Namen und Farben ab.
+
+### Geändert
+
+- Im öffentlichen Repo stehen **neutrale Werte**: „Musterakademie“, Grau und Petrol, einfarbiger Balken. Tests, Beispieldaten, Doku, Lizenztext und Bilder der README sind angepasst; in Texten steht `[Marke]`, `[Klinik]` oder `[Veranstaltung]`.
+- Farben heißen im Code nach ihrer Rolle statt nach dem Farbton.
+- Beispiele für Adressen in der Oberfläche und in `config.example.php` nutzen `example.org`.
+
+### Entfernt
+
+- `beispieldaten_neutral()` und der Namenstausch in `readme_bilder.js`: Das Repo ist selbst neutral.
+
 ## [1.19.0] – 2026-12-30
 
 Kliniklogo im Farbbalken (E-112, AP-36); geschützte Dateien kommen aus dem privaten Branding-Repo (E-113, AP-37). Keine Datenbank-Migration.
 
 ### Neu
 
-- **Logo des Klinikverbunds Allgäu**, weiß im dunklen Teil des Farbbalkens rechts oben, auf jeder Seite mit Kopf.
+- **Logo des [Klinik]**, weiß im dunklen Teil des Farbbalkens rechts oben, auf jeder Seite mit Kopf.
 - **Auslieferung:** Fotos, Kliniklogo, Favicon und App-Symbole kommen beim Ausliefern aus dem Branding-Repo. Fehlt der Zugang oder passt eine Datei nicht, bricht der Lauf ab, bevor sich auf dem Server etwas ändert. Braucht einmalig das Secret `BRANDING_TOKEN`. Die Prüfung jedes PRs probiert das schon vor dem Merge.
 
 ### Geändert
@@ -143,7 +162,7 @@ Neues Aussehen aller Mails (AP-33). Keine Datenbank-Migration.
 
 ### Geändert
 
-- **Alle Mails im neuen Aussehen:** oben „Allgäu Akut“ und der Farbbalken, darunter das Gipfelbild, dann Überschrift, Text und ein kurzer blauer Fuß. Das gilt für die automatischen Mails, Mailings und Newsletter. Das Bild steckt in der Mail (rund 50 KB) und wird nicht aus dem Netz nachgeladen; die Vorschau im Team-Bereich zeigt es auch.
+- **Alle Mails im neuen Aussehen:** oben „[Marke]“ und der Farbbalken, darunter das Gipfelbild, dann Überschrift, Text und ein kurzer blauer Fuß. Das gilt für die automatischen Mails, Mailings und Newsletter. Das Bild steckt in der Mail (rund 50 KB) und wird nicht aus dem Netz nachgeladen; die Vorschau im Team-Bereich zeigt es auch.
 - **Das Wichtigste als eigener Block:** Wie lange ein Link, ein Code oder ein Platzangebot gilt und wann und wo die Veranstaltung ist, steht hervorgehoben auf hellem Orange.
 - **Knopf** kompakt statt über die ganze Breite, auf dem Handy so breit wie der Text. Die Adresse für den Fall, dass er nicht geht, steht klein weiter unten.
 - **Texte:** Die Bestätigung heißt „Du bist dabei“, freut sich auf die Person und bittet um Absage, wenn sie doch nicht kommt. Der Knopf zum neuen Passwort heißt „Passwort festlegen“.
@@ -343,7 +362,7 @@ Neues Erscheinungsbild für Website, Team-Bereich, Mails und PDFs (AP-29, E-102)
 
 - **Farben und Schriften:** Blau, Orange und Sand statt Nachtblau und Lila; Cairo und Lora statt Anton, Antonio, Tajawal und IBM Plex Mono. Rot steht nur noch für Fehler und Löschen.
 - **Name statt Logo:** Kopfleiste, Mails und PDFs nennen die Veranstaltung als Text; Mails haben keinen Bildanhang mehr.
-- **Newsletter Allgäu Akut:** kein eigenes Häkchen mehr. Wer Klinik oder Präklinik anhakt, bestellt ihn – unter Newsletter, Mein Konto und bei der Anmeldung. Bestehende Abos bleiben.
+- **Newsletter [Marke]:** kein eigenes Häkchen mehr. Wer Klinik oder Präklinik anhakt, bestellt ihn – unter Newsletter, Mein Konto und bei der Anmeldung. Bestehende Abos bleiben.
 - **Einloggen:** Formular links, Passkey und „Noch kein Konto?“ rechts daneben (auf dem Handy darunter).
 - **Lizenz:** Ausdrücklich nur der Code steht unter der AGPL; Name, Bilder und Erscheinungsbild sind ausgenommen (README, `server/public/assets/bilder/LIZENZ.txt`).
 
@@ -587,7 +606,7 @@ Nur Doku, keine Änderung an der Anwendung (E-95).
 ### Doku
 
 - **Konzept:** neues Designsystem geplant (E-95) mit vier Arbeitspaketen: altes Design archivieren (AP-26), Seiten ohne sichtbare Änderung auf zentrale Bausteine umstellen (AP-27), neues Design entwerfen (AP-28), umstellen (AP-29). Offene Punkte O-55 bis O-58. Das neue Design gilt für die ganze Marke und soll zum Symposium fertig sein (E-96).
-- **Branding-Repo:** neuer Name `chodid/allgaeu-akut_branding` in `CLAUDE.md` und Konzept.
+- **Branding-Repo:** neuer Name Branding-Repo in `CLAUDE.md` und Konzept.
 
 ## [1.8.1] – 2026-12-22
 
@@ -717,7 +736,7 @@ Helle Schrift auf Dunkelblau leicht gedämpft (E-90, Variante D nach Mockup).
 
 ### Geändert
 
-- **Schriftfarbe:** Fließtext jetzt #E4EAF1, Titel, Zwischentitel, Uhrzeiten und alle ausdrücklich hellen Elemente (Knöpfe, Felder, Navigation) #EEF2F7 statt reinem Weiß. Reines Weiß auf dem dunklen Blau (Kontrast etwa 16:1) überstrahlte und wirkte auf dem Desktop unscharf. Der Kontrast bleibt weit über den Anforderungen (etwa 14:1). Weiße Flächen und Markierungen (Fokusrahmen, eigene Plätze, Editor-Fläche) bleiben reinweiß.
+- **Schriftfarbe:** Fließtext jetzt leicht abgedunkelt, Titel, Zwischentitel, Uhrzeiten und alle ausdrücklich hellen Elemente (Knöpfe, Felder, Navigation) etwas heller, statt reinem Weiß. Reines Weiß auf dem dunklen Blau (Kontrast etwa 16:1) überstrahlte und wirkte auf dem Desktop unscharf. Der Kontrast bleibt weit über den Anforderungen (etwa 14:1). Weiße Flächen und Markierungen (Fokusrahmen, eigene Plätze, Editor-Fläche) bleiben reinweiß.
 - site.css: neue Tokens `--weiss-gedaempft` und `--text-gedaempft`; `--fg` zeigt auf das gedämpfte Weiß, neues `--text` für den Fließtext.
 
 ### Doku
@@ -962,8 +981,8 @@ README für alle, die die Software nutzen wollen (E-77).
 
 ### Neu
 
-- **README neu:** wofür die Software da ist, Funktionen für Teilnehmende und Team, Bilder, Datenschutz und Sicherheit, Voraussetzungen, Installation in Kürze, Grenzen, Lizenz in klarer Sprache (Code AGPL-3.0, © Philipp Chadid; Logo und Name „Allgäu Akut“ ausgenommen; fremde Bestandteile mit Lizenzen).
-- **Bilder** in `docs/bilder/` mit erfundenen Beispieldaten und ohne Marke; neu erzeugen mit `node tools/browser/readme_bilder.js` (ersetzt Logo und Markennamen nur im Bild und bricht ab, wenn irgendwo noch „Allgäu“ steht).
+- **README neu:** wofür die Software da ist, Funktionen für Teilnehmende und Team, Bilder, Datenschutz und Sicherheit, Voraussetzungen, Installation in Kürze, Grenzen, Lizenz in klarer Sprache (Code AGPL-3.0, © Philipp Chadid; Logo und Name „[Marke]“ ausgenommen; fremde Bestandteile mit Lizenzen).
+- **Bilder** in `docs/bilder/` mit erfundenen Beispieldaten und ohne Marke; neu erzeugen mit `node tools/browser/readme_bilder.js` (ersetzt Logo und Markennamen nur im Bild und bricht ab, wenn irgendwo noch „[Marke]“ steht).
 - **SECURITY.md:** Sicherheitslücken privat über GitHub melden („Report a vulnerability“).
 - Beispieldatensatz: `beispieldaten_neutral()` für die Bilder.
 
@@ -1086,7 +1105,7 @@ Rückmeldungen vom Admin nach AP-18 und AP-19 (Staging).
 ### Geändert
 
 - Über der Vorschau stehen nur noch die Warnung „Wort ohne Trennstelle getrennt“ und der Hinweis auf leere Kacheln; Größenstufe und gewollte Trennung entfallen.
-- „Allgäu Akut“ steht in allen Newsletter-Listen zuerst und ist hervorgehoben (Bestellen, Verwalten, Mein Konto, Mailings, Team → Newsletter).
+- „[Marke]“ steht in allen Newsletter-Listen zuerst und ist hervorgehoben (Bestellen, Verwalten, Mein Konto, Mailings, Team → Newsletter).
 - Das Komponentenblatt ist nicht mehr in der Navigation (Betrieb); es bleibt unter `/team/komponenten` für BetreiberInnen.
 
 ### Behoben
@@ -1110,23 +1129,23 @@ AP-19 Veranstaltungsreihen und Newsletter (E-71, O-50 bis O-54).
 
 ### Neu
 
-- **Reihen:** Dachmarke (Allgäu Akut) → Reihe (z. B. Wintersymposium über alle Jahre) → Veranstaltung.
+- **Reihen:** Dachmarke ([Marke]) → Reihe (z. B. Wintersymposium über alle Jahre) → Veranstaltung.
   - Unter Betrieb → Veranstaltungen anlegen, bearbeiten und löschen. Löschen geht nur ohne Veranstaltungen; die Liste samt Abonnierenden geht mit, vorher eine Sicherung (O-51).
   - Eine neue Veranstaltung wählt ihre Reihe („wie die Vorlage“, „einzeln“, Reihe). Eine Kopie behält die Reihe; eine gewählte Reihe belegt den Kurznamen vor.
   - Einstellungen: Kachel „Reihe & Zielgruppe“.
 - **Newsletter je Reihe:** Die Liste entsteht mit der Reihe und heißt wie sie. Team → Newsletter vermerkt „gehört zur Reihe …“.
-- **Allgäu Akut mit Interessen** Klinik, Präklinik oder beides (mindestens eins) auf „Newsletter bestellen“, „Verwalten“ und „Mein Konto“; Export mit Interessen; Einwilligungstext ergänzt (neue Fassung).
-- **Zielgruppe je Veranstaltung** (Klinik, Präklinik, beide). Ein Mailing an Allgäu Akut geht an alle, nur Klinik, nur Präklinik oder „wie die Zielgruppe einer Veranstaltung“; die Empfängerzahl zeigt der Editor.
+- **[Marke] mit Interessen** Klinik, Präklinik oder beides (mindestens eins) auf „Newsletter bestellen“, „Verwalten“ und „Mein Konto“; Export mit Interessen; Einwilligungstext ergänzt (neue Fassung).
+- **Zielgruppe je Veranstaltung** (Klinik, Präklinik, beide). Ein Mailing an [Marke] geht an alle, nur Klinik, nur Präklinik oder „wie die Zielgruppe einer Veranstaltung“; die Empfängerzahl zeigt der Editor.
 - **Admin-Rechte je Reihe:** kombinierbar mit einzelnen Veranstaltungen; gilt auch für künftige Veranstaltungen der Reihe. Admins verschicken den Newsletter ihrer Reihen (O-52).
 - **Anmeldung mit zwei Häkchen:**
   - Newsletter der Reihe („Infos zum nächsten …“).
-  - Allgäu Akut mit Interessen, vorausgewählt nach Berufsgruppe (O-50, je Berufsgruppe einstellbar in der Kachel Berufsgruppen).
+  - [Marke] mit Interessen, vorausgewählt nach Berufsgruppe (O-50, je Berufsgruppe einstellbar in der Kachel Berufsgruppen).
   - Eine Bestätigungsmail für beide (O-54).
 - **Migration 23:**
   - Je Kurzname eine Reihe (O-53); die Liste „Wintersymposium“ gehört der Reihe Wintersymposium.
-  - Die Liste „Allgäu Akut“ wird Dachmarke; bestehende Abos gelten für beides.
+  - Die Liste „[Marke]“ wird Dachmarke; bestehende Abos gelten für beides.
   - Tabellen `reihe` und `konto_reihe`; Spalten `veranstaltung.reihe_id`, `newsletter_liste.art`, `newsletter_abo.klinik`/`praeklinik`, `anmeldung.nl_interessen`; `rundmail.auswahl` auf 120 Zeichen.
-- **Beispieldaten:** Reihen Wintersymposium (2026, 2027) und Fortbildungsabend; Nina (Klinik) und Otto (Präklinik) bei Allgäu Akut; `beispieldaten_admin_reihe()` (Rita, Admin für die Reihe Fortbildungsabend).
+- **Beispieldaten:** Reihen Wintersymposium (2026, 2027) und Fortbildungsabend; Nina (Klinik) und Otto (Präklinik) bei [Marke]; `beispieldaten_admin_reihe()` (Rita, Admin für die Reihe Fortbildungsabend).
 - **Tests:** T-317 bis T-325 (`tools/tests/lauf/20_reihen.php`, HTTP-Bereich `ap19`, Browser: Vorauswahl der Interessen, Zielgruppe im Mailing-Editor).
 
 ### Geändert
@@ -1340,7 +1359,7 @@ Sichtbar (gewollt):
 
 ### Doku
 
-- **Konzept:** E-70 (Startseite mit Vorschau für Desktop, Handy und Tablet, Titel mit „Lila“ und „Trennstelle“, Größe vor Trennung; Einstellungen als Übersicht mit Kacheln) und E-71 (Veranstaltungsreihen, Newsletter je Reihe, Allgäu Akut mit Klinik/Präklinik, Zielgruppe je Veranstaltung, Admin-Rechte je Reihe); AP-18 und AP-19 geplant (nach AP-17); Punkte O-49 bis O-54 (wie vorgeschlagen entschieden). Prüfprotokoll: T-309 bis T-325 reserviert.
+- **Konzept:** E-70 (Startseite mit Vorschau für Desktop, Handy und Tablet, Titel mit „Lila“ und „Trennstelle“, Größe vor Trennung; Einstellungen als Übersicht mit Kacheln) und E-71 (Veranstaltungsreihen, Newsletter je Reihe, [Marke] mit Klinik/Präklinik, Zielgruppe je Veranstaltung, Admin-Rechte je Reihe); AP-18 und AP-19 geplant (nach AP-17); Punkte O-49 bis O-54 (wie vorgeschlagen entschieden). Prüfprotokoll: T-309 bis T-325 reserviert.
 
 ## [0.26.2] – 2026-11-01
 
@@ -1430,7 +1449,7 @@ AP-14, Review-Behebung 1:
 
 ### Geändert
 
-- **Namen in Mails** (E-67): Mails zu einer Anmeldung tragen den Namen der Veranstaltung (Absender, Kicker, Gruß); Mails für alle Veranstaltungen (Team, Konto, Passwort, Code, Newsletter, Testmail) den Namen der Reihe „Allgäu Akut“ statt „Wintersymposium“ – auch im Betreff. Der Name der Reihe ist eine Einstellung unter Betrieb → Absender und ersetzt dort das Feld „Absendername“ des System-Postfachs. Migration 19 (Absendername je Mail in der Warteschlange).
+- **Namen in Mails** (E-67): Mails zu einer Anmeldung tragen den Namen der Veranstaltung (Absender, Kicker, Gruß); Mails für alle Veranstaltungen (Team, Konto, Passwort, Code, Newsletter, Testmail) den Namen der Reihe „[Marke]“ statt „Wintersymposium“ – auch im Betreff. Der Name der Reihe ist eine Einstellung unter Betrieb → Absender und ersetzt dort das Feld „Absendername“ des System-Postfachs. Migration 19 (Absendername je Mail in der Warteschlange).
 - **Personen-Menü:** Team-Konten sehen oben den Eintrag „Team-Bereich“, grün mit Symbol (Rückmeldung 2026-10-31; ersetzt „ohne Team-Bereich“ aus E-60).
 - **Übersicht in der Mail nach Variante B** (Admin 2026-10-31): jede Zeile mit farbigem Streifen links und Kennung über dem Titel – „ABEND · 18:00–22:00“ lila, „WORKSHOP · 20:00–20:30“ rot wie im Programm, „ESSEN“ grau; Schilder rechts senkrecht mittig; keine leere Zeitspalte mehr.
 
@@ -1438,7 +1457,7 @@ AP-14, Review-Behebung 1:
 
 ### Neu
 
-- **Mails im Erscheinungsbild Allgäu Akut** (O-40, E-66, Variante A): Alle automatischen Mails, Mailings und Newsletter kommen als HTML mit Textfassung – dunkler Kopf mit eingebettetem Logo, Überschrift, grüner Streifen, Übersicht der Plätze als Tabelle mit Schildern (bestätigt, Platzangebot, Warteliste mit Position), lila Knopf mit Ersatzadresse, Fuß mit Impressum und Datenschutz. Neue Datei `mail_html_lib.php`, Logo `assets/logo/mail-logo.png`, Migration 18 (HTML-Fassung in der Warteschlange).
+- **Mails im Erscheinungsbild [Marke]** (O-40, E-66, Variante A): Alle automatischen Mails, Mailings und Newsletter kommen als HTML mit Textfassung – dunkler Kopf mit eingebettetem Logo, Überschrift, grüner Streifen, Übersicht der Plätze als Tabelle mit Schildern (bestätigt, Platzangebot, Warteliste mit Position), lila Knopf mit Ersatzadresse, Fuß mit Impressum und Datenschutz. Neue Datei `mail_html_lib.php`, Logo `assets/logo/mail-logo.png`, Migration 18 (HTML-Fassung in der Warteschlange).
 - **Eigene Plätze im Programm** (O-41, E-66, Variante B): Wer eingeloggt ist oder über den Link kommt, sieht auf der Startseite am eigenen Termin einen weißen Rahmen und ein Schild („Dein Platz“, „Platzangebot“, „Warteliste N“), die Zeile des Workshops ist markiert („Du: …“); auch in der Handy-Liste.
 
 ### Geändert
@@ -1498,7 +1517,7 @@ AP-14, Review-Behebung 1:
 
 Offene Punkte im Konzept:
 
-- O-40: Mails im Erscheinungsbild Allgäu Akut.
+- O-40: Mails im Erscheinungsbild [Marke].
 - O-41: Eigene Workshops (angemeldet, Warteliste) im Programm der Startseite markieren – Mockup mit 2–3 Varianten.
 
 ## [0.21.2] – 2026-10-31
@@ -1701,7 +1720,7 @@ AP-7: Newsletter (E-52).
 
 ### Neu
 
-- **Newsletter-Listen** „Wintersymposium“ und „Allgäu Akut“ mit Double-Opt-In; Seite `/newsletter` (Link in der Fußzeile, Hinweis auf der Startseite).
+- **Newsletter-Listen** „Wintersymposium“ und „[Marke]“ mit Double-Opt-In; Seite `/newsletter` (Link in der Fußzeile, Hinweis auf der Startseite).
 - Bestätigen, Listen ändern und **Abmelden mit einem Klick** (Link in jeder Mail und List-Unsubscribe); Abgemeldete werden gelöscht.
 - Häkchen bei der Symposium-Anmeldung: nach der Bestätigung eine eigene Newsletter-Bestätigung.
 - **Team → Newsletter:** Listen, Abonnierende, Einladen, CSV; Statistik je Liste.
@@ -1950,7 +1969,7 @@ AP-2 Design-Mockups und öffentliche Seiten.
 ### Neu
 
 - Freigegebene Mockups (Variante A „Plakat“) in `docs/mockups/` – Vorlage für alle Seiten.
-- Erscheinungsbild Allgäu Akut im Code: `assets/site.css` mit Design-Tokens, Schriften Anton, Antonio, Tajawal und IBM Plex Mono als WOFF2 (selbst ausgeliefert, Lizenzen beigelegt), Logo als SVG, Favicon und App-Symbol.
+- Erscheinungsbild [Marke] im Code: `assets/site.css` mit Design-Tokens, Schriften Anton, Antonio, Tajawal und IBM Plex Mono als WOFF2 (selbst ausgeliefert, Lizenzen beigelegt), Logo als SVG, Favicon und App-Symbol.
 - Seitenrahmen mit Logo, Navigation (Handy: aufklappbares Menü ohne JavaScript), Sprunglink und Fußzeile mit Impressum, Datenschutz und Quelltext-Link.
 - Pflegbare Texte (Tabelle `inhalt`, Migration 2) mit einfacher Auszeichnung; Startwerte aus den Mockups. Bearbeitung folgt im Betreiber-Bereich (AP-5).
 - Startseite mit Titel, Sticker, Eckdaten (sobald die Veranstaltungs-Einstellungen aus AP-3 gesetzt sind), Infokästen, Programmabschnitt und CME-Hinweis.

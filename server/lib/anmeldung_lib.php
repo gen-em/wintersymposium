@@ -870,7 +870,7 @@ function anm_spalten(array $w): array
  *   ['art' => 'vorhanden', 'id' => …]   (Adresse schon angemeldet, E-46)
  *   ['art' => 'fehler', 'fehler' => [...]] (Wahl nicht mehr möglich, z. B. Termin voll)
  */
-/* $newsletter: Häkchen „Newsletter der Reihe“; $w['nl_interessen']: Allgäu Akut mit Interessen ('' = nein, AP-19). */
+/* $newsletter: Häkchen „Newsletter der Reihe“; $w['nl_interessen']: Dachmarke mit Interessen ('' = nein, AP-19). */
 function anm_anlegen(array $w, array $wahl, bool $newsletter, ?int $jetzt = null, bool $kontoWunsch = false, ?array $konto = null): array
 {
     $jetzt ??= time();

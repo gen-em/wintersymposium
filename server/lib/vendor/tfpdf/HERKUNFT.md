@@ -10,6 +10,6 @@ PDF-Erzeugung für die Exporte (O-35, E-56; Admin 2026-10-30: fertige Bibliothek
 | Dateien | `tfpdf.php` (SHA-256 `beced50c8a34354436c48e53f11b27001245776a314efdcca34e283d8d3d96ad`), `font/unifont/ttfonts.php` hier als `ttfonts.php` (SHA-256 `113790ec67ad76f084fdb6dc244d420c6fc1e0769139d70396977278d1d6ef36`) |
 | Änderungen | keine; die DejaVu-Schriften und Beispiele sind nicht übernommen |
 
-Eingebunden über `server/lib/export_lib.php`. Schriften und Logo für die PDFs liegen in `server/pdf/` (Branding Allgäu Akut, Schriften unter OFL). Den Zwischenspeicher der Schriftmaße schreibt tFPDF in den Laufzeitordner (`var/pdf/`).
+Eingebunden über `server/lib/export_lib.php`. Schriften und Logo für die PDFs liegen in `server/pdf/` (Schriften unter OFL). Den Zwischenspeicher der Schriftmaße schreibt tFPDF in den Laufzeitordner (`var/pdf/`).
 
 Aktualisieren: neue Fassung von fpdf.org bzw. dem Spiegel holen, die zwei Dateien ersetzen, Fassung, Commit und Prüfsummen hier eintragen, `lauf.php` und den Browser-Durchlauf fahren.

@@ -292,11 +292,6 @@ const KONV_PRAEFIX_GETEILT = [
     'mail' => 'mail_lib (Warteschlange, Versand) und mail_html_lib (HTML-Fassung) – ein Teilsystem in zwei Dateien',
 ];
 
-/** AP-27: feste Farben oder die Marke außerhalb von gestaltung_lib, mit Grund. Schlüssel: Dateiname. */
-const KONV_GESTALTUNG_ERLAUBT = [
-    'migration_lib.php' => 'alte Migrationen bleiben unverändert',
-];
-
 /** Direkt geschriebene Bausteine mit Grund: 'datei' => ['Fundstelle' => 'Grund'] (27g). */
 const KONV_BAUSTEINE_ERLAUBT = [
     'inhalt_lib.php' => ['class="knopf' => 'bereinigt die Klasse aus dem Editor, erzeugt keinen Knopf der Seite'],
@@ -349,9 +344,10 @@ function konv_gestaltung(string $wurzel, string $css): void
     konv_melden($ab, 'AP-27: Farben in gestaltung_lib wie in site.css (' . count(FARBEN) . ' gemeinsame)');
 
     $fest = [];
+    $namen = implode('|', array_map(fn($n) => str_replace(' ', '[ -]', preg_quote($n, '/')), [MARKE_NAME, KLINIK_NAME, VERANSTALTUNG_NAME]));
     foreach (array_merge(glob("$wurzel/server/seiten/*.php") ?: [], glob("$wurzel/server/lib/*.php") ?: []) as $p) {
         $datei = basename($p);
-        if ($datei === 'gestaltung_lib.php' || isset(KONV_GESTALTUNG_ERLAUBT[$datei])) {
+        if ($datei === 'gestaltung_lib.php') {
             continue;
         }
         // Ohne Kommentare; Zeilennummern bleiben erhalten
@@ -360,12 +356,12 @@ function konv_gestaltung(string $wurzel, string $css): void
             $code .= is_array($tok) ? (in_array($tok[0], [T_COMMENT, T_DOC_COMMENT], true) ? str_repeat("\n", substr_count($tok[1], "\n")) : $tok[1]) : $tok;
         }
         foreach (explode("\n", $code) as $i => $zeile) {
-            if (preg_match('/(?<!&)#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?=[;"\'\s])|Set(?:Text|Fill|Draw)Color\(\s*\d|allgäu[ -]akut|ALLGAEU-AKUT/iu', $zeile)) {
+            if (preg_match('/(?<!&)#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?=[;"\'\s])|Set(?:Text|Fill|Draw)Color\(\s*\d|' . $namen . '/iu', $zeile)) {
                 $fest[] = "$datei:" . ($i + 1);
             }
         }
     }
-    konv_melden($fest, 'AP-27: Farben und Marke nur in gestaltung_lib (' . count(KONV_GESTALTUNG_ERLAUBT) . ' Ausnahmen)');
+    konv_melden($fest, 'AP-27: Farben und Marke nur in gestaltung_lib');
 }
 
 /* ---- site.css: Werte nur über Tokens (E-97, D-10) ------------------------ */

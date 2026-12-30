@@ -538,7 +538,7 @@ async function engines(engineInfo, STAND) {
         const efnAus = !await p.isVisible('#efn') && !await p.isVisible('#beruf_sonstige');
         await p.selectOption('#berufsgruppe', 'Sonstige');
         notiere(engine, breite, 'anmelden', 'EFN nur bei ÄrztIn, Freitext nur bei Sonstige', efnAn && efnAus && await p.isVisible('#beruf_sonstige'));
-        // E-102: Newsletter der Reihe als Häkchen, Allgäu Akut nur über Klinik/Präklinik, nichts vorausgewählt – auch nicht nach Berufsgruppe
+        // E-102: Newsletter der Reihe als Häkchen, Dachmarke nur über Klinik/Präklinik, nichts vorausgewählt – auch nicht nach Berufsgruppe
         const nlAn = async () => (await p.locator('input[name=newsletter]:checked, .nl-interessen input:checked').count());
         const nlVorher = await nlAn();
         await p.selectOption('#berufsgruppe', 'NotfallsanitäterIn');
@@ -674,7 +674,7 @@ async function engines(engineInfo, STAND) {
       notiere(engine, 'handy', 'newsletter', 'Tippen hält die Sitzung offen: eine Anfrage, nicht je Taste', wach === 1, String(wach));
       await p.goto(basis + '/newsletter');
       await p.fill('#nl-email', nlAdresse); await p.fill('#nl-vorname', 'Nora');
-      // Nur die Reihe: „Allgäu Akut“ würde die Empfängerzahlen der Mailing-Prüfungen verschieben
+      // Nur die Reihe: Die Dachmarke würde die Empfängerzahlen der Mailing-Prüfungen verschieben
       await p.check('label:has(strong:text-is("Wintersymposium")) input[name="listen[]"]');
       await p.check('input[name=einwilligung]');
       await absendenGleich('button:has-text("Newsletter bestellen")');
@@ -1098,13 +1098,13 @@ async function engines(engineInfo, STAND) {
       await p.check('.rm-listen input[name="listen[]"] >> nth=0');
       await p.waitForTimeout(500);
       notiere(engine, 'desktop-breit', 'team-mailing-neu', 'Newsletter: Listen sichtbar, Zahl der Abonnierenden', await p.isVisible('.rm-listen') && !await p.isVisible('#auswahl') && Number(await p.textContent('#rm-zahl')) >= 1, await p.textContent('#rm-zahl'));
-      // AP-19: Zielgruppe nur mit „Allgäu Akut“; Klinik zählt nur Nina
+      // AP-19: Zielgruppe nur mit der Dachmarke; Klinik zählt nur Nina
       await p.uncheck('.rm-listen input[name="listen[]"] >> nth=0');
       const zielVorher = await p.isVisible('#nl_ziel');
       await p.check('.rm-listen input[data-dachmarke]');
       await p.selectOption('#nl_ziel', 'klinik');
       await p.waitForTimeout(500);
-      notiere(engine, 'desktop-breit', 'team-mailing-neu', 'Zielgruppe erst mit „Allgäu Akut“, Zahl je Zielgruppe', !zielVorher && await p.isVisible('#nl_ziel') && await p.textContent('#rm-zahl') === '1', await p.textContent('#rm-zahl'));
+      notiere(engine, 'desktop-breit', 'team-mailing-neu', 'Zielgruppe erst mit der Dachmarke, Zahl je Zielgruppe', !zielVorher && await p.isVisible('#nl_ziel') && await p.textContent('#rm-zahl') === '1', await p.textContent('#rm-zahl'));
       // Mailings: Editor bedienen (Desktop)
       await p.setViewportSize({ width: 1440, height: 900 });
       await p.goto(basis + '/team/mailings?id=' + vor.mailing_entwurf);

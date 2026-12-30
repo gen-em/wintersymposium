@@ -9,8 +9,8 @@ function test_newsletter(): void
     test_frisch();
     $ls = array_column(nl_listen(), 'id', 'name');
     $lw = (int)$ls['Wintersymposium'];
-    $la = (int)$ls['Allgäu Akut'];
-    pruefe(nl_liste_dachmarke()['name'] === 'Allgäu Akut' && (int)nl_liste((int)$ls['Referierende (intern)'])['sichtbar'] === 0, '„Allgäu Akut“ ist die Dachmarke, interne Liste ausgeblendet');
+    $la = (int)$ls[MARKE_NAME];
+    pruefe(nl_liste_dachmarke()['name'] === MARKE_NAME && (int)nl_liste((int)$ls['Referierende (intern)'])['sichtbar'] === 0, 'Liste mit MARKE_NAME ist die Dachmarke, interne Liste ausgeblendet');
     $nn = array_column(nl_empfaenger([$lw, $la]), 'email');
     sort($nn);
     pruefe($nn === ['nina@example.org', 'otto@example.org'], 'Beispieldaten: bestätigt bekommen Mails, Pia (unbestätigt) und Lea (andere Liste) nicht, Nina (zwei Listen) einmal');
@@ -26,7 +26,7 @@ function test_newsletter(): void
     pruefe(str_contains((string)test_mail_an('quinn@example.org')['text'], '/newsletter/verwalten?t=') && nl_abos((int)$qp['id']) === [$lw => 'bestaetigt'], 'schon eingetragen: Mail mit Link zum Verwalten, Abo unverändert');
     // Versand an Listen
     $nlw = rm_pruefen(['art' => 'newsletter', 'listen' => [$lw, $la], 'betreff' => 'Neu {vorname}', 'html' => '<p>Hallo {vorname},</p><p>Text</p>', 'postfach' => 'newsletter']);
-    pruefe($nlw['fehler'] === [] && $nlw['werte']['auswahl'] === 'nl:' . min($lw, $la) . ',' . max($lw, $la) && rm_auswahl_text($nlw['werte']['auswahl'], '') === 'Newsletter: Allgäu Akut, Wintersymposium', 'Mailing an zwei Listen');
+    pruefe($nlw['fehler'] === [] && $nlw['werte']['auswahl'] === 'nl:' . min($lw, $la) . ',' . max($lw, $la) && rm_auswahl_text($nlw['werte']['auswahl'], '') === 'Newsletter: ' . MARKE_NAME . ', Wintersymposium', 'Mailing an zwei Listen');
     pruefe(array_keys(rm_pruefen(['art' => 'newsletter', 'listen' => [], 'betreff' => 'x', 'html' => '<p>x</p>'])['fehler']) === ['auswahl'], 'ohne Liste: Fehler');
     $nrm = rm_speichern(null, $nlw['werte'], null);
     db_ausfuehren('DELETE FROM mail_ausgang');
@@ -50,7 +50,7 @@ function test_newsletter(): void
     pruefe($otto !== '' && $nina && !$quinn, 'Mail an Abonnierende, nicht an inzwischen Abgemeldete');
     pruefe(preg_match('#^List-Unsubscribe: <https?://[^>]+/newsletter/abmelden\?t=[A-Za-z0-9_-]{43}>#m', $otto) === 1 && str_contains($otto, 'List-Unsubscribe-Post: List-Unsubscribe=One-Click'), 'List-Unsubscribe mit One-Click');
     pruefe(str_contains($od, 'Hallo,') && !str_contains($od, 'Hallo ,') && str_contains($od, 'Abmelden oder Listen ändern') && str_contains($od, '/newsletter/verwalten?t='), 'ohne Vorname „Hallo,“, Abmeldelink im Fuß');
-    pruefe(str_contains($otto, 'From: =?UTF-8?Q?Allg=C3=A4u=20Akut?='), 'Absendername der Liste');
+    pruefe(str_contains($otto, 'From: ' . mail_anzeigename(MARKE_NAME) . ' <'), 'Absendername der Liste');
     // Abmelden, Statistik, Verwalten, Aufräumen
     $op = (int)nl_person_per_email('otto@example.org')['id'];
     $vor = nl_zahlen()[$la]['abgemeldet'];
@@ -72,8 +72,8 @@ function test_newsletter(): void
     $erwartet = [$lw => 'offen', $la => 'offen'];
     ksort($erwartet);
     $rm = (string)(test_mail_an('rosa@example.org')['text'] ?? '');
-    pruefe($ra === $erwartet && str_contains($rm, '/newsletter/bestaetigen?t=') && str_contains($rm, 'Allgäu Akut (Klinik), Wintersymposium') && db_zahl("SELECT COUNT(*) FROM mail_ausgang WHERE an = 'rosa@example.org' AND text LIKE '%/newsletter/bestaetigen?t=%'") === 1,
-        'nach der Bestätigung: eine Bestätigungsmail für Reihe und Allgäu Akut mit Interesse');
+    pruefe($ra === $erwartet && str_contains($rm, '/newsletter/bestaetigen?t=') && str_contains($rm, MARKE_NAME . ' (Klinik), Wintersymposium') && db_zahl("SELECT COUNT(*) FROM mail_ausgang WHERE an = 'rosa@example.org' AND text LIKE '%/newsletter/bestaetigen?t=%'") === 1,
+        'nach der Bestätigung: eine Bestätigungsmail für Reihe und Dachmarke mit Interesse');
     // Export
     $ex = export_erzeugen('newsletter', '', $la);
     pruefe($ex !== null && str_contains($ex['text'], 'nina@example.org') && !str_contains($ex['text'], 'rosa@example.org') && str_contains($ex['text'], nl_fassung()), 'CSV je Liste: nur bestätigte, mit Fassung');
