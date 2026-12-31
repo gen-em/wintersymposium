@@ -972,7 +972,7 @@ Grundlage: Review 2026-10-31 Abschnitt 3 (V-2, V-5, V-6, V-7, V-10, V-14, V-46, 
     - {nr: 38b, titel: "Name, Farben und Farbbalken an einer Stelle, Farben nach Rolle benannt", stand: "umgesetzt 2026-12-30"}
     - {nr: 38c, titel: "Neutrale Werte; Einsetzen, Kontrast und Suche nach Resten in Auslieferung und PR-Prüfung", stand: "umgesetzt 2026-12-30"}
     - {nr: 38d, titel: "Tests, Testdaten, Doku, Lizenztext, README-Bilder", stand: "umgesetzt 2026-12-30"}
-  status: "umgesetzt 2026-12-30, Prüfung auf Staging nach dem Merge"
+  status: "abgeschlossen 2026-12-31, auf Staging und Produktion geprüft"
   ergebnis:
     - "38b: gestaltung_lib mit VERANSTALTUNG_NAME, BALKEN und BALKEN_BREITE; Seiten, Mails und PDF bauen den Balken daraus, site.css aus zwei markierten Blöcken; Migrationen nehmen MARKE_NAME"
     - "38c: tools/auslieferung/marke.php liest marke.json, prüft und ersetzt in drei Dateien jede Stelle genau einmal; Adresse des Branding-Repos als Secret BRANDING_REPO; Tests in tools/tests/branding.php mit einer erfundenen Marke"

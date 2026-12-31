@@ -70,7 +70,7 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-35 | Infoplakette bei Dozierenden (E-110) | abgeschlossen (1.18.0) | T-510 bis T-514 | – |
 | AP-36 | Kliniklogo auf der Startseite (E-112) | umgesetzt (1.19.0), auf Staging und Produktion geprüft | T-518 bis T-521 | T-521 |
 | AP-37 | Geschützte Dateien aus dem Branding-Repo (E-113) | abgeschlossen (1.19.0), auf Staging und Produktion geprüft | T-522 bis T-526 | – |
-| AP-38 | Name, Farben und Farbbalken aus dem Branding-Repo (E-114) | umgesetzt (1.20.0) | T-527 bis T-532 | T-530 bis T-532 |
+| AP-38 | Name, Farben und Farbbalken aus dem Branding-Repo (E-114) | abgeschlossen (1.20.0), auf Staging und Produktion geprüft | T-527 bis T-532 | – |
 
 ## Wie geprüft wird
 
@@ -1705,12 +1705,13 @@ Nichts offen.
 | T-527 | 2026-12-30 | claude-dev | bestanden | `bildvergleich.js`: **286 verglichen**, alle 50 Mails, PDFs und Excel-Listen gleich; anders sind nur `team-daten` und das Komponentenblatt, beide wegen geänderter Beispieltexte | – |
 | T-528 | 2026-12-30 | claude-dev | bestanden | `lauf.php` ohne Datenbank **175 ok, 0 Fehler** (vorher 163); echte Werte in einer Kopie: bis auf Kommentare und eine Zahlenschreibweise gleich wie der Stand aus T-527 | – |
 | T-529 | 2026-12-30 | claude-dev | bestanden | Neutral: `lauf.php` **2060 ok, 0 Fehler** (vorher 2048), in vier Teilen; Stufe 3 (gemeinsame Teile und Ende eines Arbeitspakets): **11509 ok, 0 Fehler** (3 Engines × 4 Breiten). Mit echten Werten: `lauf.php` rot nur an den zwei Prüfungen, die Platzhalter verlangen; Stufe 3 **11509 ok, 0 Fehler** | Drei Tests hingen am bisherigen Namen (Umlaut, Länge) und haben jetzt eigene Beispiele. Bilder der README und Bildschirmfotos angesehen |
+| T-530 | 2026-12-31 | claude-dev | bestanden | Auftrag „branding“ am PR grün, nachdem das Secret angelegt und `marke.json` im Hauptzweig war; vorher rot mit „Secret BRANDING_REPO fehlt“ | – |
+| T-531 | 2026-12-31 | claude-staging | bestanden | 1.20.0, Playwright mit BetreiberIn-Testkonto: öffentliche Seiten **42 ok** (Chromium) und **42 ok** (WebKit), Team-Bereich **41 ok**, je 0 rot; Bildvergleich mit den Aufnahmen von 1.19.0: anders nur Versionsnummer, Uhrzeiten und Ladestand der Vorschau; Mail-Vorschau, Bescheinigung und Teilnehmendenliste (PDF, Excel) angesehen, kein neutraler Wert | Fehlerprotokoll ohne neue Einträge |
+| T-532 | 2026-12-31 | claude-prod | bestanden | 1.20.0 ohne Anmeldung: Lauf grün; sechs Seiten bei 390 und 1440 px **12 ok, 0 rot** und Punkt für Punkt gleich wie unmittelbar vor der Auslieferung; alle zehn Dateien gleich wie im Branding-Repo, `site.css` gleich wie auf Staging; Name in Titel und Linkvorschau richtig | – |
 
 ### Noch zu prüfen
 
-1. T-530: am PR.
-2. T-531: Claude nach dem Merge auf Staging.
-3. T-532: Claude nach dem Release auf Produktion.
+Zu AP-38 ist nichts offen.
 
 ## AP-37 Geschützte Dateien aus dem Branding-Repo (E-113)
 

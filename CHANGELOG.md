@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.2] – 2026-12-31
+
+Nur Doku: Prüfergebnisse zu 1.20.0 auf Staging und Produktion nachgetragen (AP-38). An der Webseite ändert sich nichts. Keine Datenbank-Migration.
+
 ## [1.20.1] – 2026-12-31
 
 README neu geschrieben (E-115). An der Webseite ändert sich nichts. Keine Datenbank-Migration.
