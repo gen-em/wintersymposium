@@ -1665,6 +1665,26 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 Zu AP-31 ist nichts offen.
 
+## E-115 README kurz und knackig (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-533, ap: "–", was: "Inhalt und Darstellung", wie: "Alle Links und Bilder zeigen auf vorhandene Dateien und Überschriften; die zehn Bilder ansehen (neutral, erfundene Daten, aktueller Stand); README rendern und ansehen"}
+- {id: T-534, ap: "–", was: "Tests ohne Datenbank und Suche nach Resten der Marke", wie: "lauf.php ohne Datenbank; marke.php gegen das Branding-Repo"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-533 | 2026-12-31 | claude-dev | bestanden | Alle 21 Verweise auf Dateien und Überschriften gültig; zehn Bilder angesehen: neutral, erfundene Daten. README lokal gerendert (Chromium, 960 px) und auf- und zugeklappt angesehen. Von 1471 auf 665 Wörter | Bilder nicht neu aufgenommen: Stand 2026-12-30, seitdem keine Seite geändert. Lokal gerendert, weil der Zugang zu GitHubs Markdown-Dienst gesperrt ist |
+| T-534 | 2026-12-31 | claude-dev | bestanden | `lauf.php` ohne Datenbank: **175 ok, 0 Fehler**; `marke.php`: keine echten Namen und Farben im Repo | Datenbank- und Browserlauf entfallen: Unter `server/` ist nichts geändert |
+
+### Noch zu prüfen
+
+Nichts offen.
+
 ## AP-38 Name, Farben und Farbbalken aus dem Branding-Repo (E-114)
 
 ### Geplante Prüfungen

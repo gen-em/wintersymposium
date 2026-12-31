@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.1] – 2026-12-31
+
+README neu geschrieben (E-115). An der Webseite ändert sich nichts. Keine Datenbank-Migration.
+
+### Geändert
+
+- **README:** kurzer Überblick über die Funktionen mit fünf Bildern; die übrigen fünf Bilder und die fremden Bestandteile sind zum Aufklappen. Einzelheiten stehen wie bisher in `docs/betrieb.md`.
+
 ## [1.20.0] – 2026-12-30
 
 Name, Farben und Farbbalken der Marke kommen aus dem privaten Branding-Repo (E-114, AP-38). Webseite, Mails und PDFs sehen aus wie vorher. Keine Datenbank-Migration.
