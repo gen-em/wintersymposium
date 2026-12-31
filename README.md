@@ -1,125 +1,94 @@
-# Wintersymposium – Anmeldung und Organisation für Fortbildungen
+# Wintersymposium
 
-Webanwendung für **Fortbildungsveranstaltungen mit Programm, Workshops und begrenzten Plätzen**: eine öffentliche Seite mit Programm, die Anmeldung mit Workshop-Wahl und Warteliste und ein Team-Bereich, in dem die Organisation alles verwaltet – vom Programm über Mailings bis zur Teilnahmebescheinigung.
+**Anmeldung und Organisation für Fortbildungen – vom Programm bis zur Teilnahmebescheinigung.**
 
-Entstanden für ein jährliches Notfallmedizin-Symposium (rund 250 Teilnehmende, abends, mit parallelen Workshops). Sie passt aber auch zu Vortragsabenden, Journal Clubs oder Workshop-Abenden, mit oder ohne Workshops, Essenswahl und Fortbildungspunkte. Mehrere Veranstaltungen und Veranstaltungsreihen laufen in einer Installation.
+Eine Webanwendung für Veranstaltungen mit Workshops und begrenzten Plätzen. Entstanden für ein Notfallmedizin-Symposium mit rund 250 Teilnehmenden, passt aber auch zu Vortragsabenden, Journal Clubs und Workshop-Tagen. Läuft auf einfachem Webspace, ohne fremde Dienste und ohne Tracking.
 
-**Stand:** Version 1.0, im Einsatz. Version in [`VERSION`](VERSION), Änderungen in [`CHANGELOG.md`](CHANGELOG.md).
-
-![Startseite mit Eckdaten und Anmeldung](docs/bilder/startseite.png)
+![Startseite mit Eckdaten, freien Plätzen und Anmeldung](docs/bilder/startseite.png)
 
 ## Funktionen
 
 ### Für Teilnehmende
 
-- **Startseite** mit Eckdaten (Datum, Ort, freie Plätze), pflegbaren Texten und dem **Programm** in Kapiteln mit farbigen Bändern, Workshops als Zeitraster: Vorträge, Fallbesprechungen, Vortragsblöcke (mehrere Vorträge unter einer Überschrift), Workshops mit mehreren Terminen, offene Stationen und Pausen; Details zu jedem Punkt und den Dozierenden im Popup, dazu eine Infoplakette am Namen (Foto, Funktion, Kurzbio, weitere Programmpunkte). Auf dem Handy als Liste.
-- **Anmeldung** mit Workshop-Wahl: je Workshop ein fester Termin, Überschneidungen werden gesperrt, volle Termine lassen sich auf die Warteliste setzen. Essenswahl und Einheitliche Fortbildungsnummer (EFN) auf Wunsch.
-- **Bestätigung per Mail**; bis dahin bleiben die Plätze reserviert. Ist das Symposium voll, geht es auf die Warteliste.
-- **Nachrücken**: Wird ein Platz frei, bekommt die nächste Person auf der Warteliste ein Angebot mit Frist per Mail – annehmen oder ablehnen mit einem Klick. Wer wartet, geht vor neuen Anmeldungen.
-- **Meine Anmeldung**: Workshops, Essen und Daten ändern oder absagen, ohne Konto über einen Einmal-Link per Mail oder mit einem **freiwilligen Konto** (Passwort oder Passkey).
-- **Teilnahmebescheinigung** als PDF nach der Veranstaltung, mit Workshops und Fortbildungspunkten – auch ohne Konto und nach dem Abschluss per Link abrufbar.
-- **Newsletter** mit Double-Opt-In, je Veranstaltungsreihe und übergreifend.
+- 📅 **Programm** mit Vorträgen, Workshops und Dozierenden, auch am Handy gut lesbar
+- ✍️ **Anmeldung** mit Workshop-Wahl: Überschneidungen sind gesperrt, freie Plätze sofort sichtbar
+- ⏳ **Warteliste**, die von selbst nachrückt: Wird ein Platz frei, kommt ein Angebot per Mail
+- 🔑 **Ändern und absagen** per Link aus der Mail, ein Konto ist freiwillig
+- 🎓 **Teilnahmebescheinigung** als PDF, mit Workshops und Fortbildungspunkten
 
-| Programm | Anmeldung mit Workshop-Wahl |
+| Programm | Anmeldung |
 |---|---|
-| ![Programm als Zeitraster mit Workshop-Terminen](docs/bilder/programm.png) | ![Anmeldeformular mit Workshop-Terminen und freien Plätzen](docs/bilder/anmeldung.png) |
-
-| Meine Anmeldung | Startseite am Handy | Teilnahmebescheinigung |
-|---|---|---|
-| ![Meine Anmeldung mit bestätigten Workshops](docs/bilder/meine-anmeldung.png) | ![Startseite in der Handy-Ansicht](docs/bilder/startseite-handy.png) | ![Teilnahmebescheinigung als PDF](docs/bilder/zertifikat.png) |
+| ![Programm mit Vorträgen und Workshops als Zeitraster](docs/bilder/programm.png) | ![Anmeldeformular mit Workshop-Terminen und freien Plätzen](docs/bilder/anmeldung.png) |
 
 ### Für das Team
 
-- **Übersicht** mit Anmeldungen, Warteliste, offenen Angeboten, Mailstand und einer Liste „Zu erledigen“.
-- **Programm-Pflege**: Tagesplan über die volle Breite mit Ort, Dozierenden und Belegung, zum Ziehen; Bearbeiten in einer Schublade, seltene Angaben zugeklappt, mit Umschalter zur Vorschau, wie es auf der Startseite aussieht; Workshops mit Terminen und Plätzen; Dozierende als Tabelle mit Foto, ihren Programmpunkten und dem Hinweis, was fehlt; Änderungen erst speichern, dann veröffentlichen; ein Hinweis auf beiden Seiten nennt, welche Programmpunkte und welche Angaben zu Dozierenden noch nicht online sind. Bekommt ein gebuchter Workshop eine neue Uhrzeit, zeigt die App vorher, wen das betrifft und bei wem sich etwas überschneidet, und schickt auf Wunsch eine Mail.
-- **Personen und Workshops**: oben, was zu tun ist (unbestätigte Mails mit „Erinnerung senden“ oder von Hand bestätigen, Wartelisten, nicht zugestellte Mails); suchen und nach Status, Workshop-Termin, Berufsgruppe oder Institution gruppieren – übersichtlich auch bei Hunderten Anmeldungen; die Person öffnet sich in einer Schublade: Anmeldung ändern, Plätze von Hand vergeben oder anbieten, überbuchen nur mit Bestätigung.
-- **Mailings** an Angemeldete, Wartelisten oder einzelne Workshop-Termine und **Newsletter** an Listen: Editor mit Bildern, Platzhaltern und Vorschau, geplanter Versand, Tageslimit je Postfach. Alle Mails kommen im selben Aussehen mit Kopfbild.
-- **Austauschbare Bilder:** Titelbild und unteres Bild der Startseite und das Kopfbild der Mails, als Standard für alle und je Veranstaltung; Zuschnitt und Verkleinern übernimmt die App.
-- **Statistik** und **Exporte** als CSV, Excel und PDF: Teilnehmendenliste, Essensliste, Unterschriftenliste mit EFN-Barcode, CME-Liste.
-- **Teilnahme und Zertifikate**: Anwesenheit erfassen, Bescheinigungen freischalten.
-- **Einstellungen je Veranstaltung**: Kapazität, Fristen, Stichtage, Bausteine (Workshops, Essen, Fortbildungspunkte, Bescheinigung) – nichts davon steht fest im Code. Als Kacheln mit dem Stand auf einen Blick, Bearbeiten im Popup.
-- **Mehrere Veranstaltungen und Reihen**, Rechte für Admins je Veranstaltung oder Reihe (gleich beim Anlegen des Kontos wählbar), Protokoll aller Änderungen. Die Navigation trennt sichtbar, was für die gewählte Veranstaltung und was für alle gilt; auf dem Handy ist sie ein Menü mit zwei Gruppen. Jede Veranstaltung kann ein **eigenes Icon** haben (links oben, im Browser-Tab, in der Linkvorschau).
-- **Linkvorschau und Suchmaschinen**: Geteilte Links zeigen in Messengern Titel, Datum, Ort und Bild; Suchmaschinen bekommen Beschreibung, strukturierte Daten zur Veranstaltung (Ort mit Adresse, Teilnahmebeitrag, Vortragende aus dem Programm; Hinweis im Team-Bereich, wenn der Ort fehlt), `sitemap.xml` und `robots.txt` – alles automatisch aus den Einstellungen und erst freigegeben, wenn eine BetreiberIn es einschaltet.
-- **Betrieb** (im Team-Bereich unter „Alle Veranstaltungen“): Status-Seite mit Ampeln (Cron, Mail, Datenbank, Sicherung), fehlgeschlagene Mails erneut senden, automatische Sicherung mit Wiederherstellen, Wartungsmodus, Team-Konten mit Rollen (einladen, sperren, löschen; das Protokoll behält den Namen).
+- 🗂️ **Programm-Pflege** per Ziehen, mit Vorschau; online geht es erst mit dem Veröffentlichen
+- 👥 **Personen und Workshops**: suchen, filtern, Plätze vergeben, Anwesenheit erfassen
+- ✉️ **Mailings und Newsletter** mit Editor, Vorschau und geplantem Versand
+- 📊 **Statistik und Listen** als CSV, Excel und PDF, zum Beispiel für Essen, Unterschriften und Fortbildungspunkte
+- ⚙️ **Alles einstellbar**: Kapazität, Fristen, Essen, Bilder – für mehrere Veranstaltungen und Reihen mit eigenen Rechten
+- 🛟 **Betrieb im Blick**: Status-Seite, automatische Sicherung, Wartungsmodus, Protokoll
 
-| Team-Übersicht | Programm-Pflege |
+| Programm-Pflege | Mailings |
 |---|---|
-| ![Team-Übersicht mit Kennzahlen](docs/bilder/team-uebersicht.png) | ![Programm-Pflege: Tagesplan über die volle Breite](docs/bilder/team-programm.png) |
+| ![Programm-Pflege mit Tagesplan und Belegung](docs/bilder/team-programm.png) | ![Mailing-Editor mit Mail-Vorschau](docs/bilder/team-mailing.png) |
 
-| Statistik | Mailing-Editor mit Vorschau |
+<details>
+<summary><b>Mehr Bilder</b>: Handy, Meine Anmeldung, Bescheinigung, Übersicht, Statistik</summary>
+
+| Startseite am Handy | Meine Anmeldung | Teilnahmebescheinigung |
+|---|---|---|
+| ![Startseite in der Handy-Ansicht](docs/bilder/startseite-handy.png) | ![Meine Anmeldung mit bestätigten Workshops](docs/bilder/meine-anmeldung.png) | ![Teilnahmebescheinigung als PDF](docs/bilder/zertifikat.png) |
+
+| Team-Übersicht | Statistik |
 |---|---|
-| ![Statistik mit Verlauf und Workshop-Belegung](docs/bilder/team-statistik.png) | ![Mailing-Editor mit Mail-Vorschau](docs/bilder/team-mailing.png) |
+| ![Team-Übersicht mit Kennzahlen](docs/bilder/team-uebersicht.png) | ![Statistik mit Verlauf und Workshop-Belegung](docs/bilder/team-statistik.png) |
 
-Die Bilder zeigen erfundene Beispieldaten; der Name der Marke ist darin durch einen neutralen ersetzt. Erzeugt mit `node tools/browser/readme_bilder.js`.
+</details>
+
+Alle Bilder zeigen erfundene Daten und ein neutrales Design.
 
 ## Datenschutz und Sicherheit
 
-- **Keine fremden Dienste:** kein Tracking, keine Analyse, keine Schriften oder Skripte von fremden Servern. Alles läuft auf dem eigenen Webspace.
-- **Daten werden gelöscht:** Anmeldungen ohne Konto 14 Monate nach der Veranstaltung, Konten nach 14 Monaten ohne Login (mit Erinnerung), Protokolle und Mail-Inhalte nach festen Fristen. Nachweise über Fortbildungspunkte bleiben getrennt 10 Jahre erhalten.
-- **Sparsam gespeichert:** IP-Adressen nie im Klartext, nur als Prüfsumme für den Schutz vor zu vielen Versuchen; Einmal-Links nur als Hash.
-- **Team-Zugang** nur mit zweitem Faktor (Authenticator-App, Code per Mail oder Passkey); heikle Aktionen fragen ihn erneut ab.
-- **Schutz der Formulare** ohne Captcha-Dienst: Rechenaufgabe im Browser, Honigtopf, Zeitsperre, Wegwerfadressen.
-- Sicherheits-Kopfzeilen (Content-Security-Policy, HSTS), Schutz vor Cross-Site-Request-Forgery, gleiche Antworten für bekannte und unbekannte Adressen.
+- **Alles auf dem eigenen Webspace:** keine Schriften, Skripte oder Captchas von fremden Servern
+- **Daten löschen sich nach Frist**, zum Beispiel Anmeldungen ohne Konto 14 Monate nach der Veranstaltung ([alle Fristen](docs/betrieb.md#18-fristen-und-datenschutz-ap-9-e-24-e-59))
+- **Team-Zugang nur mit zweitem Faktor:** Authenticator-App, Code per Mail oder Passkey
 
-## Voraussetzungen
+Sicherheitslücke gefunden? Bitte nicht als Issue, sondern [privat melden](SECURITY.md).
 
-- Webspace mit **PHP 8.3** (Erweiterungen PDO MySQL, OpenSSL, mbstring, GD, zlib) und **MySQL 8**
-- **HTTPS** für die Domain
-- ein **Cronjob** alle 5 Minuten (Mails, Nachrücken, Sicherung, Löschfristen)
-- ein Postfach mit SMTP-Zugang für den Versand
+## Installation
 
-Kein Framework, kein Composer, kein Build-Schritt: Der Ordner `server/` wird so hochgeladen, wie er ist.
+Du brauchst Webspace mit **PHP 8.3**, **MySQL 8**, HTTPS, einem Cronjob und einem SMTP-Postfach. Kein Framework, kein Composer, kein Build-Schritt.
 
-## Installation in Kürze
-
-1. `server/` auf den Webspace kopieren; die Domain zeigt auf `server/public/`.
-2. Eine leere MySQL-Datenbank anlegen.
-3. `server/config.example.php` als `config.php` kopieren und ausfüllen (Datenbank, Zufallswerte, Mail).
+1. `server/` hochladen; die Domain zeigt auf `server/public/`.
+2. Eine leere Datenbank anlegen.
+3. `server/config.example.php` als `config.php` kopieren und ausfüllen.
 4. `https://<domain>/install` öffnen und das erste Team-Konto anlegen.
-5. Den Cronjob einrichten; Befehl und Zeitplan zeigt die Status-Seite im Team-Bereich.
+5. Den Cronjob einrichten; den Befehl zeigt die Status-Seite.
 
-Alles Weitere – Auslieferung per GitHub Actions, Staging und Produktion, Sicherung, Tests – steht in [`docs/betrieb.md`](docs/betrieb.md).
+Ausführlich in [`docs/betrieb.md`](docs/betrieb.md), mit Auslieferung, Sicherung und Tests.
 
-## Grenzen
+**Gut zu wissen:** nur auf Deutsch, ohne Bezahlfunktion, ausgelegt auf einige hundert Teilnehmende. Name, Farben und Bilder sind Platzhalter; eigene setzt du in `server/lib/gestaltung_lib.php`, `server/public/assets/site.css` und `server/public/` ein.
 
-- Oberfläche und Mails nur auf **Deutsch**.
-- Ausgelegt auf Veranstaltungen mit **einigen hundert** Teilnehmenden; das Mail-Tageslimit des Hosters setzt die Grenze für Rundmails.
-- **Keine Bezahlfunktion**: gedacht für kostenlose Veranstaltungen.
-- Name, Farben, Fotos, Logo und App-Symbole sind hier **neutrale Platzhalter**. Wer die Software selbst nutzt, setzt eigene ein: Namen und Farben in `server/lib/gestaltung_lib.php` und `:root` in `server/public/assets/site.css`, Bilder in `server/public/` (siehe Lizenz).
+## Mehr lesen
 
-## Dokumentation
-
-- [`docs/betrieb.md`](docs/betrieb.md) – Einrichtung, Auslieferung, Bedienung, Wartung, Tests
-- [`docs/konzept.md`](docs/konzept.md) – Entscheidungen, Regeln, Arbeitspakete, offene Punkte
-- [`docs/pruefprotokoll.md`](docs/pruefprotokoll.md) – geplante und durchgeführte Prüfungen
-- [`docs/review-2026-12-25.md`](docs/review-2026-12-25.md) – letzter Code-Review mit Stand je Fund
-- [`CHANGELOG.md`](CHANGELOG.md) – Änderungen je Version
-- [`CLAUDE.md`](CLAUDE.md) – Hinweise für die KI-gestützte Entwicklung
-
-Tests: `php tools/tests/lauf.php` (mit Testdatenbank) und der Browser-Durchlauf `node tools/browser/durchlauf.js` in Chromium, Firefox und WebKit.
-
-## Sicherheitslücken melden
-
-Bitte **nicht** als öffentliches Issue, sondern privat über GitHub: Reiter **Security** → **Report a vulnerability**. Details in [`SECURITY.md`](SECURITY.md).
+[Betrieb](docs/betrieb.md) · [Konzept und Entscheidungen](docs/konzept.md) · [Prüfprotokoll](docs/pruefprotokoll.md) · [Code-Review](docs/review-2026-12-25.md) · [Changelog](CHANGELOG.md) · [Hinweise für Claude](CLAUDE.md)
 
 ## Lizenz
 
-© Philipp Chadid
+© Philipp Chadid. Der Code steht unter der **[AGPL-3.0](LICENSE)**. In klarer Sprache:
 
-**Der Code steht unter der [GNU Affero General Public License 3.0](LICENSE) (AGPL-3.0).** In klarer Sprache heißt das:
+- Du darfst ihn kostenlos nutzen, ändern und weitergeben, auch für eigene Veranstaltungen.
+- Gibst du ihn weiter, dann wieder unter der AGPL-3.0, mit Quelltext und Lizenzhinweis.
+- Betreibst du eine geänderte Fassung im Netz, musst du ihren Quelltext anbieten (Link in der Fußzeile).
+- Es gibt keine Gewährleistung und keine Haftung. Maßgeblich ist der Lizenztext.
 
-- Du darfst die Software **kostenlos nutzen, ändern und weitergeben**, auch für deine eigenen Veranstaltungen.
-- Gibst du sie weiter – geändert oder nicht –, muss das wieder unter der AGPL-3.0 geschehen, mit Quelltext und diesem Lizenzhinweis.
-- **Betreibst du eine geänderte Fassung öffentlich im Netz**, musst du deren Quelltext den Nutzenden anbieten (die Fußzeile verlinkt dafür den Quelltext; zeig dort auf deine Fassung).
-- Es gibt **keine Gewährleistung und keine Haftung**: Die Software wird so bereitgestellt, wie sie ist.
+**Nicht unter der AGPL-3.0** stehen Name und Erscheinungsbild der Veranstaltung, für die diese Software entstanden ist: Name, Farben, Farbbalken, Fotos, Logos, Favicon und App-Symbole. Sie gehören dem veranstaltenden Krankenhaus und dürfen nicht übernommen werden, weder von der laufenden Webseite noch aus älteren Ständen der Git-Historie. Die neutralen Werte und [Platzhalter](server/public/assets/bilder/LIZENZ.txt) in diesem Repo sind frei nutzbar wie der Code.
 
-Maßgeblich ist allein der Lizenztext in [`LICENSE`](LICENSE).
+<details>
+<summary><b>Fremde Bestandteile</b> mit eigener Lizenz</summary>
 
-**Nicht Teil dieses Repos und nicht unter der AGPL-3.0** sind Name und Erscheinungsbild der Veranstaltung, für die diese Software entstanden ist: ihr Name, ihre Farben, der Farbbalken, Fotos, Logos, Favicon und App-Symbole. Sie gehören dem veranstaltenden Krankenhaus und dürfen nicht übernommen werden, auch nicht von der laufenden Webseite.
-
-Hier liegen dafür neutrale Werte und [Platzhalter](server/public/assets/bilder/LIZENZ.txt), die wie der Code frei nutzbar sind. Ältere Stände in der Git-Historie enthalten noch den echten Namen, die echten Farben, Bilder und Logos; sie bleiben auch dort von der AGPL-3.0 ausgenommen.
-
-**Fremde Bestandteile** mit eigener Lizenz (Lizenztexte liegen jeweils daneben):
+Die Lizenztexte liegen jeweils daneben.
 
 | Bestandteil | Lizenz | Ort |
 |---|---|---|
@@ -129,3 +98,5 @@ Hier liegen dafür neutrale Werte und [Platzhalter](server/public/assets/bilder/
 | tFPDF (PDF-Erzeugung) | LGPL-2.1 | `server/lib/vendor/tfpdf/` |
 
 Teile des Codes stammen aus [NAdoku](https://github.com/gen-em/einsatzdoku-luftrettung) (gleicher Urheber, ebenfalls AGPL-3.0).
+
+</details>
