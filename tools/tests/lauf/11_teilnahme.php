@@ -35,7 +35,7 @@ function test_teilnahme(): void
         && test_mail_an('paula@example.org') !== null && anm_laden($paula)['zertifikat_am'] !== null, 'Alle Anwesenden freigeschaltet (Paula), je eine Mail');
     pruefe(!zertifikat_verfuegbar(anm_laden($lea)) && anm_laden($lea)['zertifikat_am'] === null, 'Nicht erschienen: nicht freigeschaltet');
     $mailText = (string)(test_mail_an('paula@example.org')['text'] ?? '');
-    pruefe(str_contains($mailText, '/link?t=') && str_contains($mailText, 'Allgäuer Winter-Notfallsymposium'), 'Mail mit Link und Name der Veranstaltung');
+    pruefe(str_contains($mailText, '/link?t=') && str_contains($mailText, VERANSTALTUNG_NAME), 'Mail mit Link und Name der Veranstaltung');
     tn_setzen($symPlatz, true, null);
     pruefe(zertifikat_freischalten($lea, null, false) === 1 && zertifikat_verfuegbar(anm_laden($lea)) && zertifikat_freischalten($lea, null) === 0 && test_mail_an('lea@example.org') === null, 'Einzeln freischalten (ohne Mail), nicht doppelt');
     tn_setzen($symPlatz, false, null);
@@ -63,7 +63,7 @@ function test_teilnahme(): void
     $zt = $txt($z);
     pruefe(str_contains($zt, 'Lea Beispiel') && str_contains($zt, 'Nicht nur') && str_contains($zt, 'dabei gewesen.') && str_contains($zt, 'Atemweg. Plan B.') && str_contains($zt, 'Kleine PatientInnen') && str_contains($zt, 'Nr. ' . zertifikat_nr($lea)), 'Zertifikat: Name, Titel, Workshops, Nummer');
     pruefe(str_contains($zt, '4 Punkte') && str_contains($zt, 'Kategorie A') && str_contains($zt, 'Beispiel-Landesärztekammer') && str_contains($zt, 'Dr. Erika Erfunden') && !str_contains($zt, 'ÄrztIn'), 'Zertifikat: Punkte, Kammer, Leitung, keine Berufsgruppe');
-    pruefe(str_contains($zt, 'Allgäuer') && str_contains($zt, '3. Auflage'), 'Zertifikat: Name der Veranstaltung und Auflage aus den Einstellungen');
+    pruefe(str_contains($zt, strtok(VERANSTALTUNG_NAME, ' ')) && str_contains($zt, '3. Auflage'), 'Zertifikat: Name der Veranstaltung und Auflage aus den Einstellungen');
     $u1 = unterschriftenliste_pdf(false, 'vorname');
     $u2 = unterschriftenliste_pdf(true, 'nachname');
     if ($ausgabe !== '') {

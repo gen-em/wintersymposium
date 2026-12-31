@@ -368,7 +368,7 @@ echo seiten_kopfzeile('Hallo ' . $a['vorname'], 'Deine Anmeldung, Nr. ' . anm_nu
                 <div><dt>Berufsgruppe</dt><dd><?= e($a['berufsgruppe'] . ($a['beruf_sonstige'] !== '' ? ' (' . $a['beruf_sonstige'] . ')' : '')) ?></dd></div>
                 <div><dt>Institution</dt><dd><?= e($a['institution']) ?></dd></div>
                 <?php if ($a['berufsgruppe'] === (va_liste('berufsgruppen')[0] ?? '') && va_an('mit_cme')): ?><div><dt>EFN</dt><dd class="mono"><?= $a['efn'] !== null ? e(efn_text($a['efn'])) : '<span class="meta">– nicht angegeben</span>' ?></dd></div><?php endif; ?>
-                <?php // Newsletter-Wunsch (AP-19): Reihe und Allgäu Akut mit Interessen
+                <?php // Newsletter-Wunsch (AP-19): Reihe und Dachmarke mit Interessen
                 $nlWunsch = array_filter([(int)$a['newsletter'] === 1 ? 'Newsletter der Reihe' : '', (string)$a['nl_interessen'] !== '' ? MARKE_NAME . ' (' . nl_interessen_text((string)$a['nl_interessen']) . ')' : '']); ?>
                 <div><dt>Newsletter</dt><dd><?= $nlWunsch === [] ? 'nein' : e(implode(', ', $nlWunsch)) . ' <span class="meta">– bestätigst du per Mail</span>' ?></dd></div>
             </dl>

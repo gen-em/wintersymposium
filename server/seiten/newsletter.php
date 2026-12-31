@@ -53,7 +53,7 @@ echo seiten_kopfzeile('Newsletter', '', 'Termine und Neuigkeiten per Mail. Koste
     <form class="form zg-form" method="post" action="/newsletter" novalidate<?= spam_form_attr() ?>>
         <?= csrf_feld() ?>
         <fieldset class="feld nl-listen"><legend>Welche Newsletter?</legend>
-            <?php // Alle Reihen-Newsletter und Allgäu Akut mit Interessen (E-71 (7)) ?>
+            <?php // Alle Reihen-Newsletter und Dachmarke mit Interessen (E-71 (7)) ?>
             <?= nl_listen_html((array)($eingabe['listen'] ?? []), nl_interessen((array)($eingabe['nl_interesse'] ?? []))) ?>
             <?php if (isset($fehler['listen'])): // Fehler zur ganzen Gruppe, ohne eigenes Feld ?><p class="feldfehler" id="f-listen"><?= e($fehler['listen']) ?></p><?php endif; ?>
         </fieldset>

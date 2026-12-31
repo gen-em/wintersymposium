@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * HTML-Fassung der Mails im Erscheinungsbild Allgäu Akut (E-102, E-108). Ein
+ * HTML-Fassung der Mails im Erscheinungsbild der Marke (E-102, E-108). Ein
  * Rahmen für alle Mails: oben Name und Farbbalken, darunter das Kopfbild, dann
  * Überschrift, Inhalt mit kompaktem Knopf und blauer Fuß. Tabellen und
  * Inline-Stile, weil Mailprogramme (Outlook, Gmail) kaum CSS verstehen; die
@@ -308,15 +308,18 @@ function mail_fuss_html(string $vorne = ''): string
 }
 
 /** Anpassungen fürs Handy: Mail randlos, schmalere Ränder, kleinere Überschrift, Knopf in voller Breite. */
-const MAIL_CSS = '@media (max-width:620px){.m-aussen{padding:0!important}.m-rand{padding-left:20px!important;padding-right:20px!important}.m-balken{width:190px!important}'
+const MAIL_CSS = '@media (max-width:620px){.m-aussen{padding:0!important}.m-rand{padding-left:20px!important;padding-right:20px!important}.m-balken{width:' . BALKEN_BREITE['mail-handy'] . 'px!important}'
     . '.m-titel{font-size:36px!important}.m-titel-lang{font-size:23px!important}.m-knopf{width:100%!important}.m-knopf-link{display:block!important;padding:14px 12px!important}}';
 
 /** Der Rahmen aller Mails. $inhalt und $fuss sind fertiges HTML; $allgemein wie bei mail_kopfbild(). */
 function mail_rahmen(string $betreff, string $kicker, string $titel, string $inhalt, string $fuss, bool $allgemein = false): string
 {
     $schrift = mail_stil('schrift');
-    // Farbbalken oben rechts, Anteile 9 : 12 : 24 : 55 (Markenregeln)
-    $zelle = fn(int $anteil, string $farbe): string => '<td width="' . $anteil . '%" style="height:12px;line-height:12px;font-size:1px;background:' . farbe_mail($farbe) . ';">&nbsp;</td>';
+    // Farbbalken oben rechts
+    $balken = '';
+    foreach (BALKEN as $farbe => $anteil) {
+        $balken .= '<td width="' . $anteil . '%" style="height:12px;line-height:12px;font-size:1px;background:' . farbe($farbe) . ';">&nbsp;</td>';
+    }
     // Lange Überschriften und Wörter (Mailings, „Teilnahmebescheinigung“) kleiner, damit sie auf das Handy passen
     $lang = mb_strlen($titel) > 32 || max(array_map(mb_strlen(...), preg_split('/[\s-]+/u', $titel) ?: [''])) > 15;
     $bild = mail_kopfbild($allgemein);
@@ -327,8 +330,8 @@ function mail_rahmen(string $betreff, string $kicker, string $titel, string $inh
         . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:' . farbe_mail('flaeche') . ';">'
         . '<tr><td style="background:' . farbe_mail('kopf') . ';"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
         . '<td class="m-rand" style="padding:24px 0 16px 40px;' . $schrift . 'font-size:18px;line-height:24px;font-weight:bold;color:' . farbe_mail('auf-kopf') . ';">' . e(reihe_name()) . '</td>'
-        . '<td align="right" valign="top" style="vertical-align:top;"><table role="presentation" class="m-balken" width="270" cellpadding="0" cellspacing="0" border="0" style="width:270px;"><tr>'
-        . $zelle(9, 'balken-1') . $zelle(12, 'balken-2') . $zelle(24, 'balken-3') . $zelle(55, 'balken-4') . '</tr></table></td></tr></table></td></tr>'
+        . '<td align="right" valign="top" style="vertical-align:top;"><table role="presentation" class="m-balken" width="' . BALKEN_BREITE['mail'] . '" cellpadding="0" cellspacing="0" border="0" style="width:' . BALKEN_BREITE['mail'] . 'px;"><tr>'
+        . $balken . '</tr></table></td></tr></table></td></tr>'
         . '<tr><td style="font-size:0;line-height:0;"><img src="cid:kopfbild-' . e($bild['schluessel']) . '" alt="' . e($bild['alt']) . '" width="600" style="display:block;width:100%;height:auto;border:0;' . $schrift . 'font-size:14px;line-height:20px;color:' . farbe_mail('meta') . ';"></td></tr>'
         . '<tr><td class="m-rand" style="padding:28px 40px 0;' . $schrift . 'color:' . farbe_mail('auf-kopf') . ';">'
         . ($kicker !== '' ? '<div style="font-size:15px;line-height:22px;font-weight:bold;color:' . farbe_mail('art') . ';margin:0 0 4px;">' . e($kicker) . '</div>' : '')

@@ -111,8 +111,8 @@ foreach (explode("\n", trim((string)shell_exec(escapeshellarg(PHP_BINARY) . ' ' 
 }
 
 abschnitt('Hostnamen (E-27)');
-pruefe(host_normalisieren('Winter-Notfallsymposium.DE') === 'winter-notfallsymposium.de', 'Kleinschreibung');
-pruefe(host_normalisieren('test.winter-notfallsymposium.de:443') === 'test.winter-notfallsymposium.de', 'Port entfernt');
+pruefe(host_normalisieren('Symposium.Example.ORG') === 'symposium.example.org', 'Kleinschreibung');
+pruefe(host_normalisieren('test.example.org:443') === 'test.example.org', 'Port entfernt');
 pruefe(host_normalisieren('beispiel.de.') === 'beispiel.de', 'Punkt am Ende entfernt');
 pruefe(host_normalisieren('evil.de/x') === null, 'Schrägstrich abgelehnt');
 pruefe(host_normalisieren('-x.de') === null, 'Bindestrich am Anfang abgelehnt');

@@ -17,7 +17,7 @@ declare(strict_types=1);
  * - Das Team kann einladen (Bestätigungsmail), aber niemanden direkt als
  *   bestätigt eintragen.
  * - Listenarten (AP-19, E-71): 'reihe' (gehört zu einer Veranstaltungsreihe,
- *   angelegt und benannt mit ihr), 'dachmarke' (Allgäu Akut, mit Interessen
+ *   angelegt und benannt mit ihr), 'dachmarke' (mit Interessen
  *   Klinik/Präklinik je Abo, mindestens eins), 'weitere' (z. B. intern).
  */
 
@@ -34,7 +34,7 @@ const NL_INTERESSEN = ['klinik' => 'Klinik', 'praeklinik' => 'Präklinik'];
 
 function nl_listen(bool $nurSichtbar = false): array
 {
-    // Allgäu Akut (Dachmarke) zuerst: der große Newsletter (Rückmeldung nach AP-19)
+    // Dachmarke zuerst: der große Newsletter (Rückmeldung nach AP-19)
     return db_zeilen('SELECT * FROM newsletter_liste' . ($nurSichtbar ? ' WHERE sichtbar = 1' : '') . " ORDER BY art = 'dachmarke' DESC, pos, id");
 }
 
@@ -84,7 +84,7 @@ function nl_liste_speichern(?int $id, array $w, ?int $durch): int
     return (int)$id;
 }
 
-/** Der Newsletter der Dachmarke (Allgäu Akut, mit Interessen) oder null. */
+/** Der Newsletter der Dachmarke (mit Interessen) oder null. */
 function nl_liste_dachmarke(): ?array
 {
     return db_zeile("SELECT * FROM newsletter_liste WHERE art = 'dachmarke' ORDER BY id LIMIT 1");
@@ -462,7 +462,7 @@ function nl_listen_setzen(int $personId, array $listeIds, string $quelle, string
 
 /**
  * Häkchen bei der Anmeldung (E-71 (6)): Newsletter der Reihe (Spalte
- * newsletter) und Allgäu Akut mit Interessen (nl_interessen). Nach der
+ * newsletter) und Dachmarke mit Interessen (nl_interessen). Nach der
  * Bestätigung der Anmeldung eine gemeinsame Bestätigungsmail für beide (O-54).
  */
 function nl_aus_anmeldung(int $anmId): void

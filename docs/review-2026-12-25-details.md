@@ -271,7 +271,7 @@ Die Größe „240 Personen“ stammt aus E-86.
 ### M-16 Absendername mit Komma, Doppelpunkt oder @ ergibt eine ungültige Absenderzeile
 - **Status:** behoben in 1.9.0 (30e)
 - Stand: nachgestellt („Symposium, Kempten“ wird als zwei Adressen gelesen)
-- Fundstelle: server/lib/mail_lib.php:357. Der geprüfte Name „Allgäuer Winter-Notfallsymposium“ ist in Ordnung.
+- Fundstelle: server/lib/mail_lib.php:357. Der geprüfte Name „[Veranstaltung]“ ist in Ordnung.
 - Wahrscheinlichkeit am 20.01.: gering, nur nach einer Umbenennung. Behebung: Namen in Anführungszeichen setzen.
 
 ### M-17 Harter Abbruch eines Jobs hält den Mailversand an, die Cron-Ampel bleibt grün
@@ -930,7 +930,7 @@ Der Kontrasttest ist die nützlichste Ergänzung: Er prüft jede neue Farbe sofo
 ### D-15 Marke: Name der App, Symbole, Bilder (IN 29d)
 - **Status:** AP-29
 
-- „Wintersymposium“ als Rückfallname steht fest in 12 Codezeilen aus 7 Dateien: export_lib.php:157, 285–287, passkey_lib.php:485, mail_lib.php:56, html_lib.php:396, 398, link.php:42, 50, teilnahme_lib.php:18, veranstaltung_lib.php:98. Besser eine Konstante `APP_NAME`; der Test sucht heute nur „Allgäu Akut“.
+- „Wintersymposium“ als Rückfallname steht fest in 12 Codezeilen aus 7 Dateien: export_lib.php:157, 285–287, passkey_lib.php:485, mail_lib.php:56, html_lib.php:396, 398, link.php:42, 50, teilnahme_lib.php:18, veranstaltung_lib.php:98. Besser eine Konstante `APP_NAME`; der Test sucht heute nur „[Marke]“.
 - Pfade zu Favicon und App-Symbol fest in html_lib.php:88 f., nicht in `gestaltung_lib`.
 - Für 29d von Hand neu: favicon.ico, favicon.svg, apple-touch-icon.png, icon-512.png, 4 Dateien in `assets/logo/`, 2 PNG und 5 ttf in `server/pdf/`, 8 woff2. Ein Skript, das Vorschaubild und Symbole aus einer Quelle erzeugt, habe ich im Repo nicht gefunden. Diese Liste ins Konzept unter 29d übernehmen.
 

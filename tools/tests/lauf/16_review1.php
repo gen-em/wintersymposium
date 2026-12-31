@@ -44,8 +44,8 @@ function test_review1(): void
 
     // Unterpunkt 2 (B-1, T-276): Newsletter-Mails überleben den Versand nach einer Admin-Aktion
     db_ausfuehren('DELETE FROM mail_ausgang');
-    $akut = (int)array_column(nl_listen(), 'id', 'name')['Allgäu Akut'];
-    $nlRm = rm_speichern(null, rm_pruefen(['art' => 'newsletter', 'listen' => [$akut], 'betreff' => 'Review', 'html' => '<p>Hallo {vorname}</p>', 'postfach' => 'newsletter'])['werte'], null);
+    $dachmarke = (int)array_column(nl_listen(), 'id', 'name')[MARKE_NAME];
+    $nlRm = rm_speichern(null, rm_pruefen(['art' => 'newsletter', 'listen' => [$dachmarke], 'betreff' => 'Review', 'html' => '<p>Hallo {vorname}</p>', 'postfach' => 'newsletter'])['werte'], null);
     $nlAnz = rm_einreihen($nlRm, null);
     ctx_setzen('team_rolle', 'admin');
     $nlE = mail_senden_faellige(5, 20.0);

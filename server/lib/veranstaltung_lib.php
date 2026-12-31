@@ -16,7 +16,7 @@ declare(strict_types=1);
  */
 
 /** Arten von Veranstaltungen (E-58): beeinflussen nur Texte, das Grundmuster ist für alle gleich. */
-/** Vorauswahl bei „Allgäu Akut“ je Berufsgruppe (O-50), gespeichert als JSON {Berufsgruppe: klinik|praeklinik|beides}. */
+/** Vorauswahl bei der Dachmarke je Berufsgruppe (O-50), gespeichert als JSON {Berufsgruppe: klinik|praeklinik|beides}. */
 
 /** Zielgruppe je Veranstaltung (E-71 (5)). */
 const VA_ZIELGRUPPEN = ['beide' => 'Klinik und Präklinik', 'klinik' => 'Klinik', 'praeklinik' => 'Präklinik'];
@@ -47,7 +47,7 @@ const VA_GRUPPEN = [
 const VA_KATALOG = [
     'veranstaltung_kurz' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Kurzname', 'start' => 'Wintersymposium', 'max' => 40, 'hilfe' => 'In Mails, Kopfzeilen und Seitentiteln, z. B. „Wintersymposium“ oder „Journal Club“. Leer: „Wintersymposium“.'],
     'veranstaltung_art' => ['gruppe' => 'veranstaltung', 'typ' => 'auswahl', 'titel' => 'Art', 'start' => 'symposium', 'optionen' => VA_ARTEN],
-    'veranstaltung_name' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Name', 'start' => 'Allgäuer Winter-Notfallsymposium', 'max' => 80, 'hilfe' => 'Steht auf der Teilnahmebescheinigung. Leer: „Wintersymposium“.'],
+    'veranstaltung_name' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Name', 'start' => VERANSTALTUNG_NAME, 'max' => 80, 'hilfe' => 'Steht auf der Teilnahmebescheinigung. Leer: „Wintersymposium“.'],
     'veranstaltung_auflage' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Auflage', 'start' => '3. Auflage', 'max' => 30, 'hilfe' => 'z. B. „3. Auflage“; steht mit dem Jahr auf der Teilnahmebescheinigung. Leer: nur das Jahr.'],
     'veranstaltung_datum' => ['gruppe' => 'veranstaltung', 'typ' => 'datum', 'titel' => 'Datum', 'start' => '2027-01-20', 'pflicht' => true],
     'veranstaltung_beginn' => ['gruppe' => 'veranstaltung', 'typ' => 'zeit', 'titel' => 'Beginn', 'start' => '18:00'],

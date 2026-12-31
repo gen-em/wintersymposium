@@ -152,7 +152,7 @@ function test_archiv_umzug(): void
         $f = test_frisch();
         ['lea' => $lea, 'lea_konto' => $leaKonto] = $f['bd']['anmeldungen'];
         $ls = array_column(nl_listen(), 'id', 'name');
-        [$lw, $la] = [(int)$ls['Wintersymposium'], (int)$ls['Allgäu Akut']];
+        [$lw, $la] = [(int)$ls['Wintersymposium'], (int)$ls[MARKE_NAME]];
         beispieldaten_newsletter_eintrag('lea@example.org', 'Lea', [$lw]);
         ctx_setzen('team_konto_zeile', konto_laden($f['betreiber']));
     };
@@ -175,7 +175,7 @@ function test_archiv_umzug(): void
     $alterLink = nl_link_erzeugen((int)nl_person_per_email('lea@example.org')['id'], 'verwalten');
     tk_link_einloesen($token(tk_link($leaKonto, 'email', 'lea.neu@example.org')['url']));
     $p = nl_person_per_email('lea.neu@example.org');
-    pruefe($listen('lea.neu@example.org') === 'Allgäu Akut, ' . $leas && nl_person_per_email('lea@example.org') === null && $p['vorname'] === 'Lea', 'neue Adresse stand schon im Newsletter: ein Eintrag mit allen bestätigten Listen');
+    pruefe($listen('lea.neu@example.org') === MARKE_NAME . ', ' . $leas && nl_person_per_email('lea@example.org') === null && $p['vorname'] === 'Lea', 'neue Adresse stand schon im Newsletter: ein Eintrag mit allen bestätigten Listen');
     pruefe(nl_interessen_von((int)$p['id']) === 'klinik,praeklinik' && nl_link_finden($alterLink, 'verwalten') !== null, 'Interessen beider Einträge; alter Abmeldelink führt zum gemeinsamen Eintrag');
     db_ausfuehren('DELETE FROM mail_ausgang WHERE rundmail_id IS NULL');
     mail_senden_faellige(50, 20.0);

@@ -67,7 +67,10 @@ Ein Abschnitt je Arbeitspaket in der Reihenfolge des Konzepts (Rückmeldungen un
 | AP-32 | Programm der Startseite in Kapiteln (E-106) | umgesetzt (1.12.0, 1.13.1, 1.13.3), auf Staging und Produktion geprüft | T-470 bis T-478 | – |
 | AP-33 | Mails mit Kopfbild, Bilder austauschbar (E-108) | 33a (1.15.0) auf Staging und Produktion geprüft; 33b (1.16.0) auf Staging geprüft, öffentliche Seiten auf Produktion | T-490 bis T-498 | – |
 | AP-34 | Härtetest vor dem Anmeldestart (E-109) | umgesetzt (1.17.2), auf Staging und Produktion geprüft | T-502 bis T-507 | – |
-| AP-35 | Infoplakette bei Dozierenden (E-110) | umgesetzt (1.18.0), auf Staging geprüft | T-510 bis T-513 | T-514 (Claude nach dem Release) |
+| AP-35 | Infoplakette bei Dozierenden (E-110) | abgeschlossen (1.18.0) | T-510 bis T-514 | – |
+| AP-36 | Kliniklogo auf der Startseite (E-112) | umgesetzt (1.19.0), auf Staging und Produktion geprüft | T-518 bis T-521 | T-521 |
+| AP-37 | Geschützte Dateien aus dem Branding-Repo (E-113) | abgeschlossen (1.19.0), auf Staging und Produktion geprüft | T-522 bis T-526 | – |
+| AP-38 | Name, Farben und Farbbalken aus dem Branding-Repo (E-114) | umgesetzt (1.20.0) | T-527 bis T-532 | T-530 bis T-532 |
 
 ## Wie geprüft wird
 
@@ -650,7 +653,7 @@ Entfallen (E-15); T-180 bis T-184 gestrichen.
 
 #### Nach Merge auf Staging
 
-1. Nach dem Ausrollen: Startseite, Anmeldung und Team-Bereich sehen aus wie vorher; unter Verwaltung → Veranstaltungen steht „Allgäuer Winter-Notfallsymposium“ (`wintersymposium2027`, aktuell). Das Kürzel bei Bedarf unter Einstellungen ändern.
+1. Nach dem Ausrollen: Startseite, Anmeldung und Team-Bereich sehen aus wie vorher; unter Verwaltung → Veranstaltungen steht „[Veranstaltung]“ (`wintersymposium2027`, aktuell). Das Kürzel bei Bedarf unter Einstellungen ändern.
 2. `https://<domain>/wintersymposium2027` öffnet die Startseite der Veranstaltung.
 3. Verwaltung → Veranstaltungen → „Neue Veranstaltung“ als Kopie anlegen (z. B. ein Journal-Club-Abend), oben in der Leiste wechseln, unter Einstellungen „Bausteine“ (ohne Essen, ohne Punkte) setzen, Programm anpassen. Erwartet: Die aktuelle Veranstaltung bleibt unverändert; der Entwurf ist unter seinem Kürzel nicht öffentlich.
 4. Den Entwurf wieder löschen (oder für später behalten).
@@ -662,8 +665,8 @@ Entfallen (E-15); T-180 bis T-184 gestrichen.
 
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
-| – | 2026-10-31 | claude-dev | lokal bestanden | 0.25.0 Startseite aus der Veranstaltung (E-68): Unit-Test Titelregel (ein Wort lila, sonst erstes Wort weiß); HTTP-Tests (Titel und Zeile aus der Veranstaltung, drei Kacheln aus den Einstellungen ersetzen die Infokästen, Bild im CME-Hinweis, Sticker, alte Seite leitet weiter, Admin sieht die Felder) – `lauf.php` 895 ok, 0 Fehler (nach Merge mit main). Stufe 2 (Startseite, Archiv, Einstellungen, Texte) 349 ok, Fotos gesehen (Einstellungen mit drei Kacheln, Titel mit Trennstrich). Stufe 3 (Navigation, CSS-Grundlage `.titel`): voller Lauf 8016 ok, 0 Fehler (3 Engines × 4 Breiten) | Admin: auf Staging Verwaltung → Einstellungen → Abschnitt Startseite; Kacheln prüfen (aus den alten Infokästen übernommen), speichern; Startseite: Zeile „Allgäu Akut · Kurzname“, Titel aus dem Namen der Veranstaltung |
-| – | 2026-10-31 | claude-dev | lokal bestanden | 0.23.1 Namen in Mails (E-67) und Übersicht ohne leere Zeitspalte: Unit-Tests (Team-Mail nennt die Reihe in Betreff, Kicker und Gruß, Anmeldungs-Mail die Veranstaltung; Name der Reihe als Einstellung; Absender der Bestätigungsmail ist die Veranstaltung) – `lauf.php` 858 ok, 0 Fehler. Personen-Menü mit Team-Bereich (HTTP-Test, Browser-Prüfung grün oben); Tabelle Variante B (Test auf Kennung und Streifen, Mail als Bild geprüft): 859 ok. Stufe 3 (Personen-Menü = Kopfleiste): voller Lauf 7851 ok, 9 Fehler – auf Team-Seiten war der Eintrag „Team-Bereich“ die aktuelle Seite, und deren lila Regel überschrieb das Grün (Reihenfolge im CSS); behoben, Nachtest Stufe 2 in allen drei Engines (Tablet, breiter Desktop, `WS_SEITEN=team-wechsler,person-menue`) 590 ok, 0 Fehler, Fotos gesehen | Admin: auf Staging „Passwort vergessen“ im Team-Bereich → Absender und Betreff „Allgäu Akut“; Anmeldung ändern → Absender ist die Veranstaltung, Übersicht ohne leere Spalte; Betrieb → Absender → Feld „Name der Reihe“ |
+| – | 2026-10-31 | claude-dev | lokal bestanden | 0.25.0 Startseite aus der Veranstaltung (E-68): Unit-Test Titelregel (ein Wort lila, sonst erstes Wort weiß); HTTP-Tests (Titel und Zeile aus der Veranstaltung, drei Kacheln aus den Einstellungen ersetzen die Infokästen, Bild im CME-Hinweis, Sticker, alte Seite leitet weiter, Admin sieht die Felder) – `lauf.php` 895 ok, 0 Fehler (nach Merge mit main). Stufe 2 (Startseite, Archiv, Einstellungen, Texte) 349 ok, Fotos gesehen (Einstellungen mit drei Kacheln, Titel mit Trennstrich). Stufe 3 (Navigation, CSS-Grundlage `.titel`): voller Lauf 8016 ok, 0 Fehler (3 Engines × 4 Breiten) | Admin: auf Staging Verwaltung → Einstellungen → Abschnitt Startseite; Kacheln prüfen (aus den alten Infokästen übernommen), speichern; Startseite: Zeile „[Marke] · Kurzname“, Titel aus dem Namen der Veranstaltung |
+| – | 2026-10-31 | claude-dev | lokal bestanden | 0.23.1 Namen in Mails (E-67) und Übersicht ohne leere Zeitspalte: Unit-Tests (Team-Mail nennt die Reihe in Betreff, Kicker und Gruß, Anmeldungs-Mail die Veranstaltung; Name der Reihe als Einstellung; Absender der Bestätigungsmail ist die Veranstaltung) – `lauf.php` 858 ok, 0 Fehler. Personen-Menü mit Team-Bereich (HTTP-Test, Browser-Prüfung grün oben); Tabelle Variante B (Test auf Kennung und Streifen, Mail als Bild geprüft): 859 ok. Stufe 3 (Personen-Menü = Kopfleiste): voller Lauf 7851 ok, 9 Fehler – auf Team-Seiten war der Eintrag „Team-Bereich“ die aktuelle Seite, und deren lila Regel überschrieb das Grün (Reihenfolge im CSS); behoben, Nachtest Stufe 2 in allen drei Engines (Tablet, breiter Desktop, `WS_SEITEN=team-wechsler,person-menue`) 590 ok, 0 Fehler, Fotos gesehen | Admin: auf Staging „Passwort vergessen“ im Team-Bereich → Absender und Betreff „[Marke]“; Anmeldung ändern → Absender ist die Veranstaltung, Übersicht ohne leere Spalte; Betrieb → Absender → Feld „Name der Reihe“ |
 | – | 2026-10-31 | claude-dev | lokal bestanden | 0.23.0 Mails im Erscheinungsbild und eigene Plätze im Programm (E-66): Unit-Tests (HTML aus dem Text mit Tabelle, Schildern, Knopf statt doppeltem Satz, Logo als Content-ID, Code groß, Textfassung unverändert) – `lauf.php` 830 ok, 0 Fehler. Mails als Bild geprüft (Bestätigung 680 px, Platzangebot 390 px). Stufe 2 (Startseite, Programm, Meine Anmeldung, Mailings) 434 ok, 0 Fehler; neue Prüfung „eigene Termine markiert“ in allen Breiten, Fotos gesehen. Stufe 3 (gemeinsame Teile: CSS, Mails): voller Lauf nach dem Merge mit main (0.23.0) 7860 ok, 0 Fehler (3 Engines × 4 Breiten) | Admin: auf Staging eine Anmeldung bestätigen und die Mail in Outlook, Gmail und am Handy ansehen (Logo, Tabelle, Knopf); eingeloggt die Startseite öffnen → eigene Termine markiert |
 | – | 2026-10-31 | claude-dev | lokal bestanden | 0.21.5 Editor überall gleich: Unit-Tests (zentrale Leiste, Mail-Leiste mit Platzhaltern, einzeilig; Bild und Knopf in Programm-Beschreibung und Kurzbio; Aufräumen lässt Bild aus Kurzbio stehen) – `lauf.php` 826 ok, 0 Fehler. Stufe 2 (`WS_SEITEN=team-dozierende,team-mailing,team-newsletter,team-programm,team-startseite,team-texte,start,programm`, nur Team-Seiten mit Editor und Programm geändert, keine gemeinsamen Teile) 470 ok, 0 Fehler; Fotos gesehen (Programm-Editor mit voller Leiste) | Admin: Programmpunkt bearbeiten → Leiste mit Bild, Knopf, HTML; Bild einfügen, veröffentlichen, im Popup ansehen |
 | – | 2026-10-31 | claude-dev | lokal bestanden | 0.21.4 Team-Bereich auf „Meine Anmeldung“: neuer HTTP-Test (Team-Konto mit eigener Anmeldung sieht den Team-Bereich); `lauf.php` 820 ok, 0 Fehler; Stufe 2 (`WS_SEITEN=deine-anmeldung,start-eingeloggt`, Kopfleiste auf einzelnen Seiten) 280 ok, 0 Fehler | Admin: auf Staging „Meine Anmeldung“ öffnen → grüner „Team-Bereich“ in der Leiste |
@@ -880,11 +883,11 @@ Ziel: Alles sieht aus und funktioniert wie vorher, bis auf die Punkte im CHANGEL
 Nach dem Merge auf Staging. Ziel: Startseite und Einstellungen sehen aus wie im Mockup; die Startseite sieht nach dem Update aus wie vorher.
 
 1. **Migration 22:** Team-Bereich → Betrieb → Status. Erwartet: Datenbank „Schema = Soll“, alles grün.
-2. **Startseite unverändert:** die öffentliche Startseite öffnen. Erwartet: wie vor dem Update (Zeile „Allgäu Akut · …“, Titel aus dem Namen, Kacheln, „Programm / Der Abend im Überblick“).
+2. **Startseite unverändert:** die öffentliche Startseite öffnen. Erwartet: wie vor dem Update (Zeile „[Marke] · …“, Titel aus dem Namen, Kacheln, „Programm / Der Abend im Überblick“).
 3. **Seite „Startseite“:** Verwaltung → Startseite. Im Titel ein Wort markieren → „Lila“; in ein langes Wort klicken → „Trennstelle“. Erwartet: Die Vorschau rechts zeigt es nach kurzer Zeit; „Handy“ wählen → schmale Ansicht mit Trennung an deiner Stelle und dem Hinweis „gewollt“. Dann „Verwerfen“ (oder speichern, wenn es dir gefällt).
 4. **Am Handy:** dieselbe Seite. Erwartet: Vorschau unter dem Formular, „Handy“ vorausgewählt, aufklappbar.
 5. **Einstellungen:** Verwaltung → Einstellungen. Erwartet: Kacheln mit dem Stand; „Bearbeiten“ öffnet eine Kachel, Speichern ändert nur sie. Kachel „Startseite“ führt zur neuen Seite.
-6. **Ohne aktuelle Veranstaltung** (nur wenn es passt, z. B. auf Staging mit einer Test-Veranstaltung): Erwartet: Titel „Allgäu Akut“ ohne Zeile darüber, kein „Programm“ oben. Dass die Zeile über dem Titel dann fehlt, hat der Admin am 2026-11-01 bestätigt.
+6. **Ohne aktuelle Veranstaltung** (nur wenn es passt, z. B. auf Staging mit einer Test-Veranstaltung): Erwartet: Titel „[Marke]“ ohne Zeile darüber, kein „Programm“ oben. Dass die Zeile über dem Titel dann fehlt, hat der Admin am 2026-11-01 bestätigt.
 
 ## AP-19 Veranstaltungsreihen und Newsletter (E-71)
 
@@ -894,10 +897,10 @@ Nach dem Merge auf Staging. Ziel: Startseite und Einstellungen sehen aus wie im 
 - {id: T-317, ap: AP-19, was: "Unterpunkt 1: Begriff Dachmarke", wie: "lauf.php (20_reihen): reihe_name() und Mail-Kicker unverändert; http_tests (ap19): Betrieb zeigt „Dachmarke“, nicht „Name der Reihe“", status: "lokal bestanden"}
 - {id: T-318, ap: AP-19, was: "Unterpunkt 2: Reihe als eigenes Objekt", wie: "lauf.php: Beispieldaten-Reihen; Migration 23 nachgestellt (zwei Wintersymposien und ein Abend je Kurzname); Kopie behält die Reihe, „einzeln“ ohne; neue Veranstaltung einer Reihe mit deren Kurznamen; Name Pflicht und eindeutig; Löschen mit Veranstaltungen abgelehnt, ohne: Liste und Abonnierende mit, Sicherung (O-51); Reihe setzen, Zusammenfassung. http_tests: Reihe über Betrieb → Veranstaltungen anlegen, Veranstaltung mit Reihe anlegen, Kachel „Reihe & Zielgruppe“ (BetreiberIn ändert Reihe und Zielgruppe)", status: "lokal bestanden"}
 - {id: T-319, ap: AP-19, was: "Unterpunkt 3: Newsletter je Reihe", wie: "lauf.php: Liste „Wintersymposium“ gehört der Reihe; neue Reihe → neue öffentliche Liste; Umbenennen zieht Name und Beschreibung mit; Name einer Reihen-Liste bleibt bei der Reihe; genau eine Dachmarke", status: "lokal bestanden"}
-- {id: T-320, ap: AP-19, was: "Unterpunkt 4: Admin-Rechte je Reihe", wie: "lauf.php: Admin mit Reihe sieht deren Veranstaltungen, auch neue, fremde nicht; kombinierbar mit Veranstaltungen; nur Listen der eigenen Reihen (O-52). http_tests: Team-Konten mit Reihen; Rita: eigene 200, fremde 403, neue der Reihe 200; Reihe nur lesen, Zielgruppe änderbar; Mailing-Editor nur mit ihrer Liste, Allgäu Akut abgewiesen; Bild eines fremden Reihen-Newsletters 404", status: "lokal bestanden"}
-- {id: T-321, ap: AP-19, was: "Unterpunkt 5: Allgäu Akut mit Interessen", wie: "lauf.php: ohne Interesse abgelehnt; Speicherform; Interessen ändern; Export mit Spalte Interessen; Einwilligungstext und Fassung. http_tests: /newsletter zeigt alle Reihen-Newsletter und die Interessen, Allgäu Akut ohne Interesse → Fehler, nichts angefragt", status: "lokal bestanden"}
-- {id: T-322, ap: AP-19, was: "Unterpunkt 6: Zielgruppe und Versand", wie: "lauf.php: Empfänger Klinik/Präklinik/alle, „beides“ bekommt Klinik, andere Listen unabhängig; Bezug auf eine Veranstaltung nimmt deren Zielgruppe (Text im Mailing); ohne Allgäu Akut keine Zielgruppe; Vorauswahl je Berufsgruppe (Regel und Einstellung, ungültige abgelehnt). Browser: Zielgruppe erscheint erst mit Allgäu Akut, Zahl je Zielgruppe", status: "lokal bestanden"}
-- {id: T-323, ap: AP-19, was: "Unterpunkt 7: Anmeldung mit zwei Häkchen", wie: "lauf.php (10_newsletter): nach der Bestätigung eine Mail für Reihe und Allgäu Akut mit Interesse. http_tests: Formular mit beiden Häkchen und Vorauswahl; Anmeldung NotSan ohne gewähltes Interesse → Präklinik; nach Bestätigung eine Mail für beide; Bestätigen → beide Abos, Interesse Präklinik; Meine Anmeldung zeigt den Wunsch. Browser: Interessen folgen der Berufsgruppe (4 Breiten, 3 Engines)", status: "lokal bestanden"}
+- {id: T-320, ap: AP-19, was: "Unterpunkt 4: Admin-Rechte je Reihe", wie: "lauf.php: Admin mit Reihe sieht deren Veranstaltungen, auch neue, fremde nicht; kombinierbar mit Veranstaltungen; nur Listen der eigenen Reihen (O-52). http_tests: Team-Konten mit Reihen; Rita: eigene 200, fremde 403, neue der Reihe 200; Reihe nur lesen, Zielgruppe änderbar; Mailing-Editor nur mit ihrer Liste, [Marke] abgewiesen; Bild eines fremden Reihen-Newsletters 404", status: "lokal bestanden"}
+- {id: T-321, ap: AP-19, was: "Unterpunkt 5: [Marke] mit Interessen", wie: "lauf.php: ohne Interesse abgelehnt; Speicherform; Interessen ändern; Export mit Spalte Interessen; Einwilligungstext und Fassung. http_tests: /newsletter zeigt alle Reihen-Newsletter und die Interessen, [Marke] ohne Interesse → Fehler, nichts angefragt", status: "lokal bestanden"}
+- {id: T-322, ap: AP-19, was: "Unterpunkt 6: Zielgruppe und Versand", wie: "lauf.php: Empfänger Klinik/Präklinik/alle, „beides“ bekommt Klinik, andere Listen unabhängig; Bezug auf eine Veranstaltung nimmt deren Zielgruppe (Text im Mailing); ohne [Marke] keine Zielgruppe; Vorauswahl je Berufsgruppe (Regel und Einstellung, ungültige abgelehnt). Browser: Zielgruppe erscheint erst mit [Marke], Zahl je Zielgruppe", status: "lokal bestanden"}
+- {id: T-323, ap: AP-19, was: "Unterpunkt 7: Anmeldung mit zwei Häkchen", wie: "lauf.php (10_newsletter): nach der Bestätigung eine Mail für Reihe und [Marke] mit Interesse. http_tests: Formular mit beiden Häkchen und Vorauswahl; Anmeldung NotSan ohne gewähltes Interesse → Präklinik; nach Bestätigung eine Mail für beide; Bestätigen → beide Abos, Interesse Präklinik; Meine Anmeldung zeigt den Wunsch. Browser: Interessen folgen der Berufsgruppe (4 Breiten, 3 Engines)", status: "lokal bestanden"}
 - {id: T-324, ap: AP-19, was: "Unterpunkt 8: Beispieldaten und Browser", wie: "lauf.php: Rita Reihe (Admin für die Reihe Fortbildungsabend); Browser-Durchlauf mit neuen Prüfungen und allen Seiten (Veranstaltungen mit Reihen, Team-Konten, Newsletter, Einstellungen)", status: "lokal bestanden"}
 - {id: T-325, ap: AP-19, was: "Unterpunkt 9: Abschluss", wie: "lauf.php ohne Fehler; Browser-Durchlauf Stufe 3; Fotos angesehen", status: "lokal bestanden"}
 ```
@@ -914,11 +917,11 @@ Nach dem Merge auf Staging. Ziel: Reihen und Newsletter so, wie in E-71 beschrie
 
 1. **Migration 23:** Betrieb → Status. Erwartet: Datenbank „Schema = Soll“, alles grün.
 2. **Zuordnung prüfen (O-53):** Betrieb → Veranstaltungen. Erwartet: Spalte „Reihe“ bei jeder Veranstaltung, unten der Abschnitt „Reihen“ (je Kurzname eine). Falsch zugeordnet? In den Einstellungen der Veranstaltung, Kachel „Reihe & Zielgruppe“, umstellen; Name und Kurzname einer Reihe unter „Bearbeiten“ anpassen.
-3. **Newsletter:** Team → Newsletter. Erwartet: „Wintersymposium“ mit „gehört zur Reihe Wintersymposium“, „Allgäu Akut“ als Dachmarke. Die öffentliche Seite „Newsletter“ zeigt alle Reihen und bei Allgäu Akut „Klinik / Präklinik“.
+3. **Newsletter:** Team → Newsletter. Erwartet: „Wintersymposium“ mit „gehört zur Reihe Wintersymposium“, „[Marke]“ als Dachmarke. Die öffentliche Seite „Newsletter“ zeigt alle Reihen und bei [Marke] „Klinik / Präklinik“.
 4. **Anmeldung:** /anmelden öffnen (ohne abzusenden). Erwartet: zwei Häkchen; bei Berufsgruppe NotfallsanitäterIn ist „Präklinik“ vorausgewählt, bei Pflege/MFA „Klinik“, sonst beides.
 5. **Rechte je Reihe:** Team-Konten → bei einem Admin „Veranstaltungen …“. Erwartet: Reihen und Veranstaltungen zum Ankreuzen.
-6. **Mailing an Allgäu Akut:** Mailings → Neu → Newsletter-Listen → Allgäu Akut. Erwartet: Feld „Zielgruppe“, Empfängerzahl ändert sich mit der Auswahl (nicht senden).
-7. Vom Admin bestätigt (2026-11-01, E-71 (12), (13)): Die Reihe einer Veranstaltung ändern nur BetreiberInnen; „Allgäu Akut“ ohne gewähltes Interesse übernimmt die Vorauswahl der Berufsgruppe.
+6. **Mailing an [Marke]:** Mailings → Neu → Newsletter-Listen → [Marke]. Erwartet: Feld „Zielgruppe“, Empfängerzahl ändert sich mit der Auswahl (nicht senden).
+7. Vom Admin bestätigt (2026-11-01, E-71 (12), (13)): Die Reihe einer Veranstaltung ändern nur BetreiberInnen; „[Marke]“ ohne gewähltes Interesse übernimmt die Vorauswahl der Berufsgruppe.
 
 ## Rückmeldungen nach AP-18/AP-19 (E-72)
 
@@ -930,7 +933,7 @@ Nach dem Merge auf Staging. Ziel: Reihen und Newsletter so, wie in E-71 beschrie
 - {id: T-328, ap: E-72, was: "Seite Startseite: schwebendes Speichern, Zoom, Groß ansehen, Hinweise", wie: "Browser: Knopfleiste am unteren Rand beim Scrollen; Zoom 100 % scrollt seitlich; Groß ansehen füllt das Fenster, Esc schließt; keine Größenangabe mehr, Kachel 3 leer bleibt", status: "ok"}
 - {id: T-329, ap: E-72, was: "Dozierende: Suche", wie: "http_tests: Suche nach Funktion und Name, kein Treffer", status: "ok"}
 - {id: T-331, ap: E-73, was: "Abbruch je Engine und Teilwiederholung", wie: "Stufe 2 (Seite archiv) mit WS_TEST_ABBRUCH=firefox: Firefox abgebrochen, Chromium läuft weiter; WS_WIEDERHOLEN zweimal: zuerst beide Engines neu (beide waren abgebrochen), dann nur Firefox, Chromium samt Fotos übernommen, gemeinsamer Bericht grün", status: "ok"}
-- {id: T-330, ap: E-72, was: "Allgäu Akut zuerst, newsletter@ vorausgewählt, Testkonten, Komponentenblatt", wie: "lauf.php: Reihenfolge der Listen, Hervorhebung, Testkonten aus der config (Passwort, zweiter Faktor, Rollen, ungültige abgelehnt, erneut zurückgesetzt); http_tests: Mailings mit Allgäu Akut zuerst und Postfach-Hinweis, Komponentenblatt nicht in der Navigation", status: "ok"}
+- {id: T-330, ap: E-72, was: "[Marke] zuerst, newsletter@ vorausgewählt, Testkonten, Komponentenblatt", wie: "lauf.php: Reihenfolge der Listen, Hervorhebung, Testkonten aus der config (Passwort, zweiter Faktor, Rollen, ungültige abgelehnt, erneut zurückgesetzt); http_tests: Mailings mit [Marke] zuerst und Postfach-Hinweis, Komponentenblatt nicht in der Navigation", status: "ok"}
 ```
 
 ### Ergebnisse
@@ -948,7 +951,7 @@ Nach dem Merge auf Staging.
 2. **Testkonten:** In der `config.php` von Staging `testkonten` eintragen (Vorlage in `config.example.php`), dann Betrieb → Betrieb → „Testkonten anlegen“. Erwartet: „3 Testkonten gesetzt.“ Zugangsdaten bei Bedarf an Claude im Chat geben, nicht ins Repo.
 3. **Startseite bearbeiten:** scrollen (Speichern bleibt unten sichtbar), speichern (Seite bleibt an der Stelle), Zoom 100 % und „Groß ansehen“ ausprobieren, Überschrift „Merke“ ändern.
 4. **Einstellungen:** eine Kachel öffnen, etwas ändern, „Abbrechen“ → Kachel zu, nichts geändert.
-5. **Mailings → Neu → Newsletter-Listen:** „Allgäu Akut“ oben und hervorgehoben, Absender newsletter@ (oder Hinweis).
+5. **Mailings → Neu → Newsletter-Listen:** „[Marke]“ oben und hervorgehoben, Absender newsletter@ (oder Hinweis).
 6. **Dozierende:** Suche nach einem Teil von Name oder Funktion.
 
 
@@ -1063,7 +1066,7 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 ### Geplante Prüfungen
 
 ```yaml
-- {id: T-348, ap: E-77, was: "Bilder ohne Marke", wie: "node tools/browser/readme_bilder.js: vor jedem Foto Prüfung von Seite, iframe und Eingabefeldern auf „Allgäu“ (Abbruch sonst), PDF-Text der Bescheinigung ebenso; jedes Bild angesehen"}
+- {id: T-348, ap: E-77, was: "Bilder ohne Marke", wie: "node tools/browser/readme_bilder.js: vor jedem Foto Prüfung von Seite, iframe und Eingabefeldern auf „[Marke]“ (Abbruch sonst), PDF-Text der Bescheinigung ebenso; jedes Bild angesehen"}
 - {id: T-349, ap: E-77, was: "README stimmt", wie: "Funktionen, Voraussetzungen (PHP-Erweiterungen aus dem Code), Fristen und Lizenzen gegen Code, betrieb.md und die Lizenzdateien geprüft; Links und Bildpfade relativ zum Repo"}
 ```
 
@@ -1098,7 +1101,7 @@ Auf Staging mit echten Geräten (Admin oder Claude mit Testkonto; ein Passkey gi
 | T-351 | 2026-11-02 | claude-dev | bestanden | in `lauf.php` enthalten (Icon-Abschnitt und HTTP „Icon je Veranstaltung“) | SVG bewusst abgelehnt (E-79) |
 | T-352 | 2026-11-02 | claude-dev | teilweise (siehe auch Zeile darunter) | Stufe 3: `node tools/browser/durchlauf.js` → 9385 ok, 0 Fehler (Chromium 3123, Firefox 3123, WebKit 3139); Fotos angesehen: Kopf mit Logo kompakt (Desktop, Handy), Kachel „Icon“ (Handy); `node tools/browser/readme_bilder.js` → Bilder neu (nur Version/Datum geändert, Marke weiter neutral) | Lighthouse nicht gelaufen: das Nachladen per `npx lighthouse` war in der Sitzung nicht erlaubt |
 | T-352 | 2026-11-02 | claude-dev | bestanden (Ersatz für Lighthouse) | Eigener Browser-Check (Playwright, Chromium) gegen Staging 1.1.0, Handy 390 px und Desktop 1440 px, `/` und `/anmelden`: Status 200, `lang="de"`, Titel 51 bzw. 26 Zeichen, Beschreibung 117 Zeichen, viewport, canonical, ein `h1`, alle Bilder mit `alt`, keine Links ohne Text, JSON-LD `EducationEvent` gültig, keine Konsolenfehler; Startseite 246 KB, LCP 0,9 s (Desktop) bzw. 1,9 s (Handy), Antwort des Servers 0,4–1,1 s | Kleine Klickflächen (unter 24 px hoch): Links im Fuß (Newsletter, Impressum, Datenschutz, Quelltext) und die Auswahlknöpfe der Anmeldung – Hinweis, kein Fehler; Lighthouse selbst bleibt offen |
-| T-353 | 2026-11-02 | claude-dev | teilweise | Staging 1.1.0 wie ein Messenger abgerufen (`curl -A "WhatsApp/2.24"`): `og:title` „Allgäuer Winter-Notfallsymposium 2027 – Allgäu Akut“, Beschreibung mit Datum, Zeit, Ort, CME, `og:image` `/assets/logo/vorschau.png?v=1` (200, image/png, 11 KB), canonical; `/robots.txt` „Disallow: /“, `/sitemap.xml` 404 (Schalter aus) | Icon-Upload auf Staging nicht geprüft: Zugangsdaten der Testkonten fehlen in der Cloud-Umgebung (`SYMPOSIUM_*`) |
+| T-353 | 2026-11-02 | claude-dev | teilweise | Staging 1.1.0 wie ein Messenger abgerufen (`curl -A "WhatsApp/2.24"`): `og:title` „[Veranstaltung] 2027 – [Marke]“, Beschreibung mit Datum, Zeit, Ort, CME, `og:image` `/assets/logo/vorschau.png?v=1` (200, image/png, 11 KB), canonical; `/robots.txt` „Disallow: /“, `/sitemap.xml` 404 (Schalter aus) | Icon-Upload auf Staging nicht geprüft: Zugangsdaten der Testkonten fehlen in der Cloud-Umgebung (`SYMPOSIUM_*`) |
 | T-353 | 2026-11-02 | claude-dev | bestanden | Staging 1.1.0 mit dem Testkonto der BetreiberIn (Zugangsdaten aus `SYMPOSIUM_BETREIBERIN_*`, zweiter Faktor per TOTP), Skript über HTTP: Kachel „Icon“ da; 600 × 400 abgelehnt („quadratisch“); PNG 640 px gespeichert; Startseite mit `logo-icon` statt Logo, Favicon `-512.png`, App-Symbol `-180.png`, `og:image` `-vorschau.png`; Vorschaubild ohne Anmeldung 1200 × 630, Rand Nachtblau; „Icon entfernen“ → wieder Logo kompakt und `/favicon.svg` | Staging danach wie vorher (kein Icon) |
 
 ### Noch zu prüfen
@@ -1283,7 +1286,7 @@ Nichts.
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
 | T-380 | 2026-12-03 | claude-dev | bestanden | `php tools/tests/lauf.php` (ohne Datenbank) → 117 ok. Stufe 3: Chromium 3392 ok, WebKit 3392 ok, Firefox 1 Fehler („Vorschau folgt dem Tippen“, Startseite); nach Korrektur der Prüfungen Teilwiederholung nur Firefox (E-73), zuletzt **10160 ok, 0 Fehler** (Chromium 3392, Firefox 3376, WebKit 3392). Fotos angesehen (Startseite: Fließtext gedämpft, Titel und Zeiten heller, Lila und Rot unverändert) | **Ursache des wiederkehrenden Firefox-Fehlers gefunden:** Mit einer Diagnose im Durchlauf (iframe-Inhalt und Foto bei Abweichung) zeigte sich, dass die Vorschau den getippten Titel richtig anzeigte; Firefox tauscht beim Neuladen das Dokument im iframe aus, und ein Lesen in diesem Moment brach ab. Nur nach Chromium im selben Lauf (2 von 2 Läufen „Chromium, dann Firefox“ nachgestellt: 1 Fehler). Die Prüfungen lesen jetzt wiederholt bis 30 s (Helfer `imRahmen()` für die Vorschauen von Programm und Dozierenden, wo derselbe Fehler in der ersten Teilwiederholung auftrat); danach 2 von 2 Läufen „Chromium, dann Firefox“ grün. Seite und startseite.js unverändert; die frühere Erklärung „langsamer Testserver“ (T-374) war nicht die Ursache |
-| T-381 | 2026-12-03 | claude-dev | bestanden | Staging nach Merge (Version 1.5.2) und Produktion nach Release `v1.5.2` (Lauf „Auslieferung v1.5.2“ grün), je ohne Anmeldung bei 1440 und 390 px: `site.css?v=1.5.2` ausgeliefert; berechnete Farben Fließtext rgb(228, 234, 241) = #E4EAF1, Titel, Programmtitel und Uhrzeiten rgb(238, 242, 247) = #EEF2F7; keine Konsolenfehler, kein seitliches Scrollen; Fotos angesehen. Produktion: Startseite, Anmeldung, robots.txt, sitemap.xml 200 in 0,4–1,0 s. Eindruck am eigenen Bildschirm: Admin hat nach Ansicht auf Staging das Release angelegt | Pausen-Zeilen („Ankommen …“, „Abschluss“) bleiben wie bisher grau (`.pp.pause h3`, gewollt) |
+| T-381 | 2026-12-03 | claude-dev | bestanden | Staging nach Merge (Version 1.5.2) und Produktion nach Release `v1.5.2` (Lauf „Auslieferung v1.5.2“ grün), je ohne Anmeldung bei 1440 und 390 px: `site.css?v=1.5.2` ausgeliefert; berechnete Farben Fließtext rgb(228, 234, 241) = (Farbwert), Titel, Programmtitel und Uhrzeiten rgb(238, 242, 247) = (Farbwert); keine Konsolenfehler, kein seitliches Scrollen; Fotos angesehen. Produktion: Startseite, Anmeldung, robots.txt, sitemap.xml 200 in 0,4–1,0 s. Eindruck am eigenen Bildschirm: Admin hat nach Ansicht auf Staging das Release angelegt | Pausen-Zeilen („Ankommen …“, „Abschluss“) bleiben wie bisher grau (`.pp.pause h3`, gewollt) |
 
 ### Noch zu prüfen
 
@@ -1533,7 +1536,7 @@ Zu AP-26 bis AP-29 ist nichts offen.
 | T-417 | 2026-12-26 | Admin | bestanden | Rest: Anmeldung zum Newsletter auf Produktion geht; eine zweite Bestellung meldet „schon eingetragen“, der Link der ersten war also bestätigt | – |
 | T-422 | 2026-12-26 | Admin | bestanden | Rest: System → Status auf Produktion mit 1.8.11: Datenbank „In Ordnung“, Schema 28 aktuell; Cron, Jobs, Mailversand, Sicherung, Fehlerprotokoll und Umgebung ebenfalls „In Ordnung“ | – |
 | T-165 | 2026-12-26 | claude-dev | teils bestanden | Der Admin hat den SPF-Eintrag gesetzt: alle drei Nameserver des Hosters und zwei öffentliche Resolver liefern genau einen Eintrag, er erlaubt die Mailserver des Hosters und damit auch den, der die Mail vom 25.12. verschickt hat; DKIM-Schlüssel, DMARC (`p=quarantine`) und MX unverändert | Abfrage über einen Server des Admins, die Umgebung von Claude beantwortet TXT-Abfragen nicht verlässlich. `team` und `files` verschicken laut Admin über Postfächer beim Hoster, also abgedeckt |
-| T-165 | 2026-12-26 | Admin, claude-dev | bestanden | Mail von Produktion (1.8.11, „Dein Newsletter bei Allgäu Akut“) nach dem SPF-Eintrag, Kopfzeilen von Claude gelesen: SPF, DKIM und DMARC „pass“, als erwünscht eingestuft, nach einer Sekunde zugestellt; Textfassung, HTML, Knopf und Logo vollständig | Mail-tester.com und Postfächer bei Gmail, GMX/Web.de, Outlook noch offen |
+| T-165 | 2026-12-26 | Admin, claude-dev | bestanden | Mail von Produktion (1.8.11, „Dein Newsletter bei [Marke]“) nach dem SPF-Eintrag, Kopfzeilen von Claude gelesen: SPF, DKIM und DMARC „pass“, als erwünscht eingestuft, nach einer Sekunde zugestellt; Textfassung, HTML, Knopf und Logo vollständig | Mail-tester.com und Postfächer bei Gmail, GMX/Web.de, Outlook noch offen |
 | T-434 | 2026-12-26 | claude-dev | bestanden | Admin: An die Adresse von mail-tester.com kommt nichts an. Ursache: Die Domain steht auf der Sperrliste für Wegwerfadressen; Anmeldung, Konto und Newsletter-Formular verschicken dorthin nichts und melden trotzdem Erfolg (gewollt, sie geben keine Auskunft). Weg über Team → Newsletter → „Einladen“ lokal ausprobiert: Bestätigungsmail wird eingereiht, ohne Klick kein Newsletter, nach 7 Tagen von selbst gelöscht → **5 ok, 0 Fehler**; `lauf.php` in acht Teilen: **340**, **365**, **418**, **365**, **283**, **311**, **264** und **312 ok**, Installer **211 ok**, je 0 Fehler | Nur Doku geändert, daher kein Browser-Lauf |
 | T-435 | 2026-12-26 | claude-dev | bestanden | Alter Stand (Branch `main`): Bereich `mailausgang` **22 Prüfungen rot**, `kontoregeln` **28 rot**, HTTP-Bereich `ap30regeln` **14 rot**; mit der Behebung alle grün | Der Code war vor den Tests fertig, deshalb dieser Gegenlauf. Er zeigte, dass die Prüfung zu gleichzeitigen Anfragen den Fehler nicht fand; verschärft, danach im alten Stand rot. Fehlende Funktionen zählen im alten Stand mit |
 | T-436 | 2026-12-26 | claude-dev | bestanden | `lauf.php` in acht Teilen auf acht Datenbanken: **383**, **365**, **418**, **394**, **297**, **313**, **264** und **313 ok**, Installer **211 ok**, je 0 Fehler; Schein-Mailserver: zwei Tage nicht erreichbar → alle Mails warten und gehen danach raus, Login abgelehnt, unbekannte Adresse, Grenze des Hosters; zehn Prozesse zählen gleichzeitig 250 Fehlversuche ohne Abbruch. Bildvergleich gegen `3e2ba56`: 285 verglichen, 27 Abweichungen, alle gewollt bis auf 3 Pixel Bildrauschen bei den Dozierenden: „Mein Konto“, „Meine Anmeldung“ (Daten), Team-Konten, Status, zwei neue Mails; die Bescheinigung mit üblichem Namen ist pixelgleich | Bestehende Tests angepasst: Team-Konto mit Code, acht statt sieben Zeilen im Status, Mailing-Bilder nach Rechten statt nach gewählter Veranstaltung |
@@ -1662,6 +1665,33 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 Zu AP-31 ist nichts offen.
 
+## AP-38 Name, Farben und Farbbalken aus dem Branding-Repo (E-114)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-527, ap: AP-38, was: "Umbau ohne sichtbare Änderung", wie: "Vor dem Neutralisieren, noch mit den echten Werten: bildvergleich.js gegen 1.19.0 (Seiten, Mails, PDF, Excel)"}
+- {id: T-528, ap: AP-38, was: "Einsetzen der Werte", wie: "lauf.php ohne Datenbank mit einer erfundenen Marke: Werte kommen an, sonst ändert sich nichts; fehlende, ungültige und unbekannte Werte, schwacher Kontrast und Reste werden gemeldet, ohne den Wert zu nennen. Dazu die echten Werte in eine Kopie eingesetzt und mit dem Stand aus T-527 verglichen"}
+- {id: T-529, ap: AP-38, was: "Tests und Browser", wie: "lauf.php und Stufe 3 mit neutralen Werten und in einer Kopie mit den echten; Bilder der README ansehen"}
+- {id: T-530, ap: AP-38, was: "PR-Prüfung", wie: "Auftrag „branding“: Secret BRANDING_REPO gilt, keine Reste, Kontraste mit echten Farben, Werte eingesetzt"}
+- {id: T-531, ap: AP-38, was: "Staging", wie: "Claude nach dem Merge: site.css und Seiten wie auf Produktion mit 1.19.0; Farbbalken auf Seiten, in Mail-Vorschau, Bescheinigung und Teilnehmendenliste; Name in Titel, Mail und Linkvorschau; kein neutraler Wert"}
+- {id: T-532, ap: AP-38, was: "Produktion", wie: "Claude nach dem Release ohne Anmeldung: wie T-531 für die öffentlichen Seiten"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-527 | 2026-12-30 | claude-dev | bestanden | `bildvergleich.js`: **286 verglichen**, alle 50 Mails, PDFs und Excel-Listen gleich; anders sind nur `team-daten` und das Komponentenblatt, beide wegen geänderter Beispieltexte | – |
+| T-528 | 2026-12-30 | claude-dev | bestanden | `lauf.php` ohne Datenbank **175 ok, 0 Fehler** (vorher 163); echte Werte in einer Kopie: bis auf Kommentare und eine Zahlenschreibweise gleich wie der Stand aus T-527 | – |
+| T-529 | 2026-12-30 | claude-dev | bestanden | Neutral: `lauf.php` **2060 ok, 0 Fehler** (vorher 2048), in vier Teilen; Stufe 3 (gemeinsame Teile und Ende eines Arbeitspakets): **11509 ok, 0 Fehler** (3 Engines × 4 Breiten). Mit echten Werten: `lauf.php` rot nur an den zwei Prüfungen, die Platzhalter verlangen; Stufe 3 **11509 ok, 0 Fehler** | Drei Tests hingen am bisherigen Namen (Umlaut, Länge) und haben jetzt eigene Beispiele. Bilder der README und Bildschirmfotos angesehen |
+
+### Noch zu prüfen
+
+1. T-530: am PR.
+2. T-531: Claude nach dem Merge auf Staging.
+3. T-532: Claude nach dem Release auf Produktion.
+
 ## AP-37 Geschützte Dateien aus dem Branding-Repo (E-113)
 
 ### Geplante Prüfungen
@@ -1682,10 +1712,12 @@ Zu AP-31 ist nichts offen.
 | T-523 | 2026-12-30 | claude-dev | bestanden | Auftrag „branding“ am PR grün: „10 geschützte Dateien eingesetzt.“ | Logs ohne Inhalte des privaten Repos |
 | T-525 | 2026-12-30 | claude-dev | bestanden | Stufe 3, zugleich für 1.19.0 vor dem Release: **11509 ok, 0 Fehler** (Chromium 3847, Firefox 3831, WebKit 3831); neue Bilder der README angesehen | Mit Platzhaltern; mit den echten Bildern auf Staging (T-524) |
 
+| T-524 | 2026-12-30 | claude-staging | bestanden | 1.19.0: Lauf grün, alle zehn Dateien gleich wie im Branding-Repo; Playwright mit BetreiberIn-Testkonto: öffentliche Seiten **42 ok** (Chromium) und **42 ok** (WebKit), Team-Bereich **41 ok**, je 0 rot; Mail-Vorschau, Bescheinigung und Linkvorschau angesehen. Rückweg erprobt: 1.18.0 über „Re-run all jobs“, danach wieder 1.19.0, alles erneut geprüft | Im Fehlerprotokoll kein Eintrag seit 1.18.0. Lokal mit den echten Dateien Stufe 3: **11509 ok, 0 Fehler** (WebKit wiederholt, E-73: Es war neben anderen Browsern abgestürzt) |
+| T-526 | 2026-12-30 | claude-prod | bestanden | 1.19.0 ohne Anmeldung: Lauf grün, alle zehn Dateien gleich; sechs Seiten bei 390 und 1440 px ohne Fehler und ohne Querscrollen; Logo geladen; Startseite angesehen | – |
+
 ### Noch zu prüfen
 
-1. T-524: Claude nach dem Merge auf Staging.
-2. T-526: Claude nach dem Release auf Produktion.
+Zu AP-37 ist nichts offen.
 
 ## AP-36 Kliniklogo im Farbbalken (E-112)
 
@@ -1708,8 +1740,7 @@ Zu AP-31 ist nichts offen.
 
 ### Noch zu prüfen
 
-1. T-520: Claude prüft nach dem Merge auf Staging.
-2. T-521: Admin, auf dem eigenen Handy.
+1. T-521: Admin, auf dem eigenen Handy. (T-520 ist mit T-524 geprüft.)
 
 ## AP-33 Mails mit Kopfbild (E-108)
 
@@ -1731,7 +1762,7 @@ Zu AP-31 ist nichts offen.
 
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
-| T-490 | 2026-12-28 | claude-dev | bestanden | `lauf.php` ganz: zwei rote Prüfungen, beide erwarteten das alte Aussehen (Zeile „Newsletter, Allgäu Akut“, Bildbreite 272 px). Angepasst, danach die Bereiche `mailings`, `reihen` und HTTP `mailings` ohne Fehler | Die Bestätigung in der Textfassung hat einen Satz mehr („Wir freuen uns auf dich!“) |
+| T-490 | 2026-12-28 | claude-dev | bestanden | `lauf.php` ganz: zwei rote Prüfungen, beide erwarteten das alte Aussehen (Zeile „Newsletter, [Marke]“, Bildbreite 272 px). Angepasst, danach die Bereiche `mailings`, `reihen` und HTTP `mailings` ohne Fehler | Die Bestätigung in der Textfassung hat einen Satz mehr („Wir freuen uns auf dich!“) |
 | T-491 | 2026-12-28 | claude-dev | bestanden | Alle 30 Vorlagen und 2 Mailings bei 320, 390 und 680 px ohne seitliches Scrollen | Davor zu breit: „Teilnahmebescheinigung“ bei 320 px und das Mailing mit eigenem Bild; behoben |
 | T-492 | 2026-12-28 | claude-dev | bestanden | Stufe 2, `WS_SEITEN=team-mailing`: 428 ok, 0 Fehler (Chromium, Handy und breiter Desktop). Mit 1.14.0 zusammen Stufe 3: 10.864 ok, 0 Fehler (3 Engines × 4 Breiten) | Voller Lauf, weil ein Release auf Produktion folgt |
 | T-493 | 2026-12-28 | claude-staging | bestanden | 1.15.0: Vorschau von zwei Mailings mit Kopfbild bei 390 und 680 px, kein seitliches Scrollen, keine Konsolenfehler; Mail „Neues Passwort“ ausgelöst, Warteschlange leer, nichts fehlgeschlagen | Wie die Mail im Postfach aussieht: T-494 |
@@ -1793,7 +1824,8 @@ Nichts offen.
 | T-511 | 2026-12-29 | claude-dev | bestanden | Stufe 3, mit 1.17.4 zusammen: **11485 ok, 0 Fehler** (Chromium 3839, Firefox 3823, WebKit 3823) | Gilt auch als Stufe 3 für 1.17.4, dort lief nur Stufe 2 |
 | T-512 | 2026-12-29 | claude-dev | bestanden | Fotos der Plakette angesehen (390, 768, 1024, 1440 px, im Popup), wie der Entwurf; dazu einzeln mit Foto, langem Namen und 1000 Zeichen Kurzbio: bleibt im Fenster, der Rest scrollt | Funde vor dem PR behoben, siehe AP-35 `probleme` |
 | T-513 | 2026-12-29 | claude-staging | bestanden | 1.18.0, Chromium 1440 und 390 px: Plakette beim Überfahren bzw. per Tipp, im Fenster, Escape schließt, keine Überbreite; mit dem Admin-Testkonto Vorschau und „Dozierende“; keine Konsolenfehler: **13 ok, 0 rot** | Foto und lange Kurzbio nicht auf Staging angelegt, das ist lokal geprüft (T-512) |
+| T-514 | 2026-12-30 | claude-produktion | bestanden | 1.18.0, ohne Anmeldung, Chromium 1440 und 390 px, echtes Programm: Plakette beim Überfahren bzw. per Tipp, im Fenster, Escape schließt, keine Überbreite, keine Konsolenfehler: **11 ok, 0 rot** | Foto und Kurzbio sind im echten Programm nicht hinterlegt, das ist lokal geprüft (T-512) |
 
 ### Noch zu prüfen
 
-1. T-514: Claude nach dem Release auf Produktion.
+Nichts offen.

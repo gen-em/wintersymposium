@@ -339,7 +339,7 @@ function http_installer(array $u): void
     $r = http_anfrage($basis, 'GET', '/', $h);
     $html = $r['text'];
     pruefe(preg_match('~class="kopf-name"[^>]*>(?:<span>)?Wintersymposium~', $html) === 1 && !str_contains($html, 'Logo_'), 'Kopf: Name als Text, kein Logo (E-102)');
-    pruefe(str_contains($html, '<h1 class="titel titel-l">Allgäuer <em>Winter-Notfallsymposium</em></h1>') && str_contains($html, '<p class="kicker">Allgäu Akut · Wintersymposium</p>'), 'Titel und Zeile aus der Veranstaltung (erstes Wort leicht, Rest betont; Größenstufe L nach „Notfallsymposium“)');
+    pruefe(str_contains($html, '<h1 class="titel titel-l">' . start_titel_html(VERANSTALTUNG_NAME) . '</h1>') && str_contains($html, '<p class="kicker">' . MARKE_NAME . ' · Wintersymposium</p>'), 'Titel und Zeile aus der Veranstaltung (erstes Wort leicht, Rest betont; Größenstufe L nach „Notfallsymposium“)');
     pruefe(str_contains($html, 'Für wen') && str_contains($html, 'id="programm"'), 'Infokästen und Programmabschnitt vorhanden');
     // Kliniklogo im Farbbalken (E-112): mit Alternativtext, nur weiß, ohne Skript
     $logo = http_anfrage($basis, 'GET', '/assets/' . KLINIK_LOGO, $h);
@@ -364,9 +364,9 @@ function http_installer(array $u): void
         $r = http_anfrage($basis, 'GET', $pf, $h);
         pruefe($r['status'] === 200 && str_contains($r['text'], $titel) && str_contains($r['text'], 'wird gerade erstellt'), "$titel erreichbar (noch leer)");
     }
-    inhalt_setzen('impressum', '<h2>Angaben</h2><p>Philipp Chadid</p><p>Kontakt: <a href="mailto:admin@winter-notfallsymposium.de">admin@winter-notfallsymposium.de</a></p>');
+    inhalt_setzen('impressum', '<h2>Angaben</h2><p>Mia Muster</p><p>Kontakt: <a href="mailto:admin@example.org">admin@example.org</a></p>');
     $r = http_anfrage($basis, 'GET', '/impressum', $h);
-    pruefe(str_contains($r['text'], '<h2>Angaben</h2>') && str_contains($r['text'], 'href="mailto:admin@winter-notfallsymposium.de"'), 'Impressum zeigt gepflegten Text');
+    pruefe(str_contains($r['text'], '<h2>Angaben</h2>') && str_contains($r['text'], 'href="mailto:admin@example.org"'), 'Impressum zeigt gepflegten Text');
 
 }
 
@@ -1529,7 +1529,7 @@ function http_bereich_newsletter(array $u): void
     abschnitt('HTTP: Newsletter (AP-7)');
     $k = "$tmp/kekse-nl.txt";
     $r = http_anfrage($basis, 'GET', '/newsletter', $h, [], null, $k);
-    pruefe($r['status'] === 200 && str_contains($r['text'], 'Wintersymposium') && str_contains($r['text'], 'Allgäu Akut') && !str_contains($r['text'], 'Referierende (intern)') && str_contains($r['text'], 'name="pow_aufgabe"'), 'Seite /newsletter mit den sichtbaren Listen und Spamschutz');
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Wintersymposium') && str_contains($r['text'], MARKE_NAME) && !str_contains($r['text'], 'Referierende (intern)') && str_contains($r['text'], 'name="pow_aufgabe"'), 'Seite /newsletter mit den sichtbaren Listen und Spamschutz');
     pruefe(str_contains(http_anfrage($basis, 'GET', '/', $h, [], null, $k)['text'], 'href="/newsletter"'), 'Link in Fußzeile und Hinweis auf der Startseite');
     foreach (['/newsletter', '/anmelden', '/konto/neu'] as $pfad) {
         $t = http_anfrage($basis, 'GET', $pfad, $h, [], null, "$tmp/kekse-nl-pow.txt")['text'];
@@ -1932,7 +1932,7 @@ function http_bereich_ap18(array $u): void
     pruefe(str_contains($r['text'], 'href="/#programm"'), 'mit aktueller Veranstaltung: „Programm“ in der Navigation');
     db_ausfuehren("UPDATE veranstaltung SET status = 'abgeschlossen' WHERE id = ?", [$aktuell]);
     $r = http_anfrage($basis, 'GET', '/', $h);
-    pruefe(str_contains($r['text'], '<h1 class="titel titel-xl">Allgäu <em>Akut</em></h1>') && !str_contains($r['text'], 'href="/#programm"') && !str_contains($r['text'], 'id="programm"'), 'keine aktuelle: Titel = Dachmarke, kein „Programm“ in der Navigation');
+    pruefe(str_contains($r['text'], '<h1 class="titel ' . start_titel_stufe(start_titel_html(MARKE_NAME))['klasse'] . '">' . start_titel_html(MARKE_NAME) . '</h1>') && !str_contains($r['text'], 'href="/#programm"') && !str_contains($r['text'], 'id="programm"'), 'keine aktuelle: Titel = Dachmarke, kein „Programm“ in der Navigation');
 }
 
 /** Veranstaltungsreihen und Newsletter (AP-19, E-71): T-317, T-320, T-321, T-323 über HTTP. */
@@ -1982,7 +1982,7 @@ function http_bereich_ap19(array $u): void
     $r = http_anfrage($basis, 'GET', '/team/startseite', $h, [], null, $b);
     pruefe(str_contains($r['text'], 'name="start_cme_titel"') && str_contains($r['text'], 'data-zoom="0.75"') && str_contains($r['text'], 'id="st-gross"') && strpos($r['text'], 'st-knoepfe') < strpos($r['text'], 'id="st-vorschau"'), 'Seite Startseite: Überschrift Merke, Zoom, Groß ansehen, Knopfleiste in der Formularspalte (T-326, T-328)');
     $r = http_anfrage($basis, 'GET', '/team/mailings?neu=1', $h, [], null, $b);
-    pruefe(str_contains($r['text'], 'id="rm-postfach-hinweis"') && strpos($r['text'], 'data-dachmarke') < strpos($r['text'], '>Wintersymposium <'), 'Mailings: Allgäu Akut zuerst, Postfach-Hinweis für Newsletter vorbereitet (T-330)');
+    pruefe(str_contains($r['text'], 'id="rm-postfach-hinweis"') && strpos($r['text'], 'data-dachmarke') < strpos($r['text'], '>Wintersymposium <'), 'Mailings: Dachmarke zuerst, Postfach-Hinweis für Newsletter vorbereitet (T-330)');
 
     // Rückmeldung nach AP-19 (T-329): Suche in den Dozierenden nach Name und Funktion
     $r = http_anfrage($basis, 'GET', '/team/dozierende?q=' . rawurlencode('Oberärztin'), $h, [], null, $b);
@@ -2021,7 +2021,7 @@ function http_bereich_ap19(array $u): void
     $dm = (int)nl_liste_dachmarke()['id'];
     pruefe(str_contains($r['text'], 'name="listen[]" value="' . $abendListe . '"') && !str_contains($r['text'], 'name="listen[]" value="' . $dm . '"') && !str_contains($r['text'], 'name="nl_ziel"'), 'Mailings: Admin wählt nur den Newsletter ihrer Reihe (O-52)');
     $r = http_anfrage($basis, 'POST', '/team/mailings', $h, [], ['csrf' => http_csrf($r['text']), 'aktion' => 'speichern', 'art' => 'newsletter', 'listen' => [$dm], 'betreff' => 'Darf nicht', 'html' => '<p>x</p>', 'postfach' => 'newsletter'], $k);
-    pruefe(db_wert("SELECT COUNT(*) FROM rundmail WHERE betreff = 'Darf nicht'") == 0, 'Allgäu Akut für Admins abgewiesen');
+    pruefe(db_wert("SELECT COUNT(*) FROM rundmail WHERE betreff = 'Darf nicht'") == 0, 'Dachmarke für Admins abgewiesen');
     $nlm = beispieldaten_newsletter_mailing();
     if ($nlm !== null) {
         pruefe(http_anfrage($basis, 'GET', '/team/mailings/bild?id=' . $nlm['bild'], $h, [], null, $k)['status'] === 404, 'S-5: Bild des Newsletters einer fremden Reihe → 404');
@@ -2030,16 +2030,16 @@ function http_bereich_ap19(array $u): void
     abschnitt('HTTP: Newsletter bestellen mit Interessen (AP-19 Unterpunkt 5, T-321)');
     $g = "$tmp/kekse-ap19-gast.txt";
     $r = http_anfrage($basis, 'GET', '/newsletter', $h, [], null, $g);
-    pruefe(str_contains($r['text'], '<strong>Wintersymposium</strong>') && str_contains($r['text'], '<strong>Fortbildungsabend</strong>') && str_contains($r['text'], '<strong>Journal Club</strong>') && str_contains($r['text'], 'name="nl_interesse[]" value="praeklinik"'), 'Formular zeigt alle Reihen-Newsletter und Allgäu Akut mit Interessen');
+    pruefe(str_contains($r['text'], '<strong>Wintersymposium</strong>') && str_contains($r['text'], '<strong>Fortbildungsabend</strong>') && str_contains($r['text'], '<strong>Journal Club</strong>') && str_contains($r['text'], 'name="nl_interesse[]" value="praeklinik"'), 'Formular zeigt alle Reihen-Newsletter und die Dachmarke mit Interessen');
     preg_match('/name="pow_aufgabe" value="([0-9a-f]{64})"/', $r['text'], $m);
     $spam = ['zeit' => spam_stempel(time() - 10), 'pow_aufgabe' => $m[1] ?? '', 'pow_loesung' => http_pow($m[1] ?? ''), 'website' => '', 'einwilligung' => '1'];
     $r = http_anfrage($basis, 'POST', '/newsletter', $h, [], ['csrf' => http_csrf($r['text']), 'email' => 'ina@example.org', 'listen' => [$dm]] + $spam, $g);
-    pruefe($r['status'] === 200 && str_contains($r['text'], 'class="feldfehler"') && nl_person_per_email('ina@example.org') === null, 'nichts angehakt (Allgäu Akut nur als Liste): Fehler, nichts angefragt');
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'class="feldfehler"') && nl_person_per_email('ina@example.org') === null, 'nichts angehakt (Dachmarke nur als Liste): Fehler, nichts angefragt');
 
     abschnitt('HTTP: Anmeldung mit zwei Häkchen (AP-19 Unterpunkt 7, T-323)');
     $a = "$tmp/kekse-ap19-anm.txt";
     $r = http_anfrage($basis, 'GET', '/anmelden', $h, [], null, $a);
-    pruefe(str_contains($r['text'], 'Newsletter „Wintersymposium“: Infos zum nächsten Wintersymposium.') && !str_contains($r['text'], 'name="nl_dachmarke"') && preg_match_all('~name="nl_interesse\[\]" value="[a-z]+"( checked)?>~', $r['text'], $im) === 2 && array_unique($im[1]) === [''] && !str_contains($r['text'], 'bei_anmeldung'), 'Formular: Häkchen Reihe, Allgäu Akut nur über Klinik/Präklinik, nichts vorausgewählt (E-102)');
+    pruefe(str_contains($r['text'], 'Newsletter „Wintersymposium“: Infos zum nächsten Wintersymposium.') && !str_contains($r['text'], 'name="nl_dachmarke"') && preg_match_all('~name="nl_interesse\[\]" value="[a-z]+"( checked)?>~', $r['text'], $im) === 2 && array_unique($im[1]) === [''] && !str_contains($r['text'], 'bei_anmeldung'), 'Formular: Häkchen Reihe, Dachmarke nur über Klinik/Präklinik, nichts vorausgewählt (E-102)');
     $r = http_anmelden($basis, $h, $a, ['vorname' => 'Nils', 'nachname' => 'Notsan', 'email' => 'nils@example.org', 'berufsgruppe' => 'NotfallsanitäterIn', 'beruf_sonstige' => '', 'institution' => 'Rettungswache', 'efn' => '', 'essen' => 'egal',
         'newsletter' => '1', 'nl_interesse' => ['praeklinik']]);
     $an = db_zeile("SELECT * FROM anmeldung WHERE email = 'nils@example.org'");
@@ -2051,13 +2051,13 @@ function http_bereich_ap19(array $u): void
     $nm = http_mail_an($tmp, 'nils@example.org', 20, '/newsletter/bestaetigen');
     $np = nl_person_per_email('nils@example.org');
     $abos = $np !== null ? nl_abos((int)$np['id']) : [];
-    pruefe($nm !== '' && str_contains($nm, 'Allgäu Akut (Präklinik), Wintersymposium') && count($abos) === 2 && array_unique(array_values($abos)) === ['offen'], 'nach der Bestätigung: eine Mail für beide Listen (O-54)');
+    pruefe($nm !== '' && str_contains($nm, MARKE_NAME . ' (Präklinik), Wintersymposium') && count($abos) === 2 && array_unique(array_values($abos)) === ['offen'], 'nach der Bestätigung: eine Mail für beide Listen (O-54)');
     preg_match('~/newsletter/bestaetigen\?t=([A-Za-z0-9_-]{43})~', $nm, $bm);
     $r = http_anfrage($basis, 'GET', '/newsletter/bestaetigen?t=' . ($bm[1] ?? ''), $h, [], null, $a);
     http_anfrage($basis, 'POST', '/newsletter/bestaetigen', $h, [], ['csrf' => http_csrf($r['text']), 't' => $bm[1] ?? ''], $a);
     pruefe(nl_abos((int)$np['id']) === array_fill_keys(array_keys($abos), 'bestaetigt') && nl_interessen_von((int)$np['id']) === 'praeklinik', 'bestätigt: beide Abos, Interesse Präklinik');
     $r = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $a);
-    pruefe(str_contains($r['text'], 'Newsletter der Reihe, Allgäu Akut (Präklinik)'), 'Meine Anmeldung zeigt den Newsletter-Wunsch');
+    pruefe(str_contains($r['text'], 'Newsletter der Reihe, ' . MARKE_NAME . ' (Präklinik)'), 'Meine Anmeldung zeigt den Newsletter-Wunsch');
 }
 
 /** Release 1.0: Suchmaschinen-Schalter (nur Produktion), noindex, Adresse eines Team-Kontos ändern (O-48). */
@@ -2133,7 +2133,7 @@ function http_bereich_vorschau(array $u): void
     // Wie ein Vorschau-Abrufer: Kennung von WhatsApp, ohne Accept-Kopf, ohne Sitzung
     $r = http_anfrage($basis, 'GET', '/', $h, ['User-Agent: WhatsApp/2.24'], null, "$tmp/kekse-vorschau.txt");
     $t = $r['text'];
-    pruefe(substr_count($t, 'property="og:title"') === 1 && str_contains($t, 'property="og:title" content="' . e(vorschau_va_titel()) . ' – Allgäu Akut"'), 'Startseite: og:title mit Name und Jahr');
+    pruefe(substr_count($t, 'property="og:title"') === 1 && str_contains($t, 'property="og:title" content="' . e(vorschau_va_titel()) . ' – ' . MARKE_NAME . '"'), 'Startseite: og:title mit Name und Jahr');
     pruefe(str_contains($t, 'property="og:image" content="' . url('/bild/karte-')) && str_contains($t, '<link rel="canonical" href="' . url('/') . '">'), 'gezeichnetes Vorschaubild und canonical');
     pruefe(str_contains($t, '<script type="application/ld+json">') && str_contains($t, '"@type":"EducationEvent"'), 'strukturierte Daten auf der Startseite');
     pruefe(str_contains($t, 'name="robots" content="noindex"'), 'Schalter aus: weiter noindex (Vorschau trotzdem da)');
@@ -2141,9 +2141,9 @@ function http_bereich_vorschau(array $u): void
     $r = http_anfrage($basis, 'GET', '/anmelden', $h);
     pruefe(str_contains($r['text'], 'property="og:title" content="Anmelden – ' . e(va_kurz()) . '"') && !str_contains($r['text'], 'application/ld+json'), 'Anmeldung: Titel mit Kurzname, ohne Event-Daten');
     $r = http_anfrage($basis, 'GET', '/link?t=' . str_repeat('ab', 20), $h);
-    pruefe(str_contains($r['text'], 'property="og:title" content="Allgäu Akut"') && !str_contains($r['text'], str_repeat('ab', 20) . '"') && !str_contains($r['text'], 'rel="canonical"'), 'Einmal-Link: allgemeine Vorschau ohne Schlüssel');
+    pruefe(str_contains($r['text'], 'property="og:title" content="' . MARKE_NAME . '"') && !str_contains($r['text'], str_repeat('ab', 20) . '"') && !str_contains($r['text'], 'rel="canonical"'), 'Einmal-Link: allgemeine Vorschau ohne Schlüssel');
     $r = http_anfrage($basis, 'GET', '/einloggen', $h);
-    pruefe(str_contains($r['text'], 'property="og:title" content="Allgäu Akut"') && str_contains($r['text'], '<title>Einloggen – '), 'Login: allgemeine Vorschau, Tab-Titel unverändert');
+    pruefe(str_contains($r['text'], 'property="og:title" content="' . MARKE_NAME . '"') && str_contains($r['text'], '<title>Einloggen – '), 'Login: allgemeine Vorschau, Tab-Titel unverändert');
     pruefe(str_contains($r['text'], 'class="kopf-name"') && !str_contains($r['text'], 'Logo_'), 'Kopf: Name als Text (E-102)');
     $r = http_anfrage($basis, 'GET', MARKE_BILD_VORSCHAU, $h);
     pruefe($r['status'] === 200 && strlen($r['text']) < 300_000 && (getimagesizefromstring($r['text'])[0] ?? 0) === 1200, 'Standard-Vorschaubild 1200 px, unter 300 KB');

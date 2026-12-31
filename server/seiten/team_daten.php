@@ -24,7 +24,7 @@ if (ist_post()) {
                 try {
                     host_anlegen(post_text('host'), false, $ich);
                 } catch (InvalidArgumentException) {
-                    fertig('fehler', 'Das ist kein gültiger Hostname (z. B. www.winter-notfallsymposium.de).', '/team/daten');
+                    fertig('fehler', 'Das ist kein gültiger Hostname (z. B. www.example.org).', '/team/daten');
                 }
                 fertig('ok', 'Hostname hinzugefügt. Die Domain muss beim Hoster auf diesen Ordner zeigen.', '/team/daten');
             case 'host_haupt':
@@ -175,7 +175,7 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
         <?php endforeach; ?>
         </ul>
         <form method="post" action="/team/daten" class="form abstand-oben-klein"><?= csrf_feld() ?><input type="hidden" name="aktion" value="host_neu">
-            <?= feld('host', 'Weiterer Hostname', ['attr' => ['placeholder' => 'www.winter-notfallsymposium.de', 'autocomplete' => 'off']]) ?>
+            <?= feld('host', 'Weiterer Hostname', ['attr' => ['placeholder' => 'www.example.org', 'autocomplete' => 'off']]) ?>
             <div><?= knopf('Hinzufügen', 'zweit') ?></div></form>
     <?= kasten_zu() ?>
     <?= kasten_auf() ?>

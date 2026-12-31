@@ -5,13 +5,13 @@ declare(strict_types=1);
  * Exporte als xlsx und PDF (O-35, E-56). Die Daten liefert export_erzeugen()
  * (weiter unten): Kopf, Zeilen, Titel. CSV bleibt wie bisher.
  *
- * xlsx: selbst geschrieben (Office Open XML, ZipArchive): Kopfzeile in Blau,
+ * xlsx: selbst geschrieben (Office Open XML, ZipArchive): Kopfzeile in der Hauptfarbe,
  * fixiert, mit Filter; Spaltenbreiten nach Inhalt; Zahlen als Zahl, Datum
  * „TT.MM.JJJJ[, HH:MM]“ als echte Datumszelle. Texte als Inline-Text – nie als
  * Formel (keine Formel-Einschleusung).
  *
  * PDF: tFPDF (LGPL-2.1, server/lib/vendor/tfpdf/HERKUNFT.md), A4 im
- * Erscheinungsbild Allgäu Akut (E-102): Farbbalken oben rechts, Schrift Cairo
+ * Erscheinungsbild der Marke (E-102): Farbbalken oben rechts, Schrift Cairo
  * (fett 700, Titel 900), blaue Linien statt Flächen. Gruppen (Termin, Essen)
  * beginnen je auf einer neuen Seite. Seitenzahlen unten.
  */
@@ -132,7 +132,7 @@ function export_xlsx(array $x): string
         . '<numFmts count="2"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/><numFmt numFmtId="165" formatCode="dd.mm.yyyy hh:mm"/></numFmts>'
         . '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF' . substr(farbe('weiss'), 1) . '"/><name val="Calibri"/></font></fonts>'
         . '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
-        . '<fill><patternFill patternType="solid"><fgColor rgb="FF' . substr(farbe('blau'), 1) . '"/><bgColor indexed="64"/></patternFill></fill></fills>'
+        . '<fill><patternFill patternType="solid"><fgColor rgb="FF' . substr(farbe('primaer'), 1) . '"/><bgColor indexed="64"/></patternFill></fill></fills>'
         . '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
         . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
         . '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
@@ -206,8 +206,8 @@ function export_pdf_laden(): void
 }
 
 /** Rollen der Farben im PDF (heller Grund) → Name in gestaltung_lib. */
-const PDF_FARBEN = ['text' => 'blau', 'meta' => 'blau-leise', 'akzent' => 'orange-text', 'linie' => 'blau-linie',
-    'zettel' => 'orange-30', 'aufkleber' => 'orange-60', 'auf-aufkleber' => 'blau-tief', 'kante' => 'orange-tief'];
+const PDF_FARBEN = ['text' => 'primaer', 'meta' => 'primaer-leise', 'akzent' => 'sekundaer-text', 'linie' => 'primaer-linie',
+    'zettel' => 'sekundaer-30', 'aufkleber' => 'sekundaer-60', 'auf-aufkleber' => 'primaer-tief', 'kante' => 'sekundaer-tief'];
 
 /** Neues A4-Dokument mit den Schriften des Brandings und Fußzeile (Hinweis links, Seitenzahl rechts). */
 function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
@@ -280,11 +280,12 @@ function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
             }
             $this->_out('q 1 J 1 j ' . implode(' ', $teile) . ' S Q');
         }
-        /** Farbbalken an der rechten oberen Ecke, Anteile 9 : 12 : 24 : 55 (mm). */
-        public function farbbalken(float $breite, float $hoehe): void
+        /** Farbbalken an der rechten oberen Ecke; $wo wie in BALKEN_BREITE, Höhe in mm. */
+        public function farbbalken(string $wo, float $hoehe): void
         {
+            $breite = BALKEN_BREITE[$wo] ?: $this->w;
             $x = $this->w - $breite;
-            foreach (['orange-30' => 9, 'orange-60' => 12, 'orange' => 24, 'orange-tief' => 55] as $farbe => $teil) {
+            foreach (BALKEN as $farbe => $teil) {
                 $b = $breite * $teil / 100;
                 $this->SetFillColor(...farbe_rgb($farbe));
                 $this->Rect($x, 0, $b, $hoehe, 'F');
@@ -324,7 +325,7 @@ function export_pdf_neu(bool $quer, string $titel, string $fuss): tFPDF
 /** Kopf einer Listenseite: Farbbalken, Titel, Veranstaltung, Unterzeile; der Stand steht unten. */
 function export_pdf_seitenkopf(tFPDF $pdf, string $kicker, string $titel, string $sub): void
 {
-    $pdf->farbbalken(84.7, 7.4);
+    $pdf->farbbalken('liste', 7.4);
     $pdf->SetY(18);
     $pdf->SetTextColor(...farbe_rgb(PDF_FARBEN['text']));
     $pdf->SetFont('cairo-900', '', 25);

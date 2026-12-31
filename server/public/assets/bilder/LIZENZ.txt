@@ -2,10 +2,9 @@ Die Bilder in diesem Ordner sowie favicon.ico, favicon.svg,
 apple-touch-icon.png und icon-512.png in server/public/ sind Platzhalter und
 wie der Code unter der AGPL-3.0 frei nutzbar.
 
-Die Fotos und Logos auf der Webseite von Allgäu Akut sind geschützt und nicht
-Teil dieses Repos. Sie liegen in einem privaten Repo und kommen erst beim
-Ausliefern dazu (docs/betrieb.md, Abschnitt 3). Das Logo gehört dem
-Klinikverbund Allgäu.
+Die Fotos und Logos der Veranstaltung, für die diese Software entstanden ist,
+sind geschützt und nicht Teil dieses Repos. Sie liegen in einem privaten Repo
+und kommen erst beim Ausliefern dazu (docs/betrieb.md, Abschnitt 3).
 
 Wer die Software selbst einsetzt, ersetzt die Platzhalter durch eigene Bilder
 mit denselben Dateinamen und Maßen und passt die Bildbeschreibungen in

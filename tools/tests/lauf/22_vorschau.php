@@ -11,7 +11,7 @@ function test_vorschau(): void
     $_SERVER['REQUEST_URI'] = '/';
     $v = vorschau_angaben('veranstaltung', ['titel' => 'Start', 'start' => true]);
     $jahr = substr(va('veranstaltung_datum'), 0, 4);
-    pruefe(str_starts_with($v['titel'], va('veranstaltung_name')) && str_contains($v['titel'], $jahr) && str_ends_with($v['titel'], ' – Allgäu Akut'), 'Startseite: Titel „<Name> <Jahr> – Allgäu Akut“');
+    pruefe(str_starts_with($v['titel'], va('veranstaltung_name')) && str_contains($v['titel'], $jahr) && str_ends_with($v['titel'], ' – ' . MARKE_NAME), 'Startseite: Titel „<Name> <Jahr> – Dachmarke“');
     pruefe(str_contains($v['beschreibung'], tag_text(va('veranstaltung_datum'))) && str_contains($v['beschreibung'], 'Fortbildung Notfallmedizin'), 'Beschreibung mit Datum und Unterzeile');
     pruefe($v['url'] === url('/') && $v['kanonisch'], 'Startseite: kanonische Adresse /');
     // Ohne Icon ein gezeichnetes Bild je Veranstaltung (E-102): neuer Titel, neuer Name, altes Bild weg
@@ -25,11 +25,11 @@ function test_vorschau(): void
     pruefe($neu !== null && $neu !== $karte && !is_file(foto_ordner() . '/' . $karte) && is_file(foto_ordner() . '/' . $neu), 'neuer Titel: neues Bild, das alte fällt weg');
     inhalt_setzen('start_titel', $titelAlt);
     // Umlaute gehen als reines ASCII an GD (manche Server wandeln UTF-8 sonst falsch um) und sehen gleich aus
-    pruefe(vorschau_zeichen('Allgäuer – Größe & &#65;') === 'Allg&#228;uer &#8211; Gr&#246;&#223;e &#38; &#38;#65;', 'Vorschaubild: Umlaute und & als Zeichennummer');
+    pruefe(vorschau_zeichen('Kräuter – Größe & &#65;') === 'Kr&#228;uter &#8211; Gr&#246;&#223;e &#38; &#38;#65;', 'Vorschaubild: Umlaute und & als Zeichennummer');
     $bilder = array_map(function (bool $direkt): string {
         $b = imagecreatetruecolor(400, 90);
         $s = dirname(__DIR__, 3) . '/server/pdf/Cairo-Black.ttf';
-        $direkt ? imagettftext($b, 40, 0, 10, 60, 0xFFFFFF, $s, 'Allgäuer ß') : vorschau_text($b, 40, 10, 60, 0xFFFFFF, $s, 'Allgäuer ß');
+        $direkt ? imagettftext($b, 40, 0, 10, 60, 0xFFFFFF, $s, 'Kräuter ß') : vorschau_text($b, 40, 10, 60, 0xFFFFFF, $s, 'Kräuter ß');
         ob_start();
         imagepng($b);
         return (string)ob_get_clean();
@@ -50,10 +50,10 @@ function test_vorschau(): void
     $_SERVER['REQUEST_URI'] = '/link?t=geheimes-token-123';
     $v = vorschau_angaben('allgemein', ['titel' => 'Meine Anmeldung']);
     $alles = implode(' ', array_map('strval', $v));
-    pruefe($v['titel'] === 'Allgäu Akut' && !str_contains($alles, 'geheimes-token') && !str_contains($alles, 'Meine Anmeldung') && $v['url'] === url('/') && !$v['kanonisch'],
+    pruefe($v['titel'] === MARKE_NAME && !str_contains($alles, 'geheimes-token') && !str_contains($alles, 'Meine Anmeldung') && $v['url'] === url('/') && !$v['kanonisch'],
         'allgemein: nur die Marke, Startseite als Adresse, kein Link-Schlüssel, kein canonical');
     $html = vorschau_kopf_html($v);
-    pruefe(str_contains($html, 'property="og:title" content="Allgäu Akut"') && !str_contains($html, 'rel="canonical"'), 'Kopf-HTML: og:title Marke, ohne canonical');
+    pruefe(str_contains($html, 'property="og:title" content="' . MARKE_NAME . '"') && !str_contains($html, 'rel="canonical"'), 'Kopf-HTML: og:title Marke, ohne canonical');
     $v = vorschau_angaben('oeffentlich', ['titel' => 'Impressum <b>', 'beschreibung' => 'A & "B"']);
     $html = vorschau_kopf_html($v);
     pruefe(str_contains($html, 'content="A &amp; &quot;B&quot;"') && str_contains($html, 'Impressum &lt;b&gt;') && !str_contains($html, '<b>'), 'Werte maskiert');

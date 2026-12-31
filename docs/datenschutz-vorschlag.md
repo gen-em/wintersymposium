@@ -40,7 +40,7 @@ Bei Fragen zum Datenschutz erreichst du uns unter [Adresse, z. B. admin@winter-n
 
 ### Newsletter (freiwillig)
 
-- **Daten:** E-Mail-Adresse, Vorname (freiwillig), gewählte Listen (der Newsletter von Allgäu Akut und die Newsletter einzelner Veranstaltungsreihen), beim Newsletter von Allgäu Akut deine Interessen (Klinik, Präklinik) – danach richten wir aus, welche Termine wir dir schicken –, Zeitpunkt und Wortlaut deiner Einwilligung.
+- **Daten:** E-Mail-Adresse, Vorname (freiwillig), gewählte Listen (der Newsletter von [Anbieter] und die Newsletter einzelner Veranstaltungsreihen), beim Newsletter von [Anbieter] deine Interessen (Klinik, Präklinik) – danach richten wir aus, welche Termine wir dir schicken –, Zeitpunkt und Wortlaut deiner Einwilligung.
 - **Bei der Anmeldung:** Kreuzt du dort einen Newsletter an, schlagen wir die Interessen nach deiner Berufsgruppe vor; eingetragen bist du erst, wenn du den Link in der Bestätigungsmail anklickst.
 - **Grundlage:** deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), bestätigt über einen Link (Double-Opt-In). Unbestätigte Eintragungen löschen wir nach 7 Tagen. Änderst und bestätigst du die Adresse in deinem Konto, zieht der Newsletter an die neue Adresse mit; ändert sie das Team für dich, fragen wir dort erst nach.
 - **Abmelden:** jederzeit über den Link in jeder Mail oder unter „Mein Konto“; die Adresse wird dann sofort gelöscht.

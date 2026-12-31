@@ -42,7 +42,7 @@ function beispieldaten_einstellungen(): void
         'veranstaltung_datum' => gmdate('Y-m-d', time() + 60 * 86400),
         'veranstaltung_beginn' => '18:00', 'veranstaltung_ende' => '22:00', 'veranstaltung_ort' => 'Hörsaal Testklinik',
         'veranstaltung_strasse' => 'Beispielweg 1', 'veranstaltung_plz' => '12345', 'veranstaltung_stadt' => 'Musterstadt',
-        'veranstaltung_name' => 'Allgäuer Winter-Notfallsymposium', 'veranstaltung_auflage' => '3. Auflage',
+        'veranstaltung_name' => VERANSTALTUNG_NAME, 'veranstaltung_auflage' => '3. Auflage',
         'veranstaltung_kapazitaet' => '240', 'cme_anzeige' => 'Punkte beantragt',
         'cme_punkte' => '4', 'cme_kategorie' => 'A', 'cme_kammer' => 'Beispiel-Landesärztekammer', 'cme_veranstaltungsnummer' => '2760000000000000',
         'zertifikat_leitung' => 'Dr. Erika Erfunden', 'zertifikat_leitung_rolle' => 'Wissenschaftliche Leitung',
@@ -67,7 +67,7 @@ function beispieldaten_einstellungen(): void
 function beispieldaten_startseite(): void
 {
     $w = [
-        'start_titel' => "Allgäuer <em>Winter-Notfall\u{AD}symposium</em>",
+        'start_titel' => beispieldaten_titel(),
         'start_unter' => 'Ein Abend für Rettungsdienst, Notaufnahme und Krankenhaus.',
         'start_sticker' => 'Kostenlos',
         'start_infos_titel' => 'Für alle, die da sind',
@@ -269,17 +269,17 @@ function beispieldaten_mailings(): array
 
 /**
  * Newsletter (AP-7, AP-19): drei erfundene Abonnierende – Nina auf
- * Wintersymposium und „Allgäu Akut“ mit Interesse Klinik, Otto auf „Allgäu
- * Akut“ mit Präklinik (beide bestätigt), Pia wartet noch auf die Bestätigung.
+ * Wintersymposium und Dachmarke mit Interesse Klinik, Otto auf Dachmarke
+ * mit Präklinik (beide bestätigt), Pia wartet noch auf die Bestätigung.
  * Es geht keine Mail raus.
  */
 function beispieldaten_newsletter(): array
 {
     $listen = array_column(nl_listen(), 'id', 'name');
     $nina = nl_person_anlegen('nina@example.org', 'Nina');
-    nl_listen_setzen($nina, [$listen['Wintersymposium'] ?? 0, $listen['Allgäu Akut'] ?? 0], 'formular', 'klinik');
+    nl_listen_setzen($nina, [$listen['Wintersymposium'] ?? 0, $listen[MARKE_NAME] ?? 0], 'formular', 'klinik');
     $otto = nl_person_anlegen('otto@example.org', '');
-    nl_listen_setzen($otto, [$listen['Allgäu Akut'] ?? 0], 'formular', 'praeklinik');
+    nl_listen_setzen($otto, [$listen[MARKE_NAME] ?? 0], 'formular', 'praeklinik');
     nl_anfragen('pia@example.org', 'Pia', [$listen['Wintersymposium'] ?? 0], 'formular');
     db_ausfuehren("DELETE FROM mail_ausgang WHERE an = 'pia@example.org'");
     return ['nina' => $nina, 'otto' => $otto];
@@ -331,7 +331,7 @@ function beispieldaten_teilnahme(array $anm): array
 function beispieldaten_vorjahr(array $anm): array
 {
     // Reihe Wintersymposium (AP-19): die Migration legt sie für die erste Veranstaltung an
-    $r = va_anlegen('wintersymposium2026', 'Allgäuer Winter-Notfallsymposium', null, null, va_reihe_von((int)va_aktuell_id())['id'] ?? 0);
+    $r = va_anlegen('wintersymposium2026', VERANSTALTUNG_NAME, null, null, va_reihe_von((int)va_aktuell_id())['id'] ?? 0);
     if (!isset($r['id'])) {
         throw new RuntimeException('Beispieldaten Vorjahr: ' . ($r['fehler'] ?? ''));
     }
@@ -455,7 +455,7 @@ function beispieldaten_reihe_abend(): int
 /**
  * Rita Reihe (AP-19, E-71 (3)): Admin für die Reihe „Fortbildungsabend“ – sieht
  * deren Veranstaltungen, auch neue, und verschickt ihren Newsletter, aber nicht
- * „Allgäu Akut“. Nicht Teil von beispieldaten_laden(). Gibt die Konto-ID zurück.
+ * den der Dachmarke. Nicht Teil von beispieldaten_laden(). Gibt die Konto-ID zurück.
  */
 function beispieldaten_admin_reihe(): int
 {
@@ -971,34 +971,11 @@ function beispieldaten_review2(): array
     return ['fremd_ada' => (int)$e['id'], 'liste_intern' => (int)$liste];
 }
 
-/**
- * Neutrale Fassung für die Bilder der README (E-77): ersetzt in allen
- * Textspalten der Datenbank die Namen der Marke („Allgäu Akut“, „Allgäuer …“)
- * durch neutrale Bezeichnungen und setzt die Dachmarke auf „Fortbildung
- * Notfallmedizin“. Nur für tools/browser/readme_bilder.js; nach
- * beispieldaten_laden(). Gibt die Zahl der geänderten Zeilen zurück.
- */
-const BEISPIEL_NEUTRAL = [
-    'Allgäuer ' => '',
-    'ALLGÄUER ' => '',
-    'Allgäu Akut' => 'Fortbildung Notfallmedizin',
-    'ALLGÄU AKUT' => 'FORTBILDUNG NOTFALLMEDIZIN',
-    'Allgäu' => 'Musterstadt',
-];
-
-function beispieldaten_neutral(): int
+/** Titel der Startseite aus VERANSTALTUNG_NAME: erstes Wort leicht, Rest betont, mit weicher Trennstelle vor „symposium“. */
+function beispieldaten_titel(): string
 {
-    einstellung_setzen('reihe_name', 'Fortbildung Notfallmedizin');
-    $n = 0;
-    $spalten = db_zeilen("SELECT table_name AS t, column_name AS c FROM information_schema.columns
-        WHERE table_schema = DATABASE() AND data_type IN ('varchar', 'text', 'mediumtext', 'longtext') AND character_set_name = 'utf8mb4'");
-    foreach ($spalten as $s) {
-        foreach (BEISPIEL_NEUTRAL as $alt => $neu) {
-            $n += db_ausfuehren('UPDATE `' . $s['t'] . '` SET `' . $s['c'] . '` = REPLACE(`' . $s['c'] . '`, ?, ?) WHERE `' . $s['c'] . '` LIKE ?', [$alt, $neu, '%' . $alt . '%'])->rowCount();
-        }
-    }
-    va_zwischenspeicher_leeren();
-    return $n;
+    [$erstes, $rest] = explode(' ', VERANSTALTUNG_NAME, 2);
+    return $erstes . ' <em>' . str_replace('Notfallsymposium', "Notfall\u{AD}symposium", $rest) . '</em>';
 }
 
 /**

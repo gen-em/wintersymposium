@@ -1,10 +1,10 @@
 /*
- * Wintersymposium – Erscheinungsbild Allgäu Akut (E-102, AP-29).
+ * Wintersymposium – Erscheinungsbild der Marke (E-102, AP-29).
  * Alleinige Vorlage für die Gestaltung (E-64); jede Komponente mit allen
  * Varianten zeigt das Komponentenblatt /team/komponenten (nur BetreiberInnen).
- * Heller Grund, blaue Schrift, Orange als Fläche; keine Rundungen, keine
+ * Heller Grund, Schrift in der Hauptfarbe, Zweitfarbe als Fläche; keine Rundungen, keine
  * Schatten außer an Aufklebern und Notizzetteln. Führende Quelle der Werte ist
- * das Branding-Repo Allgäu Akut. Mobil zuerst.
+ * das Branding-Repo. Mobil zuerst.
  *
  * Umbruchpunkte (AP-17, E-69 (6)): 760 px (Tablet) und 1000 px (Desktop);
  * schmaler als 760 px = Handy. Seitenleiste der Team-Seiten ab 1280 px (AP-31).
@@ -43,114 +43,114 @@
 :root {
     --weiss: #FFFFFF;
     --schwarz: #000000;
-    --blau: #003D72;
-    --blau-tief: #001D36;
-    --blau-leise: #33648E;
-    --blau-linie: #B3C5D5;
-    --orange: #EC6607;
-    --orange-30: #F9D1B5;
-    --orange-60: #F4A36A;
-    --orange-text: #BD5206;
-    --orange-tief: #8E3D04;
-    --sand: #E5DCD5;
-    --sand-50: #F2EEEA;
-    --rot: #A8201A;
+    --primaer: #2B2F36;
+    --primaer-tief: #14171B;
+    --primaer-leise: #5A616B;
+    --primaer-linie: #C5C9CF;
+    --sekundaer: #5FA8A0;
+    --sekundaer-30: #D3E7E4;
+    --sekundaer-60: #9CCAC4;
+    --sekundaer-text: #2F6F68;
+    --sekundaer-tief: #1F4F4A;
+    --neutral: #E3E4E6;
+    --neutral-50: #F1F2F3;
+    --warnung: #B3261E;
 
     /* Aufgaben (AP-30, 30d): Regeln nennen nur diese Namen, nie die Palette oben (Test in konventionen.php).
        Ohne Zusatz die Fläche oder Linie, „auf-…“ die Schrift auf dieser Fläche, „…-text“ dieselbe Aufgabe als
        Schrift auf dem Seitengrund, „…-schein“ die leichte Fläche. Neues Design: nur die Werte hier ändern.
-       Orange ist Titelfläche und Auswahl, nie Fehler oder Status; auf Orange steht nur --auf-titelflaeche. */
+       Die Zweitfarbe ist Titelfläche und Auswahl, nie Fehler oder Status; darauf steht nur --auf-titelflaeche. */
     --bg: var(--weiss);
-    --fg: var(--blau);
-    --text: var(--blau);
+    --fg: var(--primaer);
+    --text: var(--primaer);
     --flaeche: var(--weiss);
-    --flaeche2: var(--sand);            /* ruhige Fläche: aktive Seite der Seitenleiste, Kennzahlen */
-    --linie: var(--blau-linie);         /* zwischen Zeilen */
-    --linie-stark: var(--blau);         /* über Abschnitten, um Felder */
-    --meta: var(--blau-leise);
-    --akz: var(--blau);
+    --flaeche2: var(--neutral);         /* ruhige Fläche: aktive Seite der Seitenleiste, Kennzahlen */
+    --linie: var(--primaer-linie);      /* zwischen Zeilen */
+    --linie-stark: var(--primaer);      /* über Abschnitten, um Felder */
+    --meta: var(--primaer-leise);
+    --akz: var(--primaer);
     --auf-akz: var(--weiss);
-    --betont: var(--orange-text);       /* Kicker, Kürzel, Link beim Überfahren */
-    --backdrop: color-mix(in srgb, var(--blau-tief) 72%, transparent);
+    --betont: var(--sekundaer-text);    /* Kicker, Kürzel, Link beim Überfahren */
+    --backdrop: color-mix(in srgb, var(--primaer-tief) 72%, transparent);
     /* Knöpfe und Bedienung */
-    --haupt: var(--blau);
+    --haupt: var(--primaer);
     --auf-haupt: var(--weiss);
-    --haupt-ueber: var(--blau-tief);    /* beim Überfahren */
-    --auswahl: var(--blau);             /* Kästchen, Punkte */
-    --gewaehlt: var(--orange-30);
-    --auf-gewaehlt: var(--blau);
-    --gesperrt: var(--sand-50);
-    --auf-gesperrt: var(--blau-leise);
-    --ueber: var(--sand-50);            /* Zeile oder Menüpunkt beim Überfahren */
-    --menue-an: var(--orange);          /* Linie unter dem aktiven Menüpunkt */
+    --haupt-ueber: var(--primaer-tief); /* beim Überfahren */
+    --auswahl: var(--primaer);          /* Kästchen, Punkte */
+    --gewaehlt: var(--sekundaer-30);
+    --auf-gewaehlt: var(--primaer);
+    --gesperrt: var(--neutral-50);
+    --auf-gesperrt: var(--primaer-leise);
+    --ueber: var(--neutral-50);         /* Zeile oder Menüpunkt beim Überfahren */
+    --menue-an: var(--sekundaer);       /* Linie unter dem aktiven Menüpunkt */
     /* Farbbalken im Kopf, Titelfläche, Datum, Kacheln der Startseite, Fuß */
-    --balken-1: var(--orange-30);
-    --balken-2: var(--orange-60);
-    --balken-3: var(--orange);
-    --balken-4: var(--orange-tief);
-    --titelflaeche: var(--orange);
-    --auf-titelflaeche: var(--blau-tief);
-    --datum: var(--orange-30);
-    --auf-datum: var(--blau);
-    --kachel-1: var(--sand);
-    --auf-kachel-1: var(--blau);
-    --kachel-2: var(--orange);
-    --auf-kachel-2: var(--blau-tief);
-    --kachel-3: var(--orange-tief);
+    /* Balken (Anfang): Form des Farbbalkens, wie BALKEN in gestaltung_lib; die Auslieferung setzt die echte ein */
+    --balken-breite: 100%;
+    --balken-breite-gross: var(--breite-seite);
+    --balken-1: var(--sekundaer-tief);
+    /* Balken (Ende) */
+    --titelflaeche: var(--sekundaer);
+    --auf-titelflaeche: var(--primaer-tief);
+    --datum: var(--sekundaer-30);
+    --auf-datum: var(--primaer);
+    --kachel-1: var(--neutral);
+    --auf-kachel-1: var(--primaer);
+    --kachel-2: var(--sekundaer);
+    --auf-kachel-2: var(--primaer-tief);
+    --kachel-3: var(--sekundaer-tief);
     --auf-kachel-3: var(--weiss);
-    --fuss: var(--blau);
+    --fuss: var(--primaer);
     --auf-fuss: var(--weiss);
     /* Stand und Rückmeldung */
-    --ok: var(--blau);
+    --ok: var(--primaer);
     --auf-ok: var(--weiss);
-    --fehler: var(--rot);               /* Fehler, Störung, Löschen */
+    --fehler: var(--warnung);           /* Fehler, Störung, Löschen */
     --auf-fehler: var(--weiss);
-    --fehler-text: var(--rot);
-    --fehler-ueber: color-mix(in srgb, var(--rot) 85%, var(--schwarz));
-    --hinweis: var(--sand);
-    --auf-hinweis: var(--blau);
-    --warteliste: var(--sand);
-    --auf-warteliste: var(--blau);
-    --angebot: var(--orange-30);
-    --auf-angebot: var(--blau);
-    --entwurf: var(--sand);             /* nicht veröffentlicht */
-    --auf-entwurf: var(--blau);
+    --fehler-text: var(--warnung);
+    --fehler-ueber: color-mix(in srgb, var(--warnung) 85%, var(--schwarz));
+    --hinweis: var(--neutral);
+    --auf-hinweis: var(--primaer);
+    --warteliste: var(--neutral);
+    --auf-warteliste: var(--primaer);
+    --angebot: var(--sekundaer-30);
+    --auf-angebot: var(--primaer);
+    --entwurf: var(--neutral);          /* nicht veröffentlicht */
+    --auf-entwurf: var(--primaer);
     /* Programm */
-    --station: var(--sand);             /* ohne Anmeldung */
-    --auf-station: var(--blau);
-    --voll: var(--sand-50);
-    --auf-voll: var(--blau);
-    --eigen: var(--orange-30);          /* eigene Termine */
-    --auf-eigen: var(--blau);
-    --kapitel-vortrag: var(--blau);     /* Bänder über den Kapiteln (E-106) */
+    --station: var(--neutral);          /* ohne Anmeldung */
+    --auf-station: var(--primaer);
+    --voll: var(--neutral-50);
+    --auf-voll: var(--primaer);
+    --eigen: var(--sekundaer-30);       /* eigene Termine */
+    --auf-eigen: var(--primaer);
+    --kapitel-vortrag: var(--primaer);  /* Bänder über den Kapiteln (E-106) */
     --auf-kapitel-vortrag: var(--weiss);
-    --kapitel-workshop: var(--orange);
-    --auf-kapitel-workshop: var(--blau-tief);
-    --kapitel-station: var(--sand);
-    --auf-kapitel-station: var(--blau);
-    --vortragsblock: var(--sand-50);
-    --block: var(--sand);               /* Programm-Pflege: Zeile eines Blocks, Linie davor */
-    --auf-block: var(--blau);
-    --neu: var(--orange-30);
-    --auf-neu: var(--blau);
+    --kapitel-workshop: var(--sekundaer);
+    --auf-kapitel-workshop: var(--primaer-tief);
+    --kapitel-station: var(--neutral);
+    --auf-kapitel-station: var(--primaer);
+    --vortragsblock: var(--neutral-50);
+    --block: var(--neutral);            /* Programm-Pflege: Zeile eines Blocks, Linie davor */
+    --auf-block: var(--primaer);
+    --neu: var(--sekundaer-30);
+    --auf-neu: var(--primaer);
     /* Aufkleber, Notizen, Diagramme */
-    --sticker: var(--orange-60);
-    --auf-sticker: var(--blau-tief);
-    --sticker-kante: var(--orange-tief);
-    --diagramm: var(--blau);
+    --sticker: var(--sekundaer-60);
+    --auf-sticker: var(--primaer-tief);
+    --sticker-kante: var(--sekundaer-tief);
+    --diagramm: var(--primaer);
     /* Blatt: in jedem Design hell (Schreibfeld, QR-Code, Unterschrift), Vorschauen */
     --blatt: var(--weiss);
-    --auf-blatt: var(--blau);
-    --blatt-marke: var(--orange-30);
-    --blatt-trenn: var(--orange);
-    --mail-vorschau: var(--sand-50);
-    --vorschau-grund: var(--sand-50);
-
+    --auf-blatt: var(--primaer);
+    --blatt-marke: var(--sekundaer-30);
+    --blatt-trenn: var(--sekundaer);
+    --mail-vorschau: var(--neutral-50);
+    --vorschau-grund: var(--neutral-50);
     /* Schatten: nur Aufkleber, Notizzettel und die Zeile beim Ziehen */
     --schatten-sticker: 6px 6px 0 var(--sticker-kante);
     --schatten-notiz: 3px 3px 0 var(--sticker-kante);
-    --schatten-zettel: 0 10px 18px color-mix(in srgb, var(--blau-tief) 25%, transparent);
-    --schatten-ziehen: 0 10px 28px color-mix(in srgb, var(--blau-tief) 30%, transparent);
+    --schatten-zettel: 0 10px 18px color-mix(in srgb, var(--primaer-tief) 25%, transparent);
+    --schatten-ziehen: 0 10px 28px color-mix(in srgb, var(--primaer-tief) 30%, transparent);
 
     /* Maße: Bedienelemente mind. 44 px (R-06) */
     --seitenrand: 20px;
@@ -366,7 +366,7 @@ details > summary.knopf { cursor: pointer; }
 .feld label { font-weight: 600; font-size: var(--g-text); }
 .feld input, .feld select, .feld textarea { font: 400 var(--g-eingabe)/1.3 var(--f-text); min-height: var(--h-feld); padding: 10px 16px; border: var(--rand-stark) solid var(--linie-stark); border-radius: 0; background-color: var(--bg); color: var(--fg); width: 100%; max-width: 100%; }
 .feld textarea { min-height: 150px; line-height: 1.5; }
-/* Kästchen und Punkte überall gleich: 26 px, blauer Rand, gewählt blau gefüllt. Bei erzwungenen Farben die des Browsers */
+/* Kästchen und Punkte überall gleich: 26 px, Rand in der Hauptfarbe, gewählt gefüllt. Bei erzwungenen Farben die des Browsers */
 input[type=checkbox], input[type=radio], .feld input[type=checkbox], .feld input[type=radio], .formular input[type=checkbox], .formular input[type=radio] { appearance: none; -webkit-appearance: none; flex: none; width: 26px; height: 26px; min-height: 0; margin: 0; padding: 0; border: var(--rand-stark) solid var(--auswahl); border-radius: 0; background: var(--bg); cursor: pointer; }
 input[type=radio], .feld input[type=radio], .formular input[type=radio] { border-radius: 50%; }
 input[type=checkbox]:checked { background: var(--auswahl) url(/assets/icons/check-hell.svg) center / 20px no-repeat; }
@@ -519,7 +519,7 @@ select { contain: paint; max-width: 100%; }
 .sticker { display: inline-block; background: var(--sticker); color: var(--auf-sticker); padding: 6px 14px; transform: rotate(3deg); box-shadow: var(--schatten-sticker); font-size: var(--g-aktion); font-weight: 900; line-height: 1.1; }
 @media (min-width: 760px) { .sticker { padding: 10px 20px; font-size: var(--g-abschnitt); } }
 .format { font-weight: 700; color: var(--betont); white-space: nowrap; }
-/* Auf farbigen Flächen reicht der Kontrast des Orange-Tons nicht: Farbe der Zeile */
+/* Auf farbigen Flächen reicht der Kontrast der Zweitfarbe nicht: Farbe der Zeile */
 .pg-link:hover .format, .aktiv .format, .pg-neu-punkt .format, .ws-zeile.voll .format, .ws-zeile.meins .format, .gewaehlt .format, .ws-mobil .im-block .format { color: inherit; }
 .gewaehlt a:hover, .datum-kasten a:hover, .meldung a:hover, .kachel a:hover { color: inherit; }
 .chip { display: inline-block; font-size: var(--g-klein); font-weight: 600; line-height: 1.5; padding: 0 8px; border: var(--rand) solid var(--linie-stark); color: var(--fg); background: var(--bg); white-space: nowrap; }
@@ -538,7 +538,7 @@ select { contain: paint; max-width: 100%; }
 .entwurf-banner.vorschau { margin-top: 20px; }
 .entwurf-banner .eb-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
 .entwurf-banner .eb-knoepfe form { margin: 0; }
-/* Meldungen: Sand = Hinweis, blauer Rahmen = erledigt, roter Rahmen = Fehler; Symbole in assets/icons */
+/* Meldungen: ruhige Fläche = Hinweis, Rahmen in der Hauptfarbe = erledigt, in der Warnfarbe = Fehler; Symbole in assets/icons */
 .meldung { position: relative; padding: 14px 18px 14px 53px; margin: 0 0 24px; border: var(--rand-zier) solid var(--hinweis); background: var(--hinweis); color: var(--auf-hinweis); font-weight: 600; line-height: 1.45; }
 .meldung::before { content: ""; position: absolute; left: 17px; top: 14px; width: 26px; height: 26px; background: currentColor; -webkit-mask: url(/assets/icons/info-fill.svg) center / contain no-repeat; mask: url(/assets/icons/info-fill.svg) center / contain no-repeat; }
 .meldung.fehler { background: var(--bg); border-color: var(--fehler); color: var(--fehler-text); }
@@ -609,13 +609,14 @@ table.t tr.ausgeblendet td { color: var(--meta); }
 .kopf-name > span { min-width: 0; overflow-wrap: anywhere; }
 .logo-icon { flex: none; width: 44px; height: 44px; object-fit: contain; }
 @media (min-width: 1000px) { .kopf-name { font-size: var(--g-abschnitt); } }
-/* Farbbalken rechts über dem Kopf, ab --breite-seite bündig mit der Titelfläche; Anteile 9 : 12 : 24 : 55; er scrollt weg, die Zeile darunter bleibt stehen */
-.farbbalken { display: flex; width: 270px; max-width: 100%; height: var(--h-balken); margin-left: auto; margin-right: max(0px, calc(50% - var(--breite-seite) / 2)); }
-@media (min-width: 760px) { .farbbalken { width: 400px; } }
-.farbbalken span { flex: 9 1 0; background: var(--balken-1); }
-.farbbalken span:nth-child(2) { flex-grow: 12; background: var(--balken-2); }
-.farbbalken span:nth-child(3) { flex-grow: 24; background: var(--balken-3); }
-.farbbalken span:nth-child(4) { display: flex; align-items: center; justify-content: center; flex-grow: 55; background: var(--balken-4); }
+/* Farbbalken rechts über dem Kopf, ab --breite-seite bündig mit der Titelfläche; er scrollt weg, die Zeile darunter bleibt stehen */
+.farbbalken { display: flex; width: var(--balken-breite); max-width: 100%; height: var(--h-balken); margin-left: auto; margin-right: max(0px, calc(50% - var(--breite-seite) / 2)); }
+@media (min-width: 760px) { .farbbalken { width: var(--balken-breite-gross); } }
+.farbbalken span { flex: 1 1 0; }
+.farbbalken span:last-child { display: flex; align-items: center; justify-content: center; }
+/* Abschnitte (Anfang): wie BALKEN in gestaltung_lib */
+.farbbalken span:nth-child(1) { flex-grow: 100; background: var(--balken-1); }
+/* Abschnitte (Ende) */
 .farbbalken img { display: block; flex: none; width: auto; height: var(--h-kliniklogo); }
 .nav-liste { display: flex; gap: 8px 32px; align-items: center; margin: 0; padding: 0; list-style: none; font-size: var(--g-eingabe); font-weight: 600; }
 .nav-liste a { color: var(--fg); text-decoration: none; }
@@ -657,8 +658,8 @@ table.t tr.ausgeblendet td { color: var(--meta); }
 .menue-punkt { display: block; width: 100%; padding: 11px 16px; border: 0; background: transparent; color: var(--fg); font: 600 var(--g-text)/1.4 var(--f-text); text-align: left; cursor: pointer; }
 .menue-punkt:hover, .menue-punkt:focus-visible { background: var(--ueber); }
 .menue-punkt.gefahr { color: var(--fehler-text); }
-/* Team-Navigation (AP-31, E-107): Seitenleiste mit zwei Kästen. Kopf des ersten ist der Wechsler in Blau, der zweite
-   („Alle Veranstaltungen“) hat eine Kopfzeile auf Sand; die Seiten stehen auf Weiß. Unter 1280 px
+/* Team-Navigation (AP-31, E-107): Seitenleiste mit zwei Kästen. Kopf des ersten ist der Wechsler in der Hauptfarbe, der zweite
+   („Alle Veranstaltungen“) hat eine ruhige Kopfzeile; die Seiten stehen auf Weiß. Unter 1280 px
    Fensterbreite stehen Wechsler und Menü-Knopf (details, ohne JavaScript) über dem Inhalt. */
 .team-navi { display: grid; gap: 12px; position: relative; z-index: var(--ebene-menue); }
 .team-leiste { display: none; }
@@ -919,7 +920,7 @@ a.held-anmelden:hover { background: var(--haupt-ueber); }
     .held .titel.titel-m { font-size: clamp(3rem, 4.6cqw, 4.2rem); }
     .held .titel.titel-s { font-size: clamp(2.4rem, 3.6cqw, 3.4rem); }
 }
-/* „Betonen“ im Titel: das markierte Wort kräftig, der Rest leicht; auf Orange nur eine Schriftfarbe */
+/* „Betonen“ im Titel: das markierte Wort kräftig, der Rest leicht; auf der Titelfläche nur eine Schriftfarbe */
 .held .titel { font-weight: 400; }
 .held .titel em { font-weight: 900; color: inherit; }
 .held .titel.titel-notfall { hyphens: auto; -webkit-hyphens: auto; }
@@ -1107,7 +1108,7 @@ span.gl { cursor: default; }
 .pg-zeile.block, .pg-zeile.vblock { background: var(--block); color: var(--auf-block); }
 .pg-zeile.pg-neu-punkt { background: var(--neu); }
 .pg-zeile.pg-neu-punkt .pg-link, .pg-zeile.pg-neu-punkt .griff { color: var(--auf-neu); }
-/* Einfügemarke beim Ziehen: orange Linie zwischen zwei Zeilen */
+/* Einfügemarke beim Ziehen: farbige Linie zwischen zwei Zeilen */
 .pg-liste li { position: relative; }
 .pg-liste li.ziel-vor::before, .pg-liste li.ziel-nach::after { content: ""; position: absolute; left: 0; right: 0; height: 4px; background: var(--menue-an); z-index: var(--ebene-inhalt); pointer-events: none; }
 .pg-liste li.ziel-vor::before { top: -2px; }

@@ -8,7 +8,7 @@ function test_startseite(): void
     abschnitt('Startseite: Felder je Veranstaltung (AP-18 Unterpunkt 1, T-309)');
     $f = test_frisch();
     $html = start_html(start_werte());
-    pruefe(str_contains($html, '<p class="kicker">Allgäu Akut · Wintersymposium</p>') && str_contains($html, '<span class="sticker">Kostenlos</span>'), 'Zeile leer: Dachmarke · Kurzname; Sticker aus dem Feld');
+    pruefe(str_contains($html, '<p class="kicker">' . MARKE_NAME . ' · Wintersymposium</p>') && str_contains($html, '<span class="sticker">Kostenlos</span>'), 'Zeile leer: Dachmarke · Kurzname; Sticker aus dem Feld');
     pruefe(substr_count($html, '<div class="start-kachel">') === 2 && str_contains($html, '<h3>Wie</h3>') && str_contains($html, '<p class="kicker">Worum es geht</p>'), 'leere dritte Kachel erscheint nicht (Beispieldatensatz)');
     pruefe(str_contains($html, '<p class="kicker">Programm</p><h2 class="zwischen" id="programm-titel">Der Abend im Überblick</h2>'), 'Programm-Abschnitt mit Zeile und Überschrift aus den Feldern');
     $w = start_werte();
@@ -37,30 +37,30 @@ function test_startseite(): void
 
     abschnitt('Titel: Lila und Trennstelle (AP-18 Unterpunkt 2, T-310)');
     $b = fn(string $s) => html_bereinigen($s, 'titel');
-    pruefe($b('Allgäuer <b>Winter</b> <a href="https://x.example.org">Notfall</a><script>x()</script><h2>Sym</h2>') === 'Allgäuer Winter Notfall Sym', 'Bereinigung: fett, Link, Skript, Überschrift entfernt');
-    pruefe($b('Allgäuer <i>Winter</i>') === 'Allgäuer <em>Winter</em>' && $b('A <em><strong>B</strong></em>') === 'A <em>B</em>', 'Lila (Kursiv aus dem Editor) wird em, ohne Verschachtelung');
+    pruefe($b('Mustertaler <b>Winter</b> <a href="https://x.example.org">Notfall</a><script>x()</script><h2>Sym</h2>') === 'Mustertaler Winter Notfall Sym', 'Bereinigung: fett, Link, Skript, Überschrift entfernt');
+    pruefe($b('Mustertaler <i>Winter</i>') === 'Mustertaler <em>Winter</em>' && $b('A <em><strong>B</strong></em>') === 'A <em>B</em>', 'Lila (Kursiv aus dem Editor) wird em, ohne Verschachtelung');
     pruefe($b('Notfall<span class="trennstelle" contenteditable="false"></span>symposium') === "Notfall\u{AD}symposium" && $b('Notfall&shy;symposium') === "Notfall\u{AD}symposium", 'Trennstelle aus dem Editor und als &shy; ohne Skript');
     pruefe($b("Not\u{AD}\u{AD}fall \u{AD}Wort Ende\u{AD}") === "Not\u{AD}fall Wort Ende", 'Trennstellen nur mitten im Wort, nie doppelt');
-    pruefe(start_titel_html('') === 'Allgäuer <em>Winter-Notfallsymposium</em>' && start_titel_html('Eins zwei drei') === 'Eins <em>zwei drei</em>' && start_titel_html('Solo') === '<em>Solo</em>', 'ohne Lila: erstes Wort weiß, Rest lila (ein Wort ganz lila); leer: Name der Veranstaltung');
+    pruefe(start_titel_html('') === start_titel_html(VERANSTALTUNG_NAME) && start_titel_html('Eins zwei drei') === 'Eins <em>zwei drei</em>' && start_titel_html('Solo') === '<em>Solo</em>', 'ohne Lila: erstes Wort weiß, Rest lila (ein Wort ganz lila); leer: Name der Veranstaltung');
     pruefe(start_titel_html('Ganz <em>eigen</em> hier') === 'Ganz <em>eigen</em> hier', 'mit Lila-Markierung: genau wie markiert');
 
     abschnitt('Titel: Größenstufen (AP-18 Unterpunkt 3, T-311)');
     $st = fn(string $t) => start_titel_stufe(start_titel_html($t));
-    pruefe($st('Kurz <em>Titel</em>')['stufe'] === 'XL' && $st('Allgäuer Winter-Notfallsymposium')['stufe'] === 'L', 'kurz: XL; „Notfallsymposium“ (16 Zeichen, nach dem Bindestrich teilbar): L');
-    $mit = $st("Allgäuer Winter-Notfall\u{AD}symposium");
+    pruefe($st('Kurz <em>Titel</em>')['stufe'] === 'XL' && $st(VERANSTALTUNG_NAME)['stufe'] === 'L', 'kurz: XL; „Notfallsymposium“ (16 Zeichen, nach dem Bindestrich teilbar): L');
+    $mit = $st("Muster Winter-Notfall\u{AD}symposium");
     pruefe($mit['stufe'] === 'XL' && $mit['laengster'] === 'symposium' && $mit['trennstelle'] && !$mit['notfall'], 'mit Trennstelle: längster Teil „symposium“, Titel bleibt XL');
     pruefe($st('Wintersymposiumsabend')['stufe'] === 'M' && !$st('Wintersymposiumsabend')['notfall'] && $st('Präklinische Notfallversorgungsstrategie')['stufe'] === 'S', 'lang: M (bis 21 Zeichen), länger: S');
     $nf = $st('Donaudampfschifffahrtsgesellschaft');
     pruefe($nf['notfall'] && str_contains($nf['klasse'], 'titel-notfall'), 'passt auch in der Mindestgröße nicht: titel-notfall (Browser darf trennen)');
     beispieldaten_startseite(); // Titel war oben für Migration 22 geleert
-    pruefe(str_contains(start_html(start_werte()), '<h1 class="titel titel-xl">Allgäuer <em>Winter-Notfall' . "\u{AD}" . 'symposium</em></h1>'), 'Startseite: Klasse der Stufe am Titel');
+    pruefe(str_contains(start_html(start_werte()), '<h1 class="titel titel-xl">' . beispieldaten_titel() . '</h1>'), 'Startseite: Klasse der Stufe am Titel');
 
     abschnitt('Ohne aktuelle Veranstaltung (AP-18 Unterpunkt 4, T-312)');
     db_ausfuehren("UPDATE veranstaltung SET status = 'abgeschlossen' WHERE status = 'aktuell'");
     va_zwischenspeicher_leeren();
     ctx_weg('va_id');
     $keine = start_html(start_werte());
-    pruefe(va_keine() && str_contains($keine, '<h1 class="titel titel-xl">Allgäu <em>Akut</em></h1>') && !str_contains($keine, 'class="kicker">Allgäu Akut ·') && !str_contains($keine, 'id="programm"'), 'Titel = Dachmarke, keine Zeile, kein Programm');
+    pruefe(va_keine() && str_contains($keine, '<h1 class="titel ' . start_titel_stufe(start_titel_html(MARKE_NAME))['klasse'] . '">' . start_titel_html(MARKE_NAME) . '</h1>') && !str_contains($keine, 'class="kicker">' . MARKE_NAME . ' ·') && !str_contains($keine, 'id="programm"'), 'Titel = Dachmarke, keine Zeile, kein Programm');
     einstellung_setzen('reihe_name', 'Testmarke');
     pruefe(str_contains(start_html(start_werte()), '>Testmarke</em></h1>'), 'Dachmarke aus der Einstellung (ein Wort: ganz lila)');
 
@@ -71,12 +71,12 @@ function test_startseite(): void
     pruefe($r['fehler'] === [] && array_keys($r['werte']) === array_keys(array_filter(VA_KATALOG, fn($d) => $d['gruppe'] === 'veranstaltung')) && $r['werte']['veranstaltung_ort'] === 'Neuer Ort', 'Kachel: nur die Felder der Gruppe, fremde Felder ignoriert');
     $vorher = va('nachrueck_frist_h');
     va_speichern($r['werte'], null);
-    pruefe(va('veranstaltung_ort') === 'Neuer Ort' && va('nachrueck_frist_h') === $vorher && va('veranstaltung_name') === 'Allgäuer Winter-Notfallsymposium', 'gespeichert: nur die Gruppe, übrige unverändert');
+    pruefe(va('veranstaltung_ort') === 'Neuer Ort' && va('nachrueck_frist_h') === $vorher && va('veranstaltung_name') === VERANSTALTUNG_NAME, 'gespeichert: nur die Gruppe, übrige unverändert');
     $tag = va('veranstaltung_datum');
     $r = va_gruppe_pruefen(['stichtag_essen' => (new DateTimeImmutable($tag))->modify('+1 day')->format('Y-m-d')] + $gruppe('stichtage'), 'stichtage');
     pruefe(isset($r['fehler']['stichtag_essen']) && $r['eingabe']['veranstaltung_datum'] === $tag, 'Prüfung über Gruppen hinweg (Stichtag nach dem gespeicherten Datum)');
     $z = va_zusammenfassung('veranstaltung');
-    pruefe($z[0] === ['Name', 'Allgäuer Winter-Notfallsymposium'] && $z[3] === ['Wo', 'Neuer Ort · Beispielweg 1, 12345 Musterstadt'] && va_zusammenfassung('bausteine')[0] === ['Essen', 'an'] && str_contains(va_zusammenfassung('listen')[0][1], 'ÄrztIn · NotfallsanitäterIn'), 'Zusammenfassung je Kachel');
+    pruefe($z[0] === ['Name', VERANSTALTUNG_NAME] && $z[3] === ['Wo', 'Neuer Ort · Beispielweg 1, 12345 Musterstadt'] && va_zusammenfassung('bausteine')[0] === ['Essen', 'an'] && str_contains(va_zusammenfassung('listen')[0][1], 'ÄrztIn · NotfallsanitäterIn'), 'Zusammenfassung je Kachel');
 
     abschnitt('Beispieldatensatz Startseite (AP-18 Unterpunkt 8, T-316)');
     pruefe(str_contains(inhalt('start_titel'), "\u{AD}") && inhalt('start_kachel_3_titel') === '' && inhalt('start_kachel_3_text') === '' && start_hinweise(start_werte())['leer'] === [3], 'Beispieldatensatz: Trennstelle im Titel, dritte Kachel leer (Hinweis „leer“)');

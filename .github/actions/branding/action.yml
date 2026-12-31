@@ -1,14 +1,21 @@
 name: Geschützte Dateien einsetzen
 description: >-
   Holt den Ordner „6 Webseite“ aus dem privaten Branding-Repo und setzt die Dateien
-  über die gleichnamigen in server/public/ (E-113, AP-37). Klappt etwas nicht, endet
-  der Lauf mit einer Meldung. Die Logs sind öffentlich: Sie nennen nur Dateinamen der
-  Liste und die Commit-Kennung.
+  über die gleichnamigen in server/public/ (E-113, AP-37), dazu Name, Farben und
+  Farbbalken aus marke.json (E-114, AP-38). Klappt etwas nicht, endet der Lauf mit
+  einer Meldung. Die Logs sind öffentlich: Sie nennen nur Dateinamen der Liste,
+  Bezeichnungen und die Commit-Kennung, nie einen Wert.
 
 inputs:
   token:
     description: Token mit Leserecht nur auf das Branding-Repo (Secret BRANDING_TOKEN)
     required: true
+  repo:
+    description: Adresse des Branding-Repos, Besitzer/Name (Secret BRANDING_REPO)
+    required: true
+  reste:
+    description: „true“ sucht vorher im ganzen Repo nach echten Namen und Farben (Prüfung eines PRs)
+    default: 'false'
 
 runs:
   using: composite
@@ -17,23 +24,31 @@ runs:
       shell: bash
       env:
         TOKEN: ${{ inputs.token }}
+        REPO: ${{ inputs.repo }}
       run: |
-        if [ -z "$TOKEN" ]; then
-          echo "::error::Secret BRANDING_TOKEN fehlt (Anleitung: docs/betrieb.md, Abschnitt 3)."
-          exit 1
-        fi
+        for name in TOKEN REPO; do
+          if [ -z "${!name}" ]; then
+            echo "::error::Secret BRANDING_$name fehlt (Anleitung: docs/betrieb.md, Abschnitt 3)."
+            exit 1
+          fi
+        done
 
     - name: Branding-Repo holen
       id: holen
       continue-on-error: true
       uses: actions/checkout@v4
       with:
-        repository: chodid/allgaeu-akut_branding
+        repository: ${{ inputs.repo }}
         token: ${{ inputs.token }}
         path: .branding
         sparse-checkout: |
           6 Webseite
         persist-credentials: false
+
+    - name: Nach echten Werten im öffentlichen Repo suchen
+      if: inputs.reste == 'true' && steps.holen.outcome == 'success'
+      shell: bash
+      run: php tools/auslieferung/marke.php ".branding/6 Webseite"
 
     - name: Dateien prüfen und einsetzen
       shell: bash
@@ -42,7 +57,7 @@ runs:
       run: |
         set -euo pipefail
         if [ "$GEHOLT" != "success" ]; then
-          echo "::error::Branding-Repo nicht lesbar. Meist ist das Token in BRANDING_TOKEN ungültig oder widerrufen (docs/betrieb.md, Abschnitt 3)."
+          echo "::error::Branding-Repo nicht lesbar. Meist ist das Token in BRANDING_TOKEN ungültig oder widerrufen, oder BRANDING_REPO nennt nicht Besitzer/Name (docs/betrieb.md, Abschnitt 3)."
           exit 1
         fi
         echo "Stand des Branding-Repos: $(git -C .branding rev-parse --short HEAD)"

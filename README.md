@@ -85,7 +85,7 @@ Alles Weitere – Auslieferung per GitHub Actions, Staging und Produktion, Siche
 - Oberfläche und Mails nur auf **Deutsch**.
 - Ausgelegt auf Veranstaltungen mit **einigen hundert** Teilnehmenden; das Mail-Tageslimit des Hosters setzt die Grenze für Rundmails.
 - **Keine Bezahlfunktion**: gedacht für kostenlose Veranstaltungen.
-- Das Erscheinungsbild (Farben, Gestaltung) gehört zur ursprünglichen Veranstaltung und ist **nicht** frei nutzbar; es steht in `server/public/assets/site.css` und `server/lib/gestaltung_lib.php`. Fotos, Logo und App-Symbole sind hier neutrale Platzhalter. Wer die Software selbst nutzt, braucht dort ein eigenes (siehe Lizenz).
+- Name, Farben, Fotos, Logo und App-Symbole sind hier **neutrale Platzhalter**. Wer die Software selbst nutzt, setzt eigene ein: Namen und Farben in `server/lib/gestaltung_lib.php` und `:root` in `server/public/assets/site.css`, Bilder in `server/public/` (siehe Lizenz).
 
 ## Dokumentation
 
@@ -115,14 +115,9 @@ Bitte **nicht** als öffentliches Issue, sondern privat über GitHub: Reiter **S
 
 Maßgeblich ist allein der Lizenztext in [`LICENSE`](LICENSE).
 
-**Ausgenommen von der AGPL-3.0** sind, sie gehören dem Krankenhaus und dürfen nicht übernommen werden:
+**Nicht Teil dieses Repos und nicht unter der AGPL-3.0** sind Name und Erscheinungsbild der Veranstaltung, für die diese Software entstanden ist: ihr Name, ihre Farben, der Farbbalken, Fotos, Logos, Favicon und App-Symbole. Sie gehören dem veranstaltenden Krankenhaus und dürfen nicht übernommen werden, auch nicht von der laufenden Webseite.
 
-- der **Name „Allgäu Akut“** (in Texten und Voreinstellungen),
-- das **Erscheinungsbild**: Farbwelt, Gestaltung der Seiten, Mails und Bescheinigungen, Farbbalken (auch auf den Bildern in `docs/bilder/`).
-
-**Fotos, Logos, Favicon und App-Symbole** der Webseite sind nicht Teil dieses Repos. Hier liegen dafür [Platzhalter](server/public/assets/bilder/LIZENZ.txt), die wie der Code frei nutzbar sind. Ältere Stände in der Git-Historie enthalten noch geschützte Bilder und Logos; für sie gilt die Ausnahme weiter.
-
-Genutzt werden darf also der Code, nicht das Aussehen. Wer die Software selbst einsetzt, gibt ihr einen eigenen Namen, eigene Bilder und eine eigene Gestaltung (Farben und Maße stehen gesammelt in `:root` in `site.css` und in `gestaltung_lib.php`).
+Hier liegen dafür neutrale Werte und [Platzhalter](server/public/assets/bilder/LIZENZ.txt), die wie der Code frei nutzbar sind. Ältere Stände in der Git-Historie enthalten noch den echten Namen, die echten Farben, Bilder und Logos; sie bleiben auch dort von der AGPL-3.0 ausgenommen.
 
 **Fremde Bestandteile** mit eigener Lizenz (Lizenztexte liegen jeweils daneben):
 
