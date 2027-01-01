@@ -1079,6 +1079,8 @@ async function engines(engineInfo, STAND) {
       // Export (O-35): Knöpfe CSV, Excel, PDF; Dateien herunterladen und prüfen
       await p.setViewportSize({ width: 1440, height: 900 });
       await p.goto(basis + '/team/statistik');
+      notiere(engine, 'desktop-breit', 'team-statistik', 'E-119: Verlauf reicht über die ganze Breite bis heute',
+        await p.evaluate(() => { const s = document.querySelector('.verlauf-svg'), l = s.querySelector('.verlauf-linie'); return Math.abs(l.getBBox().width - 600) < 1 && s.parentElement.textContent.includes('heute:'); }));
       notiere(engine, 'desktop-breit', 'team-statistik', 'Export: je Liste CSV, Excel, PDF (Newsletter ohne PDF)',
         await p.locator('.export-knoepfe a[href*="format=xlsx"]').count() === 7 && await p.locator('.export-knoepfe a[href*="format=pdf"]').count() === 6);
       for (const [art, endung, anfang] of [['teilnehmende', 'pdf', '%PDF-'], ['termine', 'pdf', '%PDF-'], ['wartelisten', 'pdf', '%PDF-'], ['essen', 'pdf', '%PDF-'], ['statistik', 'pdf', '%PDF-'], ['cme', 'xlsx', 'PK'], ['teilnehmende', 'xlsx', 'PK']]) {
