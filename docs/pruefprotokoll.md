@@ -1722,6 +1722,7 @@ Zu AP-31 ist nichts offen.
 | T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
 |---|---|---|---|---|---|
 | T-539 | 2027-01-01 | claude-dev | bestanden | `lauf.php` ganz, in vier Teilen gleichzeitig: **2061 ok, 0 Fehler**. Bildvergleich: 286 verglichen, 7 Abweichungen, alle erwartet (Popup „Bausteine“, Komponentenblatt); 50 Mails, PDFs und Listen gleich | – |
+| T-540 | 2027-01-01 | claude-dev | bestanden | Stufe 3: **13726 ok, 0 Fehler** (Chromium 4586, Firefox 4570, WebKit 4570; 390, 768, 1024 und 1440 px). Popup „Bausteine“ bei 1440, 768 und 390 px und das neue Beispiel im Komponentenblatt angesehen | Gegenprobe: Ohne die neue Regel meldet die Prüfung das Popup „Bausteine“ |
 
 ### Noch zu prüfen
 
