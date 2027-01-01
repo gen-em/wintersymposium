@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.5] – 2027-01-01
+
+Felder nebeneinander stehen immer auf einer Höhe (E-117). Keine Datenbank-Migration.
+
+### Behoben
+
+- **Formulare mit zwei Feldern nebeneinander:** Bricht eine Beschriftung in die nächste Zeile um, verrutscht ihr Feld nicht mehr gegen das daneben; die kürzere Beschriftung steht direkt über ihrem Feld. Gilt für alle solchen Formulare (Einstellungen, Programm-Pflege, Mailings, Startseite, Anmeldung, Konto, Newsletter).
+
 ## [1.20.4] – 2027-01-01
 
 Nur Doku: Prüfergebnisse zu 1.20.3 auf Staging und Produktion nachgetragen (E-116). An der Webseite ändert sich nichts. Keine Datenbank-Migration.

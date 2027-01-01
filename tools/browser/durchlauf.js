@@ -174,6 +174,23 @@ function ueberstand() {
   }).slice(0, 3).map(e => e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : ''));
 }
 
+/** Felder nebeneinander (.paar, .felder), die nicht auf einer Höhe stehen oder von ihrer Beschriftung abrücken (E-117). Läuft im Browser. */
+function schiefeFelder() {
+  const schief = [];
+  document.querySelectorAll('.paar, .felder').forEach(g => {
+    const felder = [...g.children].filter(f => f.querySelector(':scope > .feld-innen') && f.getBoundingClientRect().height > 0)
+      .map(f => ({ label: f.querySelector('label'), r: f.getBoundingClientRect(), innen: f.querySelector(':scope > .feld-innen').getBoundingClientRect() }));
+    felder.forEach((a, i) => {
+      if (Math.abs(a.innen.top - a.label.getBoundingClientRect().bottom - 6) > 1) schief.push('Abstand „' + a.label.textContent + '“');
+      felder.slice(i + 1).forEach(b => {
+        const nebeneinander = a.r.top < b.r.bottom - 1 && b.r.top < a.r.bottom - 1;
+        if (nebeneinander && Math.abs(a.innen.top - b.innen.top) > 1) schief.push('„' + a.label.textContent + '“ / „' + b.label.textContent + '“');
+      });
+    });
+  });
+  return schief.slice(0, 3);
+}
+
 /**
  * Bedienelemente der Seite durchgehen: Auswahlfelder, Aufklapp-Elemente,
  * Popups. Lässt die Seite danach im Ausgangszustand (Werte zurückgesetzt).
@@ -238,7 +255,11 @@ async function pruefeBedienung(p, engine, breite, name) {
     await a.click();
     const auf = await p.locator('dialog[open]').count() === 1 && await p.isVisible('dialog[open]');
     const imFenster = auf ? await p.evaluate(() => { const r = document.querySelector('dialog[open]').getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 1; }) : false;
-    if (auf) await pruefeAuswahl(p.locator('dialog[open]'), engine, breite, name);
+    if (auf) {
+      const schief = await p.evaluate(schiefeFelder);
+      notiere(engine, breite, name, `Popup „${label}“: Felder nebeneinander auf einer Höhe`, schief.length === 0, schief.join(', '));
+      await pruefeAuswahl(p.locator('dialog[open]'), engine, breite, name);
+    }
     await p.keyboard.press('Escape');
     await p.waitForTimeout(100);
     const zu = await p.locator('dialog[open]').count() === 0;
@@ -300,6 +321,8 @@ async function pruefeSeite(p, fehler, engine, breite, name, url, bedienung = tru
   // Elemente, die rechts aus dem Fenster ragen (außer in scrollbaren Tabellen)
   const raus = await p.evaluate(ueberstand);
   notiere(engine, breite, name, 'alles innerhalb der Fensterbreite', raus.length === 0, raus.join(', '));
+  const schief = await p.evaluate(schiefeFelder);
+  notiere(engine, breite, name, 'Felder nebeneinander auf einer Höhe', schief.length === 0, schief.join(', '));
   // Abgeschnittenes oder verdecktes Seitwärts-Scrollen in jedem Rahmen mit overflow (Tabellen, Kästen, Popups):
   // Inhalt breiter als der Rahmen. Ausnahmen: .scroll-erlaubt und bewusst gekürzter Text (text-overflow: ellipsis).
   const abgeschnitten = await p.evaluate(() => [...document.body.querySelectorAll('*')].filter(w => {

@@ -1665,6 +1665,27 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 Zu AP-31 ist nichts offen.
 
+## E-117 Felder nebeneinander auf einer Höhe (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-539, ap: "–", was: "Markup und übrige Seiten", wie: "lauf.php ganz; Bildvergleich gegen main: anders sind nur Einstellungen (Popup „Bausteine“) und das Komponentenblatt (neues Beispiel)"}
+- {id: T-540, ap: "–", was: "Darstellung", wie: "Browser Stufe 3, weil alle Formulare betroffen sind, mit neuer Prüfung auf jeder Seite und in jedem Popup: Felder nebeneinander auf einer Höhe, Beschriftung direkt darüber; Fotos ansehen"}
+- {id: T-541, ap: "–", was: "Staging", wie: "Claude nach dem Merge: Popup „Bausteine“ mit dem Admin-Testkonto bei 1440, 768 und 390 px"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-539 | 2027-01-01 | claude-dev | bestanden | `lauf.php` ganz, in vier Teilen gleichzeitig: **2061 ok, 0 Fehler**. Bildvergleich: 286 verglichen, 7 Abweichungen, alle erwartet (Popup „Bausteine“, Komponentenblatt); 50 Mails, PDFs und Listen gleich | – |
+| T-540 | 2027-01-01 | claude-dev | bestanden | Stufe 3: **13726 ok, 0 Fehler** (Chromium 4586, Firefox 4570, WebKit 4570; 390, 768, 1024 und 1440 px). Popup „Bausteine“ bei 1440, 768 und 390 px und das neue Beispiel im Komponentenblatt angesehen | Gegenprobe: Ohne die neue Regel meldet die Prüfung das Popup „Bausteine“ |
+
+### Noch zu prüfen
+
+- T-541 auf Staging, nach dem Merge (Claude).
+
 ## E-116 Einstieg „Wie willst du rein?“ einheitlich (ohne AP)
 
 ### Geplante Prüfungen
