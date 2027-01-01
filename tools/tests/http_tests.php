@@ -729,6 +729,10 @@ function http_bereich_anmeldung(array $u): void
     $person = ['vorname' => 'Lena', 'nachname' => 'Test', 'email' => 'Lena.Test@Example.org', 'berufsgruppe' => 'ÄrztIn', 'institution' => 'ZNA Test', 'efn' => '80276 00123 45673', 'essen' => 'vegetarisch', 'ws' => [$wid => $t1]];
     $r = http_anmelden($basis, $h, $k1, ['email' => 'kaputt', 'einwilligung' => ''] + $person);
     pruefe($r['status'] === 200 && str_contains($r['text'], 'Noch nicht angemeldet') && str_contains($r['text'], 'aria-invalid="true"') && str_contains($r['text'], 'value="Lena"') && $anzahl() === $vorher, 'Eingabefehler sichtbar, Eingabe bleibt, nichts angelegt');
+    preg_match_all('/<input type="radio" name="essen"[^>]*>/', http_anfrage($basis, 'GET', '/anmelden', $h, [], null, $k1)['text'], $m);
+    pruefe(count($m[0]) === count(ANM_ESSEN) && array_filter($m[0], fn($x) => !str_contains($x, ' required') || str_contains($x, 'checked')) === [], 'Essen: Pflicht, nichts vorausgewählt (E-120)');
+    $r = http_anmelden($basis, $h, $k1, array_diff_key($person, ['essen' => 1]));
+    pruefe($r['status'] === 200 && str_contains($r['text'], 'Noch nicht angemeldet') && str_contains($r['text'], 'id="f-essen"') && substr_count($r['text'], 'class="feldfehler"') === 1 && $anzahl() === $vorher, 'ohne Essenswahl: Hinweis nur dort, nichts angelegt (E-120)');
     $r = http_anmelden($basis, $h, $k1, ['website' => 'http://spam.example'] + $person);
     pruefe($r['status'] === 200 && str_contains($r['text'], 'Schau in dein Postfach') && $anzahl() === $vorher, 'Honigtopf: gleiche Antwort, nichts angelegt (T-131)');
     $r = http_anmelden($basis, $h, $k1, ['pow_loesung' => '1'] + $person);

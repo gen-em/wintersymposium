@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.8] – 2027-01-01
+
+Essenswahl bei der Anmeldung sichtbar als Pflicht (E-120). Keine Datenbank-Migration.
+
+### Geändert
+
+- **Anmeldung:** „Was möchtest du essen?“ ist mit „(Pflicht)“ beschriftet und für Screenreader als Pflichtauswahl gekennzeichnet; vorausgewählt ist weiter nichts. Ohne Auswahl ließ sich die Anmeldung schon bisher nicht abschicken, das war vorher nur nicht zu sehen.
+- Fehlt die Auswahl nach dem Absenden, sind die Möglichkeiten rot umrandet, wie bei den übrigen Feldern. Gilt für alle Auswahlen dieser Art.
+
 ## [1.20.7] – 2027-01-01
 
 Statistik: Anmeldeverlauf auch mit wenigen Anmeldungen verständlich (E-119). Keine Datenbank-Migration.

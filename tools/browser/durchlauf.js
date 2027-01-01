@@ -588,8 +588,15 @@ async function engines(engineInfo, STAND) {
       const wl = p.locator('.ws-gruppe', { hasText: 'Kleine' }).locator('label.wl-zeile', { hasText: '20:30–21:00' });
       await wl.click();
       notiere(engine, 'handy', 'anmelden', 'Warteliste umschalten', (await wl.textContent()).includes('auf der Warteliste'));
-      await p.locator('label', { hasText: 'Vegetarisch' }).click();
       await p.locator('label.haken', { hasText: 'Datenschutzerklärung' }).locator('input').check();
+      // E-120: ohne Essenswahl geht es nicht weiter; der Hinweis steht an der Auswahl, die übrigen Angaben bleiben
+      await Promise.all([p.waitForNavigation({ timeout: 20000 }), p.click('button[data-pow-knopf]')]);
+      notiere(engine, 'handy', 'anmelden', 'Ohne Essenswahl: nicht angemeldet, Hinweis an der Auswahl, Angaben noch da', (await p.textContent('body')).includes('Noch nicht angemeldet')
+        && await p.locator('.feldfehler:visible').count() === 1 && await p.locator('fieldset[aria-invalid=true] input[name=essen]').count() === 3 && await p.locator('input[name=essen]:checked').count() === 0
+        && await p.inputValue('#email') === mailAdresse && await wl.locator('input').isChecked());
+      await pruefeSeite(p, fehler, engine, 'handy', 'anmelden-ohne-essen', null);
+      await p.locator('label', { hasText: 'Vegetarisch' }).click();
+      if (!await p.locator('label.haken', { hasText: 'Datenschutzerklärung' }).locator('input').isChecked()) await p.locator('label.haken', { hasText: 'Datenschutzerklärung' }).locator('input').check();
       // Seite lag länger als die Sitzung offen (E-109): Eingaben kommen wieder, ein zweites Absenden genügt
       await p.locator('form[data-pow] input[name=csrf]').evaluate(e => { e.value = '0'.repeat(64); });
       await Promise.all([p.waitForNavigation({ timeout: 20000 }), p.click('button[data-pow-knopf]')]);

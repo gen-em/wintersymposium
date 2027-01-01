@@ -1665,6 +1665,28 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 Zu AP-31 ist nichts offen.
 
+## E-120 Essenswahl ist Pflicht (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-548, ap: "–", was: "Formular und Server", wie: "lauf.php ganz, neu: Pflicht an der Auswahl, nichts vorausgewählt, ohne Essenswahl nichts angelegt und nur ein Hinweis"}
+- {id: T-549, ap: "–", was: "Darstellung", wie: "Browser Stufe 2 (anmelden, team-komponenten), weil nur die Auswahl betroffen ist, wegen :has() und Formularen in allen drei Engines; neu: ohne Essenswahl absenden, danach nachholen"}
+- {id: T-550, ap: "–", was: "Staging", wie: "Claude nach dem Merge: /anmelden ohne Essenswahl absenden, 390 und 1440 px"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-548 | 2027-01-01 | claude-dev | bestanden | `lauf.php` ganz, in vier Teilen gleichzeitig: **2072 ok, 0 Fehler** | – |
+| T-549 | 2027-01-01 | claude-dev | bestanden | Stufe 2 in drei Engines (390 und 1440 px): **1585 ok, 0 Fehler** (Chromium 539, Firefox 523, WebKit 523); Fotos angesehen | – |
+| T-549 | 2027-01-01 | claude-dev | bestanden | Zusätzlich Stufe 3 vor dem Release auf Produktion, gemeinsamer Stand mit E-117 bis E-119: **13807 ok, 0 Fehler** (Chromium 4613, Firefox 4597, WebKit 4597; drei Engines, vier Breiten) | – |
+
+### Noch zu prüfen
+
+- T-550 auf Staging, nach dem Merge (Claude).
+
 ## E-119 Anmeldeverlauf mit wenigen Anmeldungen (ohne AP)
 
 ### Geplante Prüfungen
@@ -1681,10 +1703,11 @@ Zu AP-31 ist nichts offen.
 |---|---|---|---|---|---|
 | T-545 | 2027-01-01 | claude-dev | bestanden | `lauf.php` ganz, in vier Teilen gleichzeitig: **2069 ok, 0 Fehler** | – |
 | T-546 | 2027-01-01 | claude-dev | bestanden | Stufe 2 (Chromium, 390 und 1440 px): **422 ok, 0 Fehler**; Foto der Statistik und Diagramme mit 1, 2 und 10 Anmeldungen angesehen | – |
+| T-547 | 2027-01-01 | claude-staging | bestanden | 1.20.7 mit dem BetreiberIn-Testkonto, Chromium 1440 und 390 px: Linie vom 01.11.2026 bis heute mit Stufe am 02.11.2026, „heute: 2 gesamt“; kein Querscrollen, keine Konsolenfehler; Fotos angesehen | Auf Staging nur ein Tag mit Anmeldungen |
 
 ### Noch zu prüfen
 
-- T-547 auf Staging, nach dem Merge (Claude).
+Zu E-119 ist nichts offen.
 
 ## E-118 Balken der Personengruppen einheitlich (ohne AP)
 
@@ -1702,10 +1725,11 @@ Zu AP-31 ist nichts offen.
 |---|---|---|---|---|---|
 | T-542 | 2027-01-01 | claude-dev | bestanden | `lauf.php` ganz: **2063 ok, 0 Fehler** | – |
 | T-543 | 2027-01-01 | claude-dev | bestanden | Stufe 2 in drei Engines (390 und 1440 px): **2203 ok, 0 Fehler** (Chromium 745, Firefox 729, WebKit 729); Fotos in Chromium angesehen | – |
+| T-544 | 2027-01-01 | claude-staging | bestanden | 1.20.6 mit dem Admin-Testkonto, Chromium 1440 und 390 px: Balken und Zahl in allen Gruppen an derselben Stelle, nach Status (3 Gruppen) und Workshop-Termin (6), „2 von 12 Personen“ und „1 / 12 fest“, Legende passend; keine Überbreite, keine Konsolenfehler | – |
 
 ### Noch zu prüfen
 
-- T-544 auf Staging, nach dem Merge (Claude).
+Nichts offen.
 
 ## E-117 Felder nebeneinander auf einer Höhe (ohne AP)
 
@@ -1723,10 +1747,11 @@ Zu AP-31 ist nichts offen.
 |---|---|---|---|---|---|
 | T-539 | 2027-01-01 | claude-dev | bestanden | `lauf.php` ganz, in vier Teilen gleichzeitig: **2061 ok, 0 Fehler**. Bildvergleich: 286 verglichen, 7 Abweichungen, alle erwartet (Popup „Bausteine“, Komponentenblatt); 50 Mails, PDFs und Listen gleich | – |
 | T-540 | 2027-01-01 | claude-dev | bestanden | Stufe 3: **13726 ok, 0 Fehler** (Chromium 4586, Firefox 4570, WebKit 4570; 390, 768, 1024 und 1440 px). Popup „Bausteine“ bei 1440, 768 und 390 px und das neue Beispiel im Komponentenblatt angesehen | Gegenprobe: Ohne die neue Regel meldet die Prüfung das Popup „Bausteine“ |
+| T-541 | 2027-01-01 | claude-staging | bestanden | 1.20.7 (enthält 1.20.5) mit dem Admin-Testkonto, Chromium: alle 13 Popups der Einstellungen bei 1440, 1024, 768 und 390 px, dazu Programm-Pflege, Mailings, Startseite-Pflege, Konto anlegen, Newsletter und Anmeldung bei 1440 und 768 px: Felder nebeneinander auf einer Höhe, keine Konsolenfehler | Nichts gespeichert |
 
 ### Noch zu prüfen
 
-- T-541 auf Staging, nach dem Merge (Claude).
+Nichts offen.
 
 ## E-116 Einstieg „Wie willst du rein?“ einheitlich (ohne AP)
 
