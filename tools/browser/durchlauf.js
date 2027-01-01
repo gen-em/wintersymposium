@@ -1203,6 +1203,21 @@ async function engines(engineInfo, STAND) {
       // AP-24: „Gruppieren nach“ schickt sofort ab; Kachel filtert
       await p.goto(basis + '/team/personen');
       notiere(engine, 'desktop-breit', 'team-personen', 'Gruppen anfangs zu', await p.locator('details.pz-gruppe').count() >= 2 && await p.locator('details.pz-gruppe[open]').count() === 0);
+      // E-118: Balken und Zahl stehen in allen Gruppen an derselben Stelle, in jeder Gruppierung und Breite
+      for (const g of ['status', 'termin', 'beruf', 'institution']) {
+        await p.goto(basis + '/team/personen?g=' + g);
+        for (const breite of [1440, 1024, 768, 390]) {
+          await p.setViewportSize({ width: breite, height: 900 });
+          const lage = await p.evaluate(() => Array.from(document.querySelectorAll('.pz-gruppe > summary')).map((s) => {
+            const b = s.querySelector('.pz-balken').getBoundingClientRect(); const z = s.querySelector('.pz-zahl');
+            return [b.left, b.width, z.getBoundingClientRect().left].map(Math.round).join('/') + (z.scrollWidth > z.clientWidth + 1 ? ' zu breit' : '');
+          }));
+          notiere(engine, 'desktop-breit', 'team-personen', `Balken gleich (${g}, ${breite} px)`, lage.length >= 2 && new Set(lage).size === 1 && !lage[0].includes('zu breit'), lage.join(' | '));
+          if (breite === 1440 || breite === 390) { await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-team-personen-${g}.png`) }); }
+        }
+      }
+      await p.setViewportSize({ width: 1440, height: 900 });
+      await p.goto(basis + '/team/personen');
       await Promise.all([p.waitForNavigation(), p.selectOption('#gruppe', 'beruf')]);
       notiere(engine, 'desktop-breit', 'team-personen', 'Gruppieren nach Berufsgruppe ohne Knopf', new URL(p.url()).searchParams.get('g') === 'beruf' && (await p.textContent('.pz-gruppen')).includes('ÄrztIn'));
       await Promise.all([p.waitForNavigation(), p.click('.kachel:has-text("Mail nicht bestätigt") a')]);

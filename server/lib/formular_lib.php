@@ -473,7 +473,7 @@ function kachel(string $label, string|int $zahl, string $meta = '', ?array $link
  */
 function balken_html(float $teil, float $ganz, array $opt = []): string
 {
-    $rechteck = fn(float $breite, string $klasse) => '<rect x="0" y="1" width="' . $breite . '" height="8" rx="1" class="' . $klasse . '"/>';
+    $rechteck = fn(float $breite, string $klasse) => '<rect x="0" y="1" width="' . $breite . '" height="8" class="' . $klasse . '"/>';
     return '<svg class="' . e(trim('balken-svg ' . ($opt['klasse'] ?? ''))) . '" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">'
         . (isset($opt['titel']) ? '<title>' . e($opt['titel']) . '</title>' : '')
         . (empty($opt['ohne_grund']) ? $rechteck(100, 'balken-grund') : '')

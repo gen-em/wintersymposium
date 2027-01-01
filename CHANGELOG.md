@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.6] – 2027-01-01
+
+Balken der Personengruppen einheitlich (E-118). Keine Datenbank-Migration.
+
+### Geändert
+
+- **Personen:** Balken und Zahl stehen in allen Gruppen an derselben Stelle, auf dem Handy immer in der Zeile unter dem Titel. Die Zahl nennt das Ganze („6 von 7 Personen“), die Legende erklärt den Balken: Anteil an allen Personen der Liste, nach Workshop-Termin belegte Plätze.
+- Balken haben keine gerundeten Ecken mehr (auch Statistik und Programm-Pflege).
+
 ## [1.20.5] – 2027-01-01
 
 Felder nebeneinander stehen immer auf einer Höhe (E-117). Keine Datenbank-Migration.

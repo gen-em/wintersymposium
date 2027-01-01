@@ -170,12 +170,13 @@ team_seite_kopf($konto, 'Personen', '/team/personen', ['skripte' => ['anmelden.j
     'nach_html' => knopf_link('/team/personen?neu=1', '+ Person anlegen', 'klein')]) ?>
 <p class="legende meta klein"><?php if ($filter !== 'alle'): ?><strong>Nur: <?= e(TEAM_FILTER[$filter]) ?></strong> (<?= count($zeigen) ?>) · <a href="<?= e($listeUrl(['f' => null])) ?>">alle zeigen</a> · <?php endif; ?>
     <strong>Angemeldet</strong> = Mail bestätigt, Platz beim Symposium · <strong>Mail nicht bestätigt</strong> = Link noch nicht geklickt, Platz nur vorgemerkt ·
-    <strong>Warteliste</strong> = bestätigt, wartet auf einen Platz beim Symposium · Workshops: ohne Zusatz fester Platz, <strong>(W)</strong> Warteliste, <strong>(A)</strong> Angebot offen</p>
+    <strong>Warteliste</strong> = bestätigt, wartet auf einen Platz beim Symposium · Workshops: ohne Zusatz fester Platz, <strong>(W)</strong> Warteliste, <strong>(A)</strong> Angebot offen ·
+    <strong>Balken</strong> = <?= $gruppe === 'termin' ? 'belegte Plätze des Termins' : 'Anteil an allen Personen dieser Liste' ?></p>
 
 <?php if ($zeigen === []): ?>
     <?= leer_hinweis('Personen', $q !== '' || $filter !== 'alle') ?>
 <?php else: ?>
-<div class="pz-gruppen">
+<div class="pz-gruppen<?= $gruppe === 'termin' ? ' termine' : '' ?>">
 <?php $schonAnker = [];
 foreach ($gruppen as $g):
     $k = $g['schluessel'];
@@ -189,7 +190,7 @@ foreach ($gruppen as $g):
         <summary>
             <span class="pz-titel"><?= e($g['titel']) ?></span>
             <?= balken_html($anteil, 1, ['klasse' => 'pz-balken']) ?>
-            <span class="pz-zahl"><?php if ($t !== null): ?><?= $t['belegt'] ?> / <?= $t['kap'] ?? '–' ?> fest<?= $t['warte'] > 0 ? ' · ' . $t['warte'] . ' Warteliste' : '' ?><?= $t['angebote'] > 0 ? ' · ' . $t['angebote'] . ' Angebot' . ($t['angebote'] === 1 ? '' : 'e') : '' ?><?php if ($allesOffen): ?> · <?= $n ?> in dieser Auswahl<?php endif; ?><?php else: ?><?= $n ?> <?= $n === 1 ? 'Person' : 'Personen' ?><?php endif; ?></span>
+            <span class="pz-zahl"><?php if ($t !== null): ?><?= $t['belegt'] ?> / <?= $t['kap'] ?? '–' ?> fest<?= $t['warte'] > 0 ? ' · ' . $t['warte'] . ' Warteliste' : '' ?><?= $t['angebote'] > 0 ? ' · ' . $t['angebote'] . ' Angebot' . ($t['angebote'] === 1 ? '' : 'e') : '' ?><?php if ($allesOffen): ?> · <?= $n ?> in dieser Auswahl<?php endif; ?><?php else: ?><?= $n ?> von <?= count($zeigen) ?> <?= count($zeigen) === 1 ? 'Person' : 'Personen' ?><?php endif; ?></span>
         </summary>
         <?php if ($n === 0): ?>
         <p class="pz-mehr meta klein">Noch niemand.</p>

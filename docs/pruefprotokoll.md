@@ -1665,6 +1665,27 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 Zu AP-31 ist nichts offen.
 
+## E-118 Balken der Personengruppen einheitlich (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-542, ap: "–", was: "Text und übrige Seiten", wie: "lauf.php ganz, neu: Zahl nennt das Ganze, Summe der Gruppen stimmt, Legende je nach Gruppierung"}
+- {id: T-543, ap: "–", was: "Darstellung", wie: "Browser Stufe 2 (team-personen, team-komponenten, team-statistik, team-programm), weil nur der Balken betroffen ist, wegen des Rasters in allen drei Engines; neu: Balken und Zahl in allen Gruppen an derselben Stelle, vier Gruppierungen bei 1440, 1024, 768 und 390 px"}
+- {id: T-544, ap: "–", was: "Staging", wie: "Claude nach dem Merge: Personen mit dem Admin-Testkonto, nach Status und Workshop-Termin, bei 1440 und 390 px"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-542 | 2027-01-01 | claude-dev | bestanden | `lauf.php` ganz: **2063 ok, 0 Fehler** | – |
+| T-543 | 2027-01-01 | claude-dev | bestanden | Stufe 2 in drei Engines (390 und 1440 px): **2203 ok, 0 Fehler** (Chromium 745, Firefox 729, WebKit 729); Fotos in Chromium angesehen | – |
+
+### Noch zu prüfen
+
+- T-544 auf Staging, nach dem Merge (Claude).
+
 ## E-117 Felder nebeneinander auf einer Höhe (ohne AP)
 
 ### Geplante Prüfungen
