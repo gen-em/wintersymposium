@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * Zustand je Anfrage (AP-17 Unterpunkt 10, V-10; Konzept 5a K-e): statt
+ * Zustand je Anfrage (AP-17 Unterpunkt 10, V-10; betrieb.md Abschnitt 21 K-e): statt
  * $GLOBALS ein Speicher mit festen Zugriffen. Schlüssel u. a.: host (Host der
  * Anfrage), va_id (Veranstaltung des Kontexts), va_aktuell, va_stand, va_rechte,
  * team_konto, team_rolle (eingeloggtes Team-Konto für Protokoll und Rechte),

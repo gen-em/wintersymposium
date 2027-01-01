@@ -1,6 +1,6 @@
 # Material Symbols – Herkunft
 
-Symbole der Oberfläche (AP-29; Admin 2026-12-26: freies Icon-Set, nichts selbst zeichnen). Sie lösen Phosphor ab, weil das neue Erscheinungsbild eckige Formen hat.
+Symbole der Oberfläche (Admin 2026-12-26: freies Icon-Set, nichts selbst zeichnen). Sie lösen Phosphor ab, weil das neue Erscheinungsbild eckige Formen hat.
 
 | | |
 |---|---|

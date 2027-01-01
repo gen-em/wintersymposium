@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * Grep-Tests für die Code-Konventionen (Konzept Abschnitt 5a, AP-17).
+ * Grep-Tests für die Code-Konventionen (betrieb.md Abschnitt 21, AP-17).
  * Wird von lauf.php eingebunden (Teil ohne Datenbank).
  *
  * Geprüft werden nur Texte: Zeichenketten und HTML in PHP, Zeichenketten in
@@ -225,8 +225,8 @@ function konv_klassen_im_code(string $wurzel): array
 }
 
 /**
- * Präfix-Tabelle (Konzept 5a K-h): erlaubtes erstes Wort jedes Funktionsnamens
- * je Lib. Neue Präfixe nur mit Eintrag hier und im Konzept.
+ * Präfix-Tabelle (betrieb.md Abschnitt 21 K-h): erlaubtes erstes Wort jedes Funktionsnamens
+ * je Lib. Neue Präfixe nur mit Eintrag hier und in betrieb.md Abschnitt 21.
  */
 const KONV_PRAEFIXE = [
     'gestaltung_lib' => ['farbe'],
@@ -507,6 +507,16 @@ function konventionen_pruefen(string $wurzel): void
     konv_melden(konv_suchen($alle, '/\p{L}[^\n.]{0,20}(?<!\.)\.\.\.(?!\.)/u'), 'K-g: Auslassung als „…“, nicht „...“');
     konv_melden(konv_suchen($alle, '/\p{L}{2,} - \p{L}{2,}/u'), 'K-g: Gedankenstrich „ – “, nicht „ - “');
     konv_melden(konv_suchen($alle, '/„[^“"\n]{1,80}"/u'), 'K-g: „ wird mit “ geschlossen, nicht mit "');
+
+    // Interne Nummern (Entscheidungen, Arbeitspakete …) gehören in Kommentare, nicht in Oberfläche und Doku (CLAUDE.md).
+    // migration_lib: Beschreibungen der Schritte stehen nur in der Datenbank.
+    $nummer = '/\b(?:E|O|AP|T)-\d+/';
+    $sichtbar = array_diff_key($alle, ['server/lib/migration_lib.php' => 1]);
+    foreach (['README.md', 'CHANGELOG.md', 'docs/betrieb.md', 'docs/datenschutz-vorschlag.md'] as $doku) {
+        $sichtbar[$doku] = [[1, (string)file_get_contents("$wurzel/$doku")]];
+    }
+    pruefe(konv_suchen(['x' => [[1, 'Gilt ab heute (E-58).']]], $nummer) !== [], 'Interne Nummern: die Suche erkennt einen Verstoß');
+    konv_melden(konv_suchen($sichtbar, $nummer), 'Keine internen Nummern (E-, O-, AP-, T-) in Oberfläche und Doku');
 
     // K-c Zeit: gmdate nur in db_lib und an wenigen begründeten Stellen (Dateinamen, Zeitstempel in Dateien)
     $gm = 0;

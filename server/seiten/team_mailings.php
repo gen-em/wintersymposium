@@ -166,7 +166,7 @@ elseif ($rm !== null && $rm['status'] !== 'entwurf'):
         </dl>
         <?php if ($rm['status'] !== 'geplant'): ?>
         <details class="tabelle-details"><summary>Empfängerliste (<?= count($empf) ?>)</summary>
-            <?php if ($empf === []): ?><p class="meta klein">Die Liste ist nach der Löschfrist entfernt (E-24).</p><?php else: ?>
+            <?php if ($empf === []): ?><p class="meta klein">Die Liste ist nach der Löschfrist entfernt.</p><?php else: ?>
             <ul class="schlicht empfaenger-liste"><?php foreach ($empf as $x): ?><li><?= e($x['name']) ?> <span class="meta klein"><?= e($x['email']) ?></span></li><?php endforeach; ?></ul>
             <?php endif; ?>
             <?php if ($rm['loeschen_ab'] !== null): ?><p class="meta klein">Wird am <?= e(tag_text($rm['loeschen_ab'])) ?> gelöscht (<?= RM_ARCHIV_MONATE ?> Monate nach dem Symposium).</p><?php endif; ?>
@@ -222,7 +222,7 @@ $jetztLokal = (new DateTimeImmutable('now', new DateTimeZone(ANZEIGE_ZEITZONE)))
                     $zielOpt['va:' . $v['id']] = 'wie die Zielgruppe von „' . $v['name'] . '“ (' . VA_ZIELGRUPPEN[va_von($v['id'], 'zielgruppe')] . ')';
                 } ?>
             <?= feld('nl_ziel', 'Zielgruppe bei „' . $dm['name'] . '“', ['typ' => 'auswahl', 'optionen' => $zielOpt, 'wert' => $nlZiel, 'rahmen_attr' => ['data-nur-dachmarke' => '1'],
-                'hilfe' => 'Mit Bezug auf eine Veranstaltung gehen Mails nur an Abonnierende mit passendem Interesse (E-71). Andere Listen bekommen sie unabhängig davon.']) ?>
+                'hilfe' => 'Mit Bezug auf eine Veranstaltung gehen Mails nur an Abonnierende mit passendem Interesse. Andere Listen bekommen sie unabhängig davon.']) ?>
             <?php endif; ?>
             <p class="hilfe">Wer auf mehreren Listen steht, bekommt die Mail nur einmal. Abmeldelink und List-Unsubscribe hängt die App an; ohne Vorname lautet die Anrede „Hallo,“.</p>
         </fieldset>

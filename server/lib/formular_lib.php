@@ -396,7 +396,7 @@ function aktion_knopf(string $ziel, string $aktion, array $felder, string $text,
  *
  *   $knopf  Text des Auslösers (Menüpunkte, die einen Dialog öffnen, enden auf „…“)
  *   $frage  Text im Dialog (escaped) – roh über $opt['frage_html']; '' = ohne
- *   $jaText Text des Ja-Knopfs, z. B. „Ja, löschen“ (Konzept 5a K-f)
+ *   $jaText Text des Ja-Knopfs, z. B. „Ja, löschen“ (betrieb.md Abschnitt 21 K-f)
  *   $felder versteckte Felder, mindestens 'aktion'
  *
  * $opt:
@@ -628,7 +628,7 @@ function fertig(string $ton, string $text, string $ziel): never
     umleiten($ziel);
 }
 
-/** Ergebnis einer Aktionsfunktion (null = ok, Text = Fehler, Konzept 5a K-a) melden und zurück. */
+/** Ergebnis einer Aktionsfunktion (null = ok, Text = Fehler, betrieb.md Abschnitt 21 K-a) melden und zurück. */
 function fertig_oder_fehler(?string $fehler, string $okText, string $ziel): never
 {
     fertig($fehler === null ? 'ok' : 'fehler', $fehler ?? $okText, $ziel);

@@ -29,13 +29,13 @@ const VA_ARTEN = ['symposium' => 'Symposium', 'vortrag' => 'Vortragsabend', 'jou
  */
 const VA_GRUPPEN = [
     'veranstaltung' => ['Grunddaten', 'Erscheint in den Eckdaten auf der Startseite.'],
-    'bausteine' => ['Bausteine', 'Was diese Veranstaltung braucht. Workshops gibt es, sobald das Programm welche enthält (E-58).'],
-    'reihe' => ['Reihe & Zielgruppe', 'Die Reihe bestimmt den Newsletter, den die Anmeldung anbietet (E-71); ändern können sie BetreiberInnen. Die Zielgruppe bestimmt, wer ein Mailing an „' . MARKE_NAME . '“ zu dieser Veranstaltung bekommt.'],
+    'bausteine' => ['Bausteine', 'Was diese Veranstaltung braucht. Workshops gibt es, sobald das Programm welche enthält.'],
+    'reihe' => ['Reihe & Zielgruppe', 'Die Reihe bestimmt den Newsletter, den die Anmeldung anbietet; ändern können sie BetreiberInnen. Die Zielgruppe bestimmt, wer ein Mailing an „' . MARKE_NAME . '“ zu dieser Veranstaltung bekommt.'],
     'anmeldung' => ['Anmeldung', 'Zeitraum und Regeln des Anmeldeformulars.'],
-    'nachruecken' => ['Warteliste', 'Ein frei gewordener Platz wird der ersten Person der Warteliste angeboten (E-19).'],
-    'stichtage' => ['Stichtage', 'Bis einschließlich dieses Tages können Teilnehmende selbst ändern; danach nur noch das Team (E-31). Leer: bis zur Veranstaltung.'],
-    'cme' => ['Fortbildungspunkte', 'Die Anzeige erscheint auf der Startseite; Punkte, Kategorie, Kammer und Nummer stehen auf der Teilnahmebescheinigung (AP-10).'],
-    'zertifikat' => ['Bescheinigung', 'Steht auf der Teilnahmebescheinigung (AP-10, E-57). Die Unterschrift als Bild lädst du unter „Teilnahme“ hoch.'],
+    'nachruecken' => ['Warteliste', 'Ein frei gewordener Platz wird der ersten Person der Warteliste angeboten.'],
+    'stichtage' => ['Stichtage', 'Bis einschließlich dieses Tages können Teilnehmende selbst ändern; danach nur noch das Team. Leer: bis zur Veranstaltung.'],
+    'cme' => ['Fortbildungspunkte', 'Die Anzeige erscheint auf der Startseite; Punkte, Kategorie, Kammer und Nummer stehen auf der Teilnahmebescheinigung.'],
+    'zertifikat' => ['Bescheinigung', 'Steht auf der Teilnahmebescheinigung. Die Unterschrift als Bild lädst du unter „Teilnahme“ hoch.'],
     'listen' => ['Berufsgruppen', 'Je Zeile ein Eintrag; die Reihenfolge gilt im Formular.'],
 ];
 
@@ -52,11 +52,11 @@ const VA_KATALOG = [
     'veranstaltung_datum' => ['gruppe' => 'veranstaltung', 'typ' => 'datum', 'titel' => 'Datum', 'start' => '2027-01-20', 'pflicht' => true],
     'veranstaltung_beginn' => ['gruppe' => 'veranstaltung', 'typ' => 'zeit', 'titel' => 'Beginn', 'start' => '18:00'],
     'veranstaltung_ende' => ['gruppe' => 'veranstaltung', 'typ' => 'zeit', 'titel' => 'Ende', 'start' => '22:00'],
-    'veranstaltung_ort' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Ort', 'start' => '', 'max' => 200, 'hilfe' => 'Kurz, z. B. „Hörsaal 1, Klinikum Musterstadt“; die Adresse gehört in die Felder Straße, PLZ und Stadt. Ohne Ort und Adresse zeigt Google die Veranstaltung nicht als Veranstaltung an (E-91).'],
-    'veranstaltung_strasse' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Straße und Hausnummer', 'start' => '', 'max' => 120, 'hilfe' => 'Adresse des Orts für Google, „Route planen“ auf der Startseite und die Mails (E-92). Straße, PLZ und Stadt zusammen ausfüllen oder alle leer lassen.'],
+    'veranstaltung_ort' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Ort', 'start' => '', 'max' => 200, 'hilfe' => 'Kurz, z. B. „Hörsaal 1, Klinikum Musterstadt“; die Adresse gehört in die Felder Straße, PLZ und Stadt. Ohne Ort und Adresse zeigt Google die Veranstaltung nicht als Veranstaltung an.'],
+    'veranstaltung_strasse' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Straße und Hausnummer', 'start' => '', 'max' => 120, 'hilfe' => 'Adresse des Orts für Google, „Route planen“ auf der Startseite und die Mails. Straße, PLZ und Stadt zusammen ausfüllen oder alle leer lassen.'],
     'veranstaltung_plz' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'PLZ', 'start' => '', 'max' => 5, 'attr' => ['inputmode' => 'numeric']],
     'veranstaltung_stadt' => ['gruppe' => 'veranstaltung', 'typ' => 'text', 'titel' => 'Stadt', 'start' => '', 'max' => 80],
-    'veranstaltung_beitrag' => ['gruppe' => 'veranstaltung', 'typ' => 'betrag', 'titel' => 'Teilnahmebeitrag (Euro)', 'start' => '', 'max' => 9999, 'hilfe' => 'Für Suchmaschinen (Preis der Veranstaltung, E-91). 0 = kostenlos, leer = keine Angabe. Der Aufkleber „Kostenlos“ auf der Startseite ist ein eigener Text.'],
+    'veranstaltung_beitrag' => ['gruppe' => 'veranstaltung', 'typ' => 'betrag', 'titel' => 'Teilnahmebeitrag (Euro)', 'start' => '', 'max' => 9999, 'hilfe' => 'Für Suchmaschinen (Preis der Veranstaltung). 0 = kostenlos, leer = keine Angabe. Der Aufkleber „Kostenlos“ auf der Startseite ist ein eigener Text.'],
     'veranstaltung_kapazitaet' => ['gruppe' => 'veranstaltung', 'typ' => 'zahl', 'titel' => 'Gesamtkapazität (Personen)', 'start' => '240', 'min' => 0, 'max' => 10000, 'hilfe' => '0 = unbegrenzt. Bestimmt „Freie Plätze“ auf der Startseite.'],
     'cme_anzeige' => ['gruppe' => 'cme', 'typ' => 'text', 'titel' => 'Anzeige in den Eckdaten', 'start' => 'Punkte beantragt', 'max' => 60, 'hilfe' => 'z. B. „Punkte beantragt“ oder „4 CME-Punkte“. Leer: CME erscheint nicht in den Eckdaten.'],
     'cme_punkte' => ['gruppe' => 'cme', 'typ' => 'zahl', 'titel' => 'Punkte', 'start' => '', 'min' => 0, 'max' => 50, 'leer_erlaubt' => true],
@@ -71,7 +71,7 @@ const VA_KATALOG = [
     'anmeldung_start' => ['gruppe' => 'anmeldung', 'typ' => 'zeitpunkt', 'titel' => 'Anmeldung ab', 'start' => '2026-11-24 23:00:00', 'pflicht' => true],
     'anmeldung_ende' => ['gruppe' => 'anmeldung', 'typ' => 'zeitpunkt', 'titel' => 'Anmeldeschluss', 'start' => '', 'hilfe' => 'Leer: bis zum Beginn der Veranstaltung.'],
     'anmeldung_bestaetigung_h' => ['gruppe' => 'anmeldung', 'typ' => 'zahl', 'titel' => 'Bestätigungsfrist (Stunden)', 'start' => '48', 'min' => 1, 'max' => 168, 'hilfe' => 'So lange hält eine neue Anmeldung ihre Plätze, bis die Person den Link in der Mail anklickt. Danach verfällt sie und die Plätze gehen an die Warteliste.'],
-    'workshop_limit' => ['gruppe' => 'anmeldung', 'typ' => 'zahl', 'titel' => 'Workshops je Person (höchstens)', 'start' => '0', 'min' => 0, 'max' => 20, 'hilfe' => '0 = kein Limit (E-20).'],
+    'workshop_limit' => ['gruppe' => 'anmeldung', 'typ' => 'zahl', 'titel' => 'Workshops je Person (höchstens)', 'start' => '0', 'min' => 0, 'max' => 20, 'hilfe' => '0 = kein Limit.'],
     'workshop_pflicht' => ['gruppe' => 'anmeldung', 'typ' => 'auswahl', 'titel' => 'Workshop-Wahl', 'start' => 'freiwillig', 'optionen' => ['freiwillig' => 'freiwillig', 'pflicht' => 'Pflicht (mindestens ein Workshop)']],
     'nachrueck_frist_h' => ['gruppe' => 'nachruecken', 'typ' => 'zahl', 'titel' => 'Annahmefrist für ein Angebot (Stunden)', 'start' => '48', 'min' => 1, 'max' => 336],
     'nachrueck_grenze_tage' => ['gruppe' => 'nachruecken', 'typ' => 'zahl', 'titel' => 'Automatisch nachrücken bis … Tage vor der Veranstaltung', 'start' => '14', 'min' => 0, 'max' => 90, 'hilfe' => 'Danach vergibt nur noch das Team freie Plätze. Solange jemand wartet, kommen neue Anmeldungen auf die Warteliste.'],
@@ -79,7 +79,7 @@ const VA_KATALOG = [
     'stichtag_essen' => ['gruppe' => 'stichtage', 'typ' => 'datum', 'titel' => 'Essen ändern bis', 'start' => ''],
     'stichtag_storno' => ['gruppe' => 'stichtage', 'typ' => 'datum', 'titel' => 'Selbst stornieren bis', 'start' => ''],
     'zielgruppe' => ['gruppe' => 'reihe', 'typ' => 'auswahl', 'titel' => 'Zielgruppe', 'start' => 'beide', 'optionen' => VA_ZIELGRUPPEN, 'hilfe' => 'Ein Mailing an „' . MARKE_NAME . '“ mit Bezug auf diese Veranstaltung geht nur an Abonnierende mit passendem Interesse; „Klinik und Präklinik“ = an alle.'],
-    'berufsgruppen' => ['gruppe' => 'listen', 'typ' => 'liste', 'titel' => 'Berufsgruppen', 'start' => "ÄrztIn\nNotfallsanitäterIn\nRettungssanitäterIn\nPflege/MFA\nStudentIn\nSonstige", 'max_zeilen' => 30, 'hilfe' => 'Die erste Zeile fragt die EFN ab (ÄrztInnen, E-22); „Sonstige“ erlaubt einen Freitext (E-21).'],
+    'berufsgruppen' => ['gruppe' => 'listen', 'typ' => 'liste', 'titel' => 'Berufsgruppen', 'start' => "ÄrztIn\nNotfallsanitäterIn\nRettungssanitäterIn\nPflege/MFA\nStudentIn\nSonstige", 'max_zeilen' => 30, 'hilfe' => 'Die erste Zeile fragt die EFN ab (ÄrztInnen); „Sonstige“ erlaubt einen Freitext.'],
 ];
 
 /** Ein Baustein (mit_essen, mit_cme, mit_zertifikat) ist eingeschaltet; leer gilt der Startwert. */

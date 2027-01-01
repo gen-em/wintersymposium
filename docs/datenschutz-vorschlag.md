@@ -1,6 +1,6 @@
-# Datenschutzerklärung – Textvorschlag (AP-9, E-59)
+# Datenschutzerklärung – Textvorschlag
 
-> **Kein Rechtsrat.** Vorschlag aus der Umsetzung, abgestimmt auf das, was die Anwendung tatsächlich speichert und wie lange (Stand Version 0.19.0, Newsletter ergänzt mit AP-19). Bitte vom Verantwortlichen prüfen – ggf. mit einer Datenschutzberaterin oder einem Datenschutzberater – und Platzhalter in eckigen Klammern füllen. Danach im Team-Bereich unter **Kommunikation → Texte → Datenschutz** einfügen (der Editor übernimmt Überschriften und Listen).
+> **Kein Rechtsrat.** Vorschlag aus der Umsetzung, abgestimmt auf das, was die Anwendung tatsächlich speichert und wie lange (Stand Version 0.19.0). Bitte vom Verantwortlichen prüfen – ggf. mit einer Datenschutzberaterin oder einem Datenschutzberater – und Platzhalter in eckigen Klammern füllen. Danach im Team-Bereich unter **Kommunikation → Texte → Datenschutz** einfügen (der Editor übernimmt Überschriften und Listen).
 
 ---
 

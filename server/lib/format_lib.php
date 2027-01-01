@@ -42,7 +42,7 @@ function tag_lang(string $tag): string
     return $dt === false ? '' : ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][(int)$dt->format('w')];
 }
 
-/** „30.01.2027, 19:30“, mit $uhr „30.01.2027, 19:30 Uhr“ (Konzept 5a K-g). */
+/** „30.01.2027, 19:30“, mit $uhr „30.01.2027, 19:30 Uhr“ (betrieb.md Abschnitt 21 K-g). */
 function datum_zeit_text(?string $utc, bool $uhr = false): string
 {
     if ($utc === null || $utc === '') {

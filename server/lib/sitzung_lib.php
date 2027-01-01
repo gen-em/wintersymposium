@@ -19,7 +19,7 @@ const SITZUNG_NAME = 'ws_sitzung';
 /** Ablauf ohne Aktivität in Sekunden. Technische Sicherheitsgrenze, keine Veranstaltungseinstellung. */
 const SITZUNG_LEERLAUF_S = 1800;
 
-/* Schlüssel der Sitzung (Konzept 5a K-e): nur über diese Konstanten */
+/* Schlüssel der Sitzung (betrieb.md Abschnitt 21 K-e): nur über diese Konstanten */
 const SITZUNG_SCHLUESSEL_ANM = 'anm'; // Anmeldung der Teilnehmenden (Einmal-Link oder Konto)
 const SITZUNG_SCHLUESSEL_ANM_VORLAGE = 'anm_vorlage'; // „Daten übernehmen“ für Wiederkehrende (E-58)
 const SITZUNG_SCHLUESSEL_HALB = 'halb'; // halbe Team-Anmeldung (Passwort richtig, Faktor fehlt)

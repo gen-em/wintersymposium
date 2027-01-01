@@ -116,7 +116,7 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
     <?= kasten_auf() ?>
         <h2 class="zwischen">Sicherung</h2>
         <p>Eine Sicherung enthält alle Daten: Einstellungen, Programm, Fotos, Anmeldungen und Team-Konten. Sie liegt auf dem Server außerhalb des Webs. Herunterladen und Wiederherstellen verlangen deinen Code.</p>
-        <p class="meta klein"><strong>Automatisch</strong> alle <?= e(dauer_text(DS_SICHERUNG_ABSTAND_S)) ?> (über den Cron). Es bleiben alle der letzten 3 Tage, bis 7 Tage eine je Tag, bis 14 Tage eine je 3 Tage, bis 28 Tage eine je Woche. Von Hand angelegte werden nach <?= DS_SICHERUNG_HAND_TAGE ?> Tagen gelöscht (E-59). Für länger: herunterladen und verschlüsselt aufbewahren.</p>
+        <p class="meta klein"><strong>Automatisch</strong> alle <?= e(dauer_text(DS_SICHERUNG_ABSTAND_S)) ?> (über den Cron). Es bleiben alle der letzten 3 Tage, bis 7 Tage eine je Tag, bis 14 Tage eine je 3 Tage, bis 28 Tage eine je Woche. Von Hand angelegte werden nach <?= DS_SICHERUNG_HAND_TAGE ?> Tagen gelöscht. Für länger: herunterladen und verschlüsselt aufbewahren.</p>
         <?= aktion_knopf('/team/daten', 'anlegen', [], 'Sicherung anlegen', '') ?>
     <?= kasten_zu() ?>
     <?php if (testdaten_moeglich()): ?>
@@ -164,7 +164,7 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
 <div class="team-raster abstand-oben">
     <?= kasten_auf() ?>
         <h2 class="zwischen">Hostnamen</h2>
-        <p class="meta klein">Unter diesen Namen antwortet die Webseite. Links in Mails nutzen den Haupt-Host (E-27).</p>
+        <p class="meta klein">Unter diesen Namen antwortet die Webseite. Links in Mails nutzen den Haupt-Host.</p>
         <ul class="team-liste">
         <?php foreach (host_liste(true) as $hz): ?>
             <li><span class="mono"><?= e($hz['name']) ?></span> <?= (int)$hz['haupt'] === 1 ? chip('ok', 'Haupt-Host') : '' ?>
@@ -187,7 +187,7 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
             <?= feld('mail_absender', 'Absenderadresse', ['typ' => 'email', 'id' => 'mail_absender' . $suf, 'wert' => (string)(einstellung('mail_absender' . $suf) ?? ''), 'attr' => ['placeholder' => mail_absender(mail_konfig($pf))]]) ?>
             <?php if ($pf === 'system'): ?>
             <?= feld('reihe_name', 'Dachmarke', ['wert' => (string)(einstellung('reihe_name') ?? ''), 'attr' => ['maxlength' => 60, 'placeholder' => MARKE_NAME],
-                'hilfe' => 'Die Dachmarke über allen Reihen und Veranstaltungen (E-71). Absender, Betreff und Gruß der Mails, die für alle Veranstaltungen gelten (Team, Konto, Newsletter). Mails zu einer Anmeldung tragen den Namen der Veranstaltung (E-67).']) ?>
+                'hilfe' => 'Die Dachmarke über allen Reihen und Veranstaltungen. Absender, Betreff und Gruß der Mails, die für alle Veranstaltungen gelten (Team, Konto, Newsletter). Mails zu einer Anmeldung tragen den Namen der Veranstaltung.']) ?>
             <?php else: ?>
             <?= feld('mail_absender_name', 'Absendername', ['id' => 'mail_absender_name' . $suf, 'wert' => (string)(einstellung('mail_absender_name' . $suf) ?? ''), 'attr' => ['maxlength' => 80, 'placeholder' => reihe_name()]]) ?>
             <?php endif; ?>
@@ -199,7 +199,7 @@ team_seite_kopf($konto, 'Technik', '/team/daten', ['skripte' => ['zweitfaktor.js
 <?php $cme = ds_cme_liste(); ?>
 <?= kasten_auf('', ['klasse' => 'abstand-oben', 'attr' => ['id' => 'cme-nachweise']]) ?>
     <h2 class="zwischen">CME-Nachweise</h2>
-    <p class="meta klein">Name, EFN und Punkte der anwesenden ÄrztInnen, abgelegt, wenn die Anmeldung <?= DS_LEEREN_MONATE ?> Monate nach der Veranstaltung geleert wird; gelöscht 10 Jahre nach der Veranstaltung (E-24, E-59). Nur für BetreiberInnen.</p>
+    <p class="meta klein">Name, EFN und Punkte der anwesenden ÄrztInnen, abgelegt, wenn die Anmeldung <?= DS_LEEREN_MONATE ?> Monate nach der Veranstaltung geleert wird; gelöscht 10 Jahre nach der Veranstaltung. Nur für BetreiberInnen.</p>
     <p><?= count($cme) ?> <?= count($cme) === 1 ? 'Nachweis' : 'Nachweise' ?><?= $cme !== [] ? ' · älteste Veranstaltung ' . e(tag_text((string)end($cme)['datum'])) : '' ?></p>
     <?php if ($cme !== []): ?><p class="aktionen"><?= export_knoepfe(['art' => 'cme_nachweise']) ?></p><?php endif; ?>
 <?= kasten_zu() ?>
