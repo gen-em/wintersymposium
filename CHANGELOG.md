@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.4] – 2027-01-01
+
+Nur Doku: Prüfergebnisse zu 1.20.3 auf Staging und Produktion nachgetragen (E-116). An der Webseite ändert sich nichts. Keine Datenbank-Migration.
+
 ## [1.20.3] – 2027-01-01
 
 Einstieg „Wie willst du rein?“ einheitlich (E-116). Keine Datenbank-Migration.

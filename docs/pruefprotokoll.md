@@ -1673,6 +1673,7 @@ Zu AP-31 ist nichts offen.
 - {id: T-535, ap: "–", was: "Aufbau der drei Wege", wie: "lauf.php: Zeile, Titel, Satz, Angaben, Knopf und Fußzeile bei allen drei Wegen; freie Plätze stimmen für Neue"}
 - {id: T-536, ap: "–", was: "Darstellung", wie: "Browser Stufe 2 (deine-anmeldung, anmelden), weil nur eine Seite betroffen ist, neu: Titel, Angaben und Knöpfe auf gleicher Höhe; wegen Subgrid dazu Messung in Firefox und WebKit; Fotos mit Login-Fehler und vor dem Anmeldestart"}
 - {id: T-537, ap: "–", was: "Staging", wie: "Claude nach dem Merge: /deine-anmeldung ohne Anmeldung bei 1440, 1024, 768 und 390 px, Einloggen mit falschem Passwort"}
+- {id: T-538, ap: "–", was: "Produktion", wie: "Vorher voller Browserlauf (Stufe 3, vor einem Release Pflicht); nach dem Release ohne Anmeldung dieselbe Seite bei vier Breiten"}
 ```
 
 ### Ergebnisse
@@ -1681,10 +1682,12 @@ Zu AP-31 ist nichts offen.
 |---|---|---|---|---|---|
 | T-535 | 2027-01-01 | claude-dev | bestanden | `lauf.php` ganz: 2060 ok, 1 Fehler (Test suchte den alten Wortlaut „Noch 0 von“); Test angepasst, HTTP-Bereiche `ap30` und `rueckmeldung` wiederholt: 0 Fehler | – |
 | T-536 | 2027-01-01 | claude-dev | bestanden | Stufe 2: **558 ok, 0 Fehler** (Chromium, 390 und 1440 px); gleiche Höhen auch in Firefox und WebKit bei 1440 und 1024 px (drei Wege) und 768 px (zwei), keine Überbreite; Fotos angesehen, auch mit den echten Farben | – |
+| T-537 | 2027-01-01 | claude-staging | bestanden | 1.20.3, Chromium: Titel, Angaben und Knöpfe auf gleicher Höhe bei 1440 und 1024 px (drei Wege) und 768 px (zwei), untereinander bei 390 px, auch mit Login-Fehler; keine Überbreite, keine Konsolenfehler | – |
+| T-538 | 2027-01-01 | claude-dev, claude-prod | bestanden | Stufe 3: 11520 ok, 1 Fehler (Chromium 3851, Firefox 3835, WebKit 3834 ok). Produktion 1.20.3 ohne Anmeldung: wie T-537, `site.css` gleich wie auf Staging | Rot war in WebKit „Verwerfen über den Banner“ (Programm-Pflege, hier nicht geändert); gezielt wiederholt (WebKit, 1440 px, `team-programm`): 330 ok, 0 Fehler. Vermutlich liest der Test nach dem Klick noch die alte Seite |
 
 ### Noch zu prüfen
 
-T-537 nach dem Merge (Claude).
+Nichts offen.
 
 ## E-115 README kurz und knackig (ohne AP)
 
