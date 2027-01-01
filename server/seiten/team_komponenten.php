@@ -49,13 +49,16 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
     . feld('kb_fehler', 'Mit Fehler', ['wert' => 'falsch', 'fehler' => 'So geht das nicht.', 'pflicht' => true]) . '</div>'
     . '<div class="paar">' . feld('kb_auswahl', 'Auswahl', ['typ' => 'auswahl', 'optionen' => ['a' => 'Erste', 'b' => 'Zweite'], 'leer' => 'Bitte wählen'])
     . feld('kb_datum', 'Datum und Zeit', ['typ' => 'datetime-local', 'wert' => '2027-01-30T19:30']) . '</div>'
+    . '<div class="paar">' . feld('kb_kurz', 'Kurze Beschriftung', ['wert' => 'Wert'])
+    . feld('kb_umbruch', 'Lange Beschriftung, die in zwei Spalten in die nächste Zeile umbricht', ['typ' => 'auswahl', 'optionen' => ['a' => 'Erste', 'b' => 'Zweite'], 'hilfe' => 'Die Felder bleiben auf einer Höhe.']) . '</div>'
     . feld('kb_lang', 'Textfeld lang', ['typ' => 'textarea', 'wert' => 'Mehrere Zeilen …'])
     . feld('kb_wahl', 'Auswahl als Reihe', ['typ' => 'radio-reihe', 'optionen' => ['ja' => 'Ja', 'nein' => 'Nein', 'egal' => 'Egal'], 'wert' => 'ja'])
     . '<div class="feld haken-liste">' . feld('kb_haken', 'Haken mit Text', ['typ' => 'haken', 'wert' => true])
     . '<fieldset class="feld nl-interessen"><legend>Newsletter der Dachmarke</legend><p>Ohne eigenen Haken: Wer ein Interesse wählt, bestellt ihn.</p><div class="wahl-reihe"><label class="haken"><input type="checkbox" checked><span>Klinik</span></label><label class="haken"><input type="checkbox"><span>Präklinik</span></label></div></fieldset></div>'
     . '<h2 class="schritt"><span>2</span> Nummerierter Abschnitt (.schritt)</h2>'
     . '<div class="aktionen">' . knopf('Speichern') . knopf_link($ziel, 'Abbrechen', 'zweit') . '</div></form>',
-    "feld('name', 'Label', ['wert' => …, 'hilfe' => …, 'fehler' => …, 'pflicht' => true, 'zusatz' => '(freiwillig)', 'attr' => […]])\n"
+    "<div class=\"paar\">feld(…)feld(…)</div>   // ab 760 px nebeneinander, Felder auf einer Höhe, auch wenn eine Beschriftung umbricht; von Hand: <div class=\"feld\"><label>…</label><div class=\"feld-innen\">…</div></div>\n"
+    . "feld('name', 'Label', ['wert' => …, 'hilfe' => …, 'fehler' => …, 'pflicht' => true, 'zusatz' => '(freiwillig)', 'attr' => […]])\n"
     . "feld(…, ['typ' => 'auswahl', 'optionen' => […], 'leer' => 'Bitte wählen'])   // auch textarea, haken, radio, radio-reihe, zahl, passwort, email, date …\n"
     . "wert(\$eingabe, \$datensatz, 'name')   // Eingabe nach Fehler, sonst gespeicherter Wert\n"
     . "profil_felder_html(\$werte, \$fehler, ['email' => 'frei|fest|ohne', 'pflicht' => …, 'cme' => …, 'hinweise' => …])\n"
