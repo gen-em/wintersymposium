@@ -49,13 +49,16 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
     . feld('kb_fehler', 'Mit Fehler', ['wert' => 'falsch', 'fehler' => 'So geht das nicht.', 'pflicht' => true]) . '</div>'
     . '<div class="paar">' . feld('kb_auswahl', 'Auswahl', ['typ' => 'auswahl', 'optionen' => ['a' => 'Erste', 'b' => 'Zweite'], 'leer' => 'Bitte wählen'])
     . feld('kb_datum', 'Datum und Zeit', ['typ' => 'datetime-local', 'wert' => '2027-01-30T19:30']) . '</div>'
+    . '<div class="paar">' . feld('kb_kurz', 'Kurze Beschriftung', ['wert' => 'Wert'])
+    . feld('kb_umbruch', 'Lange Beschriftung, die in zwei Spalten in die nächste Zeile umbricht', ['typ' => 'auswahl', 'optionen' => ['a' => 'Erste', 'b' => 'Zweite'], 'hilfe' => 'Die Felder bleiben auf einer Höhe.']) . '</div>'
     . feld('kb_lang', 'Textfeld lang', ['typ' => 'textarea', 'wert' => 'Mehrere Zeilen …'])
     . feld('kb_wahl', 'Auswahl als Reihe', ['typ' => 'radio-reihe', 'optionen' => ['ja' => 'Ja', 'nein' => 'Nein', 'egal' => 'Egal'], 'wert' => 'ja'])
     . '<div class="feld haken-liste">' . feld('kb_haken', 'Haken mit Text', ['typ' => 'haken', 'wert' => true])
     . '<fieldset class="feld nl-interessen"><legend>Newsletter der Dachmarke</legend><p>Ohne eigenen Haken: Wer ein Interesse wählt, bestellt ihn.</p><div class="wahl-reihe"><label class="haken"><input type="checkbox" checked><span>Klinik</span></label><label class="haken"><input type="checkbox"><span>Präklinik</span></label></div></fieldset></div>'
     . '<h2 class="schritt"><span>2</span> Nummerierter Abschnitt (.schritt)</h2>'
     . '<div class="aktionen">' . knopf('Speichern') . knopf_link($ziel, 'Abbrechen', 'zweit') . '</div></form>',
-    "feld('name', 'Label', ['wert' => …, 'hilfe' => …, 'fehler' => …, 'pflicht' => true, 'zusatz' => '(freiwillig)', 'attr' => […]])\n"
+    "<div class=\"paar\">feld(…)feld(…)</div>   // ab 760 px nebeneinander, Felder auf einer Höhe, auch wenn eine Beschriftung umbricht; von Hand: <div class=\"feld\"><label>…</label><div class=\"feld-innen\">…</div></div>\n"
+    . "feld('name', 'Label', ['wert' => …, 'hilfe' => …, 'fehler' => …, 'pflicht' => true, 'zusatz' => '(freiwillig)', 'attr' => […]])\n"
     . "feld(…, ['typ' => 'auswahl', 'optionen' => […], 'leer' => 'Bitte wählen'])   // auch textarea, haken, radio, radio-reihe, zahl, passwort, email, date …\n"
     . "wert(\$eingabe, \$datensatz, 'name')   // Eingabe nach Fehler, sonst gespeicherter Wert\n"
     . "profil_felder_html(\$werte, \$fehler, ['email' => 'frei|fest|ohne', 'pflicht' => …, 'cme' => …, 'hinweise' => …])\n"
@@ -110,16 +113,16 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
     . '<dl class="liste-def abstand-oben-klein"><div><dt>Liste</dt><dd>Begriff und Wert</dd></div><div><dt>Status</dt><dd>' . chip('offen', 'offen') . '</dd></div></dl>',
     "tabelle_auf(['Name', 'Status', 'Adresse' => 'pz-breit'])   // Spalten als Text oder Text => Klasse; ['html' => …] roh; null = weglassen\n… <td data-label=\"Status\"> … tabelle_zu()\ntabelle_auf(\$spalten, 'karten' | 'immer' | '', ['klasse' => …, 'rahmen_klasse' => …, 'ohne_rahmen' => true])\n" . '<tr class="gewaehlt">, <dl class="liste-def">') ?>
 
-<?= $abschnitt('gruppen', 'Gruppen und Schublade (AP-24)', 'Lange Listen (Personen) in aufklappbaren Gruppen mit Balken (eine Farbe) und Zahl; .pz-breit blendet eine Spalte unter 1000 px aus, .pz-tablet unter 760 px. Die gewählte Zeile öffnet die Schublade rechts über der Liste (nicht hier gezeigt, sie legt sich über die ganze Seite: /team/personen?a=…).') ?>
-<?= $muster('<div class="pz-gruppen"><details class="pz-gruppe" open><summary><span class="pz-titel">WS 01 Atemweg · 19:30–20:15</span>'
+<?= $abschnitt('gruppen', 'Gruppen und Schublade (AP-24)', 'Lange Listen (Personen) in aufklappbaren Gruppen mit Balken (eine Farbe) und Zahl in festen Spalten, in allen Gruppen an derselben Stelle; der Text nennt das Ganze („12 von 60 Personen“, „9 / 12 fest“), .termine gibt ihm mehr Platz; .pz-breit blendet eine Spalte unter 1000 px aus, .pz-tablet unter 760 px. Die gewählte Zeile öffnet die Schublade rechts über der Liste (nicht hier gezeigt, sie legt sich über die ganze Seite: /team/personen?a=…).') ?>
+<?= $muster('<div class="pz-gruppen termine"><details class="pz-gruppe" open><summary><span class="pz-titel">WS 01 Atemweg · 19:30–20:15</span>'
     . balken_html(75, 100, ['klasse' => 'pz-balken']) . '<span class="pz-zahl">9 / 12 fest · 2 Warteliste</span></summary>'
     . tabelle_auf(['Name', 'Adresse' => 'pz-breit', 'Berufsgruppe' => 'pz-tablet', 'Workshops', 'Status'], '', ['klasse' => 'pz-tabelle'])
     . '<tr><td><a href="#gruppen">Erika Muster</a></td><td class="pz-breit pz-kurz meta">erika@example.org</td><td class="pz-tablet">ÄrztIn</td><td><span class="pz-ws">' . chip('ok', 'WS 01 19:30') . chip('wl', 'WS 02 (W)') . '</span></td><td>' . chip('ok', 'Angemeldet') . '</td></tr>'
     . '<tr class="gewaehlt"><td><a href="#gruppen">Ben Beispiel</a> ' . chip('wl', 'Mail nicht zugestellt') . '</td><td class="pz-breit pz-kurz meta">ben.mit.einer.langen.adresse@example.org</td><td class="pz-tablet">Pflege/MFA</td><td>–</td><td>' . chip('offen', 'Mail nicht bestätigt') . '</td></tr>' . tabelle_zu()
     . '<p class="pz-mehr">' . knopf_link('#gruppen', 'Alle 37 zeigen', 'zweit klein') . '</p></details>'
-    . '<details class="pz-gruppe"><summary><span class="pz-titel">Zugeklappt</span>' . balken_html(20, 100, ['klasse' => 'pz-balken']) . '<span class="pz-zahl">12 Personen</span></summary><p class="pz-mehr meta klein">Noch niemand.</p></details></div>',
+    . '<details class="pz-gruppe"><summary><span class="pz-titel">Zugeklappt</span>' . balken_html(20, 100, ['klasse' => 'pz-balken']) . '<span class="pz-zahl">12 von 60 Personen</span></summary><p class="pz-mehr meta klein">Noch niemand.</p></details></div>',
     "team_gruppen(\$personen, 'status|termin|beruf|institution')   // [['schluessel', 'titel', 'personen', 'termin']]\n"
-    . "<div class=\"pz-gruppen\"><details class=\"pz-gruppe\" id=\"gruppe-…\" [open]><summary><span class=\"pz-titel\">…</span>balken_html(…, ['klasse' => 'pz-balken'])<span class=\"pz-zahl\">…</span></summary>\n"
+    . "<div class=\"pz-gruppen [termine]\"><details class=\"pz-gruppe\" id=\"gruppe-…\" [open]><summary><span class=\"pz-titel\">…</span>balken_html(…, ['klasse' => 'pz-balken'])<span class=\"pz-zahl\">…</span></summary>\n"
     . "tabelle_auf(['Name', 'Adresse' => 'pz-breit', 'Berufsgruppe' => 'pz-tablet'], '', ['klasse' => 'personen pz-tabelle']) … <td class=\"pz-kurz\" title=\"…\"> (… statt Umbruch) … <span class=\"pz-ws\">chip(…)</span> … <p class=\"pz-mehr\">\n"
     . "Schublade: <a class=\"schublade-grund\" href=\"\$zu\"></a>kasten_auf('', ['tag' => 'aside', 'klasse' => 'detail schublade', 'attr' => ['aria-labelledby' => 'schublade-titel', 'data-zu' => \$zu]])<div class=\"schublade-kopf\">… Schließen</div>meldung_html(flash_holen())<h2 id=\"schublade-titel\">   // dazu team_seite_kopf(…, ['schublade' => true])\n"
     . "<div class=\"kacheln kompakt\"> kachel('Label', \$zahl, 'Meta', [\$href, 'Zeigen'], \$zusatzHtml)   // Zu erledigen mit Knopf, auf dem Handy ohne Meta; <select data-auto-senden> schickt sein Formular gleich ab") ?>

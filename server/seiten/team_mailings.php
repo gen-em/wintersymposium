@@ -228,7 +228,7 @@ $jetztLokal = (new DateTimeImmutable('now', new DateTimeZone(ANZEIGE_ZEITZONE)))
         </fieldset>
         <?php endif; ?>
         <div class="paar" data-empfaenger="teilnehmende">
-            <div class="feld"><label for="auswahl">An</label>
+            <div class="feld"><label for="auswahl">An</label><div class="feld-innen">
                 <select id="auswahl" name="auswahl"<?= isset($fehler['auswahl']) ? ' aria-invalid="true" aria-describedby="f-auswahl"' : '' ?>>
                 <?php foreach (rm_auswahl_gruppen() as $gruppe => $opt): ?>
                     <?= $gruppe !== '' ? '<optgroup label="' . e($gruppe) . '">' : '' ?>
@@ -237,7 +237,7 @@ $jetztLokal = (new DateTimeImmutable('now', new DateTimeZone(ANZEIGE_ZEITZONE)))
                     <?php endforeach; ?>
                     <?= $gruppe !== '' ? '</optgroup>' : '' ?>
                 <?php endforeach; ?>
-                </select><?= isset($fehler['auswahl']) ? '<p class="feldfehler" id="f-auswahl">' . e($fehler['auswahl']) . '</p>' : '' ?></div>
+                </select><?= isset($fehler['auswahl']) ? '<p class="feldfehler" id="f-auswahl">' . e($fehler['auswahl']) . '</p>' : '' ?></div></div>
             <?= feld('berufsgruppe', 'Berufsgruppe', ['typ' => 'auswahl', 'liste' => va_liste('berufsgruppen'), 'leer' => 'Alle Berufsgruppen', 'wert' => $w['berufsgruppe'], 'fehler' => $fehler['berufsgruppe'] ?? null]) ?>
         </div>
         <div class="feld"><label for="postfach">Absender</label>

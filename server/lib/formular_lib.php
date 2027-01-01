@@ -34,7 +34,7 @@ function attr_html(array $attr): string
 /**
  * Ein Formularfeld mit Label, Hilfe und Fehler (V-17), ein Markup überall:
  *
- *   <div class="feld"><label for="id">Label</label><input …><p class="hilfe" id="h-id">…</p><p class="feldfehler" id="f-id">…</p></div>
+ *   <div class="feld"><label for="id">Label</label><div class="feld-innen"><input …><p class="hilfe" id="h-id">…</p><p class="feldfehler" id="f-id">…</p></div></div>
  *
  * Mit Fehler bekommt das Feld aria-invalid; aria-describedby zeigt auf Hilfe und Fehler.
  *
@@ -123,7 +123,8 @@ function feld(string $name, string $label, array $opt = []): string
         $element = '<input' . attr_html($basis + ['type' => $type] + ($type === 'password' || $wert === null ? [] : ['value' => (string)$wert])
             + $attr + ['required' => $pflicht] + $aria) . '>';
     }
-    return $rahmen($label . $element . $unten);
+    // Ohne Rahmen (Filterzeilen) auch ohne den inneren Teil
+    return !empty($opt['ohne_rahmen']) ? $label . $element . $unten : $rahmen($label . '<div class="feld-innen">' . $element . $unten . '</div>');
 }
 
 /**
@@ -472,7 +473,7 @@ function kachel(string $label, string|int $zahl, string $meta = '', ?array $link
  */
 function balken_html(float $teil, float $ganz, array $opt = []): string
 {
-    $rechteck = fn(float $breite, string $klasse) => '<rect x="0" y="1" width="' . $breite . '" height="8" rx="1" class="' . $klasse . '"/>';
+    $rechteck = fn(float $breite, string $klasse) => '<rect x="0" y="1" width="' . $breite . '" height="8" class="' . $klasse . '"/>';
     return '<svg class="' . e(trim('balken-svg ' . ($opt['klasse'] ?? ''))) . '" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">'
         . (isset($opt['titel']) ? '<title>' . e($opt['titel']) . '</title>' : '')
         . (empty($opt['ohne_grund']) ? $rechteck(100, 'balken-grund') : '')

@@ -174,6 +174,23 @@ function ueberstand() {
   }).slice(0, 3).map(e => e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : ''));
 }
 
+/** Felder nebeneinander (.paar, .felder), die nicht auf einer Höhe stehen oder von ihrer Beschriftung abrücken (E-117). Läuft im Browser. */
+function schiefeFelder() {
+  const schief = [];
+  document.querySelectorAll('.paar, .felder').forEach(g => {
+    const felder = [...g.children].filter(f => f.querySelector(':scope > .feld-innen') && f.getBoundingClientRect().height > 0)
+      .map(f => ({ label: f.querySelector('label'), r: f.getBoundingClientRect(), innen: f.querySelector(':scope > .feld-innen').getBoundingClientRect() }));
+    felder.forEach((a, i) => {
+      if (Math.abs(a.innen.top - a.label.getBoundingClientRect().bottom - 6) > 1) schief.push('Abstand „' + a.label.textContent + '“');
+      felder.slice(i + 1).forEach(b => {
+        const nebeneinander = a.r.top < b.r.bottom - 1 && b.r.top < a.r.bottom - 1;
+        if (nebeneinander && Math.abs(a.innen.top - b.innen.top) > 1) schief.push('„' + a.label.textContent + '“ / „' + b.label.textContent + '“');
+      });
+    });
+  });
+  return schief.slice(0, 3);
+}
+
 /**
  * Bedienelemente der Seite durchgehen: Auswahlfelder, Aufklapp-Elemente,
  * Popups. Lässt die Seite danach im Ausgangszustand (Werte zurückgesetzt).
@@ -238,7 +255,11 @@ async function pruefeBedienung(p, engine, breite, name) {
     await a.click();
     const auf = await p.locator('dialog[open]').count() === 1 && await p.isVisible('dialog[open]');
     const imFenster = auf ? await p.evaluate(() => { const r = document.querySelector('dialog[open]').getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 1; }) : false;
-    if (auf) await pruefeAuswahl(p.locator('dialog[open]'), engine, breite, name);
+    if (auf) {
+      const schief = await p.evaluate(schiefeFelder);
+      notiere(engine, breite, name, `Popup „${label}“: Felder nebeneinander auf einer Höhe`, schief.length === 0, schief.join(', '));
+      await pruefeAuswahl(p.locator('dialog[open]'), engine, breite, name);
+    }
     await p.keyboard.press('Escape');
     await p.waitForTimeout(100);
     const zu = await p.locator('dialog[open]').count() === 0;
@@ -300,6 +321,8 @@ async function pruefeSeite(p, fehler, engine, breite, name, url, bedienung = tru
   // Elemente, die rechts aus dem Fenster ragen (außer in scrollbaren Tabellen)
   const raus = await p.evaluate(ueberstand);
   notiere(engine, breite, name, 'alles innerhalb der Fensterbreite', raus.length === 0, raus.join(', '));
+  const schief = await p.evaluate(schiefeFelder);
+  notiere(engine, breite, name, 'Felder nebeneinander auf einer Höhe', schief.length === 0, schief.join(', '));
   // Abgeschnittenes oder verdecktes Seitwärts-Scrollen in jedem Rahmen mit overflow (Tabellen, Kästen, Popups):
   // Inhalt breiter als der Rahmen. Ausnahmen: .scroll-erlaubt und bewusst gekürzter Text (text-overflow: ellipsis).
   const abgeschnitten = await p.evaluate(() => [...document.body.querySelectorAll('*')].filter(w => {
@@ -1180,6 +1203,21 @@ async function engines(engineInfo, STAND) {
       // AP-24: „Gruppieren nach“ schickt sofort ab; Kachel filtert
       await p.goto(basis + '/team/personen');
       notiere(engine, 'desktop-breit', 'team-personen', 'Gruppen anfangs zu', await p.locator('details.pz-gruppe').count() >= 2 && await p.locator('details.pz-gruppe[open]').count() === 0);
+      // E-118: Balken und Zahl stehen in allen Gruppen an derselben Stelle, in jeder Gruppierung und Breite
+      for (const g of ['status', 'termin', 'beruf', 'institution']) {
+        await p.goto(basis + '/team/personen?g=' + g);
+        for (const breite of [1440, 1024, 768, 390]) {
+          await p.setViewportSize({ width: breite, height: 900 });
+          const lage = await p.evaluate(() => Array.from(document.querySelectorAll('.pz-gruppe > summary')).map((s) => {
+            const b = s.querySelector('.pz-balken').getBoundingClientRect(); const z = s.querySelector('.pz-zahl');
+            return [b.left, b.width, z.getBoundingClientRect().left].map(Math.round).join('/') + (z.scrollWidth > z.clientWidth + 1 ? ' zu breit' : '');
+          }));
+          notiere(engine, 'desktop-breit', 'team-personen', `Balken gleich (${g}, ${breite} px)`, lage.length >= 2 && new Set(lage).size === 1 && !lage[0].includes('zu breit'), lage.join(' | '));
+          if (breite === 1440 || breite === 390) { await p.screenshot({ path: path.join(AUS, `${engine}-${breite}-team-personen-${g}.png`) }); }
+        }
+      }
+      await p.setViewportSize({ width: 1440, height: 900 });
+      await p.goto(basis + '/team/personen');
       await Promise.all([p.waitForNavigation(), p.selectOption('#gruppe', 'beruf')]);
       notiere(engine, 'desktop-breit', 'team-personen', 'Gruppieren nach Berufsgruppe ohne Knopf', new URL(p.url()).searchParams.get('g') === 'beruf' && (await p.textContent('.pz-gruppen')).includes('ÄrztIn'));
       await Promise.all([p.waitForNavigation(), p.click('.kachel:has-text("Mail nicht bestätigt") a')]);
