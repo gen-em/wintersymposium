@@ -1066,6 +1066,11 @@ function http_bereich_team(array $u): void
     // Gruppierte Liste (AP-24, E-86)
     $r = http_anfrage($basis, 'GET', '/team/personen', $h, [], null, $b);
     pruefe(str_contains($r['text'], '<details class="pz-gruppe" id="gruppe-angemeldet">') && str_contains($r['text'], 'Gruppieren: Workshop-Termin') && !str_contains($r['text'], 'class="schublade'), 'Personen: Gruppen zu, Auswahl „Gruppieren“, ohne Schublade');
+    $gesamt = preg_match_all('~<span class="pz-zahl">(\d+) von (\d+) Personen</span>~', $r['text'], $m);
+    pruefe($gesamt >= 2 && count(array_unique($m[2])) === 1 && array_sum($m[1]) === (int)$m[2][0] && str_contains($r['text'], 'Anteil an allen Personen dieser Liste'), 'Personen: Zahl nennt das Ganze („1 von 7 Personen“), Legende erklärt den Balken (E-118)');
+    $r = http_anfrage($basis, 'GET', '/team/personen?g=termin', $h, [], null, $b);
+    pruefe(str_contains($r['text'], 'class="pz-gruppen termine"') && str_contains($r['text'], 'belegte Plätze des Termins'), 'Personen nach Termin: Balken sind belegte Plätze (E-118)');
+    $r = http_anfrage($basis, 'GET', '/team/personen', $h, [], null, $b);
     $unb = (string)db_wert("SELECT email FROM anmeldung WHERE status = 'unbestaetigt' ORDER BY id LIMIT 1");
     pruefe($unb !== '' && str_contains($r['text'], 'Erinnerung senden …') && str_contains($r['text'], '<div class="lbl">Mail nicht bestätigt</div>'), 'Kachel „Mail nicht bestätigt“ mit Erinnerung');
     $r = http_anfrage($basis, 'GET', '/team/personen?g=termin', $h, [], null, $b);
