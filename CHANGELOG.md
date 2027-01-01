@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.10] – 2027-01-01
+
+Nur Doku, keine Änderung an der Anwendung. Keine Datenbank-Migration.
+
+### Doku
+
+- `CLAUDE.md` neu gegliedert und verständlicher geschrieben; die Regeln sind dieselben.
+- README verweist nicht mehr auf `CLAUDE.md`.
+
 ## [1.20.9] – 2027-01-01
 
 Aufgeräumtes Repo: interne Arbeitsunterlagen sind ausgezogen. An den Funktionen ändert sich nichts. Keine Datenbank-Migration.

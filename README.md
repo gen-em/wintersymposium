@@ -72,7 +72,7 @@ Ausführlich in [`docs/betrieb.md`](docs/betrieb.md), mit Auslieferung, Sicherun
 
 ## Mehr lesen
 
-[Betrieb](docs/betrieb.md) · [Changelog](CHANGELOG.md) · [Hinweise für Claude](CLAUDE.md)
+[Betrieb](docs/betrieb.md) · [Changelog](CHANGELOG.md)
 
 ## Lizenz
 
