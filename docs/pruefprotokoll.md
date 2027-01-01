@@ -2,7 +2,7 @@
 dokument: pruefprotokoll
 projekt: wintersymposium
 repo: gen-em/wintersymposium
-stand: 2026-12-29
+stand: 2027-01-01
 ---
 
 # Prüfprotokoll: Webseite Wintersymposium
@@ -1664,6 +1664,27 @@ Zu AP-26 bis AP-29 ist nichts offen.
 ### Noch zu prüfen
 
 Zu AP-31 ist nichts offen.
+
+## E-116 Einstieg „Wie willst du rein?“ einheitlich (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-535, ap: "–", was: "Aufbau der drei Wege", wie: "lauf.php: Zeile, Titel, Satz, Angaben, Knopf und Fußzeile bei allen drei Wegen; freie Plätze stimmen für Neue"}
+- {id: T-536, ap: "–", was: "Darstellung", wie: "Browser Stufe 2 (deine-anmeldung, anmelden), weil nur eine Seite betroffen ist, neu: Titel, Angaben und Knöpfe auf gleicher Höhe; wegen Subgrid dazu Messung in Firefox und WebKit; Fotos mit Login-Fehler und vor dem Anmeldestart"}
+- {id: T-537, ap: "–", was: "Staging", wie: "Claude nach dem Merge: /deine-anmeldung ohne Anmeldung bei 1440, 1024, 768 und 390 px, Einloggen mit falschem Passwort"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-535 | 2027-01-01 | claude-dev | bestanden | `lauf.php` ganz: 2060 ok, 1 Fehler (Test suchte den alten Wortlaut „Noch 0 von“); Test angepasst, HTTP-Bereiche `ap30` und `rueckmeldung` wiederholt: 0 Fehler | – |
+| T-536 | 2027-01-01 | claude-dev | bestanden | Stufe 2: **558 ok, 0 Fehler** (Chromium, 390 und 1440 px); gleiche Höhen auch in Firefox und WebKit bei 1440 und 1024 px (drei Wege) und 768 px (zwei), keine Überbreite; Fotos angesehen, auch mit den echten Farben | – |
+
+### Noch zu prüfen
+
+T-537 nach dem Merge (Claude).
 
 ## E-115 README kurz und knackig (ohne AP)
 

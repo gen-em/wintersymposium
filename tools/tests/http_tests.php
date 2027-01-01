@@ -1277,6 +1277,9 @@ function http_bereich_rueckmeldung(array $u): void
     pruefe(str_contains($r['text'], 'Anmeldung noch nicht möglich') && !str_contains($r['text'], 'Link per Mail') && str_contains($r['text'], 'Einloggen'), 'Vor dem Start: Hinweis über zwei Kacheln, kein „Link per Mail“');
     einstellung_setzen('anmeldung_start', (string)$start);
     pruefe(str_contains(http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $gast)['text'], 'Link per Mail'), 'Nach dem Start: „Link per Mail“ wieder da');
+    // E-116: drei Wege mit gleichem Aufbau
+    $s = http_anfrage($basis, 'GET', '/deine-anmeldung', $h, [], null, $gast)['text'];
+    pruefe(preg_match_all('~class="kasten zg">\s*<p class="kicker">[^<]+</p>\s*<h2 class="zwischen">[^<]+</h2>\s*<p>[^<]+</p>\s*<(form|div)[^>]* ?class="zg-form".*?class="knopf[^>]*>[^<]+</(?:a|button)>\s*</\1>\s*<p class="meta klein">~s', $s) === 3, 'Einstieg: drei Wege mit Zeile, Titel, Satz, Angaben, Knopf und Fußzeile');
     // Einstellungen als Übersicht (AP-18): alle Kacheln zu, „Bearbeiten“ statt Entsperren
     $r = http_anfrage($basis, 'GET', '/team/einstellungen', $h, [], null, $b);
     pruefe(substr_count($r['text'], '<details class="einst-auf" name="einstellungen">') === count(VA_GRUPPEN) + 1 + count(BILDPLAETZE) && !str_contains($r['text'], '<details class="einst-auf" open') && !str_contains($r['text'], 'Entsperren'), 'Einstellungen: alle Kacheln zu, ohne Entsperren');
@@ -2374,7 +2377,7 @@ function http_bereich_ap30(array $u): void
     va_zwischenspeicher_leeren();
     $s = $hole('/anmelden', $keks('neu'));
     pruefe(str_contains($s['text'], 'Gerade voll') && !str_contains($s['text'], 'id="workshops"'), 'ein Platz frei, eine Person wartet: Seite kündigt die Warteliste an');
-    pruefe(str_contains($hole('/deine-anmeldung', $keks('neu'))['text'], 'Noch 0 von'), 'Einstieg zeigt keinen freien Platz für Neue');
+    pruefe(preg_match('~<dt>Freie Plätze</dt><dd>0 von \d+</dd>~', $hole('/deine-anmeldung', $keks('neu'))['text']) === 1, 'Einstieg zeigt keinen freien Platz für Neue');
 }
 
 /** Review-Behebung: Veranstaltungstag und Bescheinigungen (AP-30 Unterpunkt 30c, E-99). */

@@ -173,13 +173,14 @@ if ($a === null) {
 <?php
     seite_ende();
 endif; 
+// Drei Wege, gleicher Aufbau (E-116): Zeile, Titel, ein Satz, Angaben (.zg-form, Knopf zuletzt), Fußzeile
 // Link per Mail: vor dem Anmeldestart nur, wenn es Bescheinigungen früherer Veranstaltungen gibt (AP-30)
 $frueher = zertifikat_frueher_gibt_es();
 $linkKasten = function () use ($zr, $frueher, $fehler): void { ?>
         <?= kasten_auf('', ['klasse' => 'zg']) ?>
             <p class="kicker"><?= $zr === 'vorher' ? 'Schon dabei gewesen' : 'Schon angemeldet' ?></p>
             <h2 class="zwischen">Link per Mail</h2>
-            <p>Gib deine Adresse ein. Wenn wir sie kennen, schicken wir dir einen Link<?= $zr === 'vorher' ? ' zu deiner Teilnahmebescheinigung' : ', mit dem du deine Anmeldung ansiehst und änderst' ?>. Er gilt <?= e(dauer_text(ANM_LINK_GUELTIG_S)) ?> und nur einmal.<?= $zr !== 'vorher' && $frueher ? ' Auch zur Teilnahmebescheinigung einer früheren Veranstaltung kommst du so.' : '' ?></p>
+            <p>Wenn wir deine Adresse kennen, schicken wir dir einen Link <?= $zr === 'vorher' ? 'zu deiner Teilnahmebescheinigung' : 'zu deiner Anmeldung' . ($frueher ? ', auch zu früheren Teilnahmebescheinigungen' : '') ?>.</p>
             <form method="post" action="/deine-anmeldung" class="zg-form" novalidate>
                 <?= csrf_feld() ?><?= versteckt_html(['aktion' => 'link']) ?>
                 <?php // Honigtopf von Hand: Rahmen mit aria-hidden, ohne Klasse feld ?>
@@ -187,22 +188,31 @@ $linkKasten = function () use ($zr, $frueher, $fehler): void { ?>
                 <?= feld('email', 'E-Mail', ['typ' => 'email', 'id' => 'zg-mail', 'pflicht' => true, 'fehler' => $fehler['email'] ?? null, 'attr' => ['autocomplete' => 'email']]) ?>
                 <?= knopf('Link schicken') ?>
             </form>
+            <p class="meta klein">Der Link gilt <?= e(dauer_text(ANM_LINK_GUELTIG_S)) ?> und nur einmal.</p>
         <?= kasten_zu() ?>
 <?php }; ?>
     <div class="zg-raster drei-spalten">
 <?php if ($zr === 'vorher'): ?>
         <?= kasten_auf('', ['klasse' => $frueher ? 'zg' : 'zg zg-zwei']) ?>
+            <p class="kicker">Neu hier</p>
             <h2 class="zwischen">Anmeldung noch nicht möglich</h2>
             <p>Die Anmeldung öffnet am <strong><?= e(datum_zeit_text(va('anmeldung_start'))) ?> Uhr</strong>. Dann kannst du dich hier anmelden.</p>
         <?= kasten_zu() ?>
         <?php if ($frueher) { $linkKasten(); } ?>
 <?php else: ?>
         <?= kasten_auf('', ['klasse' => 'zg']) ?>
+            <p class="kicker">Neu hier</p>
             <h2 class="zwischen">Neu anmelden</h2>
-            <p>Name, Berufsgruppe, Workshops, Essen – zwei Minuten.</p>
             <?php if ($zr === 'offen'): ?>
-                <?= knopf_link('/anmelden', 'Zur Anmeldung', 'haupt') ?>
-                <p class="meta klein"><?= $kap !== null ? 'Noch ' . anm_frei_selbst(0) . ' von ' . $kap . ' Plätzen frei · ' : '' ?>Anmeldeschluss <?= e(datum_text(anm_schluss_utc())) ?></p>
+                <p>Name, Berufsgruppe, Workshops, Essen – zwei Minuten.</p>
+                <div class="zg-form">
+                    <dl class="liste-def">
+                        <?php if ($kap !== null): ?><div><dt>Freie Plätze</dt><dd><?= anm_frei_selbst(0) ?> von <?= $kap ?></dd></div><?php endif; ?>
+                        <div><dt>Anmeldeschluss</dt><dd><?= e(datum_text(anm_schluss_utc())) ?></dd></div>
+                    </dl>
+                    <?= knopf_link('/anmelden', 'Zur Anmeldung', 'haupt') ?>
+                </div>
+                <p class="meta klein">Danach bestätigst du per Mail.</p>
             <?php else: ?>
                 <p class="meta"><?= $zr === 'geschlossen' ? 'Derzeit gibt es keine Veranstaltung.' : 'Die Anmeldung ist geschlossen.' ?></p>
             <?php endif; ?>
@@ -210,15 +220,17 @@ $linkKasten = function () use ($zr, $frueher, $fehler): void { ?>
         <?php $linkKasten(); ?>
 <?php endif; ?>
         <?= kasten_auf('', ['klasse' => 'zg']) ?>
+            <p class="kicker">Mit Konto</p>
             <h2 class="zwischen">Einloggen</h2>
+            <p>Mit deinem Passwort kommst du direkt zu deiner Anmeldung.</p>
             <form method="post" action="/deine-anmeldung" class="zg-form" novalidate>
                 <?= csrf_feld() ?><?= versteckt_html(['aktion' => 'einloggen']) ?>
                 <?php if (isset($fehler['login'])): // Fehler zum ganzen Login, keinem Feld zugeordnet ?><p class="feldfehler" role="alert"><?= e($fehler['login']) ?></p><?php endif; ?>
                 <?= feld('email', 'E-Mail', ['typ' => 'email', 'id' => 'zg-lmail', 'pflicht' => true, 'attr' => ['autocomplete' => 'username']]) ?>
                 <?= feld('passwort', 'Passwort', ['typ' => 'passwort', 'id' => 'zg-pw', 'pflicht' => true, 'attr' => ['autocomplete' => 'current-password']]) ?>
-                <div class="aktionen"><?= knopf('Einloggen') ?><a class="klein-link" href="/konto/passwort-vergessen">Passwort vergessen?</a></div>
+                <?= knopf('Einloggen') ?>
             </form>
-            <p class="meta klein">Noch kein Konto? <a href="/konto/neu">Konto anlegen</a></p>
+            <p class="meta klein"><a href="/konto/passwort-vergessen">Passwort vergessen?</a> · <a href="/konto/neu">Konto anlegen</a></p>
         <?= kasten_zu() ?>
     </div>
 </div>

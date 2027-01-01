@@ -549,6 +549,11 @@ async function engines(engineInfo, STAND) {
         const grund = await p.locator('.ws-gruppe', { hasText: 'Kleine' }).locator('label', { hasText: '19:30–20:00' }).textContent();
         notiere(engine, breite, 'anmelden', 'Überschneidender Termin gesperrt, mit Grund', gesperrt && grund.includes('Überschneidet sich mit WS 01'));
         await pruefeSeite(p, fehler, engine, breite, 'deine-anmeldung-einstieg', basis + '/deine-anmeldung');
+        // E-116: nebeneinander stehen Titel und Knöpfe der Wege auf gleicher Höhe (ab 1000 px alle drei, ab 760 px die ersten zwei)
+        const hoehen = await p.evaluate(() => [".zwischen", ".zg-form", ".knopf"].map(s => [...document.querySelectorAll(".zg-raster > .zg")].map(z => Math.round(z.querySelector(s).getBoundingClientRect().top))));
+        const breit = p.viewportSize().width;
+        const neben = breit >= 1000 ? 3 : breit >= 760 ? 2 : 0;
+        notiere(engine, breite, 'deine-anmeldung-einstieg', 'Drei Wege auf gleicher Höhe', hoehen.every(r => r.length === 3 && r.slice(0, neben).every(x => Math.abs(x - r[0]) <= 1)), JSON.stringify(hoehen));
       }
       // Anmelden wie eine Person (Handy), Mail lesen, bestätigen
       await p.setViewportSize({ width: 390, height: 844 });
