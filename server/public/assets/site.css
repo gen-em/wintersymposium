@@ -1247,7 +1247,8 @@ table.t.pz-tabelle .chip { white-space: normal; overflow-wrap: normal; }
 .verlauf-flaeche { fill: var(--flaeche2); }
 .verlauf-linie { fill: none; stroke: var(--diagramm); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .verlauf-achse { stroke: var(--linie); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.verlauf-punkt { fill: var(--diagramm); stroke: var(--flaeche); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.verlauf-tag { fill: transparent; }
+.verlauf-tag:hover { fill: var(--diagramm); fill-opacity: .15; }
 .verlauf-skala { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: var(--g-klein); margin-top: 4px; }
 /* System → Status (AP-15): letzte Zeilen des Fehlerprotokolls */
 .status-log { font: var(--g-klein)/1.5 var(--f-code); background: var(--gesperrt); color: var(--fg); padding: 12px 14px; margin: 10px 0 0; max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
