@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.7] – 2027-01-01
+
+Statistik: Anmeldeverlauf auch mit wenigen Anmeldungen verständlich (E-119). Keine Datenbank-Migration.
+
+### Geändert
+
+- **Anmeldungen seit Start:** Die Linie läuft vom Anmeldestart bis heute (nach Anmeldeschluss bis dahin) und steigt an den Tagen mit neuen Anmeldungen. Bisher zeigte das Diagramm nur Tage mit Anmeldungen, alle im gleichen Abstand; bei einem einzigen Tag blieb ein Punkt in der Mitte. Unter dem Diagramm stehen der erste Tag und „heute: … gesamt“; Zahlen je Tag beim Darüberfahren und in der Tabelle.
+
 ## [1.20.6] – 2027-01-01
 
 Balken der Personengruppen einheitlich (E-118). Keine Datenbank-Migration.

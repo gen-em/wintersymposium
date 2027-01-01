@@ -110,6 +110,17 @@ function test_team(): void
     pruefe($sd['bestaetigt'] === 6 && $sd['angemeldet'] === 5 && $sd['warteliste'] === 1 && $sd['unbestaetigt'] === 2 && array_sum($sd['berufsgruppen']) === 6 && $sd['berufsgruppen']['StudentIn'] === 3
         && $ss['bestaetigt'] === 3 && $ss['angemeldet'] === 2, 'Statistik: Zahlen stimmen, auch mit Filter Berufsgruppe');
     pruefe(str_contains(stat_balken(['A' => 2, 'B' => 4], 'T'), 'width="50"') && str_contains(stat_balken(['A' => 2, 'B' => 4], 'T'), 'width="100"'), 'Balken als SVG-Attribut (keine Inline-Stile)');
+    // Verlauf (E-119): Zeitachse vom Anmeldestart bis heute, auch mit einem einzigen Tag
+    $eins = [['tag' => '2026-11-03', 'neu' => 1, 'summe' => 1]];
+    $vt = stat_verlauf($eins, '2026-11-01', '2026-11-04');
+    pruefe(str_contains($vt, 'class="verlauf-linie" points="0,150 300,150 300,10 600,10"') && str_contains($vt, 'So 01.11.2026') && str_contains($vt, 'Mi 04.11.2026: 1 gesamt') && substr_count($vt, '<title>') === 1, 'Verlauf mit einer Anmeldung: Stufe am richtigen Tag, Linie bis zum Ende');
+    pruefe(str_contains(stat_verlauf($eins, '2026-11-03', '2026-11-03'), 'points="0,150 0,150 0,10 600,10"'), 'Verlauf am ersten Tag: Linie über die ganze Breite');
+    $luecke = stat_verlauf([['tag' => '2026-10-24', 'neu' => 1, 'summe' => 1], ['tag' => '2026-11-01', 'neu' => 1, 'summe' => 2]], '2026-10-24', '2026-11-02');
+    pruefe(str_contains($luecke, 'points="0,150 0,150 0,80 480,80 480,10 600,10"'), 'Verlauf: Tage ohne Anmeldung zählen mit, auch über die Zeitumstellung');
+    pruefe(str_contains(stat_verlauf([], '', ''), 'Noch keine bestätigten Anmeldungen'), 'Verlauf ohne Anmeldung: Hinweis');
+    $heute = zeit_lokal(db_jetzt(), 'Y-m-d');
+    pruefe($sd['verlauf_bis'] === $heute && $sd['verlauf_von'] <= zeit_lokal(va('anmeldung_start'), 'Y-m-d') && str_contains(stat_verlauf($sd['verlauf'], $sd['verlauf_von'], $sd['verlauf_bis']), 'heute: 6 gesamt'), 'Verlauf reicht vom Anmeldestart bis heute');
+    pruefe(stat_zeitraum([['tag' => '2020-03-01', 'neu' => 1, 'summe' => 1]])[0] === '2020-02-29', 'Verlauf beginnt spätestens am Tag vor der ersten Anmeldung');
     // Rolle vergeben (Teilnehmende → Team): Nils aus den Beispieldaten
     pruefe(team_rolle_vergeben($nkId, 'admin') === null && konto_laden($nkId)['rolle'] === 'admin' && str_contains((string)test_mail_an('nils.nurkonto@example.org')['text'], '/einrichten?t='), 'Rolle vergeben: Admin, Mail mit Einrichtungslink (ohne Passwort)');
     pruefe(team_rolle_vergeben($nkId, 'betreiber') !== null && konto_laden($nkId)['rolle'] === 'admin', 'nur Teilnehmende lassen sich ins Team holen');

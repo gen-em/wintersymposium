@@ -30,7 +30,7 @@ team_seite_kopf($konto, 'Statistik', '/team/statistik');
     <?= kasten_auf() ?>
         <?= kasten_titel('Anmeldungen seit Start') ?>
         <p class="meta klein">bestätigte Anmeldungen, kumuliert</p>
-        <?= stat_verlauf($d['verlauf']) ?>
+        <?= stat_verlauf($d['verlauf'], $d['verlauf_von'], $d['verlauf_bis']) ?>
         <?php if ($d['verlauf'] !== []): ?>
         <details class="tabelle-details"><summary>Tabelle</summary>
             <?= tabelle_auf(['Tag', 'Neu', 'Gesamt'], '', ['ohne_rahmen' => true]) ?>

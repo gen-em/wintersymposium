@@ -1665,6 +1665,27 @@ Zu AP-26 bis AP-29 ist nichts offen.
 
 Zu AP-31 ist nichts offen.
 
+## E-119 Anmeldeverlauf mit wenigen Anmeldungen (ohne AP)
+
+### Geplante Prüfungen
+
+```yaml
+- {id: T-545, ap: "–", was: "Berechnung", wie: "lauf.php ganz, neu: eine Anmeldung, erster Tag, Lücken über die Zeitumstellung, keine Anmeldung, Zeitraum bis heute"}
+- {id: T-546, ap: "–", was: "Darstellung", wie: "Browser Stufe 2 (team-statistik), weil nur diese Seite betroffen ist; Diagramm mit einer, zwei und zehn Anmeldungen einzeln ansehen"}
+- {id: T-547, ap: "–", was: "Staging", wie: "Claude nach dem Merge: Statistik mit dem Testkonto (dort nur ein Tag mit Anmeldungen) bei 1440 und 390 px"}
+```
+
+### Ergebnisse
+
+| T-Nr. | Datum | Prüfer | Ergebnis | Befehl / entscheidende Ausgabe | Auffälligkeiten |
+|---|---|---|---|---|---|
+| T-545 | 2027-01-01 | claude-dev | bestanden | `lauf.php` ganz, in vier Teilen gleichzeitig: **2069 ok, 0 Fehler** | – |
+| T-546 | 2027-01-01 | claude-dev | bestanden | Stufe 2 (Chromium, 390 und 1440 px): **422 ok, 0 Fehler**; Foto der Statistik und Diagramme mit 1, 2 und 10 Anmeldungen angesehen | – |
+
+### Noch zu prüfen
+
+- T-547 auf Staging, nach dem Merge (Claude).
+
 ## E-118 Balken der Personengruppen einheitlich (ohne AP)
 
 ### Geplante Prüfungen
