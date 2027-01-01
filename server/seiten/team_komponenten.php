@@ -53,6 +53,7 @@ team_seite_kopf($konto, 'Komponenten', '/team/komponenten', ['skripte' => ['rech
     . feld('kb_umbruch', 'Lange Beschriftung, die in zwei Spalten in die nächste Zeile umbricht', ['typ' => 'auswahl', 'optionen' => ['a' => 'Erste', 'b' => 'Zweite'], 'hilfe' => 'Die Felder bleiben auf einer Höhe.']) . '</div>'
     . feld('kb_lang', 'Textfeld lang', ['typ' => 'textarea', 'wert' => 'Mehrere Zeilen …'])
     . feld('kb_wahl', 'Auswahl als Reihe', ['typ' => 'radio-reihe', 'optionen' => ['ja' => 'Ja', 'nein' => 'Nein', 'egal' => 'Egal'], 'wert' => 'ja'])
+    . feld('kb_wahl_pflicht', 'Auswahl ohne Vorauswahl', ['typ' => 'radio-reihe', 'optionen' => ['ja' => 'Ja', 'nein' => 'Nein'], 'pflicht' => true, 'zusatz' => '(Pflicht)', 'fehler' => 'Bitte wähle eine Möglichkeit.'])
     . '<div class="feld haken-liste">' . feld('kb_haken', 'Haken mit Text', ['typ' => 'haken', 'wert' => true])
     . '<fieldset class="feld nl-interessen"><legend>Newsletter der Dachmarke</legend><p>Ohne eigenen Haken: Wer ein Interesse wählt, bestellt ihn.</p><div class="wahl-reihe"><label class="haken"><input type="checkbox" checked><span>Klinik</span></label><label class="haken"><input type="checkbox"><span>Präklinik</span></label></div></fieldset></div>'
     . '<h2 class="schritt"><span>2</span> Nummerierter Abschnitt (.schritt)</h2>'

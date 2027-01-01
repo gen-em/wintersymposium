@@ -36,7 +36,7 @@ function attr_html(array $attr): string
  *
  *   <div class="feld"><label for="id">Label</label><div class="feld-innen"><input …><p class="hilfe" id="h-id">…</p><p class="feldfehler" id="f-id">…</p></div></div>
  *
- * Mit Fehler bekommt das Feld aria-invalid; aria-describedby zeigt auf Hilfe und Fehler.
+ * Mit Fehler bekommt das Feld (bei radio die Gruppe) aria-invalid; aria-describedby zeigt auf Hilfe und Fehler.
  *
  * $opt:
  *   typ      text (Standard), email, zahl (type=number), passwort, auswahl, textarea,
@@ -47,7 +47,7 @@ function attr_html(array $attr): string
  *   hilfe    Hilfetext (escaped) | hilfe_html (roh)
  *   zusatz   grauer Zusatz im Label, z. B. „(freiwillig)“ | zusatz_html (roh)
  *   label_html  Label als HTML statt Text
- *   pflicht  true = required
+ *   pflicht  true = required; bei radio an jedem Knopf, dazu aria-required an der Gruppe
  *   attr     weitere Attribute des Eingabeelements (maxlength, autocomplete, readonly, data-* …)
  *   id       id des Eingabeelements (Standard: name)
  *   klasse   weitere Klassen am Rahmen; rahmen_id: id am Rahmen (z. B. sonst-feld);
@@ -75,12 +75,12 @@ function feld(string $name, string $label, array $opt = []): string
     $pflicht = !empty($opt['pflicht']);
     $unten = ($hilfe !== '' ? '<p class="hilfe" id="h-' . e($id) . '">' . $hilfe . '</p>' : '')
         . ($fehler !== null ? '<p class="feldfehler" id="f-' . e($id) . '">' . e($fehler) . '</p>' : '');
-    $rahmen = static function (string $innen, string $tag = 'div') use ($opt): string {
+    $rahmen = static function (string $innen, string $tag = 'div', array $mehr = []) use ($opt): string {
         if (!empty($opt['ohne_rahmen'])) {
             return $innen;
         }
         $klasse = trim('feld ' . ($opt['klasse'] ?? ''));
-        return '<' . $tag . ' class="' . e($klasse) . '"' . (isset($opt['rahmen_id']) ? ' id="' . e($opt['rahmen_id']) . '"' : '') . attr_html((array)($opt['rahmen_attr'] ?? [])) . '>' . $innen . '</' . $tag . '>';
+        return '<' . $tag . ' class="' . e($klasse) . '"' . (isset($opt['rahmen_id']) ? ' id="' . e($opt['rahmen_id']) . '"' : '') . attr_html((array)($opt['rahmen_attr'] ?? []) + $mehr) . '>' . $innen . '</' . $tag . '>';
     };
     // Ausdrücklich statt geraten (Reihe-Fehler auf Staging): optionen = [wert => text], liste = Werte als Text
     $optionen = (array)($opt['optionen'] ?? []);
@@ -97,9 +97,11 @@ function feld(string $name, string $label, array $opt = []): string
         $wert = (string)($opt['wert'] ?? '');
         $html = '<legend>' . $labelText . $zusatz . '</legend><div class="wahl' . ($typ === 'radio-reihe' ? ' wahl-reihe' : '') . '">';
         foreach ($optionen as $w => $t) {
-            $html .= '<label><input type="radio" name="' . e($name) . '" value="' . e($w) . '"' . ((string)$w === $wert ? ' checked' : '') . attr_html($attr) . '><span>' . e($t) . '</span></label>';
+            $html .= '<label><input type="radio" name="' . e($name) . '" value="' . e($w) . '"' . ((string)$w === $wert ? ' checked' : '') . attr_html($attr + ['required' => $pflicht]) . '><span>' . e($t) . '</span></label>';
         }
-        return $rahmen($html . '</div>' . $unten, 'fieldset');
+        // Pflicht und Fehler gelten für die ganze Gruppe; aria-invalid gibt es nur an radiogroup, nicht am einzelnen Knopf
+        $gruppe = $pflicht || $fehler !== null ? ['role' => 'radiogroup', 'aria-required' => $pflicht ? 'true' : null] : [];
+        return $rahmen($html . '</div>' . $unten, 'fieldset', $gruppe + $aria);
     }
 
     $label = '<label' . (!empty($opt['sr']) ? ' class="sr"' : '') . ' for="' . e($id) . '">' . $labelText . $zusatz . '</label>';

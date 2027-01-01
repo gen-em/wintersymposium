@@ -160,7 +160,7 @@ $zahl = function () use (&$schritt): string { // Nummer des Abschnitts; Workshop
 
         <?php if (va_an('mit_essen')): ?>
         <h2 class="schritt"><?= $zahl() ?>Essen</h2>
-        <?= feld('essen', 'Was möchtest du essen?', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'wert' => wert($eingabe, [], 'essen'), 'fehler' => $fehler['essen'] ?? null]) ?>
+        <?= feld('essen', 'Was möchtest du essen?', ['typ' => 'radio-reihe', 'optionen' => ANM_ESSEN, 'pflicht' => true, 'zusatz' => '(Pflicht)', 'wert' => wert($eingabe, [], 'essen'), 'fehler' => $fehler['essen'] ?? null]) ?>
         <?php endif; ?>
 
         <h2 class="schritt"><?= $zahl() ?>Zum Schluss</h2>
