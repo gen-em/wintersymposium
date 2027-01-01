@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.3] – 2027-01-01
+
+Einstieg „Wie willst du rein?“ einheitlich (E-116). Keine Datenbank-Migration.
+
+### Geändert
+
+- **„Neu anmelden“, „Link per Mail“ und „Einloggen“** sind gleich aufgebaut: kleine Zeile, Titel, ein Satz, Angaben, Knopf, Fußzeile. Nebeneinander stehen Titel, Angaben und Knöpfe auf gleicher Höhe.
+- Freie Plätze und Anmeldeschluss stehen als kleine Liste über „Zur Anmeldung“; „Passwort vergessen?“ steht neben „Konto anlegen“ unter dem Knopf. Der Text zu „Link per Mail“ ist kürzer.
+
 ## [1.20.2] – 2026-12-31
 
 Nur Doku: Prüfergebnisse zu 1.20.0 auf Staging und Produktion nachgetragen (AP-38). An der Webseite ändert sich nichts. Keine Datenbank-Migration.

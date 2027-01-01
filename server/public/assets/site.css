@@ -494,6 +494,12 @@ select { contain: paint; max-width: 100%; }
 .zg p { margin: 0; }
 .zg .zwischen { margin: 0; font-size: var(--g-abschnitt); font-weight: 700; line-height: 1.25; }
 .zg .knopf { justify-self: start; }
+/* Nebeneinander (E-116): Zeile, Titel, Satz, Angaben und Fußzeile auf gleicher Höhe, der Knopf jeweils unten */
+@media (min-width: 760px) {
+    .zg-raster > .zg { grid-row: span 5; grid-template-rows: subgrid; align-content: stretch; }
+    .zg-raster .zg-form { display: flex; flex-direction: column; }
+    .zg-raster .zg-form > .knopf { align-self: flex-start; margin-top: auto; }
+}
 .status-band { display: inline-flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
 .seitenkopf:has(> .status-band) .titel { display: inline-block; margin-right: 24px; }
 .angebot { border: var(--rand-zier) solid var(--linie-stark); background: var(--angebot); color: var(--auf-angebot); padding: 24px 20px; display: grid; gap: 12px; }
