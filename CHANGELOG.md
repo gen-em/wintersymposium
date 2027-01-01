@@ -2,9 +2,26 @@
 
 Alle nennenswerten Änderungen. Versionen nach [Semantic Versioning](https://semver.org/lang/de/); die aktuelle Version steht in `VERSION`.
 
+## [1.20.9] – 2027-01-01
+
+Aufgeräumtes Repo: interne Arbeitsunterlagen sind ausgezogen. An den Funktionen ändert sich nichts. Keine Datenbank-Migration.
+
+### Geändert
+
+- **Team-Bereich:** In den Hilfetexten (Einstellungen, Technik, Mailings, Export) und im Komponentenblatt stehen keine internen Nummern mehr.
+
+### Entfernt
+
+- Konzept, Prüfprotokoll und Code-Reviews; sie werden intern weitergeführt.
+
+### Doku
+
+- Regeln und Code-Konventionen stehen jetzt in `docs/betrieb.md`, Abschnitt 21.
+- README, CHANGELOG und Betriebs-Doku ohne Verweise auf interne Nummern; ein Test achtet darauf.
+
 ## [1.20.8] – 2027-01-01
 
-Essenswahl bei der Anmeldung sichtbar als Pflicht (E-120). Keine Datenbank-Migration.
+Essenswahl bei der Anmeldung sichtbar als Pflicht. Keine Datenbank-Migration.
 
 ### Geändert
 
@@ -13,7 +30,7 @@ Essenswahl bei der Anmeldung sichtbar als Pflicht (E-120). Keine Datenbank-Migra
 
 ## [1.20.7] – 2027-01-01
 
-Statistik: Anmeldeverlauf auch mit wenigen Anmeldungen verständlich (E-119). Keine Datenbank-Migration.
+Statistik: Anmeldeverlauf auch mit wenigen Anmeldungen verständlich. Keine Datenbank-Migration.
 
 ### Geändert
 
@@ -21,7 +38,7 @@ Statistik: Anmeldeverlauf auch mit wenigen Anmeldungen verständlich (E-119). Ke
 
 ## [1.20.6] – 2027-01-01
 
-Balken der Personengruppen einheitlich (E-118). Keine Datenbank-Migration.
+Balken der Personengruppen einheitlich. Keine Datenbank-Migration.
 
 ### Geändert
 
@@ -30,7 +47,7 @@ Balken der Personengruppen einheitlich (E-118). Keine Datenbank-Migration.
 
 ## [1.20.5] – 2027-01-01
 
-Felder nebeneinander stehen immer auf einer Höhe (E-117). Keine Datenbank-Migration.
+Felder nebeneinander stehen immer auf einer Höhe. Keine Datenbank-Migration.
 
 ### Behoben
 
@@ -38,11 +55,11 @@ Felder nebeneinander stehen immer auf einer Höhe (E-117). Keine Datenbank-Migra
 
 ## [1.20.4] – 2027-01-01
 
-Nur Doku: Prüfergebnisse zu 1.20.3 auf Staging und Produktion nachgetragen (E-116). An der Webseite ändert sich nichts. Keine Datenbank-Migration.
+Nur Doku: Prüfergebnisse zu 1.20.3 auf Staging und Produktion nachgetragen. An der Webseite ändert sich nichts. Keine Datenbank-Migration.
 
 ## [1.20.3] – 2027-01-01
 
-Einstieg „Wie willst du rein?“ einheitlich (E-116). Keine Datenbank-Migration.
+Einstieg „Wie willst du rein?“ einheitlich. Keine Datenbank-Migration.
 
 ### Geändert
 
@@ -51,11 +68,11 @@ Einstieg „Wie willst du rein?“ einheitlich (E-116). Keine Datenbank-Migratio
 
 ## [1.20.2] – 2026-12-31
 
-Nur Doku: Prüfergebnisse zu 1.20.0 auf Staging und Produktion nachgetragen (AP-38). An der Webseite ändert sich nichts. Keine Datenbank-Migration.
+Nur Doku: Prüfergebnisse zu 1.20.0 auf Staging und Produktion nachgetragen. An der Webseite ändert sich nichts. Keine Datenbank-Migration.
 
 ## [1.20.1] – 2026-12-31
 
-README neu geschrieben (E-115). An der Webseite ändert sich nichts. Keine Datenbank-Migration.
+README neu geschrieben. An der Webseite ändert sich nichts. Keine Datenbank-Migration.
 
 ### Geändert
 
@@ -63,7 +80,7 @@ README neu geschrieben (E-115). An der Webseite ändert sich nichts. Keine Daten
 
 ## [1.20.0] – 2026-12-30
 
-Name, Farben und Farbbalken der Marke kommen aus dem privaten Branding-Repo (E-114, AP-38). Webseite, Mails und PDFs sehen aus wie vorher. Keine Datenbank-Migration.
+Name, Farben und Farbbalken der Marke kommen aus dem privaten Branding-Repo. Webseite, Mails und PDFs sehen aus wie vorher. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -82,7 +99,7 @@ Name, Farben und Farbbalken der Marke kommen aus dem privaten Branding-Repo (E-1
 
 ## [1.19.0] – 2026-12-30
 
-Kliniklogo im Farbbalken (E-112, AP-36); geschützte Dateien kommen aus dem privaten Branding-Repo (E-113, AP-37). Keine Datenbank-Migration.
+Kliniklogo im Farbbalken; geschützte Dateien kommen aus dem privaten Branding-Repo. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -100,7 +117,7 @@ Kliniklogo im Farbbalken (E-112, AP-36); geschützte Dateien kommen aus dem priv
 
 ## [1.18.0] – 2026-12-29
 
-Infoplakette bei Dozierenden (AP-35). Keine Datenbank-Migration.
+Infoplakette bei Dozierenden. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -113,7 +130,7 @@ Infoplakette bei Dozierenden (AP-35). Keine Datenbank-Migration.
 
 ## [1.17.4] – 2026-12-29
 
-Nicht veröffentlichte Angaben zu Dozierenden werden benannt (E-111). Keine Datenbank-Migration.
+Nicht veröffentlichte Angaben zu Dozierenden werden benannt. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -126,7 +143,7 @@ Nicht veröffentlichte Angaben zu Dozierenden werden benannt (E-111). Keine Date
 
 ## [1.17.3] – 2026-12-29
 
-Auswahl beim Anlegen eines Programmpunkts sortiert (AP-31). Keine Datenbank-Migration.
+Auswahl beim Anlegen eines Programmpunkts sortiert. Keine Datenbank-Migration.
 
 ### Geändert
 
@@ -168,7 +185,7 @@ Aufräumen im Code (Paket 6 aus dem Code-Review, letzter Teil). Am Aussehen und 
 
 ## [1.17.0] – 2026-12-29
 
-Neue Maske für Programmpunkte (AP-31, dritter Teil). Keine Datenbank-Migration.
+Neue Maske für Programmpunkte. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -201,7 +218,7 @@ Die Startseite braucht noch einmal halb so viele Datenbankabfragen (Paket 6 aus 
 
 ## [1.16.0] – 2026-12-28
 
-Bilder der Startseite und der Mails selbst austauschen (AP-33, zweiter Teil). Keine Datenbank-Migration.
+Bilder der Startseite und der Mails selbst austauschen. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -217,7 +234,7 @@ Bilder der Startseite und der Mails selbst austauschen (AP-33, zweiter Teil). Ke
 
 ## [1.15.0] – 2026-12-28
 
-Neues Aussehen aller Mails (AP-33). Keine Datenbank-Migration.
+Neues Aussehen aller Mails. Keine Datenbank-Migration.
 
 ### Geändert
 
@@ -232,7 +249,7 @@ Neues Aussehen aller Mails (AP-33). Keine Datenbank-Migration.
 
 ## [1.14.0] – 2026-12-28
 
-Seitenleiste im Team-Bereich (AP-31, zweiter Teil). Keine Datenbank-Migration.
+Seitenleiste im Team-Bereich. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -287,7 +304,7 @@ Keine Datenbank-Migration.
 
 ## [1.13.0] – 2026-12-28
 
-Team-Bereich übersichtlicher, erster Teil (AP-31). Keine Datenbank-Migration.
+Team-Bereich übersichtlicher, erster Teil. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -329,7 +346,7 @@ Programm auf der Startseite visuell gegliedert. Keine Datenbank-Migration.
 
 ## [1.11.1] – 2026-12-28
 
-Nur Dokumentation: Ergebnisse der Prüfung von 1.11.0 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.
+Nur Dokumentation: Ergebnisse der Prüfung von 1.11.0 auf Staging und Produktion nachgetragen. Kein Release nötig.
 
 ## [1.11.0] – 2026-12-28
 
@@ -350,11 +367,11 @@ Letzte Fehler aus dem Code-Review (Paket 5b, zweiter Teil). **Mit Datenbank-Migr
 
 ## [1.10.6] – 2026-12-28
 
-Nur Dokumentation: neues Erscheinungsbild vom Admin abgenommen, AP-29 abgeschlossen. Kein Release nötig.
+Nur Dokumentation: neues Erscheinungsbild vom Admin abgenommen. Kein Release nötig.
 
 ## [1.10.5] – 2026-12-28
 
-Nur Dokumentation: Ergebnisse der Prüfung von 1.10.4 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.
+Nur Dokumentation: Ergebnisse der Prüfung von 1.10.4 auf Staging und Produktion nachgetragen. Kein Release nötig.
 
 ## [1.10.4] – 2026-12-28
 
@@ -381,7 +398,7 @@ Kleinere Fehler aus dem Code-Review (Paket 5b, erster Teil). Keine Datenbank-Mig
 
 ## [1.10.3] – 2026-12-27
 
-Nur Dokumentation: Ergebnisse der Prüfung von 1.10.2 auf Staging und Produktion im Prüfprotokoll. Kein Release nötig.
+Nur Dokumentation: Ergebnisse der Prüfung von 1.10.2 auf Staging und Produktion nachgetragen. Kein Release nötig.
 
 ## [1.10.2] – 2026-12-26
 
@@ -407,7 +424,7 @@ Zwei Korrekturen am neuen Erscheinungsbild. Keine Datenbank-Migration.
 
 ## [1.10.0] – 2026-12-26
 
-Neues Erscheinungsbild für Website, Team-Bereich, Mails und PDFs (AP-29, E-102). Funktionen und Daten bleiben gleich, mit den unten genannten Ausnahmen. Keine Datenbank-Migration.
+Neues Erscheinungsbild für Website, Team-Bereich, Mails und PDFs. Funktionen und Daten bleiben gleich, mit den unten genannten Ausnahmen. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -442,21 +459,15 @@ Nur Doku, keine Änderung an der Anwendung: Bericht zum Code-Review vom 25.12.20
 
 ### Doku
 
-- **Review-Bericht:** `docs/review-2026-12-25.md` mit dem Stand je Fund und einer Liste der offenen Punkte und Entscheidungen, Einzelheiten in `docs/review-2026-12-25-details.md`. Alle Sicherheitslücken daraus sind behoben.
-- **Prüfprotokoll:** Status auf Produktion mit 1.9.0 vom Admin bestätigt (T-440).
+- **Review-Bericht** mit dem Stand je Fund. Alle Sicherheitslücken daraus sind behoben.
 
 ## [1.9.1] – 2026-12-26
 
 Nur Doku, keine Änderung an der Anwendung: 1.9.0 auf Staging und Produktion geprüft.
 
-### Doku
-
-- **Prüfprotokoll:** 1.9.0 auf Staging (T-439) und Produktion (T-440) bestanden.
-- **Konzept:** Während einer Auslieferung liegen rund 20 Sekunden alte und neue Dateien nebeneinander; Wartungsseite dafür als Vorschlag für 30g notiert.
-
 ## [1.9.0] – 2026-12-26
 
-Mailversand, Kontoregeln und Bescheinigungen (AP-30, Teil 5a). Mails überstehen eine Störung des Mailservers, sehr lange Namen passen auf die Bescheinigung, Fotos vom Handy liegen richtig herum. Datenbank-Migration 29 (läuft von selbst).
+Mailversand, Kontoregeln und Bescheinigungen. Mails überstehen eine Störung des Mailservers, sehr lange Namen passen auf die Bescheinigung, Fotos vom Handy liegen richtig herum. Datenbank-Migration 29 (läuft von selbst).
 
 ### Neu
 
@@ -493,12 +504,11 @@ Nur Doku, keine Änderung an der Anwendung: 1.8.11 auf Staging und Produktion ge
 
 ### Doku
 
-- **Prüfprotokoll:** 1.8.11 auf Staging (T-432) und Produktion (T-433) bestanden; Rückmeldungen des Admins zu T-416, T-417 und T-422; SPF-Eintrag gesetzt, Mail von Produktion mit SPF, DKIM und DMARC „pass“ (T-165).
-- **Test mit mail-tester.com berichtigt:** Eine Testanmeldung mit dieser Adresse geht nicht, die Domain steht auf der Sperrliste für Wegwerfadressen. Der Weg führt über Newsletter → „Einladen“ (T-434; Checkliste und E-76 im Konzept, Hinweis in `betrieb.md`).
+- **Test mit mail-tester.com berichtigt:** Eine Testanmeldung mit dieser Adresse geht nicht, die Domain steht auf der Sperrliste für Wegwerfadressen. Der Weg führt über Newsletter → „Einladen“ (Hinweis in `betrieb.md`).
 
 ## [1.8.11] – 2026-12-26
 
-Vorbereitung auf das neue Design (AP-30, Teil 4): Aussehen und Namen richten sich nach der Aufgabe, nicht nach der Farbe. Sichtbar ändern sich nur sechs Hinweistexte. Keine Datenbank-Migration.
+Vorbereitung auf das neue Design: Aussehen und Namen richten sich nach der Aufgabe, nicht nach der Farbe. Sichtbar ändern sich nur sechs Hinweistexte. Keine Datenbank-Migration.
 
 ### Neu
 
@@ -519,11 +529,11 @@ Vorbereitung auf das neue Design (AP-30, Teil 4): Aussehen und Namen richten sic
 
 ## [1.8.10] – 2026-12-25
 
-Veranstaltungstag und Bescheinigungen (AP-30, Teil 3): Mails kommen in der richtigen Reihenfolge und nur einmal an, Bescheinigungen bleiben ohne Konto erreichbar, verlegte Workshops werden gemeldet. Keine Datenbank-Migration.
+Veranstaltungstag und Bescheinigungen: Mails kommen in der richtigen Reihenfolge und nur einmal an, Bescheinigungen bleiben ohne Konto erreichbar, verlegte Workshops werden gemeldet. Keine Datenbank-Migration.
 
 ### Neu
 
-- **Neue Uhrzeit eines gebuchten Workshops (E-99):** „Jetzt veröffentlichen“ zeigt vorher, welche Termine sich ändern, wie viele Personen gebucht haben und bei wem sich dadurch Workshops überschneiden. Eine Mail mit alter und neuer Uhrzeit an die Betroffenen ist vorausgewählt und lässt sich abwählen.
+- **Neue Uhrzeit eines gebuchten Workshops:** „Jetzt veröffentlichen“ zeigt vorher, welche Termine sich ändern, wie viele Personen gebucht haben und bei wem sich dadurch Workshops überschneiden. Eine Mail mit alter und neuer Uhrzeit an die Betroffenen ist vorausgewählt und lässt sich abwählen.
 - **Bescheinigung ohne Konto nach dem Abschluss:** „Link per Mail“ schickt auch dann einen Link zur Teilnahmebescheinigung, wenn die Veranstaltung abgeschlossen oder schon die nächste angelegt ist. Das Team kann den Einmal-Link in der Schublade auch bei einer abgeschlossenen Veranstaltung senden.
 - **PDF-Schrift mit 110 weiteren Buchstaben** (ğ, ş, ć, č, ř, ő, İ …), erzeugt mit `tools/schriften/tajawal_erweitern.py`. Fehlt ein Zeichen trotzdem, steht der Grundbuchstabe da.
 - **Tests:** eigener Bereich für den Veranstaltungstag in `lauf.php` und über HTTP, mit Schein-Mailserver; der Browser-Durchlauf verlegt einen gebuchten Workshop, entfernt einen Platz, speichert eine Person in zwei Fenstern und klickt doppelt auf „Senden“.
@@ -551,7 +561,7 @@ Veranstaltungstag und Bescheinigungen (AP-30, Teil 3): Mails kommen in der richt
 
 ## [1.8.9] – 2026-12-25
 
-Anmeldung und Konten (AP-30, Teil 2): Die Warteliste geht vor, unbestätigte Anmeldungen gehen nicht mehr verloren, klare Regeln für Adressänderungen und Konten. **Enthält eine Datenbank-Migration (Schritt 28).**
+Anmeldung und Konten: Die Warteliste geht vor, unbestätigte Anmeldungen gehen nicht mehr verloren, klare Regeln für Adressänderungen und Konten. **Enthält eine Datenbank-Migration (Schritt 28).**
 
 ### Neu
 
@@ -575,7 +585,7 @@ Anmeldung und Konten (AP-30, Teil 2): Die Warteliste geht vor, unbestätigte Anm
 
 ## [1.8.8] – 2026-12-25
 
-Bestellungen über die Seite „Newsletter“ kommen wieder an (AP-30, Teil 1).
+Bestellungen über die Seite „Newsletter“ kommen wieder an.
 
 ### Behoben
 
@@ -588,7 +598,7 @@ Bestellungen über die Seite „Newsletter“ kommen wieder an (AP-30, Teil 1).
 
 ## [1.8.7] – 2026-12-23
 
-Vorbereitung auf das neue Design (AP-27, Teil 4, Abschluss): Ein Test hält die Bausteine zentral. Keine sichtbare Änderung.
+Vorbereitung auf das neue Design: Ein Test hält die Bausteine zentral. Keine sichtbare Änderung.
 
 ### Neu
 
@@ -601,7 +611,7 @@ Vorbereitung auf das neue Design (AP-27, Teil 4, Abschluss): Ein Test hält die 
 
 ## [1.8.6] – 2026-12-23
 
-Vorbereitung auf das neue Design (AP-27, Teil 3): Knöpfe, Kästen, Filter und Tabellen des Team-Bereichs kommen aus gemeinsamen Bausteinen. Keine sichtbare Änderung, nur das Komponentenblatt zeigt die neuen Aufrufe.
+Vorbereitung auf das neue Design: Knöpfe, Kästen, Filter und Tabellen des Team-Bereichs kommen aus gemeinsamen Bausteinen. Keine sichtbare Änderung, nur das Komponentenblatt zeigt die neuen Aufrufe.
 
 ### Neu
 
@@ -618,7 +628,7 @@ Vorbereitung auf das neue Design (AP-27, Teil 3): Knöpfe, Kästen, Filter und T
 
 ## [1.8.5] – 2026-12-23
 
-Vorbereitung auf das neue Design (AP-27, Teil 2): Knöpfe und Kästen der öffentlichen Seiten, der Anmeldung und des Kontos kommen aus gemeinsamen Bausteinen. Sichtbar neu ist nur die wieder vorhandene Kopfzeile in der Vorschau eines Mailings; das Komponentenblatt zeigt die neuen Aufrufe.
+Vorbereitung auf das neue Design: Knöpfe und Kästen der öffentlichen Seiten, der Anmeldung und des Kontos kommen aus gemeinsamen Bausteinen. Sichtbar neu ist nur die wieder vorhandene Kopfzeile in der Vorschau eines Mailings; das Komponentenblatt zeigt die neuen Aufrufe.
 
 ### Neu
 
@@ -631,17 +641,17 @@ Vorbereitung auf das neue Design (AP-27, Teil 2): Knöpfe und Kästen der öffen
 
 ### Behoben
 
-- **Vorschau eines Mailings:** Die Zeile mit Von, An und Betreff steht wieder über der Mail (O-59). Sie fehlte seit einer Farbänderung am 2026-11-01.
+- **Vorschau eines Mailings:** Die Zeile mit Von, An und Betreff steht wieder über der Mail. Sie fehlte seit einer Farbänderung am 2026-11-01.
 - **Mailings:** Wer die Empfänger-Auswahl schnell umstellte, sah manchmal Zahl und Liste einer früheren Auswahl. Der Versand war nicht betroffen, die Empfänger ermittelt der Server.
 - **Browser-Durchlauf:** Die Prüfung der Startseiten-Vorschau liest den Titel direkt aus dem iframe; in Firefox schlug sie gelegentlich fehl, obwohl der Titel stimmte.
 
 ## [1.8.4] – 2026-12-23
 
-Vorbereitung auf das neue Design (AP-27, Teil 1): Farben, Name und Logo der Marke stehen an einer Stelle. Keine sichtbare Änderung.
+Vorbereitung auf das neue Design: Farben, Name und Logo der Marke stehen an einer Stelle. Keine sichtbare Änderung.
 
 ### Neu
 
-- **`server/lib/gestaltung_lib.php`:** Name, Unterzeile und Logos der Marke sowie alle Farben für Mails, PDF, Excel und die Browserleiste (O-58).
+- **`server/lib/gestaltung_lib.php`:** Name, Unterzeile und Logos der Marke sowie alle Farben für Mails, PDF, Excel und die Browserleiste.
 - **`tools/browser/bildvergleich.js`** vergleicht alle Seiten, Mails, PDFs und Excel-Listen mit einem früheren Stand und meldet jede Abweichung.
 - **Tests:** Farben in `gestaltung_lib.php` und `site.css` müssen übereinstimmen; feste Farben und der Name der Marke außerhalb von `gestaltung_lib.php` werden gemeldet.
 
@@ -651,7 +661,7 @@ Vorbereitung auf das neue Design (AP-27, Teil 1): Farben, Name und Logo der Mark
 
 ## [1.8.3] – 2026-12-23
 
-Altes Design archiviert (AP-26), keine Änderung an der Anwendung.
+Altes Design archiviert, keine Änderung an der Anwendung.
 
 ### Neu
 
@@ -660,28 +670,23 @@ Altes Design archiviert (AP-26), keine Änderung an der Anwendung.
 
 ## [1.8.2] – 2026-12-23
 
-Nur Doku, keine Änderung an der Anwendung (E-95).
+Nur Doku, keine Änderung an der Anwendung.
 
 ### Doku
 
-- **Konzept:** neues Designsystem geplant (E-95) mit vier Arbeitspaketen: altes Design archivieren (AP-26), Seiten ohne sichtbare Änderung auf zentrale Bausteine umstellen (AP-27), neues Design entwerfen (AP-28), umstellen (AP-29). Offene Punkte O-55 bis O-58. Das neue Design gilt für die ganze Marke und soll zum Symposium fertig sein (E-96).
-- **Branding-Repo:** neuer Name Branding-Repo in `CLAUDE.md` und Konzept.
+- **Branding-Repo:** neuer Name in `CLAUDE.md`.
 
 ## [1.8.1] – 2026-12-22
 
-Nur Prüfung und Doku, keine Änderung an der Anwendung (E-94).
+Nur Prüfung und Doku, keine Änderung an der Anwendung.
 
 ### Behoben
 
 - **Browser-Durchlauf:** Nach dem Speichern ungültiger Zeiten in den Einstellungen wartet das Skript jetzt sicher auf die neue Seite; vorher konnte die Prüfung unter Last fälschlich rot werden (WebKit).
 
-### Doku
-
-- **Prüfprotokoll:** Ergebnisse zum Vortragsblock nachgetragen (T-392 Browser, T-393 Staging und Produktion).
-
 ## [1.8.0] – 2026-12-22
 
-Vortragsblock im Programm (E-94).
+Vortragsblock im Programm.
 
 ### Neu
 
@@ -701,11 +706,11 @@ Vortragsblock im Programm (E-94).
 
 ### Doku
 
-- Konzept E-94; Prüfprotokoll T-391 bis T-393 (T-393 nach Merge); Betrieb Abschnitt 11; README; Komponentenblatt.
+- Betrieb Abschnitt 11; README; Komponentenblatt.
 
 ## [1.7.2] – 2026-12-17
 
-Programm auf der Startseite eingerahmt (E-93).
+Programm auf der Startseite eingerahmt.
 
 ### Geändert
 
@@ -713,7 +718,7 @@ Programm auf der Startseite eingerahmt (E-93).
 
 ### Doku
 
-- Konzept E-93; Prüfprotokoll T-388 bis T-390 (T-390 nach Merge); Komponentenblatt (Akzent-Kasten rahmt das Programm).
+- Komponentenblatt (Akzent-Kasten rahmt das Programm).
 
 ## [1.7.1] – 2026-12-10
 
@@ -723,13 +728,9 @@ Prüfung von 1.7.0 auf Staging und Produktion; Hilfetext am Feld „Ort“.
 
 - Hilfetext am Feld „Ort“ nennt die Adressfelder beim Namen statt „darunter“ (auf breitem Bildschirm stehen sie daneben).
 
-### Doku
-
-- Prüfprotokoll T-387 (Staging und Produktion bestanden). Konzept: Änderungsprotokoll.
-
 ## [1.7.0] – 2026-12-10
 
-Adresse des Orts getrennt vom angezeigten Ort (E-92).
+Adresse des Orts getrennt vom angezeigten Ort.
 
 ### Neu
 
@@ -745,19 +746,15 @@ Adresse des Orts getrennt vom angezeigten Ort (E-92).
 
 ### Doku
 
-- Konzept E-92; Prüfprotokoll T-385 bis T-387; betrieb.md, README.
+- betrieb.md, README.
 
 ## [1.6.1] – 2026-12-10
 
 Nur Doku: Prüfung von 1.6.0 auf Staging und Produktion.
 
-### Doku
-
-- Prüfprotokoll T-384 (E-91 auf Staging: strukturierte Daten, Teilnahmebeitrag, Hinweis bei fehlendem Ort) auf Staging und Produktion bestanden.
-
 ## [1.6.0] – 2026-12-04
 
-Strukturierte Daten für Google vervollständigt (E-91), nach einer Meldung der Google Search Console.
+Strukturierte Daten für Google vervollständigt, nach einer Meldung der Google Search Console.
 
 ### Neu
 
@@ -771,7 +768,7 @@ Strukturierte Daten für Google vervollständigt (E-91), nach einer Meldung der 
 
 ### Doku
 
-- Konzept E-91; Prüfprotokoll T-382 bis T-384; betrieb.md (Einstellungen, Linkvorschau und Suchmaschinen-Angaben).
+- betrieb.md (Einstellungen, Linkvorschau und Suchmaschinen-Angaben).
 
 ## [1.5.4] – 2026-12-03
 
@@ -779,40 +776,28 @@ Nur Doku: Suchmaschinen, Google Search Console und Bing Webmaster Tools erledigt
 
 ### Doku
 
-- Konzept: Checkliste Anmeldestart, Punkt Suchmaschinen abgehakt. Prüfprotokoll AP-21 „Noch zu prüfen“ 3 erledigt. betrieb.md: Search Console als Domain-Property per DNS-TXT, Sitemap mit vollständiger Adresse; Bing Webmaster Tools (CNAME oder Import), Hinweis zu KI-Suchen.
+- Bing Webmaster Tools (CNAME oder Import), Hinweis zu KI-Suchen.
 
 ## [1.5.3] – 2026-12-03
 
 Nur Doku: Prüfung von 1.5.2 auf Staging und Produktion.
 
-### Doku
-
-- Prüfprotokoll T-381 (gedämpfte Schriftfarbe E-90 auf Staging und Produktion, Release `v1.5.2`) bestanden. Konzept: Änderungsprotokoll.
-
 ## [1.5.2] – 2026-12-03
 
-Helle Schrift auf Dunkelblau leicht gedämpft (E-90, Variante D nach Mockup).
+Helle Schrift auf Dunkelblau leicht gedämpft.
 
 ### Geändert
 
 - **Schriftfarbe:** Fließtext jetzt leicht abgedunkelt, Titel, Zwischentitel, Uhrzeiten und alle ausdrücklich hellen Elemente (Knöpfe, Felder, Navigation) etwas heller, statt reinem Weiß. Reines Weiß auf dem dunklen Blau (Kontrast etwa 16:1) überstrahlte und wirkte auf dem Desktop unscharf. Der Kontrast bleibt weit über den Anforderungen (etwa 14:1). Weiße Flächen und Markierungen (Fokusrahmen, eigene Plätze, Editor-Fläche) bleiben reinweiß.
 - site.css: neue Tokens `--weiss-gedaempft` und `--text-gedaempft`; `--fg` zeigt auf das gedämpfte Weiß, neues `--text` für den Fließtext.
 
-### Doku
-
-- Konzept E-90; Prüfprotokoll T-380 und T-381.
-
 ## [1.5.1] – 2026-12-03
 
 Nur Doku: Prüfung von 1.5.0 auf Staging und Produktion.
 
-### Doku
-
-- Prüfprotokoll T-378 (Staging 1.5.0: Programm, Dozierende, Vorschau in drei Breiten) und T-379 (Release 1.5.0 auf Produktion, darin E-88; damit T-375) bestanden. Konzept AP-25: Status.
-
 ## [1.5.0] – 2026-12-03
 
-Programm-Pflege und Dozierende übersichtlicher, mit Vorschau beim Bearbeiten (AP-25, E-89; Programm Variante A, Dozierende Variante B nach Mockups).
+Programm-Pflege und Dozierende übersichtlicher, mit Vorschau beim Bearbeiten (Programm Variante A, Dozierende Variante B nach Mockups).
 
 ### Neu
 
@@ -833,12 +818,12 @@ Programm-Pflege und Dozierende übersichtlicher, mit Vorschau beim Bearbeiten (A
 
 ### Doku
 
-- Konzept E-89, AP-25; betrieb.md Abschnitt 11; README (Funktionen, Bild der Programm-Pflege); Prüfprotokoll T-376 bis T-379.
+- betrieb.md Abschnitt 11; README (Funktionen, Bild der Programm-Pflege).
 - Tests: neuer Bereich `programm_pflege` (Vorschau-Daten, Anzeige nur eines Punkts, Auftritte der Dozierenden); HTTP-Prüfungen für Schublade, Vorschau-Seiten, Filter und Sortierung; Browser-Durchlauf mit Spalten je Breite, Vorschau in der Schublade und Vorschau beim Tippen.
 
 ## [1.4.3] – 2026-12-02
 
-Browser laden nach einem Release die neue Gestaltung (E-88).
+Browser laden nach einem Release die neue Gestaltung.
 
 ### Behoben
 
@@ -846,34 +831,26 @@ Browser laden nach einem Release die neue Gestaltung (E-88).
 
 ### Doku
 
-- Konzept E-88; betrieb.md Abschnitt 3; Prüfprotokoll T-373 bis T-375 (Produktion 1.4.2 geprüft).
+- betrieb.md Abschnitt 3.
 - Tests: HTTP-Prüfungen für die Versionsangabe an CSS, Skripten, Logo und Spamschutz-Worker.
 - Browser-Durchlauf: Die Prüfung „Vorschau folgt dem Tippen“ (Verwaltung → Startseite) wartet bis 30 s auf den getippten Titel statt fest 8 s. Tippen lädt die Vorschau mehrmals; der Testserver arbeitet Anfragen nacheinander ab und brauchte unter Last bis 14 s. Die Seite selbst war in Ordnung.
 
 ## [1.4.2] – 2026-12-02
 
-Nur Doku: Prüfung auf Staging für E-87.
-
-### Doku
-
-- Prüfprotokoll T-372 (Staging 1.4.1, offene Stationen in Lila) bestanden.
+Nur Doku: Prüfung auf Staging.
 
 ## [1.4.1] – 2026-12-02
 
-Offene Stationen im Programm in Lila (E-87, Variante C nach Mockup).
+Offene Stationen im Programm in Lila.
 
 ### Geändert
 
 - **Programm:** Offene Stationen (freies Üben) sind im Zeitraster lila gestreift mit lila Rahmen statt blau gestreift mit grauem Rahmen. In der Handy-Liste bekommen sie dieselben Streifen und eine lila Kante links. Das Etikett „OFFEN“ ist lila gefüllt, analog zu den roten Workshop-Etiketten; das gilt auch in der Programm-Pflege des Team-Bereichs. Vorträge im Block bleiben lila gefüllt.
 - site.css: neues Token `--lila-streifen`.
 
-### Doku
-
-- Konzept E-87; Prüfprotokoll T-371. AP-24: T-369 auf Staging bestanden (1.4.0).
-
 ## [1.4.0] – 2026-12-02
 
-Personen übersichtlich bei vielen Anmeldungen (AP-24, E-86; Variante C nach drei Entwürfen).
+Personen übersichtlich bei vielen Anmeldungen.
 
 ### Neu
 
@@ -897,16 +874,12 @@ Personen übersichtlich bei vielen Anmeldungen (AP-24, E-86; Variante C nach dre
 
 ### Doku
 
-- Konzept E-86, AP-24; betrieb.md (Team-Bereich → Personen, Test-Beispieldatensatz); README (Funktionen); Prüfprotokoll T-367 bis T-370.
+- betrieb.md (Team-Bereich → Personen, Test-Beispieldatensatz); README (Funktionen).
 - Tests: neuer Bereich `personen` (Gruppen, Filter, Mailfehler, Erinnerung, 240 Anmeldungen); HTTP-Prüfungen der Seite angepasst und erweitert. Browser-Durchlauf: Schublade je Breite, Spalten je Breite, Escape, Gruppieren, Kachel-Filter.
 
 ## [1.3.1] – 2026-12-02
 
-Team-Navigation auf Staging geprüft (AP-23, E-85). Nur Doku und Tests.
-
-### Doku
-
-- Prüfprotokoll: T-365 auf Staging bestanden (1.3.0, Testkonten BetreiberIn und Admin, Desktop, Tablet, Handy); T-364 um den gezielten Browser-Lauf nach dem Merge von `main` ergänzt. Konzept AP-23: Status.
+Team-Navigation auf Staging geprüft. Nur Doku und Tests.
 
 ### Geändert
 
@@ -914,7 +887,7 @@ Team-Navigation auf Staging geprüft (AP-23, E-85). Nur Doku und Tests.
 
 ## [1.3.0] – 2026-12-02
 
-Team-Navigation übersichtlicher (AP-23, E-85).
+Team-Navigation übersichtlicher.
 
 ### Neu
 
@@ -939,19 +912,15 @@ Team-Navigation übersichtlicher (AP-23, E-85).
 
 ### Doku
 
-- Konzept E-85, AP-23; betrieb.md (Menüpfade, Abschnitt 14 Navigation, Abschnitt 17 „Technik“); README (Funktionen, Bilder der Team-Seiten neu); Prüfprotokoll T-363 bis T-366.
+- betrieb.md (Menüpfade, Abschnitt 14 Navigation, Abschnitt 17 „Technik“); README (Funktionen, Bilder der Team-Seiten neu).
 - Tests: HTTP-Prüfungen der Navigation angepasst und erweitert (Bereich `konto_alles`); Browser-Durchlauf mit Klickwegen je Breite.
 ## [1.2.3] – 2026-12-02
 
-Nur Doku: Prüfung auf Staging für E-84.
-
-### Doku
-
-- Prüfprotokoll T-362 (Staging 1.2.2 mit dem Testkonto der BetreiberIn) bestanden.
+Nur Doku: Prüfung auf Staging.
 
 ## [1.2.2] – 2026-12-02
 
-Veranstaltungen gleich beim Anlegen eines Team-Kontos wählen (E-84).
+Veranstaltungen gleich beim Anlegen eines Team-Kontos wählen.
 
 ### Neu
 
@@ -970,12 +939,12 @@ Veranstaltungen gleich beim Anlegen eines Team-Kontos wählen (E-84).
 
 ### Doku
 
-- Konzept E-84; betrieb.md (Rechte je Veranstaltung, Neues Team-Mitglied); README; Prüfprotokoll T-359 bis T-362.
+- betrieb.md (Rechte je Veranstaltung, Neues Team-Mitglied); README.
 - Tests `lauf/23_team_konten.php`, HTTP-Bereiche `release` und Rechte erweitert; Browser-Durchlauf: Anlegen mit Reihe, Sperre ohne Wahl, BetreiberIn ohne Feld, Dialog.
 
 ## [1.2.1] – 2026-11-29
 
-Passwort vergessen bei noch nicht fertigen Konten (AP-22 Nachtrag, E-83).
+Passwort vergessen bei noch nicht fertigen Konten.
 
 ### Geändert
 
@@ -985,12 +954,12 @@ Passwort vergessen bei noch nicht fertigen Konten (AP-22 Nachtrag, E-83).
 
 ### Doku
 
-- Konzept E-83, AP-22 (Nachtrag 22d, Status nach Staging); betrieb.md (Passwort vergessen, auch veralteter Satz „nur für Teilnehmende“ korrigiert); Prüfprotokoll T-357 (Staging bestanden), T-358.
+- betrieb.md (Passwort vergessen, auch veralteter Satz „nur für Teilnehmende“ korrigiert).
 - Tests `lauf/24_passwort_vergessen.php`, HTTP-Bereich `mailings` erweitert.
 
 ## [1.2.0] – 2026-11-29
 
-Team-Konten löschen, Name im Protokoll (AP-22, E-82).
+Team-Konten löschen, Name im Protokoll.
 
 ### Neu
 
@@ -1004,20 +973,19 @@ Team-Konten löschen, Name im Protokoll (AP-22, E-82).
 
 ### Doku
 
-- Konzept E-82, AP-22, E-24 ergänzt; betrieb.md (Team-Konten), README (Funktionen); Prüfprotokoll T-354 bis T-357.
+- betrieb.md (Team-Konten), README (Funktionen).
 
 ## [1.1.1] – 2026-11-02
 
-Nur Doku: Claude prüft selbst (E-81).
+Nur Doku: Claude prüft selbst.
 
 ### Doku
 
 - **CLAUDE.md:** Regel „Selbst prüfen“ – Claude prüft alles, was es kann, selbst (lokal, Staging mit Testkonten, Produktion ohne Anmeldung); Zugangsdaten der Staging-Testkonten aus `SYMPOSIUM_*` der Cloud-Umgebung. betrieb.md Abschnitt 17 entsprechend.
-- Prüfprotokoll: T-352 Ersatz-Check für Lighthouse auf Staging (SEO-Punkte, Ladezeiten) bestanden, T-353 Abruf wie ein Messenger und Icon auf Staging mit dem Testkonto der BetreiberIn bestanden; offen nur noch Lighthouse selbst. Konzept E-81, AP-21 Status.
 
 ## [1.1.0] – 2026-11-02
 
-Linkvorschau, Suchmaschinen und Icon je Veranstaltung (AP-21, E-78 bis E-80).
+Linkvorschau, Suchmaschinen und Icon je Veranstaltung.
 
 ### Neu
 
@@ -1028,15 +996,15 @@ Linkvorschau, Suchmaschinen und Icon je Veranstaltung (AP-21, E-78 bis E-80).
 
 ### Geändert
 
-- **Logo links oben ohne Unterzeile** („Fortbildung Notfallmedizin“ war kaum lesbar, E-80): Logo kompakt aus dem Branding-Repo; Fuß, Mails und PDFs unverändert.
+- **Logo links oben ohne Unterzeile** („Fortbildung Notfallmedizin“ war kaum lesbar): Logo kompakt aus dem Branding-Repo; Fuß, Mails und PDFs unverändert.
 
 ### Doku
 
-- Konzept AP-21, E-78 bis E-80, Präfix-Tabelle, Checkliste Anmeldestart (Search Console, Linkvorschau); betrieb.md (Abschnitte 10 und 17); README (Funktionen, Bilder neu); Prüfprotokoll T-350 bis T-353.
+- betrieb.md (Abschnitte 10 und 17); README (Funktionen, Bilder neu).
 
 ## [1.0.2] – 2026-11-02
 
-README für alle, die die Software nutzen wollen (E-77).
+README für alle, die die Software nutzen wollen.
 
 ### Neu
 
@@ -1045,35 +1013,26 @@ README für alle, die die Software nutzen wollen (E-77).
 - **SECURITY.md:** Sicherheitslücken privat über GitHub melden („Report a vulnerability“).
 - Beispieldatensatz: `beispieldaten_neutral()` für die Bilder.
 
-### Doku
-
-- Konzept E-77, Prüfprotokoll T-348 und T-349, betrieb.md (Abschnitt Tests), CLAUDE.md (Bilder erneuern, wenn sich die Oberfläche deutlich ändert).
-
 ## [1.0.1] – 2026-11-02
 
 Nur Doku: Release 1.0 läuft auf Produktion.
 
-### Doku
-
-- Prüfprotokoll T-347 (Produktion per Tag `v1.0.0`, Installer, Cron, Status grün, Testmail) und T-106 bestanden; Konzept: AP-1 abgenommen, AP-20 abgeschlossen, O-22 erledigt. Produktion braucht für diese Version kein neues Tag (kein geänderter Code).
-
 ## [1.0.0] – 2026-11-01
 
-Erste Version für Produktion (E-76, AP-20). Produktion geht damit online, zunächst ohne Suchmaschinen; die Anmeldung öffnet über die Einstellung „Anmeldestart“.
+Erste Version für Produktion. Produktion geht damit online, zunächst ohne Suchmaschinen; die Anmeldung öffnet über die Einstellung „Anmeldestart“.
 
 ### Neu
 
 - **Suchmaschinen-Schalter** unter Betrieb → Betrieb (nur BetreiberInnen): Nach der Installation tragen alle Seiten „noindex“. Auf Produktion gibt „Suchmaschinen erlauben …“ Startseite, Anmeldung, Newsletter, Impressum und Datenschutz frei; Team-Bereich, Login, Konto und Links bleiben gesperrt. Auf Staging und in der Entwicklung bleibt immer alles gesperrt. Ein- und Ausschalten steht im Protokoll.
-- **Adresse eines Team-Kontos ändern** (O-48): Team-Konten → „Bearbeiten“ → „Adresse ändern …“, nur BetreiberInnen, mit dem eigenen Code. Gilt sofort für Login und verknüpfte Anmeldungen; offene Einladungs- und Passwort-Links verfallen; die alte Adresse bekommt einen Hinweis (neue Mail „Deine Adresse im Team … wurde geändert“).
+- **Adresse eines Team-Kontos ändern**: Team-Konten → „Bearbeiten“ → „Adresse ändern …“, nur BetreiberInnen, mit dem eigenen Code. Gilt sofort für Login und verknüpfte Anmeldungen; offene Einladungs- und Passwort-Links verfallen; die alte Adresse bekommt einen Hinweis (neue Mail „Deine Adresse im Team … wurde geändert“).
 
 ### Geändert
 
-- **Login-Sperre** (O-47, Variante C): 5 falsche Passwörter für eine Adresse sperren den Passwort-Login weiter 15 Minuten, aber nicht mehr von einer IP, von der aus sich das Konto in den letzten 30 Tagen eingeloggt hat; dort gilt ein eigener Zähler je Konto und IP. Wer die Adresse kennt, kann so niemanden mehr von seinem eigenen Rechner aussperren. Gespeichert wird nur ein HMAC aus Konto und IP (Migration 25, Tabelle `login_bekannt`), gelöscht 30 Tage nach dem letzten Login.
+- **Login-Sperre**: 5 falsche Passwörter für eine Adresse sperren den Passwort-Login weiter 15 Minuten, aber nicht mehr von einer IP, von der aus sich das Konto in den letzten 30 Tagen eingeloggt hat; dort gilt ein eigener Zähler je Konto und IP. Wer die Adresse kennt, kann so niemanden mehr von seinem eigenen Rechner aussperren. Gespeichert wird nur ein HMAC aus Konto und IP (Migration 25, Tabelle `login_bekannt`), gelöscht 30 Tage nach dem letzten Login.
 
 ### Doku
 
 - betrieb.md: Besonderheiten auf Produktion (config.php ohne Umleitung und Testkonten, Reihenfolge beim ersten Mal), Tag über GitHub-Releases, Suchmaschinen, Login-Sperre, Adresse ändern.
-- Konzept: E-76, AP-20, O-47 und O-48 entschieden, Checkliste Anmeldestart (Schalter, mail-tester), K-09 und K-10. Prüfprotokoll T-343 bis T-347 mit der Liste der Prüfungen für den Admin auf echten Geräten.
 
 ## [0.30.6] – 2026-11-01
 
@@ -1081,13 +1040,9 @@ Erste Version für Produktion (E-76, AP-20). Produktion geht damit online, zunä
 
 - **Status → Umgebung: Fehlalarm „Anfragen kommen über einen Proxy“.** Auf Staging setzt der Hoster die Adresse der Besuchenden schon als Absenderadresse ein und schickt zusätzlich X-Forwarded-For mit (Merkmale aus 0.30.5: intern nein, letzter Eintrag ja). Die Prüfung warnt jetzt nur, wenn die Absenderadresse intern ist oder nicht dem letzten Eintrag in X-Forwarded-For entspricht; der Ratenschutz zählt dort jede Person einzeln.
 
-### Doku
-
-- Konzept E-74 (3) d geklärt, Prüfprotokoll T-341 (Browser-Prüfung der Status-Seite aus 0.30.5 nachgetragen) und T-342, betrieb.md (Status-Tabelle).
-
 ## [0.30.5] – 2026-11-01
 
-Befunde aus dem Durchklicken von Staging (E-74 (3)).
+Befunde aus dem Durchklicken von Staging.
 
 ### Neu
 
@@ -1102,13 +1057,9 @@ Befunde aus dem Durchklicken von Staging (E-74 (3)).
 
 - Diagnosezeile „Einstellungen: Reihe nicht übernommen …“ im Fehlerprotokoll (0.30.2): Die Ursache ist gefunden (0.30.3); die Zeile stand sonst bei jedem Admin, der die Kachel „Reihe & Zielgruppe“ speichert.
 
-### Doku
-
-- Konzept E-74 (3) mit Ergebnis des Durchklickens, Prüfprotokoll T-339 bis T-341, betrieb.md (Testkonten, Status → Umgebung).
-
 ## [0.30.4] – 2026-11-01
 
-Passkey direkt abfragen (E-75).
+Passkey direkt abfragen.
 
 ### Neu
 
@@ -1122,11 +1073,11 @@ Passkey direkt abfragen (E-75).
 
 ### Doku
 
-- betrieb.md (Passkeys), Konzept (E-75), Prüfprotokoll T-334 bis T-338; Browser-Durchlauf mit Merker, automatischer Abfrage, Abbrechen und Blockade.
+- Browser-Durchlauf mit Merker, automatischer Abfrage, Abbrechen und Blockade.
 
 ## [0.30.3] – 2026-11-01
 
-Ursache des Reihe-Fehlers auf Staging (E-72 (11)) gefunden und gründlich behoben; Staging lässt sich zurücksetzen (E-74).
+Ursache des Reihe-Fehlers auf Staging gefunden und gründlich behoben; Staging lässt sich zurücksetzen.
 
 ### Neu
 
@@ -1141,13 +1092,9 @@ Ursache des Reihe-Fehlers auf Staging (E-72 (11)) gefunden und gründlich behobe
 
 - **Reihe sprang beim Speichern auf „einzeln“ zurück** (Staging): Lagen die Nummern der Reihen alphabetisch hintereinander (1, 2, 3), hielt `feld()` die Auswahl samt „einzeln“ (0) für eine Textliste und schrieb den Namen statt der Nummer in die Optionen; der Server las den Namen als 0. Nicht browserabhängig. Ein Wert, der keine Nummer ist, wird jetzt mit „Unbekannte Reihe.“ abgewiesen.
 
-### Doku
-
-- betrieb.md (Staging zurücksetzen), Konzept (E-72 (11) Ursache, E-74), Prüfprotokoll T-332, T-333.
-
 ## [0.30.2] – 2026-11-01
 
-Rückmeldungen vom Admin nach AP-18 und AP-19 (Staging).
+Rückmeldungen vom Admin zu Startseite, Einstellungen und Reihen (Staging).
 
 ### Neu
 
@@ -1158,7 +1105,7 @@ Rückmeldungen vom Admin nach AP-18 und AP-19 (Staging).
 - **Dozierende:** Suche nach Name und Funktion.
 - **Newsletter-Mailing:** Postfach newsletter@ vorausgewählt, wenn eingerichtet, sonst Hinweis.
 - **Feste Testkonten auf Staging:** BetreiberIn, Admin, Teilnehmende mit Passwort und zweitem Faktor aus der `config.php` (`testkonten`, nie im Repo); „Testdaten laden“ legt sie mit an, „Testkonten anlegen“ setzt sie einzeln zurück.
-- **Browser-Durchlauf: Abbruch und Teilwiederholung (E-73):** Bricht eine Engine ab, zählt das als Fehler mit Seite und Zeile, und die übrigen Engines laufen weiter. `ergebnis.json` hält je Engine Status, Zahlen, Version und Code-Stand fest. `WS_WIEDERHOLEN=<ordner>` fährt nur die roten oder abgebrochenen Engines neu und übernimmt die grünen samt Fotos in einen gemeinsamen Bericht; geänderte Dateien seit dem alten Stand stehen im Bericht.
+- **Browser-Durchlauf: Abbruch und Teilwiederholung:** Bricht eine Engine ab, zählt das als Fehler mit Seite und Zeile, und die übrigen Engines laufen weiter. `ergebnis.json` hält je Engine Status, Zahlen, Version und Code-Stand fest. `WS_WIEDERHOLEN=<ordner>` fährt nur die roten oder abgebrochenen Engines neu und übernimmt die grünen samt Fotos in einen gemeinsamen Bericht; geänderte Dateien seit dem alten Stand stehen im Bericht.
 - **Diagnose:** Speichern der Kachel „Reihe & Zielgruppe“ nennt die gespeicherte Reihe; wird die Reihe nicht übernommen, steht der Grund im Fehlerprotokoll (Fehlerprotokoll-Zeile in 0.30.5 wieder entfernt).
 
 ### Geändert
@@ -1172,47 +1119,41 @@ Rückmeldungen vom Admin nach AP-18 und AP-19 (Staging).
 - Vorschau der Startseite in Firefox: Kamen zwei Aktualisierungen kurz nacheinander, ging eine verloren, und die Vorschau blieb leer. Jetzt wartet die zweite, bis die erste geladen ist.
 - „Abbrechen“ in den Einstellungen schloss die Kachel nicht, wenn die Adresse schon auf die Kachel zeigte (`#anmeldung`): jetzt ein Knopf, der neu lädt. Enter speichert weiter.
 
-### Doku
-
-- betrieb.md (Startseite, Einstellungen, Newsletter, Dozierende, Testkonten, Komponentenblatt, Teilwiederholung des Browser-Durchlaufs), CLAUDE.md (Komponentenblatt-Adresse, Teilwiederholung), Konzept (E-72, E-73), Prüfprotokoll T-326 bis T-331.
-
 ## [0.30.1] – 2026-11-01
 
-### Doku
-
-- Konzept E-71 (12), (13) und Prüfprotokoll AP-19: zwei Punkte aus der Umsetzung vom Admin bestätigt (Reihe ändern nur BetreiberInnen; ohne gewähltes Interesse gilt die Vorauswahl der Berufsgruppe). Keine Code-Änderung.
+Nur interne Dokumentation, keine Änderung an der Anwendung.
 
 ## [0.30.0] – 2026-11-01
 
-AP-19 Veranstaltungsreihen und Newsletter (E-71, O-50 bis O-54).
+Veranstaltungsreihen und Newsletter.
 
 ### Neu
 
 - **Reihen:** Dachmarke ([Marke]) → Reihe (z. B. Wintersymposium über alle Jahre) → Veranstaltung.
-  - Unter Betrieb → Veranstaltungen anlegen, bearbeiten und löschen. Löschen geht nur ohne Veranstaltungen; die Liste samt Abonnierenden geht mit, vorher eine Sicherung (O-51).
+  - Unter Betrieb → Veranstaltungen anlegen, bearbeiten und löschen. Löschen geht nur ohne Veranstaltungen; die Liste samt Abonnierenden geht mit, vorher eine Sicherung.
   - Eine neue Veranstaltung wählt ihre Reihe („wie die Vorlage“, „einzeln“, Reihe). Eine Kopie behält die Reihe; eine gewählte Reihe belegt den Kurznamen vor.
   - Einstellungen: Kachel „Reihe & Zielgruppe“.
 - **Newsletter je Reihe:** Die Liste entsteht mit der Reihe und heißt wie sie. Team → Newsletter vermerkt „gehört zur Reihe …“.
 - **[Marke] mit Interessen** Klinik, Präklinik oder beides (mindestens eins) auf „Newsletter bestellen“, „Verwalten“ und „Mein Konto“; Export mit Interessen; Einwilligungstext ergänzt (neue Fassung).
 - **Zielgruppe je Veranstaltung** (Klinik, Präklinik, beide). Ein Mailing an [Marke] geht an alle, nur Klinik, nur Präklinik oder „wie die Zielgruppe einer Veranstaltung“; die Empfängerzahl zeigt der Editor.
-- **Admin-Rechte je Reihe:** kombinierbar mit einzelnen Veranstaltungen; gilt auch für künftige Veranstaltungen der Reihe. Admins verschicken den Newsletter ihrer Reihen (O-52).
+- **Admin-Rechte je Reihe:** kombinierbar mit einzelnen Veranstaltungen; gilt auch für künftige Veranstaltungen der Reihe. Admins verschicken den Newsletter ihrer Reihen.
 - **Anmeldung mit zwei Häkchen:**
   - Newsletter der Reihe („Infos zum nächsten …“).
-  - [Marke] mit Interessen, vorausgewählt nach Berufsgruppe (O-50, je Berufsgruppe einstellbar in der Kachel Berufsgruppen).
-  - Eine Bestätigungsmail für beide (O-54).
+  - [Marke] mit Interessen, vorausgewählt nach Berufsgruppe (je Berufsgruppe einstellbar in der Kachel Berufsgruppen).
+  - Eine Bestätigungsmail für beide.
 - **Migration 23:**
-  - Je Kurzname eine Reihe (O-53); die Liste „Wintersymposium“ gehört der Reihe Wintersymposium.
+  - Je Kurzname eine Reihe; die Liste „Wintersymposium“ gehört der Reihe Wintersymposium.
   - Die Liste „[Marke]“ wird Dachmarke; bestehende Abos gelten für beides.
   - Tabellen `reihe` und `konto_reihe`; Spalten `veranstaltung.reihe_id`, `newsletter_liste.art`, `newsletter_abo.klinik`/`praeklinik`, `anmeldung.nl_interessen`; `rundmail.auswahl` auf 120 Zeichen.
 - **Beispieldaten:** Reihen Wintersymposium (2026, 2027) und Fortbildungsabend; Nina (Klinik) und Otto (Präklinik) bei [Marke]; `beispieldaten_admin_reihe()` (Rita, Admin für die Reihe Fortbildungsabend).
-- **Tests:** T-317 bis T-325 (`tools/tests/lauf/20_reihen.php`, HTTP-Bereich `ap19`, Browser: Vorauswahl der Interessen, Zielgruppe im Mailing-Editor).
+- **Tests:** Reihen und Newsletter (`tools/tests/lauf/20_reihen.php`, HTTP-Bereich `ap19`, Browser: Vorauswahl der Interessen, Zielgruppe im Mailing-Editor).
 
 ### Geändert
 
-- „Name der Reihe“ heißt **Dachmarke** (Betrieb → Absender); Wert und Wirkung bleiben (E-67).
+- „Name der Reihe“ heißt **Dachmarke** (Betrieb → Absender); Wert und Wirkung bleiben.
 - Seite „Newsletter“: Kopfzeile mit der Dachmarke.
 - Statistik „Newsletter-Wunsch“ zählt beide Häkchen.
-- S-5-Prüfung angepasst: Ein Admin für alle Veranstaltungen sieht seit O-52 auch Bilder der Reihen-Newsletter.
+- Ein Admin für alle Veranstaltungen sieht auch Bilder der Reihen-Newsletter.
 
 ### Entfernt
 
@@ -1222,22 +1163,21 @@ AP-19 Veranstaltungsreihen und Newsletter (E-71, O-50 bis O-54).
 
 - betrieb.md: Reihen (Abschnitt 9), Einstellungen (10), Rechte je Reihe (14), Newsletter (15).
 - Datenschutz-Vorschlag: Interessen und Newsletter der Reihen.
-- Konzept: AP-19 mit status, fortschritt, ergebnis, probleme; E-71 ergänzt. Prüfprotokoll: T-317 bis T-325.
 
 ## [0.29.0] – 2026-11-01
 
-AP-18 Startseite mit Vorschau, Einstellungen als Übersicht (E-70, Mockup Variante B).
+Startseite mit Vorschau, Einstellungen als Übersicht (Mockup Variante B).
 
 ### Neu
 
-- **Seite „Startseite“** unter Verwaltung (wieder eine eigene Seite, E-70 (1)), mit den Abschnitten der Startseite:
+- **Seite „Startseite“** unter Verwaltung (wieder eine eigene Seite), mit den Abschnitten der Startseite:
   - **Kopf:** Zeile über dem Titel, **Titel**, Untertitel, Sticker.
   - **Worum es geht:** Zeile, Überschrift, drei Kacheln.
   - **Programm:** Zeile und Überschrift (bisher fest).
   - **Merke · Fortbildungspunkte.**
   - Leere Felder und Abschnitte erscheinen nicht. Eckdaten und Newsletter-Hinweis bleiben fest. Abgeschlossene Veranstaltung: nur ansehen.
 - **Vorschau** der Startseite mit den noch nicht gespeicherten Werten:
-  - Gerätewahl Desktop · Handy · Tablet (1440 / 390 / 768 px). Desktop ist vorausgewählt, in der schmalen Ansicht Handy (O-49).
+  - Gerätewahl Desktop · Handy · Tablet (1440 / 390 / 768 px). Desktop ist vorausgewählt, in der schmalen Ansicht Handy.
   - Breit rechts und mitlaufend, schmal darunter und aufklappbar.
   - Hinweise zu Größenstufe, Trennung im Titel (Info oder Warnung) und leeren Kacheln.
   - Neuer Endpunkt `/team/startseite/vorschau` (POST mit CSRF, speichert nichts, nur in derselben Herkunft einbettbar); `assets/startseite.js`.
@@ -1250,12 +1190,12 @@ AP-18 Startseite mit Vorschau, Einstellungen als Übersicht (E-70, Mockup Varian
   - Kachel „Startseite“ mit Mini-Vorschau und Link.
 - **Migration 22:** Zeile und Titel der Startseite leer (= automatisch); Zeilen und Überschriften der Abschnitte mit den bisher festen Texten.
 - **Komponentenblatt:** neuer Abschnitt „Startseite“ (Titel-Stufen, Titel-Editor, Gerätewahl, Vorschau-Hinweise, Einstellungs-Kacheln).
-- **Tests:** T-309 bis T-316 (`tools/tests/lauf/19_startseite.php`, HTTP-Bereich `ap18`, Browser-Durchlauf: Seite „Startseite“, Lila/Trennstelle, Vorschau, Kacheln der Einstellungen). Beispieldatensatz mit Trennstelle im Titel und leerer dritter Kachel.
+- **Tests:** Startseite und Einstellungen (`tools/tests/lauf/19_startseite.php`, HTTP-Bereich `ap18`, Browser-Durchlauf: Seite „Startseite“, Lila/Trennstelle, Vorschau, Kacheln der Einstellungen). Beispieldatensatz mit Trennstelle im Titel und leerer dritter Kachel.
 
 ### Geändert
 
-- **Ohne aktuelle Veranstaltung:** Die Startseite zeigt als Titel die Dachmarke, und „Programm“ fehlt in der Navigation (E-70 (7)).
-- **Zeile über dem Titel und Titel** sind wieder Felder; leer gelten Dachmarke · Kurzname bzw. der Name der Veranstaltung (ändert E-68 (1)).
+- **Ohne aktuelle Veranstaltung:** Die Startseite zeigt als Titel die Dachmarke, und „Programm“ fehlt in der Navigation.
+- **Zeile über dem Titel und Titel** sind wieder Felder; leer gelten Dachmarke · Kurzname bzw. der Name der Veranstaltung.
 - **Kopie einer Veranstaltung mit anderem Namen:** Der eigene Titel der Startseite wird geleert, damit der neue Name erscheint.
 - **Neue Veranstaltung ohne Vorlage:** bekommt die Zeilen und Überschriften der Abschnitte als Startwerte.
 - **Navigation:** Verwaltung hat die Unterseiten Einstellungen, Startseite, Protokoll.
@@ -1270,7 +1210,6 @@ AP-18 Startseite mit Vorschau, Einstellungen als Übersicht (E-70, Mockup Varian
 ### Doku
 
 - betrieb.md: Startseite mit Titel-Regeln und Vorschau (Abschnitt 7), keine aktuelle Veranstaltung (9), Einstellungen als Übersicht (10), Team-Bereich (14), Aufbau, Beispieldatensatz.
-- Konzept: AP-18 status, fortschritt, ergebnis, probleme; E-70 und E-68 mit Stand. Prüfprotokoll: AP-18 mit T-309 bis T-316.
 
 ## [0.28.1] – 2026-11-01
 
@@ -1278,21 +1217,17 @@ AP-18 Startseite mit Vorschau, Einstellungen als Übersicht (E-70, Mockup Varian
 
 - **Auslieferung nach 0.28.0 brach vor dem Abgleich ab:** Der neue Schritt im Prüf-Workflow installierte `poppler-utils` ohne aktuellen Paketindex, der Runner bekam 404 auf einen älteren Paketstand. Jetzt läuft vorher `apt-get update`. Übertragen wurde nichts; Staging blieb auf 0.27.0.
 
-### Doku
-
-- Prüfprotokoll und Konzept (AP-17, Probleme) zur abgebrochenen Auslieferung.
-
 ## [0.28.0] – 2026-11-01
 
-AP-17 Vereinheitlichung, zweiter Teil und Abschluss (Unterpunkte 7 bis 12, E-69): reiner Umbau; Seiten und Abläufe bleiben gleich. Sichtbar anders sind nur die Protokolltexte (einheitliches Muster).
+Vereinheitlichung, zweiter Teil und Abschluss (Unterpunkte 7 bis 12): reiner Umbau; Seiten und Abläufe bleiben gleich. Sichtbar anders sind nur die Protokolltexte (einheitliches Muster).
 
 ### Neu
 
-- **JS-Basis `assets/basis.js`** (V-42 bis V-45), auf jeder Seite zuerst geladen: `window.ws` mit `csrf`, `post`, `get` (eine Antwortform `{ok, fehler, …}`), `melden`, `dialog`, `oeffnen`, Uhrzeiten und Base64url; enthält die Bestätigungsdialoge und die stehende Kopfleiste.
-- **Link-Lib `server/lib/link_lib.php`** (V-1): ein System für alle Einmal-Links (Konto, Anmeldung, Newsletter) in einer Tabelle `link` (Migration 20, Altdaten übernommen). Token 32 Byte Base64url, ältere Links aus verschickten Mails gelten weiter.
-- **Protokoll mit Objektbezug** (V-8, Migration 21): `audit.objekt_art`/`objekt_id`, Altdaten per Muster zugeordnet. Der Filter `?o=anmeldung-12` und „Letzte Änderung“ unter Personen arbeiten über den Bezug.
+- **JS-Basis `assets/basis.js`**, auf jeder Seite zuerst geladen: `window.ws` mit `csrf`, `post`, `get` (eine Antwortform `{ok, fehler, …}`), `melden`, `dialog`, `oeffnen`, Uhrzeiten und Base64url; enthält die Bestätigungsdialoge und die stehende Kopfleiste.
+- **Link-Lib `server/lib/link_lib.php`**: ein System für alle Einmal-Links (Konto, Anmeldung, Newsletter) in einer Tabelle `link` (Migration 20, Altdaten übernommen). Token 32 Byte Base64url, ältere Links aus verschickten Mails gelten weiter.
+- **Protokoll mit Objektbezug** (Migration 21): `audit.objekt_art`/`objekt_id`, Altdaten per Muster zugeordnet. Der Filter `?o=anmeldung-12` und „Letzte Änderung“ unter Personen arbeiten über den Bezug.
 - **Neue Libs:** `kontext_lib` (`ctx()` statt `$GLOBALS`), `bild_lib` (ein Upload- und Auslieferungsweg für Fotos, Bilder und Dateien), `zweitfaktor_lib`, `zertifikat_lib`; `server/routen.php` mit den Routen.
-- **Tests (V-50 bis V-53):**
+- **Tests:**
   - Ein Bereich je Datei in `tools/tests/lauf/`, jeder beginnt mit `test_frisch()` (`tools/tests/basis.php`: frische DB, Installation, Beispieldatensatz). Auswahl mit `WS_TESTS=…`, im HTTP-Teil mit `WS_HTTP=…`.
   - Der HTTP-Teil hat 17 Bereiche mit frischem Stand.
   - Neue Fabrik-Funktionen im Beispieldatensatz (u. a. Warteliste, Fristen, Team-Anmeldung, Entwurf, CME-Nachweis, Sicherung).
@@ -1301,12 +1236,12 @@ AP-17 Vereinheitlichung, zweiter Teil und Abschluss (Unterpunkte 7 bis 12, E-69)
 
 ### Geändert
 
-- **Libs nach Präfix** (V-6, V-12, Konzept 5a K-h, maschinell geprüft):
+- **Libs nach Präfix** (maschinell geprüft):
   - `anmeldung_lib` heißt `login_lib`, `buchung_lib` heißt `anmeldung_lib`.
   - `efn_*` liegen in `format_lib`, die Export-Funktionen in `export_lib`.
   - Seiten-Logik in Libs: `team_link_weitergeben`, `zweitfaktor_codes_seite` und weitere.
   - `ich()` cacht das eingeloggte Konto je Anfrage; die Sitzungsschlüssel sind Konstanten `SITZUNG_SCHLUESSEL_*`.
-- **Ein HTML-Bereiniger** `html_bereinigen($html, $profil)` mit den Profilen inline, block und mail (V-13).
+- **Ein HTML-Bereiniger** `html_bereinigen($html, $profil)` mit den Profilen inline, block und mail.
 - **Alle Skripte** nutzen `window.ws` und haben einen Codestil.
 - **Protokolltexte** nach einem Muster („Anmeldung 12: storniert“), ohne Namen, Adressen oder Passkey-Bezeichnungen (R-02); `audit_schreiben` nur noch in Libs.
 - **Tests:**
@@ -1327,50 +1262,48 @@ AP-17 Vereinheitlichung, zweiter Teil und Abschluss (Unterpunkte 7 bis 12, E-69)
 
 ### Entfernt
 
-- Tabellen `konto_link`, `anmeldung_link` und `newsletter_link` (in `link` übernommen, E-69 (7)).
+- Tabellen `konto_link`, `anmeldung_link` und `newsletter_link` (in `link` übernommen).
 - `assets/dialog.js` und `assets/kopf.js` (in `basis.js`).
 - Alle `$GLOBALS['ws_*']` und `$GLOBALS['programm_nachgerueckt']`.
 
 ### Doku
 
-- Prüfprotokoll mit einem Abschnitt je Arbeitspaket (geplant, Ergebnisse, Noch zu prüfen); T-303 bis T-308.
 - betrieb.md:
   - durchnummeriert (1 bis 20);
   - Aufbau mit `routen.php`, `basis.js` und den neuen Libs;
   - Aufbau der Tests;
   - Zielordner als Platzhalter (R-10, Admin 2026-11-01).
-- CHANGELOG nur mit den Abschnitten Neu, Geändert, Behoben, Entfernt und Doku; E-18 nennt die Ziel-Dateien der übernommenen Bausteine.
+- CHANGELOG nur mit den Abschnitten Neu, Geändert, Behoben, Entfernt und Doku.
 - CLAUDE.md zu JavaScript, `ctx()` und dem Testaufbau.
-- Konzept: AP-17 abgeschlossen (Ergebnis, Probleme); Review-Dokument mit den Zahlen nach AP-17.
 
 ## [0.27.0] – 2026-11-01
 
-AP-17 Vereinheitlichung, erster Teil (Unterpunkte 1 bis 6, E-69 (5)): reiner Umbau; Seiten und Abläufe bleiben für Teilnehmende und Team gleich. Ausnahmen stehen unter „Geändert (sichtbar)“.
+Vereinheitlichung, erster Teil (Unterpunkte 1 bis 6): reiner Umbau; Seiten und Abläufe bleiben für Teilnehmende und Team gleich. Ausnahmen stehen unter „Geändert (sichtbar)“.
 
 ### Neu
 
-- **Komponentenblatt** unter Betrieb → Komponenten (`/team/komponenten`, nur BetreiberInnen, E-64 (1)). Es zeigt jede Komponente mit Varianten und darunter den Aufruf: Typografie, Knöpfe, Felder, Kästen, Chips, Meldungen, Kacheln, Filter, Tabellen, Dialoge, Menüs. Die Seite ist Vorlage für neue Seiten und Regressionstest für das CSS im Browser-Durchlauf. Die Beispiel-Knöpfe ändern nichts.
-- **`server/lib/formular_lib.php`** (V-15 bis V-25) bündelt die Bausteine für Formulare und Seiten:
+- **Komponentenblatt** unter Betrieb → Komponenten (`/team/komponenten`, nur BetreiberInnen). Es zeigt jede Komponente mit Varianten und darunter den Aufruf: Typografie, Knöpfe, Felder, Kästen, Chips, Meldungen, Kacheln, Filter, Tabellen, Dialoge, Menüs. Die Seite ist Vorlage für neue Seiten und Regressionstest für das CSS im Browser-Durchlauf. Die Beispiel-Knöpfe ändern nichts.
+- **`server/lib/formular_lib.php`** bündelt die Bausteine für Formulare und Seiten:
   - Felder: `feld()` für alle Feldtypen, ein Markup mit `aria-describedby` auf Hilfe und Fehler; `wert()`; `profil_felder_html()` ersetzt fünf Kopien des Profilformulars.
   - Aktionen und Dialoge: `aktion_knopf()`, `bestaetigung_html()`.
   - Bausteine: `kachel()`, `chip()` mit den Status-Maps, `filter_leiste()`, `filter_chips()`, `leer_hinweis()`, `seiten_kopfzeile()`.
   - Seitenablauf: `ist_post()`, `aktion()`, `post_text()`, `post_zahl()`, `post_haken()`, `fertig()`, `fertig_oder_fehler()`.
-- **Kleine Helfer** (V-2, V-3, V-9, V-11, V-48, V-49):
+- **Kleine Helfer**:
   - `db_lib`: `db_zeit`, `db_ts`, `db_tag`, `db_zahl`, `db_gibt_es`.
   - `format_lib`: `dauer_text`, `bytes_text`, `person_name`, `jetzt_text`, `jetzt_iso`; `datum_zeit_text(…, uhr: true)`.
   - Weitere: `rate_text` und `rate_warten_text`, `anm_nummer`, `konto_profil_setzen`, `anm_profil_setzen`.
   - `html_lib`: `meldung_html()` nimmt Text, Flash oder Liste; neu sind `NICHT_GESPEICHERT_TEXT`, die Option `seite_kopf(…, ['meldung' => true])` und `seite_ende()`.
-- **Code-Konventionen** stehen im Konzept, Abschnitt 5a (K-a bis K-h, Präfix-Tabelle). Grep-Tests dazu liegen in `tools/tests/konventionen.php`: Typografie, Wortliste, `gmdate`, keine `db_*` in Seiten, keine Feld-Closures, keine Einknopf-Formulare von Hand, CSS-Klassen in beiden Richtungen.
-- Phosphor-Icons `key`, `lock` und `lock-open` (V-41).
+- **Code-Konventionen** sind festgeschrieben (Rückgaben, Akteur, Zeit, Datenbank, Zustand, Wortliste, Typografie, Präfixe). Grep-Tests dazu liegen in `tools/tests/konventionen.php`: Typografie, Wortliste, `gmdate`, keine `db_*` in Seiten, keine Feld-Closures, keine Einknopf-Formulare von Hand, CSS-Klassen in beiden Richtungen.
+- Phosphor-Icons `key`, `lock` und `lock-open`.
 
 ### Geändert
 
-- **Alle Seiten nutzen die Helfer** (V-14 bis V-27):
+- **Alle Seiten nutzen die Helfer**:
   - Datenbankzugriffe aus den Seiten sind in Lib-Funktionen gewandert. Die Zählung auf Betrieb → Veranstaltungen braucht jetzt eine Abfrage statt einer je Zeile.
   - `teil_workshopwahl.php` und `teil_programm.php` sind nur noch Vorlagen von `anm_workshopwahl_html()` und `programm_html()`, mit festen Parametern.
   - Statt `$_GET` als Zustand gibt es `$modus`; statt `seite_fuss(); return;` gibt es `seite_ende()`.
   - Selbstgezeichnete SVGs sind durch `icon()` ersetzt.
-- **site.css als ein System** (V-29 bis V-39):
+- **site.css als ein System**:
   - Gegliedert nach Komponenten, mit Inhaltsverzeichnis.
   - Tokens für Scheine, Backdrop, Papier, Maße und Radien; keine `rgba`- und Hex-Werte mehr außerhalb von `:root`.
   - Etikett-Typografie als eine Regel (`.etikett`, `.etikett-mono`).
@@ -1380,11 +1313,11 @@ AP-17 Vereinheitlichung, erster Teil (Unterpunkte 1 bis 6, E-69 (5)): reiner Umb
   - `.knopf.klein` statt `.klein-knopf`; `.gefahr-kasten` statt `.gefahrzone-kasten`; `.seitenkopf` statt `.form-kopf`.
   - Rollen als Chip (`.chip.rolle`, `.chip.rolle-leise` statt `.rolle-tag` und `.rolle-etikett`).
   - Die Töne der Meldungen stehen an einer Stelle.
-- Feste Zahlen in Texten (72 Stunden, 15 Minuten, 4 MB …) kommen aus den Konstanten (V-9).
+- Feste Zahlen in Texten (72 Stunden, 15 Minuten, 4 MB …) kommen aus den Konstanten.
 
 Sichtbar (gewollt):
 
-- **Umbruchpunkte** (E-69 (6)): 760 und 1000 px statt sieben verschiedener. Folgen bei Zwischenbreiten:
+- **Umbruchpunkte**: 760 und 1000 px statt sieben verschiedener. Folgen bei Zwischenbreiten:
   - 600 bis 759 px: Formularpaare stehen untereinander, der Bestätigungsdialog kommt von unten.
   - 900 bis 999 px: zweispaltige Raster (Team-Übersicht, Meine Anmeldung) sind einspaltig.
   - 960 bis 999 px: Tabellen zeigen Karten.
@@ -1393,7 +1326,7 @@ Sichtbar (gewollt):
   - Überall „Bitte wählen“ als erste Berufsgruppe.
   - Auf öffentlichen Seiten „(freiwillig)“ an „Sonstige“ und der EFN-Hinweis wie auf /anmelden.
 - **Texte:**
-  - Wortliste (Konzept 5a K-f): „Ja, löschen“ statt „Endgültig löschen“ und „Ja, Konto löschen“; „Entfernen“ statt „Von der Liste nehmen“.
+  - Wortliste: „Ja, löschen“ statt „Endgültig löschen“ und „Ja, Konto löschen“; „Entfernen“ statt „Von der Liste nehmen“.
   - Sperr-Meldungen enden einheitlich auf „… und versuche es dann noch einmal.“
   - Einheitlicher Text „Nicht gespeichert. Bitte prüf die markierten Angaben.“
 - **Darstellung:**
@@ -1409,28 +1342,20 @@ Sichtbar (gewollt):
 
 ### Doku
 
-- Konzept 5a (Code-Konventionen) und AP-17 Fortschritt; E-69 (5) bis (8).
 - betrieb.md zu Seiten, Bausteinen, Gestaltung und Grep-Tests; CLAUDE.md zum Komponentenblatt und zur CSS-Regel.
-- `docs/mockups/README.md` (Archiv, E-64).
-- Prüfprotokoll T-297 bis T-302.
+- `docs/mockups/README.md` (Archiv).
 
 ## [0.26.3] – 2026-11-01
 
-### Doku
-
-- **Konzept:** E-70 (Startseite mit Vorschau für Desktop, Handy und Tablet, Titel mit „Lila“ und „Trennstelle“, Größe vor Trennung; Einstellungen als Übersicht mit Kacheln) und E-71 (Veranstaltungsreihen, Newsletter je Reihe, [Marke] mit Klinik/Präklinik, Zielgruppe je Veranstaltung, Admin-Rechte je Reihe); AP-18 und AP-19 geplant (nach AP-17); Punkte O-49 bis O-54 (wie vorgeschlagen entschieden). Prüfprotokoll: T-309 bis T-325 reserviert.
+Nur interne Dokumentation, keine Änderung an der Anwendung.
 
 ## [0.26.2] – 2026-11-01
 
-### Doku
-
-- **AP-17 Vereinheitlichung geplant** (E-69): die Review-Pakete AP-R3 bis AP-R9 als ein Paket mit zwölf Unterpunkten (Konventionen, Helfer, formular_lib, Seiten umstellen, CSS-Grundreinigung, Komponentenblatt, JS-Basis, Link-Lib, Protokoll mit Objektbezug, Lib-Aufteilung, Tests auf Beispieldaten, Abschluss); kommt vor dem Umbau von Einstellungen, Startseite und Newsletter; Prüfprotokoll reserviert T-297 bis T-308.
+Nur Doku: Vereinheitlichung des Codes geplant.
 
 ## [0.26.1] – 2026-11-01
 
-### Doku
-
-- **Prüfprotokoll:** voller Browser-Lauf für 0.25.0 nachgetragen (8016 ok, 0 Fehler).
+Nur interne Dokumentation, keine Änderung an der Anwendung.
 
 ## [0.26.0] – 2026-11-01
 
@@ -1441,31 +1366,31 @@ Sichtbar (gewollt):
 
 ### Behoben
 
-AP-16, Review-Behebung 2:
+Zweiter Teil der Fehler aus dem Code-Review:
 
-- **B-4:** „Meine Anmeldung“ zeigt immer die aktuelle Veranstaltung. Vorher legte eine Team-Seite oder Archivseite einer alten Veranstaltung deren Anmeldung in die Sitzung. Der Sitzungseintrag kennt jetzt seine Veranstaltung; abgeleitet wird nur auf öffentlichen Seiten der aktuellen. Ein Einmal-Link (z. B. aus der Zertifikat-Mail) öffnet weiter die Anmeldung einer vergangenen Veranstaltung (E-58).
-- **B-6:** Newsletter speichern („Mein Konto“, Verwalten-Link) meldet nicht mehr still von ausgeblendeten Listen ab; nichts angekreuzt in „Mein Konto“ meldet nur von den sichtbaren ab.
-- **B-7 / S-4 / V-4:** Heikle Aktionen (Rolle ändern, zweiten Faktor zurücksetzen, Sperren, Sicherung herunterladen und wiederherstellen) gehen mit jedem zweiten Faktor: Code aus der App, Code aus der Mail („Code per E-Mail schicken“ direkt im Dialog) oder Wiederherstellungscode, mit Passkey über „Mit Passkey bestätigen“. Ein Helfer (`zweitfaktor_bestaetigen`, `zweitfaktor_bestaetigt`) statt Eigencode auf vier Seiten. Passwort ändern, Konto löschen, zweiten Faktor ändern und Passkey anlegen prüfen das Passwort mit Ratenschutz (`passwort_bestaetigen`, 5 Versuche je 15 Minuten).
-- **S-3:** Team-Konten übernehmen nur die verknüpfte oder eine bestätigte Anmeldung mit ihrer Adresse; eine fremde, unbestätigte gilt nicht als eigene.
-- **B-8:** Der Aufräum-Job löscht keine Fotos mehr, die vergangene Veranstaltungen (Archivseiten) oder Workshop-Termine noch zeigen.
-- **B-12:** Nach „Restlichen Versand abbrechen“ stehen in der Empfängerliste nur noch die, die das Mailing bekommen haben.
-- **B-14:** Fehler ohne Feldbezug in „Mein Konto → Profil“ erscheinen als Meldung; Speichern eines gelöschten Mailings ohne PHP-Warnung.
-- **S-11:** Protokolltext zur Anwesenheit ohne Namen.
-- **B-10:** Ohne aktuelle Veranstaltung kein Rückfall auf Veranstaltung 1: Startseite „Derzeit keine Veranstaltung“, keine Anmeldung möglich. Die letzte verbliebene Veranstaltung lässt sich nicht löschen.
-- **S-5:** Mailing-Bilder sieht im Team-Bereich nur, wer sie hochgeladen hat oder das Mailing sehen darf.
-- **S-9:** Codes per E-Mail höchstens einer je Minute und 10 je Stunde je Konto (statt je Sitzung).
-- **S-6:** Status → Umgebung warnt, wenn Anfragen über einen Proxy kommen und `https_ueber_proxy` aus ist.
-- **S-12:** geprüft, kein Fehler: eine erfundene Sitzungs-ID im Keks wird nicht übernommen (`use_strict_mode` wirkt); dazu ein Test.
+- „Meine Anmeldung“ zeigt immer die aktuelle Veranstaltung. Vorher legte eine Team-Seite oder Archivseite einer alten Veranstaltung deren Anmeldung in die Sitzung. Der Sitzungseintrag kennt jetzt seine Veranstaltung; abgeleitet wird nur auf öffentlichen Seiten der aktuellen. Ein Einmal-Link (z. B. aus der Zertifikat-Mail) öffnet weiter die Anmeldung einer vergangenen Veranstaltung.
+- Newsletter speichern („Mein Konto“, Verwalten-Link) meldet nicht mehr still von ausgeblendeten Listen ab; nichts angekreuzt in „Mein Konto“ meldet nur von den sichtbaren ab.
+- Heikle Aktionen (Rolle ändern, zweiten Faktor zurücksetzen, Sperren, Sicherung herunterladen und wiederherstellen) gehen mit jedem zweiten Faktor: Code aus der App, Code aus der Mail („Code per E-Mail schicken“ direkt im Dialog) oder Wiederherstellungscode, mit Passkey über „Mit Passkey bestätigen“. Ein Helfer (`zweitfaktor_bestaetigen`, `zweitfaktor_bestaetigt`) statt Eigencode auf vier Seiten. Passwort ändern, Konto löschen, zweiten Faktor ändern und Passkey anlegen prüfen das Passwort mit Ratenschutz (`passwort_bestaetigen`, 5 Versuche je 15 Minuten).
+- Team-Konten übernehmen nur die verknüpfte oder eine bestätigte Anmeldung mit ihrer Adresse; eine fremde, unbestätigte gilt nicht als eigene.
+- Der Aufräum-Job löscht keine Fotos mehr, die vergangene Veranstaltungen (Archivseiten) oder Workshop-Termine noch zeigen.
+- Nach „Restlichen Versand abbrechen“ stehen in der Empfängerliste nur noch die, die das Mailing bekommen haben.
+- Fehler ohne Feldbezug in „Mein Konto → Profil“ erscheinen als Meldung; Speichern eines gelöschten Mailings ohne PHP-Warnung.
+- Protokolltext zur Anwesenheit ohne Namen.
+- Ohne aktuelle Veranstaltung kein Rückfall auf Veranstaltung 1: Startseite „Derzeit keine Veranstaltung“, keine Anmeldung möglich. Die letzte verbliebene Veranstaltung lässt sich nicht löschen.
+- Mailing-Bilder sieht im Team-Bereich nur, wer sie hochgeladen hat oder das Mailing sehen darf.
+- Codes per E-Mail höchstens einer je Minute und 10 je Stunde je Konto (statt je Sitzung).
+- Status → Umgebung warnt, wenn Anfragen über einen Proxy kommen und `https_ueber_proxy` aus ist.
+- Geprüft, kein Fehler: eine erfundene Sitzungs-ID im Keks wird nicht übernommen (`use_strict_mode` wirkt); dazu ein Test.
 
 ### Doku
 
-- Konzept: AP-16 umgesetzt (status, ergebnis, probleme); betrieb.md (zweiter Faktor beim Bestätigen, Mail-Code-Grenze, keine aktuelle Veranstaltung, Proxy-Warnung, Newsletter, Fotos); Prüfprotokoll T-288 bis T-296; Review-Dokument Abschnitt 5.
+- betrieb.md (zweiter Faktor beim Bestätigen, Mail-Code-Grenze, keine aktuelle Veranstaltung, Proxy-Warnung, Newsletter, Fotos).
 
 ## [0.25.0] – 2026-10-31
 
 ### Geändert
 
-- **Startseite aus der Veranstaltung** (E-68): Die Zeile über dem Titel ist „Name der Reihe · Kurzname“, der Titel der Name der Veranstaltung – ein Wort ganz lila, sonst das erste Wort weiß und der Rest lila. Die Textfelder „Zeile über dem Titel“ und „Titel“ entfallen.
+- **Startseite aus der Veranstaltung**: Die Zeile über dem Titel ist „Name der Reihe · Kurzname“, der Titel der Name der Veranstaltung – ein Wort ganz lila, sonst das erste Wort weiß und der Rest lila. Die Textfelder „Zeile über dem Titel“ und „Titel“ entfallen.
 - **Alles einer Veranstaltung auf einer Seite:** Untertitel, Sticker, Überschrift der Kacheln, **drei Kacheln** mit je Titel und Text und der Hinweis Fortbildungspunkte stehen bei Verwaltung → Einstellungen (Abschnitt „Startseite“, mit derselben Sperre). Die Seite „Startseite“ und ihr Reiter entfallen; alte Links führen zu den Einstellungen. Das frühere Feld „Infokästen“ wird beim ersten Speichern in die drei Kacheln übernommen.
 - Lange Wörter im Titel der Startseite werden mit Trennstrich umbrochen (vorher lief „Fortbildungsabend“ auf breiten Bildschirmen über den Rand).
 
@@ -1478,46 +1403,39 @@ AP-16, Review-Behebung 2:
 
 ### Behoben
 
-AP-14, Review-Behebung 1:
+Erster Teil der Fehler aus dem Code-Review:
 
-- **S-1 / B-9:** Die Login-Adresse eines Team-Kontos lässt sich nicht mehr über eine Anmeldung ändern – weder vom Team unter „Personen“ noch von der Person unter „Meine Anmeldung → Daten“ oder über einen alten Bestätigungslink. Das Feld ist dort schreibgeschützt mit Hinweis. Ändert das Team die Adresse einer Anmeldung mit Teilnehmenden-Konto, bekommt die alte Adresse eine Hinweis-Mail; das Protokoll vermerkt „Konto N: Adresse vom Team geändert“.
-- **B-1:** Newsletter-Mails in der Warteschlange gingen verloren, wenn eine Admin-Aktion den Versand anstieß. Mailings laden jetzt ohne Rechteprüfung (die Team-Seiten prüfen mit `rm_sichtbar()`); fehlt ein Mailing, ist das ein Fehler mit Wiederholung statt Löschen.
-- **B-2 / B-3:** Wartelisten-Einträge gingen beim „Speichern“ verloren (Team-Modus; Termin inzwischen frei). Bestehende Einträge stehen jetzt immer als angekreuztes Kästchen im Formular.
-- **S-2:** Adressänderungen (Meine Anmeldung, Mein Konto) haben einen Ratenschutz wie „Link per Mail“ (10 je Stunde und Herkunft, 3 je Zieladresse); nur ein offener Bestätigungslink; die Bestätigungsmail beginnt mit „Hallo,“ ohne Vornamen.
-- **B-5:** Ein Storno auf „Meine Anmeldung“ loggt nicht mehr aus; Konto- und Team-Login bleiben (E-63).
-- **B-13:** Die Vorlage „Daten übernehmen“ gilt 30 Minuten und ist nach dem Absenden der Anmeldung weg.
-
-### Doku
-
-- Konzept: AP-14 umgesetzt (status, ergebnis, probleme), Test zu Unterpunkt 4 korrigiert, O-48 (Adresse eines Team-Kontos ändern) neu; betrieb.md, Prüfprotokoll T-275 bis T-281, Review-Dokument Abschnitt 5.
+- Die Login-Adresse eines Team-Kontos lässt sich nicht mehr über eine Anmeldung ändern – weder vom Team unter „Personen“ noch von der Person unter „Meine Anmeldung → Daten“ oder über einen alten Bestätigungslink. Das Feld ist dort schreibgeschützt mit Hinweis. Ändert das Team die Adresse einer Anmeldung mit Teilnehmenden-Konto, bekommt die alte Adresse eine Hinweis-Mail; das Protokoll vermerkt „Konto N: Adresse vom Team geändert“.
+- Newsletter-Mails in der Warteschlange gingen verloren, wenn eine Admin-Aktion den Versand anstieß. Mailings laden jetzt ohne Rechteprüfung (die Team-Seiten prüfen mit `rm_sichtbar()`); fehlt ein Mailing, ist das ein Fehler mit Wiederholung statt Löschen.
+- Wartelisten-Einträge gingen beim „Speichern“ verloren (Team-Modus; Termin inzwischen frei). Bestehende Einträge stehen jetzt immer als angekreuztes Kästchen im Formular.
+- Adressänderungen (Meine Anmeldung, Mein Konto) haben einen Ratenschutz wie „Link per Mail“ (10 je Stunde und Herkunft, 3 je Zieladresse); nur ein offener Bestätigungslink; die Bestätigungsmail beginnt mit „Hallo,“ ohne Vornamen.
+- Ein Storno auf „Meine Anmeldung“ loggt nicht mehr aus; Konto- und Team-Login bleiben.
+- Die Vorlage „Daten übernehmen“ gilt 30 Minuten und ist nach dem Absenden der Anmeldung weg.
 
 ## [0.23.3] – 2026-10-31
 
 ### Doku
 
-- **AP-15 auf Staging abgenommen** (Admin 2026-10-31): Shell-Cronjob beim Hoster eingerichtet, alle Ampeln grün, Token-Anzeige, Fehlerprotokoll und `/health` geprüft; Prüfprotokoll T-282 bis T-287 und Konzept nachgetragen.
-- **Konzept E-65:** die beim Zusammenführen mit 0.23.x verlorenen Punkte (5) bis (8) (vor der Umsetzung geklärt) wiederhergestellt.
+- **Status-Seite auf Staging abgenommen** (Admin 2026-10-31): Shell-Cronjob beim Hoster eingerichtet, alle Ampeln grün, Token-Anzeige, Fehlerprotokoll und `/health` geprüft.
 
 ## [0.23.2] – 2026-10-31
 
-### Doku
-
-- **Prüfprotokoll:** voller Browser-Lauf für 0.23.1 (7851 ok, 9 Fehler am Personen-Menü – behoben, Nachtest 590 ok, 0 Fehler) und Prüfweg für den Admin nachgetragen.
+Nur interne Dokumentation, keine Änderung an der Anwendung.
 
 ## [0.23.1] – 2026-10-31
 
 ### Geändert
 
-- **Namen in Mails** (E-67): Mails zu einer Anmeldung tragen den Namen der Veranstaltung (Absender, Kicker, Gruß); Mails für alle Veranstaltungen (Team, Konto, Passwort, Code, Newsletter, Testmail) den Namen der Reihe „[Marke]“ statt „Wintersymposium“ – auch im Betreff. Der Name der Reihe ist eine Einstellung unter Betrieb → Absender und ersetzt dort das Feld „Absendername“ des System-Postfachs. Migration 19 (Absendername je Mail in der Warteschlange).
-- **Personen-Menü:** Team-Konten sehen oben den Eintrag „Team-Bereich“, grün mit Symbol (Rückmeldung 2026-10-31; ersetzt „ohne Team-Bereich“ aus E-60).
+- **Namen in Mails**: Mails zu einer Anmeldung tragen den Namen der Veranstaltung (Absender, Kicker, Gruß); Mails für alle Veranstaltungen (Team, Konto, Passwort, Code, Newsletter, Testmail) den Namen der Reihe „[Marke]“ statt „Wintersymposium“ – auch im Betreff. Der Name der Reihe ist eine Einstellung unter Betrieb → Absender und ersetzt dort das Feld „Absendername“ des System-Postfachs. Migration 19 (Absendername je Mail in der Warteschlange).
+- **Personen-Menü:** Team-Konten sehen oben den Eintrag „Team-Bereich“, grün mit Symbol (Rückmeldung 2026-10-31).
 - **Übersicht in der Mail nach Variante B** (Admin 2026-10-31): jede Zeile mit farbigem Streifen links und Kennung über dem Titel – „ABEND · 18:00–22:00“ lila, „WORKSHOP · 20:00–20:30“ rot wie im Programm, „ESSEN“ grau; Schilder rechts senkrecht mittig; keine leere Zeitspalte mehr.
 
 ## [0.23.0] – 2026-10-31
 
 ### Neu
 
-- **Mails im Erscheinungsbild [Marke]** (O-40, E-66, Variante A): Alle automatischen Mails, Mailings und Newsletter kommen als HTML mit Textfassung – dunkler Kopf mit eingebettetem Logo, Überschrift, grüner Streifen, Übersicht der Plätze als Tabelle mit Schildern (bestätigt, Platzangebot, Warteliste mit Position), lila Knopf mit Ersatzadresse, Fuß mit Impressum und Datenschutz. Neue Datei `mail_html_lib.php`, Logo `assets/logo/mail-logo.png`, Migration 18 (HTML-Fassung in der Warteschlange).
-- **Eigene Plätze im Programm** (O-41, E-66, Variante B): Wer eingeloggt ist oder über den Link kommt, sieht auf der Startseite am eigenen Termin einen weißen Rahmen und ein Schild („Dein Platz“, „Platzangebot“, „Warteliste N“), die Zeile des Workshops ist markiert („Du: …“); auch in der Handy-Liste.
+- **Mails im Erscheinungsbild [Marke]**: Alle automatischen Mails, Mailings und Newsletter kommen als HTML mit Textfassung – dunkler Kopf mit eingebettetem Logo, Überschrift, grüner Streifen, Übersicht der Plätze als Tabelle mit Schildern (bestätigt, Platzangebot, Warteliste mit Position), lila Knopf mit Ersatzadresse, Fuß mit Impressum und Datenschutz. Neue Datei `mail_html_lib.php`, Logo `assets/logo/mail-logo.png`, Migration 18 (HTML-Fassung in der Warteschlange).
+- **Eigene Plätze im Programm**: Wer eingeloggt ist oder über den Link kommt, sieht auf der Startseite am eigenen Termin einen weißen Rahmen und ein Schild („Dein Platz“, „Platzangebot“, „Warteliste N“), die Zeile des Workshops ist markiert („Du: …“); auch in der Handy-Liste.
 
 ### Geändert
 
@@ -1528,7 +1446,7 @@ AP-14, Review-Behebung 1:
 
 ### Neu
 
-- **Status-Seite unter Betrieb** (AP-15, E-65; nur BetreiberInnen, erste Seite im Reiter Betrieb): Ampel für Cron, Jobs, Mailversand, Datenbank, Sicherung, Fehlerprotokoll und Umgebung; was Aufmerksamkeit braucht, steht oben. Details je Zeile zum Aufklappen, Knopf „Jetzt prüfen“.
+- **Status-Seite unter Betrieb** (nur BetreiberInnen, erste Seite im Reiter Betrieb): Ampel für Cron, Jobs, Mailversand, Datenbank, Sicherung, Fehlerprotokoll und Umgebung; was Aufmerksamkeit braucht, steht oben. Details je Zeile zum Aufklappen, Knopf „Jetzt prüfen“.
 - **Cron-Anleitung auf der Seite:** Zeitplan und Befehl für den Shell-Cronjob mit dem richtigen Zielordner und Knopf „Kopieren“; die URL mit Token für den Ausweichweg erst nach Klick, das Anzeigen steht im Protokoll (neue Art „Betrieb“).
 - **Fehlerprotokoll im Team-Bereich:** Größe und Einträge seit dem letzten Leeren, letzte 30 Zeilen auf Abruf, Leeren mit Nachfrage und Protokolleintrag.
 - **Übersicht:** Rote Status-Zeilen erscheinen BetreiberInnen unter „Zu erledigen“.
@@ -1543,8 +1461,7 @@ AP-14, Review-Behebung 1:
 
 ### Doku
 
-- **Code-Review** mit drei Zielstellungen (Bugs, Sicherheit, Vereinheitlichung) in `docs/review-2026-10-31.md`: 14 Bugs, 12 Sicherheitspunkte, 53 Vereinheitlichungspunkte, Vorschlag für Arbeitspakete. Noch keine Behebung.
-- **Konzept:** E-63 (Review-Behebung: Adresse von Team-Konten nur über Team-Konten, Storno ohne Ausloggen, ein PR je Paket), E-64 (site.css als alleinige Design-Vorlage, Mockups Archiv, CLAUDE.md angepasst; Shell-Cronjob als Standard, betrieb.md Schritt 6; technische Grenzen bleiben Konstanten, R-11 ergänzt), E-65 (Status-Seite unter Betrieb). **AP-14** Review-Behebung 1, **AP-15** Status-Seite, **AP-16** Review-Behebung 2 geplant mit Unterpunkten und Tests; O-42 bis O-46 entschieden, O-47 offen; Prüfprotokoll reserviert T-275 bis T-296.
+- **Code-Review** mit drei Zielstellungen (Bugs, Sicherheit, Vereinheitlichung): 14 Bugs, 12 Sicherheitspunkte, 53 Vereinheitlichungspunkte. Noch keine Behebung.
 
 ## [0.21.5] – 2026-10-31
 
@@ -1574,16 +1491,16 @@ AP-14, Review-Behebung 1:
 
 ### Doku
 
-Offene Punkte im Konzept:
+Offene Punkte:
 
-- O-40: Mails im Erscheinungsbild [Marke].
-- O-41: Eigene Workshops (angemeldet, Warteliste) im Programm der Startseite markieren – Mockup mit 2–3 Varianten.
+- Mails im Erscheinungsbild [Marke].
+- Eigene Workshops (angemeldet, Warteliste) im Programm der Startseite markieren – Mockup mit 2–3 Varianten.
 
 ## [0.21.2] – 2026-10-31
 
 ### Geändert
 
-- **Browser-Prüfung gestuft** (R-12, E-62): Stufe 1 `lauf.php` immer, Stufe 2 gezielt (`WS_STUFE=2 WS_SEITEN=…`, Chromium, Handy und breiter Desktop, ca. 1 Minute), Stufe 3 der volle Lauf bei Arbeitspaket-Ende, gemeinsamen Teilen, vor Produktion und spätestens nach 5 PRs. Der Durchlauf kennt dafür `WS_STUFE`, `WS_SEITEN` und `WS_BREITEN`.
+- **Browser-Prüfung gestuft** (R-12): Stufe 1 `lauf.php` immer, Stufe 2 gezielt (`WS_STUFE=2 WS_SEITEN=…`, Chromium, Handy und breiter Desktop, ca. 1 Minute), Stufe 3 der volle Lauf bei Arbeitspaket-Ende, gemeinsamen Teilen, vor Produktion und spätestens nach 5 PRs. Der Durchlauf kennt dafür `WS_STUFE`, `WS_SEITEN` und `WS_BREITEN`.
 
 ## [0.21.1] – 2026-10-31
 
@@ -1595,7 +1512,7 @@ Offene Punkte im Konzept:
 
 ## [0.21.0] – 2026-10-31
 
-Team-Konten aufgeräumt, Meldungen auffälliger (AP-13, E-61).
+Team-Konten aufgeräumt, Meldungen auffälliger.
 
 ### Geändert
 
@@ -1604,7 +1521,7 @@ Team-Konten aufgeräumt, Meldungen auffälliger (AP-13, E-61).
 
 ## [0.20.0] – 2026-10-31
 
-Team-Navigation und Rechte je Veranstaltung (AP-12, E-60).
+Team-Navigation und Rechte je Veranstaltung.
 
 ### Neu
 
@@ -1640,7 +1557,7 @@ Team-Navigation und Rechte je Veranstaltung (AP-12, E-60).
 
 ## [0.19.0] – 2026-10-31
 
-Abschluss und Datenschutz (AP-9, E-59).
+Abschluss und Datenschutz.
 
 ### Neu
 
@@ -1648,18 +1565,18 @@ Abschluss und Datenschutz (AP-9, E-59).
 - **CME-Nachweise:** vor dem Leeren werden Name, EFN und Punkte der anwesenden ÄrztInnen getrennt abgelegt und 10 Jahre aufbewahrt; Kasten mit Export unter Betrieb (nur Betreiber).
 - **Automatische Sicherung** alle 3 Stunden mit Staffelung (alle der letzten 3 Tage, bis 7 Tage je Tag, bis 14 Tage je 3 Tage, bis 28 Tage je Woche); von Hand angelegte werden nach 90 Tagen gelöscht.
 - **Textvorschlag Datenschutzerklärung** in `docs/datenschutz-vorschlag.md` (kein Rechtsrat).
-- Tests: Gesamtablauf mit zwei Personen (T-202), Fristen, Sicherungsplan.
+- Tests: Gesamtablauf mit zwei Personen, Fristen, Sicherungsplan.
 
 ### Geändert
 
 - Migration 16: Tabelle `cme_nachweis`, Spalte `anmeldung.anonymisiert_am`.
 - Geleerte Anmeldungen erscheinen im Team-Bereich als „(Daten geleert)“.
 - Automatische Sicherungen stehen nicht im Protokoll.
-- Repo-Prüfung (T-204): Name des Hosters und Bezüge auf die frühere Organisation aus README, Konzept, Betriebsdoku, Prüfprotokoll und Code-Kommentaren entfernt.
+- Repo-Prüfung: Name des Hosters und Bezüge auf die frühere Organisation aus Doku und Code-Kommentaren entfernt.
 
 ## [0.18.0] – 2026-10-31
 
-Mehrere Veranstaltungen (AP-11, E-58).
+Mehrere Veranstaltungen.
 
 ### Neu
 
@@ -1680,7 +1597,7 @@ Mehrere Veranstaltungen (AP-11, E-58).
 
 ## [0.17.0] – 2026-10-30
 
-Teilnahme und Zertifikate (AP-10, E-57).
+Teilnahme und Zertifikate.
 
 ### Neu
 
@@ -1702,7 +1619,7 @@ Teilnahme und Zertifikate (AP-10, E-57).
 
 ## [0.16.0] – 2026-10-30
 
-Export als Excel und PDF (E-56, O-35).
+Export als Excel und PDF.
 
 ### Neu
 
@@ -1718,7 +1635,7 @@ Export als Excel und PDF (E-56, O-35).
 
 ## [0.15.0] – 2026-10-30
 
-Passkeys (E-55, O-14).
+Passkeys.
 
 ### Neu
 
@@ -1734,7 +1651,7 @@ Passkeys (E-55, O-14).
 
 ## [0.14.0] – 2026-10-30
 
-Ein Editor, ein Konto, Navigation, Löschfrist (E-54).
+Ein Editor, ein Konto, Navigation, Löschfrist.
 
 ### Neu
 
@@ -1756,7 +1673,7 @@ Ein Editor, ein Konto, Navigation, Löschfrist (E-54).
 
 ## [0.13.0] – 2026-10-30
 
-Rückmeldungen des Admins vom 30.10. (2): Programm (E-53).
+Rückmeldungen des Admins vom 30.10. (2): Programm.
 
 ### Neu
 
@@ -1775,7 +1692,7 @@ Rückmeldungen des Admins vom 30.10. (2): Programm (E-53).
 
 ## [0.12.0] – 2026-10-30
 
-AP-7: Newsletter (E-52).
+Newsletter.
 
 ### Neu
 
@@ -1788,7 +1705,7 @@ AP-7: Newsletter (E-52).
 
 ## [0.11.0] – 2026-10-30
 
-Rückmeldungen des Admins zu Staging (E-51).
+Rückmeldungen des Admins zu Staging.
 
 ### Neu
 
@@ -1811,7 +1728,7 @@ Rückmeldungen des Admins zu Staging (E-51).
 
 ## [0.10.0] – 2026-10-30
 
-AP-6: Mailings und Team-Mails (E-50).
+Mailings und Team-Mails.
 
 ### Neu
 
@@ -1828,7 +1745,7 @@ AP-6: Mailings und Team-Mails (E-50).
 
 ## [0.9.0] – 2026-10-29
 
-AP-5: Team-Bereich (E-49).
+Team-Bereich.
 
 ### Neu
 
@@ -1862,7 +1779,7 @@ Rückmeldungen des Admins.
 
 ## [0.8.0] – 2026-10-29
 
-AP-4b: Konten für Teilnehmende (E-48).
+Konten für Teilnehmende.
 
 ### Neu
 
@@ -1881,7 +1798,7 @@ AP-4b: Konten für Teilnehmende (E-48).
 
 ## [0.7.0] – 2026-10-29
 
-Sicherung, Wiederherstellung und Testdaten (E-47).
+Sicherung, Wiederherstellung und Testdaten.
 
 ### Neu
 
@@ -1896,7 +1813,7 @@ Sicherung, Wiederherstellung und Testdaten (E-47).
 
 ## [0.6.0] – 2026-10-29
 
-AP-4: Anmeldung, Einmal-Links, Warteliste und Nachrücken.
+Anmeldung, Einmal-Links, Warteliste und Nachrücken.
 
 ### Neu
 
@@ -1907,7 +1824,7 @@ AP-4: Anmeldung, Einmal-Links, Warteliste und Nachrücken.
 - Wartelisten je Workshop-Termin und für das Symposium; Nachrücken mit Angebot per Mail, Annahmefrist, Weitergabe ans Listenende bei Ablauf und Grenze vor der Veranstaltung. Überschneidet sich ein Angebot mit einem festen Termin oder betrifft es denselben Workshop, zeigt die Seite den Tausch und führt ihn erst nach Bestätigung aus.
 - Gleiche Adresse zweimal: keine zweite Anmeldung; die Adresse bekommt den Link zur bestehenden.
 - Spamschutz an den öffentlichen Formularen: Honigtopf, Mindestdauer, Rechenaufgabe im Browser (aus NAdoku), Ratenschutz, Liste von Wegwerfadressen.
-- Mailversand (Grundlage aus AP-6 vorgezogen): SMTP mit TLS oder STARTTLS, Warteschlange mit Priorität, Tageslimit und Wiederholungen, Vorlagen für alle Anmelde-Mails; Versand direkt nach der Antwort und per Job; Inhalt und Empfänger nach dem Versand gelöscht. Konfiguration in `config.php` (Abschnitt `mail`).
+- Mailversand: SMTP mit TLS oder STARTTLS, Warteschlange mit Priorität, Tageslimit und Wiederholungen, Vorlagen für alle Anmelde-Mails; Versand direkt nach der Antwort und per Job; Inhalt und Empfänger nach dem Versand gelöscht. Konfiguration in `config.php` (Abschnitt `mail`).
 - Jobs `anmeldung` (Fristen, Angebote, Nachrücken) und `mail` (Warteschlange).
 - Startseite: „Jetzt anmelden“ und „Anmeldung ändern“, freie Plätze „X / Y“ aus den Anmeldungen; Navigation mit grünem „Anmelden“, „Deine Anmeldung“ und nach dem Link Name und „Ausloggen“. Workshop-Popups mit freien Plätzen, Wartenden und Knopf zur Anmeldung.
 - Team-Reiter „Anmeldungen“ (nur lesen): Zahlen, Workshop-Termine mit Belegung und Warteliste, alle Anmeldungen mit Filter; Hinweis auf der Übersicht, wenn der Mailversand nicht eingerichtet ist.
@@ -1920,13 +1837,11 @@ AP-4: Anmeldung, Einmal-Links, Warteliste und Nachrücken.
 
 ## [0.5.1] – 2026-10-29
 
-### Geändert
-
-- Prüfprotokoll: Die AP-3-Prüfungen T-130 bis T-136 hatten dieselben Nummern wie die geplanten AP-4-Prüfungen. Sie heißen jetzt T-216 bis T-222 (T-130→T-216 Sperren und Sitzungen, T-131→T-217 Ratenschutz Login, T-132→T-218 Notweg Kommandozeile, T-133→T-219 Browser-Durchlauf, T-134→T-220 Notzugang im Browser, T-135→T-221 Bitwarden, T-136→T-222 Veranstaltungs-Einstellungen). Ältere Einträge in diesem Changelog nennen noch die alten Nummern.
+Nur interne Dokumentation, keine Änderung an der Anwendung.
 
 ## [0.5.0] – 2026-10-29
 
-AP-3 Schritt 3: Programm.
+Schritt 3: Programm.
 
 ### Neu
 
@@ -1951,7 +1866,7 @@ AP-3 Schritt 3: Programm.
 
 ## [0.4.0] – 2026-10-29
 
-AP-3 Schritt 2: Veranstaltungs-Einstellungen.
+Schritt 2: Veranstaltungs-Einstellungen.
 
 ### Neu
 
@@ -1980,7 +1895,7 @@ AP-3 Schritt 2: Veranstaltungs-Einstellungen.
 
 ## [0.3.0] – 2026-10-29
 
-AP-3 Schritt 1: Konten und Team-Login.
+Schritt 1: Konten und Team-Login.
 
 ### Neu
 
@@ -1988,7 +1903,7 @@ AP-3 Schritt 1: Konten und Team-Login.
 - Team-Bereich `/team` mit den Reitern Übersicht, Mein Konto (Passwort ändern, neue Wiederherstellungscodes) und Team-Konten (nur Betreiber). Name, Rolle und „Ausloggen“ in der Navigation.
 - Team-Konten: Konto anlegen mit Einrichtungslink (72 h, einmal benutzbar, wird dem Betreiber angezeigt, solange es keinen Mailversand gibt), Passwort-Link, zweiten Faktor zurücksetzen, sperren, Rolle ändern nur mit eigenem Code. Das eigene Konto ist dort gesperrt, und es bleibt immer ein aktiver Betreiber.
 - Ratenschutz für Login, Codes und Einrichtungslinks; gleiche Meldung und Laufzeit für bekannte und unbekannte Adressen.
-- Notzugang für Betreiber unter `/notzugang` (O-34): mit dem Installationsschlüssel aus der config.php wird der zweite Faktor eines Betreiber-Kontos zurückgesetzt und ein Passwort-Link angezeigt; 3 Versuche je Stunde, Audit-Eintrag, nicht verlinkt.
+- Notzugang für Betreiber unter `/notzugang`: mit dem Installationsschlüssel aus der config.php wird der zweite Faktor eines Betreiber-Kontos zurückgesetzt und ein Passwort-Link angezeigt; 3 Versuche je Stunde, Audit-Eintrag, nicht verlinkt.
 - Notweg auf der Kommandozeile: `cli/konto.php` (Liste, Link erzeugen, zweiten Faktor zurücksetzen).
 - Browser-Durchlauf (R-12): `tools/browser/einrichten.sh` richtet Chromium, Firefox und WebKit in der Sandbox ein, `tools/browser/durchlauf.js` prüft alle Seiten und Abläufe in den drei Engines auf Handy-, Tablet-, schmaler und breiter Desktopbreite, mit Auswahlfeldern, Aufklapp-Elementen, Popups, Überstand und Konsolenfehlern.
 - QR-Code lokal erzeugt: `assets/vendor/qrcode.js` (qrcode-generator 2.0.4, MIT) und `assets/qr.js`, übernommen aus NAdoku.
@@ -2007,31 +1922,28 @@ AP-3 Schritt 1: Konten und Team-Login.
 
 ### Geändert
 
-- Konzept: offene Punkte O-23 bis O-32 aus der Mockup-Runde entschieden und als E-42 eingetragen (Nachrücken bei Überschneidung, Statusfarben, grüner Anmelde-Knopf, „Anmelden“/„Einloggen“, Konten mit Rollen, Mailings und Newsletter, EFN-Barcode Code 128, Anwesenheit nur mit Ausnahmen, Empfängerliste im Mail-Archiv); R-02, E-22, E-40 und E-41 angepasst; O-33 (Löschfrist der Empfängerlisten) neu.
-- Prüfprotokoll: AP-2 auf Staging abgenommen.
-- Konzept: Team-Login (Konten-Tabelle mit Rollen, Passwort, zweiter Faktor) aus AP-5 in AP-3 vorgezogen; O-33 entschieden; Symposium als Abendveranstaltung 18:00–22:00 eingetragen.
+- Symposium als Abendveranstaltung 18:00–22:00 eingetragen.
 - Startseite: Überschrift der Infokästen „Für alle, die da sind, wenn andere frei haben“ statt „… den Piepser tragen“ (passt für Notaufnahme und Rettungsdienst, Nächte und Wochenenden); Migration 3 ändert den Text, solange er noch nicht bearbeitet wurde. Mockup angepasst.
 - Startseite: Infokasten „Für wen“ mit neuer Aufzählung der Zielgruppen (Pflegende, NotfallsanitäterInnen, MFA, ÄrztInnen, RettungssanitäterInnen, Studierende und alle Interessierten); ebenfalls über Migration 3.
 - Startseite: Infokasten „Wie“ beschreibt die Abendveranstaltung (erst Vorträge, dann Bier, Snacks, Workshops und offene Stationen); ebenfalls über Migration 3.
 - Startseite: Infokasten „Was es kostet“: nichts, dazu Snacks, Bier und Alkoholfreies (statt Mittagessen); ebenfalls über Migration 3.
 - Startseite: Untertitel „Ein Abend für Rettungsdienst, Notaufnahme und Krankenhaus …“ statt „Ein Tag für …“; ebenfalls über Migration 3.
-- Konzept (E-10): Essenswahl „keine speziellen Wünsche / vegetarisch / kein Essen“.
-- Mockup und Konzept (E-42): Knopf „Anmelden“ in der Navigation ebenfalls grün.
+- Mockup: Knopf „Anmelden“ in der Navigation ebenfalls grün.
 - Favicon passt sich hellen und dunklen Oberflächen an (wie bei GitHub): hell nachtblaue Kachel mit lila Bildzeichen, dunkel lila Bildzeichen allein; `favicon.ico` als Kachel; SVG wird vor der .ico bevorzugt.
-- Startseite: Beispielprogramm als Platzhalter bis AP-3 (ausgedacht, deutlich gekennzeichnet; Figuren aus der Sendung mit der Maus und die Tigerente als Dozierende), mit Programm-Darstellung nach Mockup in `site.css`.
-- Startseite: Eckdaten als vorübergehender Platzhalter (Mi 20.01.2027, 18:00–22:00, CME beantragt, freie Plätze 240 / 240; Ort folgt), bis Einstellungen (AP-3) und Platzzählung (AP-4) stehen.
+- Startseite: Beispielprogramm als Platzhalter (ausgedacht, deutlich gekennzeichnet; Figuren aus der Sendung mit der Maus und die Tigerente als Dozierende), mit Programm-Darstellung nach Mockup in `site.css`.
+- Startseite: Eckdaten als vorübergehender Platzhalter (Mi 20.01.2027, 18:00–22:00, CME beantragt, freie Plätze 240 / 240; Ort folgt), bis Einstellungen und Platzzählung stehen.
 
 ## [0.2.0] – 2026-10-29
 
-AP-2 Design-Mockups und öffentliche Seiten.
+Design-Mockups und öffentliche Seiten.
 
 ### Neu
 
 - Freigegebene Mockups (Variante A „Plakat“) in `docs/mockups/` – Vorlage für alle Seiten.
 - Erscheinungsbild [Marke] im Code: `assets/site.css` mit Design-Tokens, Schriften Anton, Antonio, Tajawal und IBM Plex Mono als WOFF2 (selbst ausgeliefert, Lizenzen beigelegt), Logo als SVG, Favicon und App-Symbol.
 - Seitenrahmen mit Logo, Navigation (Handy: aufklappbares Menü ohne JavaScript), Sprunglink und Fußzeile mit Impressum, Datenschutz und Quelltext-Link.
-- Pflegbare Texte (Tabelle `inhalt`, Migration 2) mit einfacher Auszeichnung; Startwerte aus den Mockups. Bearbeitung folgt im Betreiber-Bereich (AP-5).
-- Startseite mit Titel, Sticker, Eckdaten (sobald die Veranstaltungs-Einstellungen aus AP-3 gesetzt sind), Infokästen, Programmabschnitt und CME-Hinweis.
+- Pflegbare Texte (Tabelle `inhalt`, Migration 2) mit einfacher Auszeichnung; Startwerte aus den Mockups. Bearbeitung folgt im Betreiber-Bereich.
+- Startseite mit Titel, Sticker, Eckdaten (sobald die Veranstaltungs-Einstellungen gesetzt sind), Infokästen, Programmabschnitt und CME-Hinweis.
 - Seiten `/impressum` und `/datenschutz`.
 
 ### Geändert
@@ -2040,14 +1952,13 @@ AP-2 Design-Mockups und öffentliche Seiten.
 
 ### Entfernt
 
-- `assets/basis.css` (Übergangs-Stylesheet aus AP-1).
+- `assets/basis.css` (Übergangs-Stylesheet).
 
 ## [0.1.2] – 2026-10-29
 
 ### Doku
 
-- Prüfprotokoll: Ergebnisse der Abnahme von AP-1 auf Staging (T-100, T-101, T-105 bis T-110) und verbleibende Prüfungen.
-- Konzept: AP-1 auf Staging abgenommen; Hinweis auf das Hoster-Cookie für die Datenschutzerklärung (AP-2).
+- Hinweis auf das Hoster-Cookie für die Datenschutzerklärung.
 
 ## [0.1.1] – 2026-10-29
 
@@ -2058,7 +1969,7 @@ AP-2 Design-Mockups und öffentliche Seiten.
 
 ## [0.1.0] – 2026-10-29
 
-AP-1 Grundgerüst und Auslieferung.
+Grundgerüst und Auslieferung.
 
 ### Neu
 
@@ -2068,7 +1979,7 @@ AP-1 Grundgerüst und Auslieferung.
 - Installer `/install` mit Installationsschlüssel: legt Tabellen, Haupt-Host und ersten Betreiber an und sperrt sich danach (`var/install.lock`).
 - Sitzungen in eigener Ablage (`var/sitzungen`) mit 30 min Leerlauf-Ablauf, CSRF-Schutz, Flash-Meldungen.
 - Sicherheits-Kopfzeilen: CSP mit Nonce, HSTS (nur über HTTPS), nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy; HTTPS-Zwang in `.htaccess` und PHP.
-- Mehrere Hostnamen (E-27): erlaubte Hosts in der Tabelle `host`, Basis-URL je Anfrage, fremde Hosts → 421.
+- Mehrere Hostnamen: erlaubte Hosts in der Tabelle `host`, Basis-URL je Anfrage, fremde Hosts → 421.
 - Ratenschutz-Kern (Fehlversuche je Topf und Herkunfts-Hash, Sperre, gleiche Antwortdauer).
 - Audit-Protokoll (Tabelle `audit`).
 - Wartungsmodus über `var/wartung.lock` (503 für öffentliche Seiten, Team/Health/Installer ausgenommen, Jobs pausieren).

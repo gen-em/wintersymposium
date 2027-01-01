@@ -152,7 +152,7 @@ const EXPORT_ARTEN = [
     'termine' => ['Listen je Workshop-Termin', 'alle Termine in einer Datei, sortiert nach Termin (einzeln unter „Workshops“)'],
     'wartelisten' => ['Wartelisten', 'je Termin in Reihenfolge'],
     'essen' => ['Essensliste', 'Namen je Essen'],
-    'cme' => ['CME-Liste', 'Name und EFN der anwesenden ÄrztInnen (ohne „nicht erschienen“, AP-10)'],
+    'cme' => ['CME-Liste', 'Name und EFN der anwesenden ÄrztInnen (ohne „nicht erschienen“)'],
     'statistik' => ['Statistik', 'alle Zahlen dieser Seite'],
     'newsletter' => ['Newsletter-Listen', 'nur bestätigte Einträge, je Liste mit Zeitpunkt und Fassung der Einwilligung (ohne Berufsgruppen-Filter)'],
 ];

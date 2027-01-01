@@ -51,7 +51,7 @@ Alle Bilder zeigen erfundene Daten und ein neutrales Design.
 ## Datenschutz und Sicherheit
 
 - **Alles auf dem eigenen Webspace:** keine Schriften, Skripte oder Captchas von fremden Servern
-- **Daten löschen sich nach Frist**, zum Beispiel Anmeldungen ohne Konto 14 Monate nach der Veranstaltung ([alle Fristen](docs/betrieb.md#18-fristen-und-datenschutz-ap-9-e-24-e-59))
+- **Daten löschen sich nach Frist**, zum Beispiel Anmeldungen ohne Konto 14 Monate nach der Veranstaltung ([alle Fristen](docs/betrieb.md#18-fristen-und-datenschutz))
 - **Team-Zugang nur mit zweitem Faktor:** Authenticator-App, Code per Mail oder Passkey
 
 Sicherheitslücke gefunden? Bitte nicht als Issue, sondern [privat melden](SECURITY.md).
@@ -72,7 +72,7 @@ Ausführlich in [`docs/betrieb.md`](docs/betrieb.md), mit Auslieferung, Sicherun
 
 ## Mehr lesen
 
-[Betrieb](docs/betrieb.md) · [Konzept und Entscheidungen](docs/konzept.md) · [Prüfprotokoll](docs/pruefprotokoll.md) · [Code-Review](docs/review-2026-12-25.md) · [Changelog](CHANGELOG.md) · [Hinweise für Claude](CLAUDE.md)
+[Betrieb](docs/betrieb.md) · [Changelog](CHANGELOG.md) · [Hinweise für Claude](CLAUDE.md)
 
 ## Lizenz
 

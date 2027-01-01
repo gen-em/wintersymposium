@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Audit-Protokoll: Tabelle audit(zeit, konto_id, wer, art, text, veranstaltung_id,
  * objekt_art, objekt_id) (Muster aus NAdoku protokoll_lib.php). Keine Namen
  * und Adressen in den Text, nur Nummern (R-02). Protokolliert wird nur in
- * Libs, nicht in Seiten (Konzept 5a K-d).
+ * Libs, nicht in Seiten (betrieb.md Abschnitt 21 K-d).
  *
  * Handelnde Person (E-82): Der Name des Kontos $durch wird beim Schreiben in
  * der Spalte wer festgehalten, damit das Protokoll lesbar bleibt, wenn das

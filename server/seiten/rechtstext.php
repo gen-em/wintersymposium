@@ -4,8 +4,7 @@ declare(strict_types=1);
 /*
  * Impressum und Datenschutz (AP-2). Text aus der Tabelle inhalt, gepflegt
  * im Betreiber-Bereich (AP-5). Solange der Text leer ist, erscheint ein
- * Hinweis – vor dem Anmeldestart müssen beide gefüllt sein (Checkliste
- * Konzept Abschnitt 9).
+ * Hinweis – vor dem Anmeldestart müssen beide gefüllt sein.
  *
  * Erwartet $rechtstext = ['schluessel' => …, 'titel' => …] von der Seite.
  */

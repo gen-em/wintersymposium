@@ -1,6 +1,6 @@
 # tFPDF – Herkunft
 
-PDF-Erzeugung für die Exporte (O-35, E-56; Admin 2026-10-30: fertige Bibliothek statt eigenem Schreiber).
+PDF-Erzeugung für die Exporte (Admin 2026-10-30: fertige Bibliothek statt eigenem Schreiber).
 
 | | |
 |---|---|
